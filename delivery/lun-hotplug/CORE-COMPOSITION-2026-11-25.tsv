@@ -1,0 +1,53 @@
+group	disposition	path	symbol_or_part	reason
+api	retain	nova/api/openstack/compute/volumes.py	LUN attach/detach branches	Public entry with managed allocation and request checks
+api	retain	nova/api/openstack/compute/volume_hotplug.py	operation show	Read-only accepted-operation outcome
+api	retain	nova/api/openstack/compute/schemas/volumes.py	LUN schema additions	Request boundary for local API 2.108
+api	retain	nova/api/openstack/compute/schemas/volume_hotplug.py	operation schema	Public result contract
+api	retain	nova/api/openstack/compute/views/lun_hotplug.py	operation view	Safe public operation representation
+api	retain	nova/api/openstack/compute/routes.py	volume-hotplug route	Route integration only
+api	retain	nova/api/openstack/api_version_request.py	2.108 support	Local PVS version contract; not upstream compatibility claim
+api	retain	nova/policies/volume_hotplug.py	operation policy	Authorization and operation visibility
+api	retain	nova/compute/lun_hotplug_api.py	attach/detach/replay/admission	Idempotency and public admission
+api	retain	nova/compute/api.py	LUN entry methods	Compute API integration
+state	retain	nova/db/main/lun_hotplug.py	journal/topology/CAS/dispatch/finish	Durable operation and uncertainty handling
+state	retain	nova/db/main/models.py	LUN operation/topology models	Persistent schema changes only
+state	retain	nova/db/main/migrations/versions/b6d4e2a9017c_add_lun_hotplug_journal.py	migration	Initial persistent schema; preserve current migration dependencies
+state	retain	nova/objects/lun_hotplug.py	LUN objects	Versioned object transport
+state	retain	nova/compute/lun_hotplug_repository.py	repository calls	DB/object boundary
+state	split_required	nova/db/main/device_mutation.py	check_lun_admission and shared barriers	Exclude unfinished ordinary operations without importing every backend effect engine
+state	split_required	nova/db/main/lun_source_cleanup.py	publication barrier	Source authority cannot be omitted from current core
+state	split_required	nova/objects/device_mutation.py	core-used checks/versions	Preserve required schema and object compatibility; not a wholesale copy list
+coordinator	retain	nova/compute/lun_hotplug.py	Executor/attach/detach/fail/connection invocation	Ordered effects and strict result reconciliation
+coordinator	retain	nova/compute/rpcapi.py	LUN execute and preflight	Compute dispatch; retain required version checks
+coordinator	split_required	nova/compute/manager.py	LUN execute/preflight and mutation guards	Keep conflict exclusion; separate family readiness
+coordinator	split_required	nova/compute/device_mutation_wire.py	qualify	Current LUN readiness includes storage/network/PVS family checks
+coordinator	split_required	nova/compute/storage_mutation.py	dependency qualification/admission guards	Do not disable untracked-effect guards during extraction
+coordinator	retain	nova/compute/mutation_native.py	NativeControl and invocation ownership	Prevent stale or repeated native effects
+coordinator	split_required	nova/compute/device_mutation_contract.py	shared receipt/identity helpers	Keep exact core dependencies; separate ordinary request types
+libvirt	retain	nova/virt/libvirt/lun_hotplug.py	NativeAdapter/device/connection intent	Separate live/config effects and whole-LUN identity
+libvirt	retain	nova/virt/libvirt/lun_topology.py	controller/address planning	Preserve existing devices and assign LUN slots
+libvirt	retain	nova/privsep/lun_hotplug.py	read-only identity/overlap checks	WWID, whole device and backing independence
+libvirt	split_required	nova/virt/libvirt/storage_adapters.py	FC/iSCSI scoped helpers and volume_driver branches	Keep once-owned transport; remove unrelated readiness coupling through deliberate extraction
+libvirt	split_required	nova/virt/libvirt/mutation_native.py	OwnedHost/OwnedHelper	Shared native control required by transport
+libvirt	split_required	nova/virt/libvirt/ordinary_scoped_attach.py	current_call bindings imported by FC/iSCSI helpers	Real import dependency; not proof ordinary attach engine is required for core effects
+libvirt	split_required	nova/privsep/ordinary_connector.py	shared namespace/context checks	Do not delete shared utilities by filename prefix
+libvirt	split_required	nova/virt/libvirt/lun_firmware.py	observe	Current initial-source capture; BIOS no-files is a fast path
+libvirt	split_required	nova/virt/libvirt/driver.py	LUN capabilities and topology integration	Preserve driver/lifecycle correctness
+cinder	retain	nova/volume/cinder.py	get_lun_volume and attachment_*_once	Nova client integration with existing Cinder service
+config	retain	nova/conf/compute.py	LUN feature gate and allowlist	Disabled by default; controlled qualification
+config	retain	nova/exception.py	LUN exceptions	Consistent API/internal error contract
+client	retain	tools/lun-hotplug-client/	add/remove/operation show and tests	User-facing vertical scenario
+companion	split_required	../os-brick-lun-connector/os_brick/	owned FC/iSCSI/identity changes	Retain required companion changes; determine symbol-level extraction before packaging
+lifecycle	separate_required	nova/compute/lun_source_cleanup.py	source cleanup integration	Accepted lifecycle and ownership outcome; core-used barriers stay until split
+backend	stop_expansion	nova/privsep/ordinary_nfs_defaults.py	new default mount engine	Not a new FC/iSCSI LUN effect; preserve work without extending it now
+backend	split_required	nova/privsep/ordinary_nfs_create.py	shared context versus NFS creation	Shared namespace utilities must be separated before removing backend implementation
+validation	retain	nova/tests/unit/compute/test_lun_hotplug.py	coordinator/rejection/lifecycle-linked tests	Two current failures remain open; no silent expectation updates
+validation	retain	nova/tests/unit/api/openstack/compute/test_lun_hotplug.py	public API tests	Attach/detach admission and idempotency
+validation	retain	nova/tests/unit/compute/test_lun_owned_connection.py	owned connection tests	Loss and invocation ownership
+validation	retain	nova/tests/unit/virt/libvirt/test_lun_hotplug.py	adapter tests	Device and connection effect boundaries
+validation	retain	nova/tests/unit/virt/libvirt/test_lun_connector.py	connector tests	Transport validation
+validation	retain	nova/tests/unit/virt/libvirt/test_lun_topology.py	topology tests	Controller and address preservation
+validation	retain	nova/tests/unit/privsep/test_lun_hotplug.py	identity tests	Whole-LUN and resource checks
+validation	retain	nova/tests/unit/db/main/test_lun_hotplug.py	DB tests	CAS/idempotency/uncertainty state
+validation	retain	nova/tests/unit/objects/test_lun_hotplug.py	object tests	Versioned operation transport
+validation	retain	nova/tests/unit/volume/test_cinder.py	LunCinderApiTestCase	One-attempt Cinder client calls
