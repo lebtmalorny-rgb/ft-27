@@ -1,0 +1,67 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_libvirt_volume_alias (nova.tests.unit.virt.libvirt.volume.test_volume.LibvirtVolumeTestCase.test_libvirt_volume_alias)
+nova.tests.unit.virt.libvirt.volume.test_volume.LibvirtVolumeTestCase.test_libvirt_volume_alias ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+
+======================================================================
+ERROR: test_libvirt_volume_alias (nova.tests.unit.virt.libvirt.volume.test_volume.LibvirtVolumeTestCase.test_libvirt_volume_alias)
+nova.tests.unit.virt.libvirt.volume.test_volume.LibvirtVolumeTestCase.test_libvirt_volume_alias
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 10:00:28,178 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 10:00:28,178 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 10:00:28,179 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 10:00:28,210 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+2026-11-11 10:00:28,450 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/volume/test_volume.py", line 368, in test_libvirt_volume_alias
+    conf = libvirt_driver.get_config(connection_info, self.disk_info)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/volume/volume.py", line 176, in get_config
+    self).get_config(connection_info, disk_info)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/volume/volume.py", line 131, in get_config
+    volume_secret = self.host.find_secret('volume', volume_id)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 1084, in find_secret
+    conn = self.get_connection()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 582, in get_connection
+    conn = self._get_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 556, in _get_connection
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 554, in _get_connection
+    self._wrapped_conn = self._get_new_connection()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 498, in _get_new_connection
+    wrapped_conn = self._connect(self._uri, self._read_only)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 359, in _connect
+    return self._libvirt_proxy.openAuth(uri, auth, flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/tpool.py", line 186, in doit
+    result = proxy_call(self._autowrap, f, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/tpool.py", line 144, in proxy_call
+    rv = execute(f, *args, **kwargs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/tpool.py", line 106, in execute
+    setup()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/tpool.py", line 273, in setup
+    sock.bind(('127.0.0.1', 0))
+PermissionError: [Errno 1] Operation not permitted
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.401s
+
+FAILED (errors=1)

@@ -1,0 +1,274 @@
+# Review package: 3eda2a7..d983931
+
+## Commits
+d983931 Retain sealed Cinder path authorization across multipath recovery
+
+## Files changed
+ nova/tests/unit/privsep/test_lun_hotplug.py      | 17 ++++++
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py | 68 ++++++++++++++++++++++++
+ nova/virt/libvirt/lun_hotplug.py                 | 45 ++++++++++++----
+ 3 files changed, 121 insertions(+), 9 deletions(-)
+
+## Diff
+diff --git a/nova/tests/unit/privsep/test_lun_hotplug.py b/nova/tests/unit/privsep/test_lun_hotplug.py
+index 3140d97..62e99d1 100644
+--- a/nova/tests/unit/privsep/test_lun_hotplug.py
++++ b/nova/tests/unit/privsep/test_lun_hotplug.py
+@@ -185,20 +185,37 @@ class IdentityTest(test.NoDBTestCase):
+             nonlocal count
+             if str(name) == path:
+                 count += 1
+                 if count == 2:
+                     (block / 'device/wwid').unlink()
+             return original(name, *args, **kwargs)
+         with mock.patch.object(lun_hotplug.os, 'stat', disappearing):
+             self.assertRaises(exception.LunHotplugUnsupported,
+                               self.inspect, path)
+ 
++    def test_late_authorized_slave_matches_allowlist_and_saved_wwid(self):
++        dm, second = self.multipath()
++        other = '5006016843e00def'
++        self.write(self.root / 'class/fc_transport/target4:0:2/port_name',
++                   '0x' + other)
++        self.expected['paths'].append({'target': other, 'lun': 7})
++        (dm / 'slaves/sdb').unlink()
++        first = self.inspect('/dev/dm-0')
++        self.assertEqual([{'target': WWPN, 'lun': 7}], first['paths'])
++        self.link(dm / 'slaves/sdb', second)
++        recovered = self.inspect('/dev/dm-0', first['wwid'])
++        self.assertEqual(self.expected['paths'], recovered['paths'])
++        self.write(self.root / 'class/fc_transport/target4:0:2/port_name',
++                   '0x5006016843e00eee')
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.inspect, '/dev/dm-0', first['wwid'])
++
+ 
+ class DmStatusTest(test.NoDBTestCase):
+     def test_only_active_multipath_status_query_without_table_or_flush(self):
+         import struct
+ 
+         def status(fd, command, buffer, mutate):
+             self.assertEqual(0xc138fd0c, command)
+             self.assertEqual(1 << 11, struct.unpack_from('=I', buffer, 28)[0])
+             self.assertEqual(b'mpath-3' + WWID.encode(),
+                              bytes(buffer[176:305]).split(b'\0')[0])
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+index b272a6c..384ca93 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -352,10 +352,78 @@ class NativeAdapterTest(test.NoDBTestCase):
+         from oslo_serialization import jsonutils
+ 
+         config, verified = self.disk()
+         intent = self.adapter.device_intent('attach', 'live', config, verified)
+         saved = jsonutils.loads(jsonutils.dumps(intent))
+         self.assertEqual(intent, saved)
+         self.adapter.execute_device(saved, config)
+         self.domain.XMLDesc.return_value = XML.replace(
+             '</devices>', config.to_xml() + '</devices>')
+         self.assertEqual('MATCH', self.adapter.observe_device(saved)['state'])
++
++    def late_path(self):
++        """Model changing path observations behind the privsep boundary."""
++        self.connection['data']['target_wwn'].append('5006016843e00def')
++        current = copy.deepcopy(self.identity)
++
++        def inspect(path, expected, saved_wwid):
++            if any(p not in expected['paths'] for p in current['paths']):
++                raise exception.LunHotplugConflict()
++            if saved_wwid is not None and current['wwid'] != saved_wwid:
++                raise exception.LunHotplugConflict()
++            return copy.deepcopy(current)
++        self.inspect.side_effect = inspect
++        config, verified = self.disk()
++        intent = self.adapter.device_intent('attach', 'live', config, verified)
++        return config, intent, current
++
++    def test_authorized_path_before_execution_uses_sealed_allowlist(self):
++        config, intent, current = self.late_path()
++        saved = copy.deepcopy(intent)
++        current['paths'].append({'target': '5006016843e00def', 'lun': 7})
++        self.adapter.execute_device(intent, config)
++        self.domain.attachDeviceFlags.assert_called_once_with(config.to_xml(),
++                                                              flags=1)
++        self.assertEqual(saved, intent)
++
++    def test_authorized_path_recovery_after_attach_remains_matching(self):
++        config, intent, current = self.late_path()
++        self.adapter.execute_device(intent, config)
++        self.domain.XMLDesc.return_value = XML.replace(
++            '</devices>', config.to_xml() + '</devices>')
++        saved = copy.deepcopy(intent)
++        current['paths'].append({'target': '5006016843e00def', 'lun': 7})
++        self.assertEqual('MATCH', self.adapter.observe_device(intent)['state'])
++        self.assertEqual(saved, intent)
++        self.assertEqual(1, self.domain.attachDeviceFlags.call_count)
++
++    def test_path_authorization_is_anchored_to_original_bdm_connection(self):
++        _, intent, _ = self.late_path()
++        verified = intent['identity']
++        self.assertEqual([{'target': WWPN, 'lun': 7}], verified['paths'])
++        self.assertEqual([{'target': WWPN, 'lun': 7},
++                          {'target': '5006016843e00def', 'lun': 7}],
++                         verified['authorized_paths'])
++        self.assertEqual({'bdm_uuid': BDM, 'volume_id': VOLUME,
++                          'connection_sha256': lun_hotplug._hash(
++                              self.connection)}, verified['connection_ref'])
++        self.connection['data']['target_wwn'].append('5006016843e00eee')
++        self.assertEqual(2, len(verified['authorized_paths']))
++        self.assertNotIn('/dev/', str(verified))
++
++    def test_new_target_lun_or_wwid_never_broadens_sealed_authorization(self):
++        config, intent, current = self.late_path()
++        saved = copy.deepcopy(intent)
++        self.domain.XMLDesc.return_value = XML.replace(
++            '</devices>', config.to_xml() + '</devices>')
++        for path, wwid in [({'target': '5006016843e00eee', 'lun': 7}, WWID),
++                           ({'target': '5006016843e00def', 'lun': 8}, WWID),
++                           ({'target': '5006016843e00def', 'lun': 7},
++                            '3' + 'a' * 32)]:
++            current['paths'] = [path]
++            current['wwid'] = wwid
++            self.assertRaises(exception.LunHotplugConflict,
++                              self.adapter.execute_device, intent, config)
++            self.assertEqual('MISMATCH',
++                             self.adapter.observe_device(intent)['state'])
++            self.assertEqual(saved, intent)
++        self.domain.attachDeviceFlags.assert_not_called()
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+index aef2c43..b6cdae5 100644
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -134,30 +134,46 @@ def _descriptor(node):
+             raise exception.LunHotplugUnsupported()
+         result.update(target=target.get('dev'), bus='scsi', type='block',
+                       device='lun', format='raw')
+     else:
+         raise exception.LunHotplugUnsupported()
+     return result
+ 
+ 
+ def _safe_identity(value):
+     if not isinstance(value, dict) or set(value) != {
+-            'protocol', 'wwid', 'paths', 'multipath'}:
++            'protocol', 'wwid', 'paths', 'multipath', 'authorized_paths',
++            'connection_ref'}:
+         raise exception.LunHotplugUnsupported()
+     if value['protocol'] not in ('fibre_channel', 'iscsi') or not isinstance(
+-            value['multipath'], bool) or not value['paths']:
++            value['multipath'], bool):
+         raise exception.LunHotplugUnsupported()
+-    for path in value['paths']:
+-        if (set(path) != {'target', 'lun'} or type(path['lun']) is not int or
+-                path['lun'] < 0 or identity.normalize_target(
+-                    value['protocol'], path['target']) != path['target']):
++    for paths in (value['paths'], value['authorized_paths']):
++        if not isinstance(paths, list) or not paths:
+             raise exception.LunHotplugUnsupported()
++        for path in paths:
++            if (set(path) != {'target', 'lun'} or
++                    type(path['lun']) is not int or
++                    path['lun'] < 0 or identity.normalize_target(
++                        value['protocol'], path['target']) != path['target']):
++                raise exception.LunHotplugUnsupported()
++    if any(path not in value['authorized_paths'] for path in value['paths']):
++        raise exception.LunHotplugUnsupported()
++    reference = value['connection_ref']
++    if (not isinstance(reference, dict) or set(reference) != {
++            'bdm_uuid', 'volume_id', 'connection_sha256'} or
++            any(not isinstance(reference[k], str) or not re.fullmatch(
++                '[0-9a-f-]{36}', reference[k]) for k in ('bdm_uuid',
++                                                       'volume_id')) or
++            not isinstance(reference['connection_sha256'], str) or
++            not re.fullmatch('[0-9a-f]{64}', reference['connection_sha256'])):
++        raise exception.LunHotplugUnsupported()
+     if identity.normalize_wwid(value['wwid']) != value['wwid']:
+         raise exception.LunHotplugUnsupported()
+     return copy.deepcopy(value)
+ 
+ 
+ class NativeAdapter:
+     """Trusted internal adapter; no public attach/detach workflow."""
+ 
+     def __init__(self, driver, instance):
+         self.driver = driver
+@@ -221,20 +237,30 @@ class NativeAdapter:
+         disk_info = {'type': 'lun', 'bus': 'scsi', 'dev': target_dev,
+                      'scsi_address': {k: allocation[k] for k in
+                                       ('controller', 'bus', 'target', 'unit')}}
+         config = self.driver._get_volume_config(
+             self.instance, connection_info, disk_info, image_meta=image_meta)
+         if (config.alias != allocation['alias'] or
+                 any(getattr(config.device_addr, k, None) != allocation[k]
+                     for k in ('controller', 'bus', 'target', 'unit'))):
+             raise exception.LunHotplugConflict()
+         _descriptor(config.format_dom())
++        verified = copy.deepcopy(verified)
++        # Observed paths are evidence, not the authorization boundary. A
++        # previously unavailable Cinder-authorized path may recover later.
++        verified['authorized_paths'] = copy.deepcopy(expected['paths'])
++        verified['connection_ref'] = {
++            'bdm_uuid': allocation['bdm_uuid'],
++            'volume_id': allocation['volume_id'],
++            'connection_sha256': _hash(connection_info)}
++        if verified['protocol'] != expected['protocol']:
++            raise exception.LunHotplugConflict()
+         return config, _safe_identity(verified)
+ 
+     def device_intent(self, action, scope, config, verified_identity=None):
+         """Return JSON-safe native intent; XML itself remains protected."""
+         return self._device_intent_xml(action, scope, config.to_xml(),
+                                        verified_identity)
+ 
+     def _device_intent_xml(self, action, scope, xml, verified_identity):
+         if (action not in ('attach', 'detach') or
+                 scope not in ('live', 'config')):
+@@ -261,22 +287,22 @@ class NativeAdapter:
+         xml = config.to_xml()
+         candidate = self._device_intent_xml(
+             intent['action'], intent['scope'], xml, intent.get('identity'))
+         if candidate != intent:
+             raise exception.LunHotplugConflict()
+         guest = self._guest()
+         if intent['device']['kind'] == 'disk':
+             expected = intent['identity']
+             source_path = _parse(xml).find('source').get('dev')
+             identity.inspect_device(source_path, {
+-                'protocol': expected['protocol'], 'paths': expected['paths']},
+-                expected['wwid'])
++                'protocol': expected['protocol'],
++                'paths': expected['authorized_paths']}, expected['wwid'])
+         flags = (libvirt_guest.libvirt.VIR_DOMAIN_AFFECT_LIVE
+                  if intent['scope'] == 'live' else
+                  libvirt_guest.libvirt.VIR_DOMAIN_AFFECT_CONFIG)
+         method = (guest._domain.attachDeviceFlags
+                   if intent['action'] == 'attach' else
+                   guest._domain.detachDeviceFlags)
+         method(xml, flags=flags)
+ 
+     def observe_device(self, intent):
+         """Return only {state: ABSENT|MATCH|MISMATCH|UNKNOWN}.
+@@ -316,21 +342,22 @@ class NativeAdapter:
+             try:
+                 actual = _descriptor(candidates[0])
+             except (exception.LunHotplugUnsupported, ValueError, TypeError):
+                 return {'state': 'MISMATCH'}
+             if actual != wanted:
+                 return {'state': 'MISMATCH'}
+             if actual['kind'] == 'disk':
+                 expected = intent['identity']
+                 identity.inspect_device(candidates[0].find('source').get(
+                     'dev'), {'protocol': expected['protocol'],
+-                             'paths': expected['paths']}, expected['wwid'])
++                             'paths': expected['authorized_paths']},
++                    expected['wwid'])
+             return {'state': 'MATCH'}
+         except exception.LunHotplugConflict:
+             return {'state': 'MISMATCH'}
+         except Exception:
+             # Includes libvirt transport/read errors. Do not retain exception
+             # text: native exceptions may contain XML, paths or credentials.
+             return {'state': 'UNKNOWN'}
+ 
+     def wait_live_absent(self, intent, timeout=30, interval=0.1):
+         """Read-only bounded polling; no detach retry or event dependency."""

@@ -1,0 +1,1394 @@
+# Review package: 3570b02d281497399f7bf86ef7d82e1ef366cbd9..db5289075e6009fe8449e74a6999f0adadfc8c1e
+
+## Commits
+db52890 Fix source snapshot publication exclusion against volume admission
+
+## Files changed
+ nova/db/main/device_mutation.py                    |   8 +-
+ nova/db/main/lun_hotplug.py                        |   3 +-
+ nova/db/main/lun_source_cleanup.py                 | 102 +++--
+ nova/tests/unit/compute/test_lun_hotplug.py        |   2 +
+ nova/tests/unit/compute/test_lun_source_cleanup.py | 476 ++++++++++++++++++++-
+ nova/tests/unit/compute/test_lun_startup.py        |  35 ++
+ nova/tests/unit/compute/test_network_mutation.py   |   2 +
+ nova/tests/unit/compute/test_storage_swap.py       |   2 +
+ nova/tests/unit/db/main/test_device_mutation.py    |   2 +
+ nova/tests/unit/db/main/test_device_mutation_v2.py |   2 +
+ nova/tests/unit/db/main/test_lun_hotplug.py        |   6 +
+ nova/tests/unit/objects/test_device_mutation.py    |   2 +
+ 12 files changed, 596 insertions(+), 46 deletions(-)
+
+## Diff
+diff --git a/nova/db/main/device_mutation.py b/nova/db/main/device_mutation.py
+index 43fab15..18f7f7a 100644
+--- a/nova/db/main/device_mutation.py
++++ b/nova/db/main/device_mutation.py
+@@ -388,26 +388,28 @@ def begin(
+         pass
+     else:
+         contract.identity(admitted_host)
+     contract.exact(initial_owner, ('role', 'id', 'generation', 'host'))
+     if (initial_owner['role'] != 'api' or
+             type(initial_owner['generation']) is not int or
+             initial_owner['generation'] != 0):
+         conflict()
+     contract.identity(initial_owner['id'])
+     contract.identity(initial_owner['host'])
++    from nova.db.main import lun_source_cleanup
++    volumes = (request.get('volume_id'), request.get('new_volume_id'))
++    if admitted_host is not None and any(volumes):
++        lun_source_cleanup.publication_barrier(context, admitted_host)
+     instance = instance_barrier(context, instance_uuid, project_id=project_id,
+                                 predicates={'host': admitted_host,
+                                             'task_state': None})
+-    from nova.db.main import lun_source_cleanup
+-    lun_source_cleanup.admission_barrier(context, admitted_host,
+-        (request.get('volume_id'), request.get('new_volume_id')),
++    lun_source_cleanup.admission_barrier(context, admitted_host, volumes,
+         [request['binding']] if 'binding' in request else [])
+     states = (('active',) if kind == 'lifecycle_stop' else
+               ('active', 'paused', 'stopped', 'resized', 'soft-delete',
+                'shelved'))
+     if kind in storage_contract.OFFLOADED:
+         states = ('shelved_offloaded',)
+     if kind == 'volume_attributes':
+         states += ('shelved_offloaded',)
+     if kind in ('volume_snapshot_create', 'volume_snapshot_delete'):
+         states += (instance.vm_state,)
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index 7019b68..2ce534f 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -368,30 +368,31 @@ def admit(
+         not isinstance(request, dict) or
+         not isinstance(task_state, str) or
+         not task_state or
+         not isinstance(host, str) or
+         not host or
+         not isinstance(idempotency_key, str) or
+         not idempotency_key
+     ):
+         raise exception.LunHotplugUnsupported()
+     from nova.db.main import device_mutation
++    from nova.db.main import lun_source_cleanup
+     try:
++        lun_source_cleanup.publication_barrier(context, host)
+         instance = device_mutation.instance_barrier(
+             context, instance_uuid, project_id=project_id,
+             predicates={'host': host, 'task_state': None,
+                         'vm_state': 'active'})
+     except (exception.DeviceMutationConflict, exception.InstanceNotFound):
+         _conflict()
+     topology = _topology(context, instance_uuid)
+     device_mutation.check_lun_admission(context, instance_uuid)
+-    from nova.db.main import lun_source_cleanup
+     try:
+         lun_source_cleanup.admission_barrier(context, host, (volume_id,))
+     except exception.DeviceMutationConflict:
+         _conflict()
+     existing = _replay(
+         context,
+         project_id,
+         instance_uuid,
+         idempotency_key,
+         kind,
+diff --git a/nova/db/main/lun_source_cleanup.py b/nova/db/main/lun_source_cleanup.py
+index 4f0920f..6954ea0 100644
+--- a/nova/db/main/lun_source_cleanup.py
++++ b/nova/db/main/lun_source_cleanup.py
+@@ -7,20 +7,21 @@
+ Migration/deletion producers capture under their source_capture grant BEFORE
+ host/BDM rewrites. They must persist actual source_retire and target_handoff
+ receipts; this module never manufactures exclusion or executes a transfer.
+ """
+ 
+ import os
+ 
+ from oslo_serialization import jsonutils
+ from oslo_utils import timeutils
+ from oslo_utils import uuidutils
++from sqlalchemy import exc as sa_exc
+ 
+ from nova.compute import device_mutation_contract as contract
+ from nova.compute import storage_contract
+ import nova.conf
+ from nova.db.main import api as db
+ from nova.db.main import device_mutation as journal
+ from nova.db.main import models
+ from nova.db.main import startup
+ from nova import exception
+ 
+@@ -48,20 +49,49 @@ def _row(context, token):
+ 
+ def _identity(record, identity):
+     contract.exact(identity, ('host', 'node', 'generation'))
+     source = record['request']['source']
+     if type(identity['generation']) is not int or identity != {
+         k: source[k] for k in identity
+     }:
+         contract.conflict()
+ 
+ 
++def publication_barrier(context, host):
++    """Serialize host-local publication, never native operations.
++
++    Caller owns the cell writer transaction. Lock the current unique compute
++    Service by host, not a cached service ID: deletion/replacement must also
++    write this row. Missing service/host is refusal, never auto-creation. This
++    is an exclusion anchor, not evidence of executor liveness or generation.
++
++    Order: service -> instances -> journals -> BDMs. Claim writes its source
++    row only after the current proof; admission scans sources in ID order. All
++    locks end at transaction commit, before any native work. Current/locking
++    reads below deliberately bypass an earlier InnoDB REPEATABLE READ view;
++    PostgreSQL serialization errors and SQLite BUSY abort without authority.
++    """
++    contract.identity(host)
++    try:
++        count = context.session.query(models.Service).filter_by(
++            host=host, binary='nova-compute', deleted=0).update(
++                {'report_count': models.Service.report_count,
++                 'updated_at': models.Service.updated_at},
++                synchronize_session=False)
++    except sa_exc.OperationalError as error:
++        if getattr(error.orig, 'sqlite_errorcode', 0) & 255 in (5, 6):
++            raise exception.DeviceMutationConflict() from error
++        raise
++    if count != 1:
++        contract.conflict()
++
++
+ @db.pick_context_manager_writer
+ def capture(context, snapshot_id, parent_id, revision, owner, grant):
+     contract.uuid(snapshot_id)
+     receipt = dict(
+         parent_id=parent_id, revision=revision, owner=owner, grant=grant
+     )
+     existing = (
+         context.session.query(models.InstanceDeviceMutation)
+         .filter_by(id=snapshot_id)
+         .populate_existing()
+@@ -69,23 +99,29 @@ def capture(context, snapshot_id, parent_id, revision, owner, grant):
+     )
+     if existing is not None:
+         journal._scope(context, existing.instance_uuid, existing.project_id)
+         if (
+             existing.kind != 'source_cleanup' or
+             jsonutils.loads(existing.action_receipts).get('capture') !=
+             receipt
+         ):
+             contract.conflict()
+         return journal._dict(existing)
++    # Read only to choose the anchor; the locked parent/instance below must
++    # still name that same host. A stale host cannot publish in another scope.
++    host = journal._row(context, parent_id).admitted_host
++    publication_barrier(context, host)
+     parent, unused, instance = journal._locked(
+         context, parent_id, revision, owner=owner, check_state=False
+     )
++    if instance.host != host or parent.admitted_host != host:
++        contract.conflict()
+     record = journal._dict(parent)
+     phase, state = journal._grant(record, grant)
+     if phase != 'source_capture' or parent.kind not in PRODUCERS:
+         contract.conflict()
+     arguments = state['intent']['arguments']
+     contract.exact(
+         arguments, ('domain', 'directory', 'connector', 'migration_uuid')
+     )
+     if arguments['migration_uuid'] is not None:
+         contract.uuid(arguments['migration_uuid'])
+@@ -179,21 +215,40 @@ def capture(context, snapshot_id, parent_id, revision, owner, grant):
+     journal._cas(
+         context, parent, journal._result(record, phase, output, grant)
+     )
+     return journal._dict(row)
+ 
+ 
+ def _proof(context, record):
+     snapshot = record['request']
+     if contract.digest(snapshot) != record['request_hash']:
+         contract.conflict()
+-    parent = journal._dict(journal._row(context, snapshot['producer_id']))
++    # Current host membership before journals/BDMs, matching ordinary
++    # instance -> journal -> BDM ordering. Unknown volume identity can refer
++    # to any local instance; never lock another instance later via a BDM join.
++    # The retained target is needed only for handoff validation.
++    instances = (context.session.query(models.Instance).filter(
++        models.Instance.deleted == 0,
++        (models.Instance.host == record['admitted_host']) |
++        (models.Instance.uuid == record['instance_uuid']))
++        .order_by(models.Instance.uuid)
++        .populate_existing().with_for_update().all())
++    instance = next((i for i in instances
++                     if i.uuid == record['instance_uuid']), None)
++    local_instances = [i.uuid for i in instances
++                       if i.host == record['admitted_host']]
++    parent_row = (context.session.query(models.InstanceDeviceMutation)
++                  .filter_by(id=snapshot['producer_id'])
++                  .populate_existing().with_for_update().first())
++    if parent_row is None:
++        contract.conflict()
++    parent = journal._dict(parent_row)
+     if (
+         parent['kind'] not in PRODUCERS or
+         parent['instance_uuid'] != record['instance_uuid'] or
+         parent['project_id'] != record['project_id'] or
+         parent['id'] != snapshot['producer_id']
+     ):
+         contract.conflict()
+     if any(
+         s['state'] in ('DISPATCHED', 'UNKNOWN')
+         for s in parent['phases'].values()
+@@ -241,61 +296,58 @@ def _proof(context, record):
+     contract.exact(outputs['source_capture'], expected)
+     contract.exact(outputs['source_retire'], expected)
+     contract.exact(
+         target, tuple(expected) + ('host', 'node', 'topology_revision')
+     )
+     if (
+         type(target['topology_revision']) is not int or
+         target['topology_revision'] < snapshot['topology']['revision']
+     ):
+         contract.conflict()
+-    instance = (
+-        context.session.query(models.Instance)
+-        .filter_by(uuid=record['instance_uuid'], deleted=0)
+-        .populate_existing()
+-        .first()
+-    )
+     if instance is not None and (
+         instance.host != target['host'] or
+         instance.node != target['node'] or
+         instance.host == record['admitted_host']
+     ):
+         contract.conflict()
+     if instance is None and target['host'] is not None:
+         # Retained post-delete proof must come from its deletion producer.
+         contract.conflict()
+     inflight = (
+         context.session.query(models.VolumeHotplugOperation)
+         .filter(
+             models.VolumeHotplugOperation.host == record['admitted_host'],
+             ~models.VolumeHotplugOperation.status.in_(
+                 ('succeeded', 'failed', 'cancelled')
+             ),
+         )
++        .populate_existing().with_for_update()
+         .all()
+     )
+     for operation in inflight:
+         candidate = (
+             context.session.query(models.BlockDeviceMapping)
+             .filter_by(uuid=operation.bdm_uuid, deleted=0)
++            .populate_existing().with_for_update()
+             .first()
+             if operation.bdm_uuid
+             else None
+         )
+         bindings = (
+             [storage_contract.bdm_binding(candidate)] if candidate else []
+         )
+         if not disjoint(snapshot, {operation.volume_id}, bindings):
+             contract.conflict()
+     ordinary = (
+         context.session.query(models.InstanceDeviceMutation)
+         .filter_by(admitted_host=record['admitted_host'], closed_at=None)
++        .populate_existing().with_for_update()
+         .all()
+     )
+     for operation in ordinary:
+         request = jsonutils.loads(operation.request)
+         candidates = {
+             request.get('volume_id'),
+             request.get('new_volume_id'),
+         } - {None}
+         if (
+             operation.id != snapshot['producer_id'] and
+@@ -304,30 +356,26 @@ def _proof(context, record):
+                 snapshot,
+                 candidates,
+                 [request['binding']] if 'binding' in request else [],
+             )
+         ):
+             contract.conflict()
+     # Same WWID on a different qualified host is normal migration use. On
+     # this host an unknown WWID is not evidence of disjoint storage.
+     local = (
+         context.session.query(models.BlockDeviceMapping)
+-        .join(
+-            models.Instance,
+-            models.Instance.uuid == models.BlockDeviceMapping.instance_uuid,
+-        )
+         .filter(
+-            models.Instance.host == record['admitted_host'],
+-            models.Instance.deleted == 0,
++            models.BlockDeviceMapping.instance_uuid.in_(local_instances),
+             models.BlockDeviceMapping.deleted == 0,
+             models.BlockDeviceMapping.source_type == 'volume',
+         )
++        .populate_existing().with_for_update()
+         .all()
+     )
+     for bdm in local:
+         if not disjoint(
+             snapshot, {bdm.volume_id}, [storage_contract.bdm_binding(bdm)]
+         ):
+             contract.conflict()
+ 
+ 
+ @db.pick_context_manager_reader
+@@ -356,40 +404,35 @@ def find(context, instance_uuid, host, migration_uuid=None):
+         jsonutils.loads(r.request)['migration_uuid'] == migration_uuid
+     ]
+     if len(matches) != 1:
+         contract.conflict()
+     return matches[0]
+ 
+ 
+ @db.pick_context_manager_writer
+ def claim(context, token, revision, identity, executor):
+     row = _row(context, token)
+-    # Acquire the same row write lock used by volume admission BEFORE the
+-    # local-resource/protected-intent query (also works on SQLite).
+-    count = (
+-        context.session.query(models.InstanceDeviceMutation)
+-        .filter_by(id=token, revision=revision)
+-        .update({'revision': revision}, synchronize_session=False)
+-    )
+-    if count != 1:
+-        contract.conflict()
+-    context.session.refresh(row)
++    publication_barrier(context, row.admitted_host)
++    # The host barrier excludes admission and competing claims. Do not lock
++    # the source row before _proof takes current instance/producer locks.
++    # If the initial read preceded a winning claim, the final revision/owner
++    # CAS rejects it; immutable snapshot data cannot confer authority itself.
+     record = journal._dict(row)
+     _identity(record, identity)
+-    _proof(context, record)
+     contract.identity(executor)
+     if (
+         type(revision) is not int or
+         revision != row.revision or
+         row.status != 'captured'
+     ):
+         contract.conflict()
++    _proof(context, record)
+     if record['request']['directory'] is not None:
+         # Filesystem/path observations are not local-only storage proof.
+         # Later producers must supply a protected locality contract.
+         return journal._cas(
+             context, row, {'reason_code': 'source_files_locality_unproven'}
+         )
+     return journal._cas(
+         context,
+         row,
+         dict(
+@@ -502,38 +545,41 @@ def finish(context, token, revision, owner):
+                 record['action_receipts'],
+                 cleanup=dict(owner=owner, revision=revision),
+             ),
+         ),
+     )
+ 
+ 
+ def admission_barrier(context, host, volume_ids, bindings=()):
+     """Join source exclusion before publishing a new local volume intention.
+ 
+-    Caller owns its normal admission writer transaction. Matching source rows
+-    are locked in UUID order, even while only captured, so cleanup claim cannot
+-    overtake an uncommitted local admission. No different-host reservation.
++    Caller already owns publication_barrier(host), before its instance lock.
++    Capture cannot insert an absent row until this admission commits. Existing
++    rows are current/locking reads in UUID order, even under REPEATABLE READ.
++    Captured rows permit admission; cleanup then sees its committed intention.
++    Running/UNKNOWN rows exclude conflicting admissions beyond commit.
+     """
+     volumes = set(volume_ids) - {None}
+     if not volumes or host is None:
+         return
+     marker = None
+     while True:
+         query = (
+             context.session.query(models.InstanceDeviceMutation)
+             .filter_by(kind='source_cleanup', admitted_host=host)
+             .filter(models.InstanceDeviceMutation.status != 'succeeded')
+         )
+         if marker:
+             query = query.filter(models.InstanceDeviceMutation.id > marker)
+         rows = (
+-            query.order_by(models.InstanceDeviceMutation.id).limit(100).all()
++            query.order_by(models.InstanceDeviceMutation.id).limit(100).
++            populate_existing().with_for_update().all()
+         )
+         if not rows:
+             return
+         for row in rows:
+             snapshot = jsonutils.loads(row.request)
+             if disjoint(snapshot, volumes, bindings):
+                 continue
+             context.session.query(models.InstanceDeviceMutation).filter_by(
+                 id=row.id
+             ).update(
+diff --git a/nova/tests/unit/compute/test_lun_hotplug.py b/nova/tests/unit/compute/test_lun_hotplug.py
+index 51279f7..615560b 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -145,20 +145,22 @@ class LunExecutorFixture:
+     def setUp(self):
+         super().setUp()
+         self.useFixture(fixtures.LibvirtFixture())
+         lock_dir = tempfile.TemporaryDirectory()
+         self.addCleanup(lock_dir.cleanup)
+         self.flags(lock_path=lock_dir.name, group='oslo_concurrency')
+         self.flags(enable_lun_hotplug=True, device_mutation_enabled=True,
+                    lun_hotplug_allowed_volume_type_ids=[uuids.type],
+                    group='compute')
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(self.context, dict(
+             uuid=UUID, project_id='project', user_id='user', host='compute1',
+             vm_state='active', task_state=None, root_device_name='/dev/sda',
+             system_metadata={'image_hw_machine_type': 'pc'}))
+         self.instance = objects.Instance.get_by_uuid(
+             self.context, UUID, expected_attrs=['system_metadata'])
+         self.events = []
+         self.domain = Domain(self.events)
+         self.volume_api = Cinder(self.events)
+         self.connected = False
+diff --git a/nova/tests/unit/compute/test_lun_source_cleanup.py b/nova/tests/unit/compute/test_lun_source_cleanup.py
+index 6a672f1..e12abf3 100644
+--- a/nova/tests/unit/compute/test_lun_source_cleanup.py
++++ b/nova/tests/unit/compute/test_lun_source_cleanup.py
+@@ -1,56 +1,193 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Protected source fixtures; real migration producers remain Task5e/f/g/h."""
+ 
++import concurrent.futures
+ import copy
++import os
++import tempfile
++import threading
+ import importlib
+ from unittest import mock
+ 
+ from oslo_serialization import jsonutils
+ from oslo_utils import uuidutils
+ from oslo_utils.fixture import uuidsentinel as uuids
+ 
+ from nova.compute import device_mutation_contract as contract
+ from nova.db.main import api as db
+ from nova.db.main import device_mutation as journal
+ from nova.db.main import models
++from nova import context as nova_context
+ from nova import exception
+ from nova import objects
+ from nova import test
+ from nova.tests.unit.compute import test_lun_hotplug as core
+ 
+ 
+ class SourceCleanupTest(core.LunExecutorFixture, test.TestCase):
+     admit = core.LunExecutorTest.admit
+     executor = core.LunExecutorTest.executor
+     execute = core.LunExecutorTest.execute
+     operation = core.LunExecutorTest.operation
+     bdm = core.LunExecutorTest.bdm
+ 
++    def _remove_host_anchor(self):
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.Service).filter_by(
++                host='compute1', binary='nova-compute', deleted=0).update(
++                    {'deleted': models.Service.id})
++
++    def test_missing_host_anchor_refuses_lun_without_task_or_token(self):
++        self._remove_host_anchor()
++        self.assertRaises(exception.LunHotplugConflict, self.admit)
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, core.UUID).task_state)
++        with db.get_context_manager(self.context).reader.using(self.context):
++            self.assertEqual(0, self.context.session.query(
++                models.VolumeHotplugOperation).count())
++        self.assertEqual([], self.events)
++
++    def test_missing_host_anchor_refuses_ordinary_without_token(self):
++        self._remove_host_anchor()
++        from nova.tests.unit.db.main import test_device_mutation as fixture
++
++        self.assertRaises(
++            exception.DeviceMutationConflict, journal.begin,
++            self.context, uuids.new_token, instance_uuid=core.UUID,
++            project_id='project', kind='volume_attach',
++            request=fixture.REQUEST, admitted_host='compute1',
++            initial_owner=fixture.API_OWNER)
++        self.assertEqual([], journal.list_open(
++            self.context, instance_uuid=core.UUID, project_id='project'))
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, core.UUID).task_state)
++        self.assertEqual([], self.events)
++
++    def test_missing_anchor_blocks_source_cleanup_without_authority(self):
++        captured = self.protected_source()
++        self._remove_host_anchor()
++        source = importlib.import_module('nova.compute.lun_source_cleanup')
++        self.assertRaises(
++            exception.DeviceMutationConflict, source.consume, self.manager,
++            self.context, captured['id'],
++            dict(host='compute1', node=None, generation=1))
++        self.assertEqual([], self.events)
++        saved = objects.InstanceDeviceMutation.source_get(
++            self.context, captured['id'])
++        self.assertEqual('captured', saved['status'])
++        self.assertIsNone(saved['owner_id'])
++
++    def test_service_replacement_retains_running_cleanup_exclusion(self):
++        captured = self.protected_source()
++        source = importlib.import_module('nova.db.main.lun_source_cleanup')
++        source.claim(self.context, captured['id'], captured['revision'],
++                     dict(host='compute1', node=None, generation=1),
++                     'cleanup-executor')
++        self._remove_host_anchor()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
++        self._other_local()
++        from nova.db.main import lun_hotplug
++        from nova.tests.unit.db.main import test_device_mutation as fixture
++
++        self.assertRaises(
++            exception.LunHotplugConflict, lun_hotplug.admit,
++            self.context.elevated(), uuids.other_instance, 'project',
++            uuids.other_volume, 'attach', core.REQUEST, uuids.new_key,
++            'compute1', 'volume_hotplug')
++        self.assertRaises(
++            exception.DeviceMutationConflict, journal.begin,
++            self.context.elevated(), uuids.new_token,
++            instance_uuid=uuids.other_instance, project_id='project',
++            kind='volume_attach', request=fixture.REQUEST,
++            admitted_host='compute1', initial_owner=fixture.API_OWNER)
++        self.assertEqual([], self.events)
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, uuids.other_instance).task_state)
++        self.assertEqual([], journal.list_open(
++            self.context, instance_uuid=uuids.other_instance,
++            project_id='project'))
++
++    def test_host_move_after_anchor_selection_refuses_capture(self):
++        source = importlib.import_module('nova.db.main.lun_source_cleanup')
++        original = source.capture
++
++        def moved(context, snapshot_id, parent_id, revision, owner, grant):
++            self.events.clear()
++            barrier = source.publication_barrier
++
++            def drift(context, host):
++                barrier(context, host)
++                # Model authoritative host drift after choosing the anchor,
++                # before taking the fresh parent/instance barrier.
++                context.session.query(models.Instance).filter_by(
++                    uuid=core.UUID).update({'host': 'compute2'})
++
++            with mock.patch.object(source, 'publication_barrier',
++                                   side_effect=drift):
++                self.assertRaises(exception.DeviceMutationConflict, original,
++                                  context, snapshot_id, parent_id, revision,
++                                  owner, grant)
++            with db.get_context_manager(context).reader.using(context):
++                self.assertEqual(0, context.session.query(
++                    models.InstanceDeviceMutation).filter_by(
++                        kind='source_cleanup').count())
++            self.assertEqual([], self.events)
++            raise StopIteration('capture refused')
++
++        with mock.patch.object(source, 'capture', side_effect=moved):
++            self.assertRaises(StopIteration, self.protected_source)
++
++    def test_publication_preserves_service_heartbeat_and_admin_fields(self):
++        from oslo_utils import timeutils
++
++        def service_values():
++            with db.get_context_manager(self.context).reader.using(
++                    self.context):
++                row = self.context.session.query(models.Service).one()
++                return {c.name: getattr(row, c.name)
++                        for c in row.__table__.columns}
++
++        then = timeutils.utcnow()
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.Service).update(dict(
++                updated_at=then, last_seen_up=then, report_count=47,
++                disabled=True, forced_down=True, disabled_reason='operator'))
++        before = service_values()
++        captured = self.protected_source()
++        consumer = importlib.import_module('nova.compute.lun_source_cleanup')
++        result = consumer.consume(
++            self.manager, self.context, captured['id'],
++            dict(host='compute1', node=None, generation=1))
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual(['disconnect'], self.events)
++        self.assertEqual(before, service_values())
++
+     def test_missing_source_snapshot_never_uses_current_target_bdi(self):
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         module = importlib.import_module('nova.compute.lun_source_cleanup')
+         self.assertRaises(
+             exception.DeviceMutationConflict,
+             module.consume,
+             self.manager,
+             self.context,
+             uuids.snapshot,
+             dict(host='compute1', node=None, generation=1),
+         )
+         self.assertEqual([], self.events)
+ 
+-    def protected_source(self, domain=None, directory=None):
++    def _prepare_source(self, domain=None, directory=None):
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         from nova.db.main import startup
+ 
+         source = importlib.import_module('nova.db.main.lun_source_cleanup')
+         parent = startup.admit(
+             self.context,
+             uuids.parent,
+             core.UUID,
+             'project',
+             'compute1',
+@@ -84,30 +221,32 @@ class SourceCleanupTest(core.LunExecutorFixture, test.TestCase):
+                     'phases': {
+                         'source_capture': dict(
+                             state='DISPATCHED',
+                             intent=envelope,
+                             hash=grant['seal_hash'],
+                             grant=grant,
+                         )
+                     }
+                 },
+             )
++        return source, parent, owner, grant
++
++    def protected_source(self, domain=None, directory=None):
++        source, parent, owner, grant = self._prepare_source(domain, directory)
+         captured = source.capture(
+-            self.context,
+-            uuids.snapshot,
+-            parent['id'],
+-            parent['revision'],
+-            owner,
+-            grant,
+-        )
++            self.context, uuids.snapshot, parent['id'], parent['revision'],
++            owner, grant)
++        return self._handoff_source(self.context, captured, parent, grant)
++
++    def _handoff_source(self, context, captured, parent, grant):
+         capture_parent = journal.get(
+-            self.context,
++            context,
+             parent['id'],
+             instance_uuid=core.UUID,
+             project_id='project',
+         )
+         self.assertEqual(
+             'CONFIRMED', capture_parent['phases']['source_capture']['state']
+         )
+         value = captured['request']
+         proof = dict(
+             snapshot_id=captured['id'],
+@@ -115,22 +254,22 @@ class SourceCleanupTest(core.LunExecutorFixture, test.TestCase):
+             source_generation=1,
+         )
+         target = dict(
+             proof,
+             host='compute2',
+             node='target-node',
+             topology_revision=value['topology']['revision'],
+         )
+         from oslo_utils import timeutils
+ 
+-        with db.get_context_manager(self.context).writer.using(self.context):
+-            row = journal._row(self.context, parent['id'])
++        with db.get_context_manager(context).writer.using(context):
++            row = journal._row(context, parent['id'])
+             phases = copy.deepcopy(capture_parent['phases'])
+             results = copy.deepcopy(capture_parent['phase_results'])
+             for name, output in [
+                 ('source_retire', proof),
+                 ('target_handoff', target),
+             ]:
+                 intent = dict(
+                     snapshot_hash=captured['request_hash'], phase=name
+                 )
+                 g = dict(
+@@ -146,35 +285,35 @@ class SourceCleanupTest(core.LunExecutorFixture, test.TestCase):
+                     hash=contract.digest(intent),
+                 )
+                 results[name] = dict(
+                     phase=name,
+                     seal_hash=g['seal_hash'],
+                     grant=g,
+                     output=output,
+                     output_hash=contract.digest(output),
+                 )
+             journal._cas(
+-                self.context,
++                context,
+                 row,
+                 dict(
+                     phases=phases,
+                     phase_results=results,
+                     status='succeeded',
+                     closed_at=timeutils.utcnow(),
+                 ),
+             )
+-            self.context.session.query(models.Instance).filter_by(
++            context.session.query(models.Instance).filter_by(
+                 uuid=core.UUID
+             ).update({'host': 'compute2', 'node': 'target-node'})
+             target_ci = copy.deepcopy(value['bindings'][0]['connection_info'])
+             target_ci['data']['device_path'] = '/dev/mapper/target-lun'
+-            self.context.session.query(models.BlockDeviceMapping).filter_by(
++            context.session.query(models.BlockDeviceMapping).filter_by(
+                 instance_uuid=core.UUID
+             ).update({'attachment_id': uuids.target_attachment,
+                       'connection_info': jsonutils.dumps(target_ci)})
+         self.events.clear()
+         return captured
+ 
+     def test_source_cleanup_uses_original_references(self):
+         captured = self.protected_source()
+         module = importlib.import_module('nova.compute.lun_source_cleanup')
+         before = objects.Instance.get_by_uuid(self.context, core.UUID)
+@@ -576,20 +715,95 @@ class SourceCleanupTest(core.LunExecutorFixture, test.TestCase):
+         module = importlib.import_module('nova.compute.lun_source_cleanup')
+         result = module.consume(
+             self.manager,
+             self.context,
+             captured['id'],
+             dict(host='compute1', node=None, generation=1),
+         )
+         self.assertEqual('succeeded', result['status'])
+         self.assertEqual(['disconnect'], self.events)
+ 
++    def test_disjoint_admission_progresses_during_native_cleanup(self):
++        from oslo_db import exception as db_exception
++        from nova.compute import storage_contract
++        from nova.tests.unit.db.main import test_device_mutation as fixture
++
++        captured = self.protected_source()
++        self._other_local()
++        binding = copy.deepcopy(captured['request']['bindings'][0])
++        binding.update(uuid=uuids.other_bdm, volume_id=uuids.other_volume,
++                       instance_uuid=uuids.other_instance, device_type='disk')
++        binding['connection_info']['data'].update(
++            device_path='/dev/mapper/disjoint', multipath_id='3' + '2' * 32)
++        binding['connection_info'] = jsonutils.dumps(
++            binding['connection_info'])
++        bdm = objects.BlockDeviceMapping(self.context, **binding)
++        bdm.create()
++        request = dict(version=1, volume_id=uuids.other_volume,
++                       binding=storage_contract.bdm_binding(bdm),
++                       detach_attachment_id=binding['attachment_id'],
++                       attachment_mode='attachment')
++        backend = self.driver._get_volume_driver.return_value
++        original = backend.disconnect_volume
++        admitted = []
++
++        def disconnect(*args, **kwargs):
++            self.assertRaises(db_exception.NoEngineContextEstablished,
++                              lambda: self.context.session)
++            admitted.append(journal.begin(
++                self.context.elevated(), uuids.new_token,
++                instance_uuid=uuids.other_instance, project_id='project',
++                kind='volume_detach', request=request,
++                admitted_host='compute1', initial_owner=fixture.API_OWNER))
++            return original(*args, **kwargs)
++
++        self.driver._get_volume_driver.return_value.disconnect_volume = (
++            disconnect)
++        consumer = importlib.import_module('nova.compute.lun_source_cleanup')
++        result = consumer.consume(
++            self.manager, self.context, captured['id'],
++            dict(host='compute1', node=None, generation=1))
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual(1, len(admitted))
++        self.assertEqual('open', admitted[0][0]['status'])
++        self.assertEqual(['disconnect'], self.events)
++
++    def test_other_host_admission_progresses_during_native_cleanup(self):
++        from nova.db.main import lun_hotplug
++
++        captured = self.protected_source()
++        self._other_local()
++        db.instance_update(self.context, uuids.other_instance,
++                           {'host': 'compute2'})
++        db.service_create(self.context, dict(
++            host='compute2', binary='nova-compute', topic='compute'))
++        backend = self.driver._get_volume_driver.return_value
++        original = backend.disconnect_volume
++        admitted = []
++
++        def disconnect(*args, **kwargs):
++            admitted.append(lun_hotplug.admit(
++                self.context.elevated(), uuids.other_instance, 'project',
++                core.VOLUME, 'attach', core.REQUEST, uuids.new_key,
++                'compute2', 'volume_hotplug'))
++            return original(*args, **kwargs)
++
++        self.driver._get_volume_driver.return_value.disconnect_volume = (
++            disconnect)
++        consumer = importlib.import_module('nova.compute.lun_source_cleanup')
++        result = consumer.consume(
++            self.manager, self.context, captured['id'],
++            dict(host='compute1', node=None, generation=1))
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual('pending', admitted[0][0]['status'])
++        self.assertEqual(['disconnect'], self.events)
++
+     def test_source_consumer_uses_sql_disabled_conductor_wire(self):
+         from nova.conductor import rpcapi
+         from nova.tests.unit.compute.test_lun_hotplug_conductor import (
+             ConductorWire)
+         captured = self.protected_source()
+         wire = ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=wire):
+             indirection = rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+                       indirection)
+@@ -610,10 +824,244 @@ class SourceCleanupTest(core.LunExecutorFixture, test.TestCase):
+             self.context.session.query(models.Instance).filter_by(
+                 uuid=core.UUID).update({'deleted': 1})
+             self.context.session.query(models.InstanceLunTopology).filter_by(
+                 instance_uuid=core.UUID).delete()
+         from nova.virt.libvirt import driver as libvirt_driver
+         driver = object.__new__(libvirt_driver.LibvirtDriver)
+         with mock.patch('nova.virt.libvirt.driver.os.rename') as effect:
+             self.assertRaises(exception.DeviceMutationConflict,
+                               driver.delete_instance_files, self.instance)
+         effect.assert_not_called()
++
++
++class SourcePublicationTest(core.LunExecutorFixture, test.TestCase):
++    """File SQLite protocol coverage, not concurrent row-writer proof."""
++
++    admit = SourceCleanupTest.admit
++    execute = SourceCleanupTest.execute
++    executor = SourceCleanupTest.executor
++    operation = SourceCleanupTest.operation
++    bdm = SourceCleanupTest.bdm
++    protected_source = SourceCleanupTest.protected_source
++    _prepare_source = SourceCleanupTest._prepare_source
++    _handoff_source = SourceCleanupTest._handoff_source
++    _other_local = SourceCleanupTest._other_local
++    backend = False
++
++    def setUp(self):
++        if self.backend and not os.environ.get('NOVA_SOURCE_PUBLICATION_DB'):
++            self.skipTest('requires disposable MySQL/PostgreSQL cell DB')
++        super().setUp()
++        if self.backend:
++            connection = os.environ['NOVA_SOURCE_PUBLICATION_DB']
++        else:
++            directory = tempfile.TemporaryDirectory()
++            self.addCleanup(directory.cleanup)
++            connection = 'sqlite:///' + directory.name + '/cell.sqlite'
++        from oslo_db.sqlalchemy import enginefacade
++        self.cell = enginefacade.transaction_context()
++        self.cell.configure(**db._get_db_conf(
++            db.CONF.database, connection=connection))
++        engine = self.cell.writer.get_engine()
++        self.addCleanup(engine.dispose)
++        if self.backend:
++            self.assertIn(engine.dialect.name, ('mysql', 'postgresql'))
++            engine.update_execution_options(isolation_level=(
++                'REPEATABLE READ' if engine.dialect.name == 'mysql' else
++                'READ COMMITTED'))
++            from sqlalchemy import inspect
++            self.assertEqual([], inspect(engine).get_table_names(),
++                             'qualification database must be empty')
++        models.BASE.metadata.create_all(engine)
++        self.addCleanup(models.BASE.metadata.drop_all, engine)
++        self.context = self.independent()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
++        db.instance_create(self.context, dict(
++            uuid=core.UUID, project_id='project', user_id='user',
++            host='compute1', vm_state='active', task_state=None,
++            root_device_name='/dev/sda',
++            system_metadata={'image_hw_machine_type': 'pc'}))
++        self.instance = objects.Instance.get_by_uuid(
++            self.context, core.UUID, expected_attrs=['system_metadata'])
++
++    def independent(self):
++        context = nova_context.get_admin_context()
++        context.db_connection = self.cell
++        return context
++
++    def publication_overlap(self, ordinary):
++        from nova.db.main import lun_hotplug
++        from nova.db.main import lun_source_cleanup as source
++        from nova.tests.unit.db.main import test_device_mutation as fixture
++
++        self._other_local()
++        unused, parent, owner, grant = self._prepare_source()
++        self.events.clear()
++        scanned = threading.Event()
++        release = threading.Event()
++        capture_started = threading.Event()
++        original_scan = source.admission_barrier
++        admission_context = self.independent()
++
++        def scan(context, host, volumes, bindings=()):
++            original_scan(context, host, volumes, bindings)
++            if context is admission_context:
++                scanned.set()
++                if not release.wait(10):
++                    raise AssertionError('admission was not released')
++
++        def admit():
++            if ordinary:
++                return journal.begin(
++                    admission_context, uuids.new_token,
++                    instance_uuid=uuids.other_instance, project_id='project',
++                    kind='volume_attach', request=fixture.REQUEST,
++                    admitted_host='compute1', initial_owner=fixture.API_OWNER)
++            return lun_hotplug.admit(
++                admission_context, uuids.other_instance, 'project',
++                fixture.REQUEST['volume_id'], 'attach', core.REQUEST,
++                uuids.new_key, 'compute1', 'volume_hotplug')
++
++        def publish_and_consume():
++            from sqlalchemy import event
++
++            thread = threading.get_ident()
++
++            def writing(conn, cursor, statement, *unused):
++                if (threading.get_ident() == thread and
++                        statement.lstrip().upper().startswith('UPDATE')):
++                    capture_started.set()
++
++            context = self.independent()
++            engine = self.cell.writer.get_engine()
++            event.listen(engine, 'before_cursor_execute', writing)
++            try:
++                captured = source.capture(
++                    context, uuids.snapshot, parent['id'],
++                    parent['revision'], owner, grant)
++            finally:
++                event.remove(engine, 'before_cursor_execute', writing)
++            self._handoff_source(context, captured, parent, grant)
++            consumer = importlib.import_module(
++                'nova.compute.lun_source_cleanup')
++            try:
++                return consumer.consume(
++                    self.manager, context, captured['id'],
++                    dict(host='compute1', node=None, generation=1))
++            except exception.DeviceMutationConflict:
++                return source.get(context, captured['id'])
++
++        # A pauses at the exact I1 boundary: source scan is complete, but its
++        # durable intention is not yet published. B attempts the FULL capture,
++        # protected handoff, claim and dispatch path on an independent session.
++        with mock.patch.object(source, 'admission_barrier', side_effect=scan):
++            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
++                admission = pool.submit(admit)
++                self.assertTrue(scanned.wait(10))
++                cleanup = pool.submit(publish_and_consume)
++                try:
++                    self.assertTrue(capture_started.wait(10))
++                    try:
++                        cleanup.result(timeout=0.2)
++                    except concurrent.futures.TimeoutError:
++                        pass
++                    except exception.DeviceMutationConflict:
++                        if self.backend:
++                            raise
++                finally:
++                    release.set()
++                admitted, replay = admission.result(timeout=10)
++                try:
++                    cleaned = cleanup.result(timeout=10)
++                except exception.DeviceMutationConflict:
++                    if self.backend:
++                        raise
++                    # SQLite may reject the read-view upgrade outright. This
++                    # is NOT a reproduction of concurrent InnoDB row writers.
++                    # Retry after rollback to test durable exclusion.
++                    cleaned = publish_and_consume()
++
++        self.assertFalse(replay)
++        self.assertEqual('open' if ordinary else 'pending', admitted['status'])
++        authorities = 1 + int(cleaned['owner_id'] is not None)
++        self.assertEqual(1, authorities)
++        self.assertEqual([], self.events)  # zero losing cleanup native effects
++        self.assertEqual('captured', cleaned['status'])
++        self.assertEqual({}, cleaned['phases'])
++        self.assertIsNone(cleaned['owner_id'])
++        with self.cell.reader.using(self.context):
++            count = self.context.session.query(
++                models.InstanceDeviceMutation if ordinary else
++                models.VolumeHotplugOperation).filter_by(
++                    instance_uuid=uuids.other_instance).count()
++        self.assertEqual(1, count)
++        self.assertEqual(None if ordinary else 'volume_hotplug',
++                         objects.Instance.get_by_uuid(
++                             self.context, uuids.other_instance).task_state)
++
++    def test_snapshot_publication_waits_for_lun_admission(self):
++        self.publication_overlap(False)
++
++    def test_snapshot_publication_waits_for_ordinary_admission(self):
++        self.publication_overlap(True)
++
++
++class SourcePublicationBackendTest(SourcePublicationTest):
++    """Set NOVA_SOURCE_PUBLICATION_DB to a dedicated empty disposable DB.
++
++    Run both methods on MySQL/MariaDB REPEATABLE READ and PostgreSQL READ
++    COMMITTED. The fixture creates/drops only its own isolated schema tables.
++    Never use an existing deployment. No backend means SKIP, not pass.
++    """
++
++    backend = True
++
++    def prior_read_view(self, ordinary):
++        from nova.db.main import lun_hotplug
++        from nova.db.main import lun_source_cleanup as source
++        from nova.tests.unit.db.main import test_device_mutation as fixture
++
++        self._other_local()
++        stale = self.independent()
++
++        def attempt():
++            # InnoDB RR plain SELECT would retain this empty source view
++            # even after B commits capture and claims cleanup authority.
++            with self.cell.writer.using(stale):
++                self.assertEqual(0, stale.session.query(
++                    models.InstanceDeviceMutation).count())
++                captured = self.protected_source()
++                source.claim(self.independent(), captured['id'],
++                             captured['revision'],
++                             dict(host='compute1', node=None, generation=1),
++                             'cleanup-executor')
++                if ordinary:
++                    journal.begin(
++                        stale, uuids.new_token,
++                        instance_uuid=uuids.other_instance,
++                        project_id='project', kind='volume_attach',
++                        request=fixture.REQUEST, admitted_host='compute1',
++                        initial_owner=fixture.API_OWNER)
++                else:
++                    lun_hotplug.admit(
++                        stale, uuids.other_instance, 'project',
++                        uuids.other_volume, 'attach', core.REQUEST,
++                        uuids.new_key, 'compute1', 'volume_hotplug')
++
++        self.assertRaises(exception.DeviceMutationConflict if ordinary else
++                          exception.LunHotplugConflict, attempt)
++        self.assertEqual([], self.events)
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, uuids.other_instance).task_state)
++        with self.cell.reader.using(self.context):
++            for model in (models.InstanceDeviceMutation,
++                          models.VolumeHotplugOperation):
++                count = self.context.session.query(model).filter_by(
++                    instance_uuid=uuids.other_instance).count()
++                self.assertEqual(0, count)
++
++    def test_prior_read_view_cannot_hide_source_from_lun(self):
++        self.prior_read_view(False)
++
++    def test_prior_read_view_cannot_hide_source_from_ordinary(self):
++        self.prior_read_view(True)
+diff --git a/nova/tests/unit/compute/test_lun_startup.py b/nova/tests/unit/compute/test_lun_startup.py
+index 76a3350..1b09dbc 100644
+--- a/nova/tests/unit/compute/test_lun_startup.py
++++ b/nova/tests/unit/compute/test_lun_startup.py
+@@ -29,20 +29,22 @@ class _StartupFixture(test.TestCase):
+     reserve = journal_test.DeviceMutationTest.reserve
+     lun = journal_test.DeviceMutationTest.lun
+     create_dispatched = journal_test.DeviceMutationTest.create_dispatched
+ 
+     def setUp(self):
+         super().setUp()
+         from nova import context
+         from nova.db.main import api as db
+ 
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(
+             self.context,
+             dict(
+                 uuid=uuids.instance,
+                 project_id='project',
+                 user_id='user',
+                 host='compute1',
+                 vm_state='active',
+                 task_state=None,
+             ),
+@@ -756,20 +758,53 @@ class ManagedStartupTest(core.LunExecutorFixture, test.TestCase):
+         )
+         self.domain.ID = lambda: 1
+ 
+         def start(flags):
+             self.events.append('start')
+             self.domain.running = True
+ 
+         self.domain.createWithFlags = start
+         return real
+ 
++    def test_direct_managed_metadata_preserves_and_fills_saved_machine(self):
++        from nova.db.main import api as db
++        from nova.db.main import lun_hotplug
++
++        driver = self.completed()
++        self.flags(hw_machine_type=['x86_64=pc-q35-todays-default'],
++                   group='libvirt')
++        saved = lun_hotplug.get_topology(self.context, core.UUID)
++        before_xml = copy.deepcopy(self.domain.xml)
++        canonical = {'image_hw_machine_type': 'pc',
++                     'image_hw_scsi_model': 'virtio-scsi',
++                     'operator_note': 'keep'}
++        db.instance_system_metadata_update(
++            self.context, core.UUID, canonical, True)
++        for missing in (False, True):
++            if missing:
++                db.instance_system_metadata_update(
++                    self.context, core.UUID,
++                    {k: v for k, v in canonical.items()
++                     if k != 'image_hw_machine_type'}, True)
++            instance = objects.Instance.get_by_uuid(
++                self.context, core.UUID, expected_attrs=['system_metadata'])
++            driver._register_undefined_instance_details(
++                self.context, instance)
++            self.assertEqual(canonical, objects.Instance.get_by_uuid(
++                self.context, core.UUID,
++                expected_attrs=['system_metadata']).system_metadata)
++            self.assertEqual(canonical, instance.system_metadata)
++            self.assertEqual(saved, lun_hotplug.get_topology(
++                self.context, core.UUID))
++        self.assertEqual(before_xml, self.domain.xml)
++        self.assertEqual([], self.events)
++
+     def test_completed_same_owner_startup_continues(self):
+         self.completed()
+         from nova.db.main import lun_hotplug
+ 
+         saved = lun_hotplug.get_topology(self.context, core.UUID)
+         before_xml = copy.deepcopy(self.domain.xml)
+         with mock.patch.object(
+             objects.Instance, 'get_network_info', return_value=[]
+         ):
+             self.manager._init_instance(self.context, self.instance)
+diff --git a/nova/tests/unit/compute/test_network_mutation.py b/nova/tests/unit/compute/test_network_mutation.py
+index cac46ad..ef6016e 100644
+--- a/nova/tests/unit/compute/test_network_mutation.py
++++ b/nova/tests/unit/compute/test_network_mutation.py
+@@ -28,20 +28,22 @@ from nova import test
+ from nova.tests.unit.compute.test_lun_hotplug_conductor import ConductorWire
+ from nova.virt.libvirt import driver as libvirt_driver
+ 
+ 
+ class NetworkMutationTest(test.TestCase):
+     def setUp(self):
+         super().setUp()
+         self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
+                    group='oslo_concurrency')
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(self.context, dict(
+             uuid=uuids.instance, project_id='project', user_id='user',
+             host='compute1', node='node1', vm_state='active', task_state=None,
+             launched_at=timeutils.utcnow()))
+         db.instance_info_cache_update(self.context, uuids.instance,
+                                       {'network_info': '[]'})
+ 
+         class CheckedWire(ConductorWire):
+             def call(peer, *args, **kwargs):
+                 with mock.patch.object(db, 'DISABLE_DB_ACCESS', True):
+diff --git a/nova/tests/unit/compute/test_storage_swap.py b/nova/tests/unit/compute/test_storage_swap.py
+index 2721da5..321d4e4 100644
+--- a/nova/tests/unit/compute/test_storage_swap.py
++++ b/nova/tests/unit/compute/test_storage_swap.py
+@@ -28,20 +28,22 @@ from nova.tests.unit.api.openstack import fakes
+ 
+ 
+ class StorageSwapTest(test.TestCase):
+     def setUp(self):
+         super().setUp()
+         self.flags(
+             lock_path=self.useFixture(fixtures.TempDir()).path,
+             group="oslo_concurrency",
+         )
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(
+             self.context,
+             dict(
+                 uuid=uuids.instance,
+                 project_id='project',
+                 user_id='user',
+                 host='compute1',
+                 vm_state='active',
+                 task_state=None,
+                 root_device_name='/dev/vda',
+diff --git a/nova/tests/unit/db/main/test_device_mutation.py b/nova/tests/unit/db/main/test_device_mutation.py
+index 7d232f4..d72adf6 100644
+--- a/nova/tests/unit/db/main/test_device_mutation.py
++++ b/nova/tests/unit/db/main/test_device_mutation.py
+@@ -19,20 +19,22 @@ from nova import test
+ 
+ REQUEST = dict(version=1, volume_id=uuids.volume, device_type='disk',
+                device=None, delete_on_termination=False, tag=None)
+ API_OWNER = dict(role='api', id='api-invocation', generation=0, host='api1')
+ 
+ 
+ class DeviceMutationTest(test.TestCase):
+     def setUp(self):
+         super().setUp()
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(self.context, dict(
+             uuid=uuids.instance, project_id='project', user_id='user',
+             host='compute1', vm_state='active', task_state=None))
+ 
+     @property
+     def repo(self):
+         self.assertTrue(hasattr(models.Instance,
+             'device_admission_generation'),
+                         'missing durable instance admission barrier')
+         return importlib.import_module('nova.db.main.device_mutation')
+diff --git a/nova/tests/unit/db/main/test_device_mutation_v2.py b/nova/tests/unit/db/main/test_device_mutation_v2.py
+index bf0d0ef..35492ea 100644
+--- a/nova/tests/unit/db/main/test_device_mutation_v2.py
++++ b/nova/tests/unit/db/main/test_device_mutation_v2.py
+@@ -23,20 +23,22 @@ BASELINE = dict(version=1, instance_uuid=uuids.instance,
+                 topology_revision=None, topology_hash=None, scopes=['config'],
+                 snapshot=dict(machine=dict(uuid=uuids.instance,
+                     domain_type='kvm', arch='x86_64', type='pc-i440fx-8.2'),
+                     devices={}, pci_controllers=[], usb_controllers=[]))
+ 
+ 
+ class DeviceMutationV2Test(test.TestCase):
+     def setUp(self):
+         super().setUp()
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(self.context, dict(
+             uuid=uuids.instance, project_id='project', user_id='user',
+             host='compute1', vm_state='active', task_state=None,
+             root_device_name='/dev/vda'))
+ 
+     repo = old.DeviceMutationTest.repo
+     get = old.DeviceMutationTest.get
+     owner = old.DeviceMutationTest.owner
+     action = old.DeviceMutationTest.action
+     handoff = old.DeviceMutationTest.handoff
+diff --git a/nova/tests/unit/db/main/test_lun_hotplug.py b/nova/tests/unit/db/main/test_lun_hotplug.py
+index 047abc9..bd353ad 100644
+--- a/nova/tests/unit/db/main/test_lun_hotplug.py
++++ b/nova/tests/unit/db/main/test_lun_hotplug.py
+@@ -37,20 +37,22 @@ def _corrupt_instance(context, instance_uuid, values):
+         uuid=instance_uuid).update(values, synchronize_session=False)
+ 
+ 
+ class LunHotplugTest(test.TestCase):
+     """Real cell SQLite transactions; no repository or DB doubles."""
+ 
+     def setUp(self):
+         super().setUp()
+         self.repo = importlib.import_module('nova.db.main.lun_hotplug')
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(
+             self.context,
+             dict(
+                 uuid=uuids.instance,
+                 project_id='project',
+                 user_id='user',
+                 host='compute1',
+                 vm_state='active',
+                 task_state=None,
+             ),
+@@ -839,20 +841,22 @@ class ConcurrentLunHotplugTest(test.NoDBTestCase):
+         self.useFixture(nova_fixtures.Database())
+         self.repo = importlib.import_module('nova.db.main.lun_hotplug')
+ 
+     def test_concurrent_cell_writers_cannot_both_win_same_revision(self):
+         directory = self.useFixture(fixtures.TempDir()).path
+         connection = 'sqlite:///' + directory + '/cell.sqlite'
+         self.useFixture(nova_fixtures.Database(connection=connection))
+         manager = db.create_context_manager(connection=connection)
+         ctxt = context.get_admin_context()
+         ctxt.db_connection = manager
++        db.service_create(ctxt, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         self.addCleanup(manager.writer.get_engine().dispose)
+         db.instance_create(
+             ctxt,
+             dict(
+                 uuid=uuids.instance,
+                 project_id='project',
+                 user_id='user',
+                 host='compute1',
+                 vm_state='active',
+                 task_state=None,
+@@ -900,20 +904,22 @@ class ConcurrentLunHotplugTest(test.NoDBTestCase):
+         self.assertEqual(op['revision'] + 1, reread['revision'])
+ 
+     def test_concurrent_identical_admissions_return_one_original_intent(self):
+         directory = self.useFixture(fixtures.TempDir()).path
+         connection = 'sqlite:///' + directory + '/admit.sqlite'
+         self.useFixture(nova_fixtures.Database(connection=connection))
+         manager = db.create_context_manager(connection=connection)
+         self.addCleanup(manager.writer.get_engine().dispose)
+         ctxt = context.get_admin_context()
+         ctxt.db_connection = manager
++        db.service_create(ctxt, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(
+             ctxt,
+             dict(
+                 uuid=uuids.instance,
+                 project_id='project',
+                 user_id='user',
+                 host='compute1',
+                 vm_state='active',
+                 task_state=None,
+             ),
+diff --git a/nova/tests/unit/objects/test_device_mutation.py b/nova/tests/unit/objects/test_device_mutation.py
+index 3f8b1b7..8d4f9ec 100644
+--- a/nova/tests/unit/objects/test_device_mutation.py
++++ b/nova/tests/unit/objects/test_device_mutation.py
+@@ -12,20 +12,22 @@ from nova import exception
+ from nova import objects
+ from nova import test
+ from nova.tests.unit.db.main import test_device_mutation as local
+ from nova.tests.unit.objects import test_objects
+ 
+ 
+ class DeviceMutationObjectTest(test.TestCase):
+     def setUp(self):
+         super().setUp()
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(self.context, dict(
+             uuid=uuids.instance, project_id='project', user_id='user',
+             host='compute1', vm_state='active', task_state=None))
+ 
+     def test_lossless_nested_protected_fields_and_old_version_refusal(self):
+         row, replay = objects.InstanceDeviceMutation.begin(
+             self.context, uuids.token, instance_uuid=uuids.instance,
+             project_id='project', kind='volume_attach', request=local.REQUEST,
+             admitted_host='compute1', initial_owner=local.API_OWNER)
+         self.assertFalse(replay)

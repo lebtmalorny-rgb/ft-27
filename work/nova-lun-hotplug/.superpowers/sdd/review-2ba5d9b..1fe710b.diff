@@ -1,0 +1,265 @@
+# Review package: 2ba5d9b7d242eaa7f07938972c6c96e9e0a96678..1fe710bb5484e12afa41972f48d04e196bdafcef
+
+## Commits
+1fe710b Validate fresh cell database identity before cache reuse
+
+## Files changed
+ nova/db/main/lun_target.py                 |  13 ++++
+ nova/tests/unit/compute/test_lun_target.py | 117 +++++++++++++++++++++++++++++
+ 2 files changed, 130 insertions(+)
+
+## Diff
+diff --git a/nova/db/main/lun_target.py b/nova/db/main/lun_target.py
+index 245af3a..9e0c118 100644
+--- a/nova/db/main/lun_target.py
++++ b/nova/db/main/lun_target.py
+@@ -1,19 +1,21 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Destination connection receipts; never writes the source BDM."""
+ 
+ import functools
+ 
+ from oslo_utils import uuidutils
++from sqlalchemy import exc as sa_exc
++from sqlalchemy.engine import url as sa_url
+ 
+ from nova.compute import device_mutation as owners
+ from nova.compute import device_mutation_contract as contract
+ from nova.compute import lun_target
+ from nova.compute import storage_contract
+ from nova import context as nova_context
+ from nova.db.main import api as db
+ from nova.db.main import device_mutation as journal
+ from nova.db.main import startup
+ from nova import exception
+@@ -51,23 +53,34 @@ def _serving_cell(context, token_id, target):
+     except (exception.NotFound, exception.HostMappingNotFound):
+         contract.conflict()
+     if (cell is None or target_cell is None or source_cell is None or
+             not isinstance(cell.database_connection, str) or
+             not cell.database_connection.strip() or
+             cell.uuid == objects.CellMapping.CELL0_UUID or
+             cell.uuid != target_cell.uuid or cell.uuid != source_cell.uuid or
+             cell.uuid != target['cell_uuid'] or
+             record['request'].get('source_cell_uuid', cell.uuid) != cell.uuid):
+         contract.conflict()
++    # CELL_CACHE is keyed only by UUID. A matching cached engine is not proof
++    # that its URL agrees with the freshly resolved authoritative mapping.
++    try:
++        current_url = sa_url.make_url(cell.database_connection)
++    except (sa_exc.ArgumentError, TypeError, ValueError):
++        current_url = None
++    # Raise outside the parser exception scope: its text may contain secrets.
++    if current_url is None or engine.url != current_url:
++        contract.conflict()
+     verified = nova_context.RequestContext.from_dict(context.to_dict())
+     nova_context.set_target_cell(verified, cell)
+     expected = db.get_engine(context=verified)
++    if expected.url != current_url:
++        contract.conflict()
+     if engine is not expected and (
+             engine.url.drivername.startswith('sqlite') or
+             engine.url != expected.url):
+         contract.conflict()
+     # Preserve the serving manager rather than redirecting to the mapping DB.
+     verified.db_connection = manager
+     return verified, engine
+ 
+ 
+ def _cell_writer(target_arg=None):
+diff --git a/nova/tests/unit/compute/test_lun_target.py b/nova/tests/unit/compute/test_lun_target.py
+index 0f17a30..c904561 100644
+--- a/nova/tests/unit/compute/test_lun_target.py
++++ b/nova/tests/unit/compute/test_lun_target.py
+@@ -15,20 +15,33 @@ from nova.tests.unit.compute import test_lun_startup as startup_test
+ 
+ 
+ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+     NUMBER_OF_CELLS = 2
+     admit = core.LunExecutorTest.admit
+     execute = core.LunExecutorTest.execute
+     executor = core.LunExecutorTest.executor
+     bdm = core.LunExecutorTest.bdm
+     completed = startup_test.ManagedStartupTest.completed
+ 
++    def setUp(self):
++        super().setUp()
++        from nova.db.main import api as db
++        # CellDatabases uses logical UUID keys for real SQLite managers. Give
++        # this cell a persisted identity matching its actual engine, and add
++        # that key to the fixture's routing registry; never replace engine.url.
++        cell = self.cell_mappings['cell2']
++        manager = db.create_context_manager(cell.database_connection)
++        cell.database_connection = str(manager.writer.get_engine().url)
++        db.create_context_manager.__self__._ctxt_mgrs[
++            cell.database_connection] = manager
++        cell.save()
++
+     def admitted(self, action='cold_migrate', extra=False, boot_root=False):
+         self.completed()
+         if boot_root:
+             self.adopt_local_boot_root()
+         if extra:
+             from nova.compute import storage_contract
+             from nova.db.main import api as db
+             from oslo_serialization import jsonutils
+             from oslo_utils.fixture import uuidsentinel as uuids
+             binding = storage_contract.bdm_binding(self.bdm())
+@@ -174,50 +187,154 @@ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+             authority = dict(token_id=session.record['id'],
+                 revision=session.record['revision'], owner=session.owner)
+             receiving = lun_target.TargetSession(
+                 self.manager, wrong_cell, core.UUID, authority, target)
+             receiving.preflight()
+         self.assertEqual(1, result['version'])
+         self.assertTrue(wire.contexts)
+         self.assertTrue(all(c.cell_uuid is None for c in wire.contexts))
+         self.assertEqual([], self.events)
+ 
++    def _warm_serving_cell(self):
++        from nova.compute import lun_target
++        from nova.db.main import api as db
++        from nova.db.main import lun_target as target_db
++        session = self.admitted()
++        spec = objects.RequestSpec(instance_uuid=core.UUID,
++                                   flavor=objects.Flavor(extra_specs={}))
++        lun_target.reference(session, spec)
++        target, unused = self.target()
++        cell = objects.InstanceMapping.get_by_instance_uuid(
++            self.context, core.UUID).cell_mapping
++        context.set_target_cell(self.context, cell)
++        verified, engine = target_db._serving_cell(
++            self.context, session.record['id'], target)
++        self.assertEqual(cell.database_connection, str(engine.url))
++        self.assertIs(engine, db.get_engine(context=verified))
++        self.assertIs(engine,
++            context.CELL_CACHE[cell.uuid][0].writer.get_engine())
++        return session, target, cell, engine
++
++    def test_same_uuid_changed_mapping_refuses_cached_serving_helper(self):
++        from nova.db.main import lun_target as target_db
++        session, target, cell, engine = self._warm_serving_cell()
++        cell.database_connection = 'sqlite:////never-opened-task5d-i4.sqlite'
++        cell.save()
++        fresh = objects.InstanceMapping.get_by_instance_uuid(
++            self.context, core.UUID).cell_mapping
++        self.assertEqual(cell.database_connection, fresh.database_connection)
++        self.assertNotEqual(fresh.database_connection, str(engine.url))
++        self.assertIs(engine,
++            context.CELL_CACHE[cell.uuid][0].writer.get_engine())
++        before = session.action('check')
++        self.assertRaises(exception.DeviceMutationConflict,
++            target_db._serving_cell, self.context,
++            session.record['id'], target)
++        self.assertEqual(before, session.action('check'))
++        self.assertEqual([], self.events)
++
++    def test_same_uuid_changed_mapping_refuses_conductor_receipt(self):
++        from nova.conductor import rpcapi as conductor_rpcapi
++        from nova.tests.unit.compute import (
++            test_lun_hotplug_conductor as remote)
++        session, target, cell, engine = self._warm_serving_cell()
++        wire = remote.ConductorWire(self)
++        with mock.patch('nova.rpc.get_client', return_value=wire):
++            indirection = conductor_rpcapi.ConductorAPI()
++        self.stub_out('nova.objects.base.NovaObject.indirection_api',
++                      indirection)
++        self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
++        connector = dict(host='target', ip='192.0.2.2',
++            initiator='iqn.2026-01.test:target',
++            wwpns=['1000000000000002'], wwnns=['2000000000000002'])
++        from nova.compute import storage_contract
++        connector = storage_contract.connector_evidence(connector, 'target')
++        session.record = objects.InstanceDeviceMutation.target_delegate(
++            self.context, session.record['id'], session.record['revision'],
++            session.owner, target, session.bindings, connector)
++        before = wire.encode(self.context, session.action('check'))
++        cell.database_connection = 'sqlite:////never-opened-task5d-i4.sqlite'
++        cell.save()
++        fresh = objects.InstanceMapping.get_by_instance_uuid(
++            self.context, core.UUID).cell_mapping
++        self.assertEqual(cell.database_connection, fresh.database_connection)
++        self.assertIs(engine,
++            context.CELL_CACHE[cell.uuid][0].writer.get_engine())
++        self.assertRaises(exception.DeviceMutationConflict,
++            objects.InstanceDeviceMutation.target_claim, self.context,
++            session.record['id'], session.record['revision'], target,
++            lun_startup.EXECUTOR, connector)
++        self.assertIsNone(wire.contexts[-1].cell_uuid)
++        self.assertEqual(before,
++            wire.encode(self.context, session.action('check')))
++        self.assertEqual([], self.events)
++
++    def test_invalid_current_mapping_refuses_without_url_in_error(self):
++        from nova.db.main import lun_target as target_db
++        session, target, cell, unused = self._warm_serving_cell()
++        for invalid in ('not-a-url-private-sentinel',
++                        'mysql://user:private-sentinel@host:bad/database', ''):
++            with self.subTest(invalid_kind=invalid.split(':')[0]):
++                cell.database_connection = invalid
++                cell.save()
++                error = self.assertRaises(exception.DeviceMutationConflict,
++                    target_db._serving_cell, self.context,
++                    session.record['id'], target)
++                self.assertNotIn('private-sentinel', str(error))
++                self.assertIsNone(error.__context__)
++        self.assertNotIn('destination',
++                         session.action('check')['action_receipts'])
++        self.assertEqual([], self.events)
++
+     def _reject_cell_binding(self, drift):
+         from nova.compute import lun_target
+         from nova.conductor import rpcapi as conductor_rpcapi
+         from nova.tests.unit.compute import (
+             test_lun_hotplug_conductor as remote)
+         session = self.admitted()
+         spec = objects.RequestSpec(instance_uuid=core.UUID,
+                                    flavor=objects.Flavor(extra_specs={}))
+         lun_target.reference(session, spec)
+         target, unused_report = self.target()
+         other = self.cell_mappings['cell1']
++        from nova.db.main import api as db
++        other_context = context.get_admin_context()
++        context.set_target_cell(other_context, other)
++        other_engine = db.get_engine(context=other_context)
++        other.database_connection = str(other_engine.url)
++        other.save()
++        # The two independent SQLite DBs have equal URLs; only their actual
++        # engine identities distinguish them. Both persisted URLs are valid.
++        self.assertEqual(other_engine.url, db.get_engine(
++            context=self.context).url)
++        self.assertIsNot(other_engine, db.get_engine(context=self.context))
+         if drift in ('source', 'serving'):
+             mapping = objects.InstanceMapping.get_by_instance_uuid(
+                 self.context, core.UUID)
+             mapping.cell_mapping = other
+             mapping.save()
+         hosts = ('target', 'compute1') if drift == 'serving' else (drift,)
+         for host in hosts:
+             if host in ('target', 'compute1'):
+                 mapping = objects.HostMapping.get_by_host(self.context, host)
+                 mapping.cell_mapping = other
+                 mapping.save()
+         if drift == 'missing':
+             objects.HostMapping.get_by_host(
+                 self.context, 'target').destroy()
+         if drift == 'serving':
+             target['cell_uuid'] = other.uuid
+         connector = dict(host='target', ip='192.0.2.2',
+             initiator='iqn.2026-01.test:target',
+             wwpns=['1000000000000002'], wwnns=['2000000000000002'])
++        from nova.compute import storage_contract
++        connector = storage_contract.connector_evidence(connector, 'target')
+         wire = remote.ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=wire):
+             indirection = conductor_rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+                       indirection)
+         self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
+         self.assertRaises(exception.DeviceMutationConflict,
+             objects.InstanceDeviceMutation.target_delegate, self.context,
+             session.record['id'], session.record['revision'], session.owner,
+             target, session.bindings, connector)

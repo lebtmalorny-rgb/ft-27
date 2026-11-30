@@ -1,0 +1,2538 @@
+# Review package: 830d2c7e0119ea909b267cb7e5a644eafa137f79..0a72f8fca250c7a3368e95f6096e8c03188a0109
+
+## Commits
+0a72f8f Expose durable LUN hotplug API and safe operation history
+
+## Files changed
+ doc/source/user/index.rst                          |   1 +
+ doc/source/user/lun-hotplug.rst                    |  99 ++++
+ nova/api/openstack/api_version_request.py          |   2 +-
+ .../openstack/compute/rest_api_version_history.rst |  32 ++
+ nova/api/openstack/compute/routes.py               |   7 +
+ .../openstack/compute/schemas/volume_hotplug.py    |   6 +
+ nova/api/openstack/compute/schemas/volumes.py      |  16 +
+ nova/api/openstack/compute/views/lun_hotplug.py    |  20 +
+ nova/api/openstack/compute/volume_hotplug.py       |  79 ++++
+ nova/api/openstack/compute/volumes.py              | 136 +++++-
+ nova/compute/api.py                                |  12 +
+ nova/compute/lun_hotplug.py                        |   2 +-
+ nova/compute/lun_hotplug_api.py                    | 103 +++++
+ nova/compute/manager.py                            |  15 +
+ nova/compute/rpcapi.py                             |   7 +-
+ nova/db/main/lun_hotplug.py                        |  25 +
+ nova/objects/lun_hotplug.py                        |  15 +
+ nova/policies/__init__.py                          |   2 +
+ nova/policies/volume_hotplug.py                    |  25 +
+ .../unit/api/openstack/compute/test_lun_hotplug.py | 501 +++++++++++++++++++++
+ .../unit/api/openstack/compute/test_volumes.py     |  23 +
+ nova/tests/unit/compute/test_api.py                |   3 +
+ .../unit/compute/test_lun_hotplug_conductor.py     | 159 +++++++
+ .../unit/compute/test_lun_hotplug_contract.py      |  29 +-
+ nova/tests/unit/compute/test_rpcapi.py             |  28 +-
+ nova/tests/unit/objects/test_objects.py            |   2 +-
+ 26 files changed, 1335 insertions(+), 14 deletions(-)
+
+## Diff
+diff --git a/doc/source/user/index.rst b/doc/source/user/index.rst
+index e90e7d1..c8a4e11 100644
+--- a/doc/source/user/index.rst
++++ b/doc/source/user/index.rst
+@@ -21,11 +21,12 @@ End user guide
+    security-groups
+    launch-instances
+    server-groups
+    metadata
+    manage-ip-addresses
+    certificate-validation
+    resize
+    reboot
+    rescue
+    block-device-mapping
++   lun-hotplug
+    /reference/api-microversion-history
+diff --git a/doc/source/user/lun-hotplug.rst b/doc/source/user/lun-hotplug.rst
+new file mode 100644
+index 0000000..c7fac37
+--- /dev/null
++++ b/doc/source/user/lun-hotplug.rst
+@@ -0,0 +1,99 @@
++PVS LUN hotplug API
++==================
++
++PVS microversion 2.108 adds an asynchronous managed LUN mode to existing server
++volume attachment requests. It is an extension of this fork. Operators must
++enable the feature on compatible computes and explicitly allow Cinder volume
++type UUIDs. It remains disabled by default; local unit tests do not establish
++native, SAN or production HA readiness.
++
++Attach and detach
++-----------------
++
++Send the usual authenticated compute request with
++``OpenStack-API-Version: compute 2.108`` and a UUID ``Idempotency-Key``::
++
++   POST /servers/{server_id}/os-volume_attachments
++   {
++     "volumeAttachment": {
++       "volumeId": "<volume UUID>",
++       "device_type": "lun",
++       "disk_bus": "scsi",
++       "delete_on_termination": false
++     }
++   }
++
++Omitted ``disk_bus`` and ``delete_on_termination`` normalize to ``scsi`` and
++false. A non-null device must match ``/dev/sd[a-z]+``; physical acceptance still
++requires the compute driver to preserve the requested name. Non-null tags,
++other buses and delete-on-termination true are rejected. Existing disk/CD-ROM
++semantics remain unchanged, including the absence of a new bus option.
++
++New admission requires the owning live server, its attachment policy, ACTIVE
++state, an unlocked server for non-admin callers, owning compute readiness and
++capacity, and an eligible volume owned by the server's project. Both attached
++references and reserved/attaching Cinder attachments are checked before journal
++creation. The executor repeats its fresh checks before effects.
++
++POST returns 200 with the usual ``volumeAttachment`` body (``device`` can be
++null until compute reservation). Detach uses
++``DELETE /servers/{server_id}/os-volume_attachments/{volume_id}``, with no new
++body, and returns 202 with an empty body. Both responses include::
++
++   OpenStack-Volume-Hotplug-Operation-ID: <operation UUID>
++   Location: <compute endpoint>/servers/<server UUID>/os-volume_hotplug_operations/<operation UUID>
++   Idempotency-Key: <normalized UUID>
++
++These codes mean durable acceptance, not physical completion. A transport
++failure after admission leaves the operation and guard intact. The client must
++keep one key for one action, including retries. An omitted key is generated and
++returned, but a client-generated key also survives a lost first HTTP response.
++Authorized exact retries return the original operation before mutable status,
++configuration or task-state checks, including after detach removes the BDM.
++Changed requests using the same scoped key return 409; changing to a legacy
++disk request cannot reuse an existing LUN key. Replay does not redispatch the
++executor. A pending operation whose original dispatch was lost requires
++explicit administrative handling; it is not evidence of a physical failure.
++
++Managed LUN DELETE follows the durable topology even with older microversions
++and while new admission is disabled. Decreasing the attach limit does not
++prevent detach. Root-volume detach, unadopted LUN detach, LUN replacement/swap
++and updates setting delete-on-termination true are rejected before effects.
++
++Saved operation status
++----------------------
++
++Poll the Location resource using microversion 2.108. GET reads saved journal
++state only; it never refreshes native state, retries effects or performs
++recovery. The response has this explicit shape::
++
++   {"volumeHotplugOperation": {
++     "id": "<operation UUID>",
++     "volume_id": "<volume UUID>",
++     "kind": "attach",
++     "status": "pending",
++     "phase": null,
++     "reason_code": null,
++     "revision": 0,
++     "created_at": "<ISO timestamp>",
++     "updated_at": null
++   }}
++
++Statuses are ``pending``, ``running``, ``succeeded``, ``failed`` and
++``needs_reconciliation``. Only succeeded is successful completion. Failure,
++reconciliation required, and client timeout are distinct non-success outcomes;
++a timeout alone does not prove a native effect stopped. Safe reason codes are
++``attach_rejected``, ``detach_rejected``, ``attach_uncertain`` and
++``detach_uncertain``; unsupported internal codes are omitted as null. No
++protected connection information, device XML, host paths or journal payloads
++are returned.
++
++Attachment GET/list at 2.108 add ``disk_bus`` and ``latest_operation`` (this
++same safe object, or null). The existing 2.107 ``device_type`` field remains.
++
++Live-server reads require project reader/admin policy and exact server,
++project and operation ownership. Soft-deleted/deleted servers and archived
++instance mappings use the separate admin-only
++``os_compute_api:os-volume-hotplug:show_deleted`` policy. Admin history performs
++a read-only cell search; incomplete or ambiguous searches return 503, not 404.
++Ordinary server visibility rules are unchanged.
+diff --git a/nova/api/openstack/api_version_request.py b/nova/api/openstack/api_version_request.py
+index b1a2e3c..7eb27da 100644
+--- a/nova/api/openstack/api_version_request.py
++++ b/nova/api/openstack/api_version_request.py
+@@ -277,21 +277,21 @@ REST_API_VERSION_HISTORY = """REST API Version History:
+     * 2.106 - Add APIs to show and update the boot device order for an
+               existing server.
+ """
+ 
+ # The minimum and maximum versions of the API supported
+ # The default api version request is defined to be the
+ # minimum version of the API supported.
+ # Note(cyeoh): This only applies for the v2.1 API once microversions
+ # support is fully merged. It does not affect the V2 API.
+ _MIN_API_VERSION = '2.1'
+-_MAX_API_VERSION = '2.107'
++_MAX_API_VERSION = '2.108'
+ DEFAULT_API_VERSION = _MIN_API_VERSION
+ 
+ # Almost all proxy APIs which are related to network, images and baremetal
+ # were deprecated from 2.36.
+ MAX_PROXY_API_SUPPORT_VERSION = '2.35'
+ MIN_WITHOUT_PROXY_API_SUPPORT_VERSION = '2.36'
+ 
+ # Starting from microversion 2.39 also image-metadata proxy API is deprecated.
+ MAX_IMAGE_META_PROXY_API_VERSION = '2.38'
+ MIN_WITHOUT_IMAGE_META_PROXY_API_VERSION = '2.39'
+diff --git a/nova/api/openstack/compute/rest_api_version_history.rst b/nova/api/openstack/compute/rest_api_version_history.rst
+index cd6997c..7a001b7 100644
+--- a/nova/api/openstack/compute/rest_api_version_history.rst
++++ b/nova/api/openstack/compute/rest_api_version_history.rst
+@@ -1326,10 +1326,42 @@ or a stop and start operation.
+ 
+ Add support for attaching a Cinder volume created from an ISO image to a
+ server as a read-only virtual CD-ROM.
+ 
+ The ``POST /servers/{server_id}/os-volume_attachments`` request accepts
+ the new ``device_type`` field. Supported values are ``disk`` and ``cdrom``.
+ 
+ The ``GET /servers/{server_id}/os-volume_attachments`` and
+ ``GET /servers/{server_id}/os-volume_attachments/{volume_id}`` responses
+ include the ``device_type`` field.
++
++.. _microversion 2.108:
++
++2.108 (PVS extension)
++--------------------
++
++Add opt-in, asynchronous ``device_type=lun`` attachment using the existing
++server volume attachment POST and DELETE endpoints. The only supported LUN
++bus is ``scsi`` (also the default); ``delete_on_termination`` must be false,
++and non-null tags are unsupported. Ordinary disk/CD-ROM requests retain their
++existing behavior and do not accept ``disk_bus``.
++
++LUN POST returns 200 and DELETE returns 202 with
++``OpenStack-Volume-Hotplug-Operation-ID``, ``Location`` and the normalized
++``Idempotency-Key``. A supplied key must be a UUID; absent keys are generated.
++Authorized exact retries return the original operation, including terminal
++history, and conflicting reuse returns 409.
++
++Add the read-only operation resource
++``GET /servers/{server_id}/os-volume_hotplug_operations/{operation_id}``.
++The response contains only safe saved operation fields. Attachment GET/list
++responses add ``disk_bus`` and ``latest_operation``. A deleted or soft-deleted
++server's operation history requires the separate admin policy, including after
++the instance mapping is archived; unavailable cells are not treated as absence.
++
++Managed LUN detach remains on the safe path with older microversions. LUN
++delete-on-termination updates and volume swaps cannot bypass its durable
++identity. Unadopted LUN detach is rejected until supported adoption is complete.
++
++This is a PVS fork contract, not a claim of upstream Epoxy support. The feature
++remains disabled by default. See :doc:`/user/lun-hotplug` for the client contract
++and the distinction between request acceptance and physical completion.
+diff --git a/nova/api/openstack/compute/routes.py b/nova/api/openstack/compute/routes.py
+index 6c16134..91e1c69 100644
+--- a/nova/api/openstack/compute/routes.py
++++ b/nova/api/openstack/compute/routes.py
+@@ -78,20 +78,21 @@ from nova.api.openstack.compute import server_keypairs
+ from nova.api.openstack.compute import server_topology
+ from nova.api.openstack.compute import server_boot_order
+ from nova.api.openstack.compute import servers
+ from nova.api.openstack.compute import services
+ from nova.api.openstack.compute import shelve
+ from nova.api.openstack.compute import simple_tenant_usage
+ from nova.api.openstack.compute import suspend_server
+ from nova.api.openstack.compute import tenant_networks
+ from nova.api.openstack.compute import versionsV21
+ from nova.api.openstack.compute import virtual_interfaces
++from nova.api.openstack.compute import volume_hotplug
+ from nova.api.openstack.compute import volumes
+ from nova.api.openstack import wsgi
+ from nova.api import wsgi as base_wsgi
+ 
+ 
+ def _create_controller(main_controller, action_controller_list):
+     """This is a helper method to create controller with a
+     list of action controller.
+     """
+ 
+@@ -318,20 +319,23 @@ server_shares_controller = functools.partial(_create_controller,
+ 
+ server_tags_controller = functools.partial(_create_controller,
+     server_tags.ServerTagsController, [])
+ 
+ server_keypairs_controller = functools.partial(_create_controller,
+     server_keypairs.ServerKeypairsController, [])
+ 
+ server_topology_controller = functools.partial(_create_controller,
+     server_topology.ServerTopologyController, [])
+ 
++volume_hotplug_controller = functools.partial(
++    _create_controller, volume_hotplug.VolumeHotplugController, [])
++
+ server_volume_attachments_controller = functools.partial(_create_controller,
+     volumes.VolumeAttachmentController, [])
+ 
+ server_boot_order_controller = functools.partial(_create_controller,
+     server_boot_order.ServerBootOrderController, [])
+ 
+ services_controller = functools.partial(_create_controller,
+     services.ServiceController, [])
+ 
+ 
+@@ -813,20 +817,23 @@ ROUTE_LIST = (
+         'GET': [server_os_interface_controller, 'show'],
+         'DELETE': [server_os_interface_controller, 'delete']
+     }),
+     ('/servers/{server_id}/os-server-password', {
+         'GET': [server_password_controller, 'index'],
+         'DELETE': [server_password_controller, 'clear']
+     }),
+     ('/servers/{server_id}/os-virtual-interfaces', {
+         'GET': [virtual_interfaces_controller, 'index']
+     }),
++    ('/servers/{server_id}/os-volume_hotplug_operations/{operation_id}', {
++        'GET': [volume_hotplug_controller, 'show'],
++    }),
+     ('/servers/{server_id}/os-volume_attachments', {
+         'GET': [server_volume_attachments_controller, 'index'],
+         'POST': [server_volume_attachments_controller, 'create'],
+     }),
+     ('/servers/{server_id}/os-volume_attachments/{id}', {
+         'GET': [server_volume_attachments_controller, 'show'],
+         'PUT': [server_volume_attachments_controller, 'update'],
+         'DELETE': [server_volume_attachments_controller, 'delete']
+     }),
+     ('/servers/{server_id}/remote-consoles', {
+diff --git a/nova/api/openstack/compute/schemas/volume_hotplug.py b/nova/api/openstack/compute/schemas/volume_hotplug.py
+new file mode 100644
+index 0000000..6c3a355
+--- /dev/null
++++ b/nova/api/openstack/compute/schemas/volume_hotplug.py
+@@ -0,0 +1,6 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++show_query = {'type': 'object', 'properties': {},
++              'additionalProperties': False}
+diff --git a/nova/api/openstack/compute/schemas/volumes.py b/nova/api/openstack/compute/schemas/volumes.py
+index bb9fdb0..ca76cf1 100644
+--- a/nova/api/openstack/compute/schemas/volumes.py
++++ b/nova/api/openstack/compute/schemas/volumes.py
+@@ -95,20 +95,36 @@ create_volume_attachment_v2107 = copy.deepcopy(
+     create_volume_attachment_v279
+ )
+ 
+ create_volume_attachment_v2107[
+     'properties'
+ ]['volumeAttachment']['properties']['device_type'] = {
+     'type': 'string',
+     'enum': ['disk', 'cdrom'],
+ }
+ 
++# The second branch is deliberately LUN-only: ordinary disk/cdrom do not
++# gain a bus matrix or different tag/device semantics.
++_lun_attachment = copy.deepcopy(create_volume_attachment_v2107)
++_lun_properties = _lun_attachment['properties'][
++    'volumeAttachment']['properties']
++_lun_properties['device_type'] = {'type': 'string', 'enum': ['lun']}
++_lun_properties['disk_bus'] = {'type': 'string', 'enum': ['scsi']}
++_lun_properties['device'] = {'type': ['string', 'null'],
++                             'pattern': '^/dev/sd[a-z]+$'}
++_lun_properties['tag'] = {'type': 'null'}
++_lun_attachment['properties']['volumeAttachment']['required'].append(
++    'device_type')
++create_volume_attachment_v2108 = {
++    'oneOf': [copy.deepcopy(create_volume_attachment_v2107), _lun_attachment]}
++
++
+ update_volume_attachment = copy.deepcopy(create_volume_attachment)
+ del update_volume_attachment['properties']['volumeAttachment'][
+     'properties']['device']
+ 
+ # NOTE(brinzhang): Allow attachment_id, serverId, device, tag, and
+ # delete_on_termination (i.e., follow the content of the GET response)
+ # to be specified for RESTfulness, even though we will not allow updating
+ # all of them.
+ update_volume_attachment_v285 = {
+     'type': 'object',
+diff --git a/nova/api/openstack/compute/views/lun_hotplug.py b/nova/api/openstack/compute/views/lun_hotplug.py
+new file mode 100644
+index 0000000..c7e7594
+--- /dev/null
++++ b/nova/api/openstack/compute/views/lun_hotplug.py
+@@ -0,0 +1,20 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Explicit public projection; protected journal payloads never leave cells."""
++
++
++SAFE_REASONS = frozenset(('attach_rejected', 'detach_rejected',
++                          'attach_uncertain', 'detach_uncertain'))
++
++
++def operation(value):
++    result = {name: value[name] for name in (
++        'id', 'volume_id', 'kind', 'status', 'phase', 'revision')}
++    reason = value['reason_code']
++    result['reason_code'] = reason if reason in SAFE_REASONS else None
++    for name in ('created_at', 'updated_at'):
++        timestamp = value[name]
++        result[name] = timestamp.isoformat() if timestamp else None
++    return result
+diff --git a/nova/api/openstack/compute/volume_hotplug.py b/nova/api/openstack/compute/volume_hotplug.py
+new file mode 100644
+index 0000000..374d3b8
+--- /dev/null
++++ b/nova/api/openstack/compute/volume_hotplug.py
+@@ -0,0 +1,79 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++from oslo_utils import uuidutils
++from webob import exc
++
++from nova.api.openstack import common
++from nova.api.openstack.compute.schemas import volume_hotplug as schema
++from nova.api.openstack.compute.views import lun_hotplug as view
++from nova.api.openstack import wsgi
++from nova.api import validation
++from nova.compute import api as compute
++from nova.compute import vm_states
++from nova import context as nova_context
++from nova import exception
++from nova import objects
++from nova.policies import volume_hotplug as policies
++
++
++def _cell_operation(context, server_id, operation_id):
++    try:
++        operation = objects.VolumeHotplugOperation.get_by_id(
++            context, operation_id)
++    except exception.LunHotplugNotFound:
++        return None
++    return operation if operation.instance_uuid == server_id else None
++
++
++class VolumeHotplugController(wsgi.Controller):
++    def __init__(self):
++        super().__init__()
++        self.compute_api = compute.API()
++
++    @wsgi.Controller.api_version('2.108')
++    @wsgi.expected_errors((400, 403, 404, 503))
++    @validation.query_schema(schema.show_query, '2.108')
++    def show(self, req, server_id, operation_id):
++        context = req.environ['nova.context']
++        if not (uuidutils.is_uuid_like(server_id) and
++                uuidutils.is_uuid_like(operation_id)):
++            raise exc.HTTPNotFound()
++        try:
++            instance = common.get_instance(
++                self.compute_api, context, server_id)
++            if instance.deleted or instance.vm_state in (
++                    vm_states.SOFT_DELETED, vm_states.DELETED):
++                raise exc.HTTPNotFound()
++        except exc.HTTPNotFound:
++            # Policy precedes scatter; no deleted/missing mapping grants a
++            # tenant access to retained history. Never assume a mapping lives
++            # as long as a journal row.
++            context.can(policies.SHOW_DELETED, target={})
++            results = nova_context.scatter_gather_skip_cell0(
++                context, _cell_operation, server_id, operation_id)
++            if any(nova_context.is_cell_failure_sentinel(value)
++                   for value in results.values()):
++                raise exc.HTTPServiceUnavailable(
++                    explanation='LUN history cell is unavailable.')
++            matches = [value for value in results.values()
++                       if value is not None]
++            if len(matches) > 1:
++                raise exc.HTTPServiceUnavailable(
++                    explanation='LUN history cell ownership is ambiguous.')
++            operation = matches[0] if matches else None
++        except exception.NovaException as error:
++            if error.code != 500:
++                raise
++            raise exc.HTTPServiceUnavailable(
++                explanation='LUN history cell is unavailable.')
++        else:
++            context.can(policies.SHOW,
++                        target={'project_id': instance.project_id})
++            operation = _cell_operation(context, server_id, operation_id)
++            if operation and operation.project_id != instance.project_id:
++                operation = None
++        if operation is None or operation.instance_uuid != server_id:
++            raise exc.HTTPNotFound()
++        return {'volumeHotplugOperation': view.operation(operation)}
+diff --git a/nova/api/openstack/compute/volumes.py b/nova/api/openstack/compute/volumes.py
+index 87dcb5c..c28fb6d 100644
+--- a/nova/api/openstack/compute/volumes.py
++++ b/nova/api/openstack/compute/volumes.py
+@@ -8,41 +8,87 @@
+ #         http://www.apache.org/licenses/LICENSE-2.0
+ #
+ #    Unless required by applicable law or agreed to in writing, software
+ #    distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ #    WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ #    License for the specific language governing permissions and limitations
+ #    under the License.
+ 
+ """The volumes extension."""
+ 
++import uuid
++
+ from oslo_utils import strutils
+ from webob import exc
+ 
+ from nova.api.openstack import api_version_request
+ from nova.api.openstack.api_version_request \
+     import MAX_PROXY_API_SUPPORT_VERSION
+ from nova.api.openstack import common
+ from nova.api.openstack.compute.schemas import volume_attachment as volume_attachment_schema  # noqa: E501
+ from nova.api.openstack.compute.schemas import volumes as volumes_schema
++from nova.api.openstack.compute.views import lun_hotplug as lun_view
+ from nova.api.openstack import wsgi
+ from nova.api import validation
+ from nova.compute import api as compute
++from nova.compute import lun_hotplug_api
+ from nova.compute import vm_states
+ from nova import exception
+ from nova.i18n import _
+ from nova import objects
+ from nova.policies import volumes as vol_policies
+ from nova.policies import volumes_attachments as va_policies
+ from nova.volume import cinder
+ 
+ 
++def _lun_key(req):
++    value = req.headers.get('Idempotency-Key')
++    if value is None:
++        return str(uuid.uuid4())
++    try:
++        return str(uuid.UUID(value))
++    except (ValueError, TypeError, AttributeError):
++        raise exc.HTTPBadRequest(explanation='Idempotency-Key must be a UUID.')
++
++
++def _lun_call(method, *args):
++    try:
++        return method(*args)
++    except exception.Forbidden:
++        raise exc.HTTPForbidden(explanation='LUN resource access denied.')
++    except exception.TooManyDiskDevices:
++        raise exc.HTTPForbidden(explanation='Compute disk limit exceeded.')
++    except (exception.LunHotplugConflict, exception.InstanceIsLocked):
++        raise exc.HTTPConflict(explanation='LUN operation conflicts with '
++                                           'the current server state.')
++    except (exception.LunHotplugNotFound, exception.VolumeNotFound,
++            exception.VolumeBDMNotFound):
++        raise exc.HTTPNotFound(explanation='LUN resource not found.')
++    except (exception.LunHotplugUnsupported, exception.InvalidVolume):
++        raise exc.HTTPBadRequest(explanation='Unsupported LUN request or '
++                                             'compute configuration.')
++
++
++def _lun_response(req, server_id, operation, body=None):
++    location = '%s/servers/%s/os-volume_hotplug_operations/%s' % (
++        req.application_url, server_id, operation.id)
++    return wsgi.ResponseObject(body, headers={
++        'OpenStack-Volume-Hotplug-Operation-ID': operation.id,
++        'Location': location, 'Idempotency-Key': operation.idempotency_key})
++
++
++def _latest_lun_operations(context, instance, volume_ids):
++    return {op.volume_id: lun_view.operation(op) for op in
++            objects.VolumeHotplugOperation.get_latest_by_instance(
++                context, instance.uuid, instance.project_id, volume_ids)}
++
++
+ def _translate_volume_detail_view(context, vol):
+     """Maps keys for volumes details view."""
+ 
+     d = _translate_volume_summary_view(context, vol)
+ 
+     # No additional data / lookups at the moment
+ 
+     return d
+ 
+ 
+@@ -225,21 +271,22 @@ class VolumeController(wsgi.Controller):
+ 
+         return wsgi.ResponseObject(result, headers=dict(location=location))
+ 
+ 
+ def _translate_attachment_detail_view(
+     bdm,
+     show_tag=False,
+     show_delete_on_termination=False,
+     show_attachment_id_bdm_uuid=False,
+     show_device_type=False,
+-
++    show_lun=False,
++    latest_operation=None,
+ ):
+     """Maps keys for attachment details view.
+ 
+     :param bdm: BlockDeviceMapping object for an attached volume
+     :param show_tag: True if the "tag" field should be in the response, False
+         to exclude the "tag" field from the response
+     :param show_delete_on_termination: True if the "delete_on_termination"
+         field should be in the response, False to exclude the
+         "delete_on_termination" field from the response
+     :param show_attachment_id_bdm_uuid: True if the "attachment_id" and
+@@ -265,21 +312,25 @@ def _translate_attachment_detail_view(
+         d['tag'] = bdm.tag
+ 
+     if show_delete_on_termination:
+         d['delete_on_termination'] = bdm.delete_on_termination
+ 
+     if show_attachment_id_bdm_uuid:
+         d['attachment_id'] = bdm.attachment_id
+         d['bdm_uuid'] = bdm.uuid
+ 
+     if show_device_type:
+-            d['device_type'] = bdm.device_type or 'disk'
++        d['device_type'] = bdm.device_type or 'disk'
++
++    if show_lun:
++        d['disk_bus'] = bdm.disk_bus
++        d['latest_operation'] = latest_operation
+ 
+     return d
+ 
+ 
+ def _check_request_version(req, min_version, method, server_id, server_state):
+     if not api_version_request.is_supported(req, min_version=min_version):
+         exc_inv = exception.InstanceInvalidState(
+                 attr='vm_state',
+                 instance_uuid=server_id,
+                 state=server_state,
+@@ -317,31 +368,38 @@ class VolumeAttachmentController(wsgi.Controller):
+                 context, instance.uuid)
+         limited_list = common.limited(bdms, req)
+ 
+         results = []
+         show_tag = api_version_request.is_supported(req, '2.70')
+         show_delete_on_termination = api_version_request.is_supported(
+             req, '2.79')
+         show_attachment_id_bdm_uuid = api_version_request.is_supported(
+             req, '2.89')
+         show_device_type = api_version_request.is_supported(
+-            req,'2.107',)
++            req, '2.107')
++        show_lun = api_version_request.is_supported(req, '2.108')
++        latest = (_latest_lun_operations(
++            context, instance,
++            [b.volume_id for b in limited_list if b.volume_id])
++            if show_lun else {})
+         for bdm in limited_list:
+             if bdm.volume_id:
+                 attachment = _translate_attachment_detail_view(
+                     bdm,
+                     show_tag=show_tag,
+                     show_delete_on_termination=show_delete_on_termination,
+                     show_attachment_id_bdm_uuid=(
+                         show_attachment_id_bdm_uuid
+                     ),
+                     show_device_type=show_device_type,
++                    show_lun=show_lun,
++                    latest_operation=latest.get(bdm.volume_id),
+                 )
+                 results.append(attachment)
+ 
+         return {'volumeAttachments': results}
+ 
+     @wsgi.expected_errors(404)
+     @validation.query_schema(volume_attachment_schema.show_query)
+     def show(self, req, server_id, id):
+         """Return data about the given volume attachment."""
+         context = req.environ['nova.context']
+@@ -359,38 +417,46 @@ class VolumeAttachmentController(wsgi.Controller):
+                      "to volume %(volume)s") %
+                    {'instance': server_id, 'volume': volume_id})
+             raise exc.HTTPNotFound(explanation=msg)
+ 
+         show_tag = api_version_request.is_supported(req, '2.70')
+         show_delete_on_termination = api_version_request.is_supported(
+             req, '2.79')
+         show_attachment_id_bdm_uuid = api_version_request.is_supported(
+             req, '2.89')
+         show_device_type = api_version_request.is_supported(
+-            req,'2.107',)
++            req, '2.107')
++        show_lun = api_version_request.is_supported(req, '2.108')
++        latest = (_latest_lun_operations(context, instance, [volume_id])
++                  if show_lun else {})
+         return {
+             'volumeAttachment': _translate_attachment_detail_view(
+                 bdm,
+                 show_tag=show_tag,
+                 show_delete_on_termination=show_delete_on_termination,
+                 show_attachment_id_bdm_uuid=show_attachment_id_bdm_uuid,
+                 show_device_type=show_device_type,
++                show_lun=show_lun,
++                latest_operation=latest.get(volume_id),
+             )
+         }
+ 
+     # TODO(mriedem): This API should return a 202 instead of a 200 response.
+     @wsgi.expected_errors((400, 403, 404, 409))
+     @validation.schema(volumes_schema.create_volume_attachment, '2.0', '2.48')
+     @validation.schema(volumes_schema.create_volume_attachment_v249, '2.49',
+                        '2.78')
+-    @validation.schema(volumes_schema.create_volume_attachment_v279, '2.79', '2.106')
+-    @validation.schema(volumes_schema.create_volume_attachment_v2107,'2.107',)
++    @validation.schema(volumes_schema.create_volume_attachment_v279,
++                       '2.79', '2.106')
++    @validation.schema(volumes_schema.create_volume_attachment_v2107,
++                       '2.107', '2.107')
++    @validation.schema(volumes_schema.create_volume_attachment_v2108, '2.108')
+     def create(self, req, server_id, body):
+         """Attach a volume to an instance."""
+         context = req.environ['nova.context']
+         instance = common.get_instance(
+             self.compute_api,
+             context,
+             server_id,
+         )
+         context.can(
+             va_policies.POLICY_ROOT % 'create',
+@@ -399,20 +465,46 @@ class VolumeAttachmentController(wsgi.Controller):
+ 
+         volume_id = body['volumeAttachment']['volumeId']
+         device = body['volumeAttachment'].get('device')
+         device_type = body['volumeAttachment'].get('device_type')
+         tag = body['volumeAttachment'].get('tag')
+         delete_on_termination = body['volumeAttachment'].get(
+             'delete_on_termination',
+             False,
+         )
+ 
++        if device_type == 'lun':
++            delete_on_termination = strutils.bool_from_string(
++                delete_on_termination, strict=True)
++            if delete_on_termination:
++                raise exc.HTTPBadRequest(explanation=
++                    'LUN delete_on_termination must be false.')
++            request = dict(version=1, device_type='lun', disk_bus='scsi',
++                           delete_on_termination=False, device=device, tag=tag)
++            operation = _lun_call(self.compute_api.attach_lun_volume,
++                                  context, instance, volume_id, request,
++                                  _lun_key(req))
++            return _lun_response(req, server_id, operation, {
++                'volumeAttachment': dict(id=volume_id, volumeId=volume_id,
++                                         serverId=server_id, device=device,
++                                         device_type='lun', disk_bus='scsi',
++                                         tag=None,
++                                         delete_on_termination=False)})
++
++        if 'Idempotency-Key' in req.headers:
++            # A key already bound to a LUN request cannot select the legacy
++            # disk path by changing/omitting device_type on a retry.
++            _lun_call(objects.VolumeHotplugOperation.get_replay,
++                      context, instance.uuid, instance.project_id, volume_id,
++                      'attach', {'device_type': device_type or 'disk'},
++                      _lun_key(req))
++
+         if instance.vm_state in (
+             vm_states.SHELVED,
+             vm_states.SHELVED_OFFLOADED,
+         ):
+             _check_request_version(
+                 req,
+                 '2.20',
+                 'attach_volume',
+                 server_id,
+                 instance.vm_state,
+@@ -544,22 +636,28 @@ class VolumeAttachmentController(wsgi.Controller):
+             if 'serverId' in att and att['serverId'] != instance.uuid:
+                 raise exc.HTTPBadRequest(explanation='The serverId property '
+                                          'is not mutable')
+             if 'device' in att and att['device'] != bdm.device_name:
+                 raise exc.HTTPBadRequest(explanation='The device property is '
+                                          'not mutable')
+             if 'tag' in att and att['tag'] != bdm.tag:
+                 raise exc.HTTPBadRequest(explanation='The tag property is '
+                                          'not mutable')
+             if 'delete_on_termination' in att:
+-                bdm.delete_on_termination = strutils.bool_from_string(
+-                        att['delete_on_termination'], strict=True)
++                delete_on_termination = strutils.bool_from_string(
++                    att['delete_on_termination'], strict=True)
++                if delete_on_termination and (
++                        bdm.device_type == 'lun' or
++                        lun_hotplug_api.managed(context, instance, volume_id)):
++                    raise exc.HTTPBadRequest(explanation=
++                        'LUN delete_on_termination must be false.')
++                bdm.delete_on_termination = delete_on_termination
+             bdm.save()
+         except exception.VolumeBDMNotFound as e:
+             raise exc.HTTPNotFound(explanation=e.format_message())
+ 
+     @wsgi.response(202)
+     @wsgi.expected_errors((400, 404, 409))
+     @validation.schema(volumes_schema.update_volume_attachment, '2.0', '2.84')
+     @validation.schema(volumes_schema.update_volume_attachment_v285,
+                        min_version='2.85')
+     def update(self, req, server_id, id, body):
+@@ -578,41 +676,63 @@ class VolumeAttachmentController(wsgi.Controller):
+         # server belongs to. By passing the empty target, we make sure that
+         # we do not check the requester project_id and allow users with
+         # allowed role to perform the swap volume.
+         if only_swap or id != volume_id:
+             context.can(va_policies.POLICY_ROOT % 'swap', target={})
+         else:
+             context.can(va_policies.POLICY_ROOT % 'update',
+                         target={'project_id': instance.project_id})
+ 
+         if only_swap:
++            _lun_call(self.compute_api.reject_lun_volume_swap,
++                      context, instance, id)
+             # NOTE(danms): Original behavior is always call swap on PUT
+             self._update_volume_swap(req, instance, id, body)
+         else:
++            if id != volume_id:
++                _lun_call(self.compute_api.reject_lun_volume_swap,
++                          context, instance, id)
+             # NOTE(danms): New behavior is update any supported attachment
+             # properties first, and then call swap if volumeId differs
+             self._update_volume_regular(req, instance, id, body)
+             if id != volume_id:
+                 self._update_volume_swap(req, instance, id, body)
+ 
+     @wsgi.response(202)
+     @wsgi.expected_errors((400, 403, 404, 409))
+     def delete(self, req, server_id, id):
+         """Detach a volume from an instance."""
+         context = req.environ['nova.context']
+         instance = common.get_instance(self.compute_api, context, server_id,
+                                        expected_attrs=['device_metadata'])
+         context.can(va_policies.POLICY_ROOT % 'delete',
+                     target={'project_id': instance.project_id})
+ 
+         volume_id = id
+ 
++        operation = _lun_call(self.compute_api.detach_lun_volume,
++                              context, instance, volume_id, _lun_key(req))
++        if operation is not None:
++            return _lun_response(req, server_id, operation)
++
++        # Detect an unadopted LUN before any legacy Cinder or compute effect,
++        # even for clients using a pre-LUN microversion.
++        try:
++            existing_bdm = (
++                objects.BlockDeviceMapping.get_by_volume_and_instance(
++                    context, volume_id, instance.uuid))
++        except exception.VolumeBDMNotFound:
++            existing_bdm = None
++        if existing_bdm is not None and existing_bdm.device_type == 'lun':
++            raise exc.HTTPConflict(explanation=
++                'LUN attachment requires managed topology before detach.')
++
+         if instance.vm_state in (vm_states.SHELVED,
+                                  vm_states.SHELVED_OFFLOADED):
+             _check_request_version(req, '2.20', 'detach_volume',
+                                    server_id, instance.vm_state)
+         try:
+             volume = self.volume_api.get(context, volume_id)
+         except exception.VolumeNotFound as e:
+             raise exc.HTTPNotFound(explanation=e.format_message())
+ 
+         try:
+diff --git a/nova/compute/api.py b/nova/compute/api.py
+index d87228c..cb9cc19 100644
+--- a/nova/compute/api.py
++++ b/nova/compute/api.py
+@@ -35,20 +35,21 @@ from oslo_utils import excutils
+ from oslo_utils import strutils
+ from oslo_utils import timeutils
+ from oslo_utils import units
+ from oslo_utils import uuidutils
+ 
+ from nova.accelerator import cyborg
+ from nova import availability_zones
+ from nova import block_device
+ from nova.compute import flavors
+ from nova.compute import instance_actions
++from nova.compute import lun_hotplug_api
+ from nova.compute import instance_list
+ from nova.compute import migration_list
+ from nova.compute import power_state
+ from nova.compute import rpcapi as compute_rpcapi
+ from nova.compute import task_states
+ from nova.compute import utils as compute_utils
+ from nova.compute.utils import wrap_instance_event
+ from nova.compute import vm_states
+ from nova import conductor
+ import nova.conf
+@@ -5261,20 +5262,30 @@ class API:
+                                                          device,
+                                                          disk_bus,
+                                                          device_type,
+                                                          delete_on_termination)
+ 
+         return self._attach_volume(context, instance, volume, device,
+                                    disk_bus, device_type, tag=tag,
+                                    supports_multiattach=supports_multiattach,
+                                    delete_on_termination=delete_on_termination)
+ 
++    def attach_lun_volume(self, context, instance, volume_id, request, key):
++        return lun_hotplug_api.attach(self, context, instance, volume_id,
++                                     request, key)
++
++    def detach_lun_volume(self, context, instance, volume_id, key):
++        return lun_hotplug_api.detach(self, context, instance, volume_id, key)
++
++    def reject_lun_volume_swap(self, context, instance, volume_id):
++        lun_hotplug_api.reject_lun_swap(context, instance, volume_id)
++
+     def _detach_volume_shelved_offloaded(self, context, instance, volume):
+         """Detach a volume from an instance in shelved offloaded state.
+ 
+         If the instance is shelved offloaded we just need to cleanup volume
+         calling the volume api detach, the volume api terminate_connection
+         and delete the bdm record.
+         If the volume has delete_on_termination option set then we call the
+         volume api delete as well.
+         """
+         @wrap_instance_event(prefix='api')
+@@ -5376,20 +5387,21 @@ class API:
+         # in the first place, but let's sanity check.
+         if not old_volume.get('attachments', {}).get(instance.uuid):
+             msg = _("Old volume is attached to a different instance.")
+             raise exception.InvalidVolume(reason=msg)
+         if new_volume['attach_status'] == 'attached':
+             msg = _("New volume must be detached in order to swap.")
+             raise exception.InvalidVolume(reason=msg)
+         if int(new_volume['size']) < int(old_volume['size']):
+             msg = _("New volume must be the same size or larger.")
+             raise exception.InvalidVolume(reason=msg)
++        self.reject_lun_volume_swap(context, instance, old_volume['id'])
+         self.volume_api.check_availability_zone(context, new_volume,
+                                                 instance=instance)
+         try:
+             self.volume_api.begin_detaching(context, old_volume['id'])
+         except exception.InvalidInput as exc:
+             raise exception.InvalidVolume(reason=exc.format_message())
+ 
+         # Disallow swapping from multiattach volumes that have more than one
+         # read/write attachment. We know the old_volume has at least one
+         # attachment since it's attached to this server. The new_volume
+diff --git a/nova/compute/lun_hotplug.py b/nova/compute/lun_hotplug.py
+index 18f1e9e..d67b74d 100644
+--- a/nova/compute/lun_hotplug.py
++++ b/nova/compute/lun_hotplug.py
+@@ -507,21 +507,21 @@ class _Execution:
+             raise exception.LunHotplugUnsupported()
+         bdms = objects.BlockDeviceMappingList.get_by_instance_uuid(
+             self.context, self.instance.uuid)
+         if any(b.volume_id == self.op['volume_id'] for b in bdms):
+             raise exception.LunHotplugConflict()
+         bdm_uuid = uuidutils.generate_uuid()
+         candidate = objects.BlockDeviceMapping(
+             self.context, uuid=bdm_uuid, device_name=request['device'],
+             disk_bus='scsi', device_type='lun', source_type='volume',
+             destination_type='volume', volume_id=self.op['volume_id'],
+-            delete_on_termination=False, boot_index=-1)
++            delete_on_termination=False, boot_index=-1, guest_format=None)
+         name = self.manager._get_device_name_for_instance(
+             self.instance, bdms, candidate)
+         if (not isinstance(name, str) or
+                 not re.fullmatch(r'/dev/sd[a-z]+', name) or
+                 (request['device'] is not None and
+                  name != request['device']) or
+                 any(b.device_name == name for b in bdms)):
+             raise exception.LunHotplugUnsupported()
+         planned, allocation, meta = self.adapter.preflight(
+             self.original_topology, self.op['volume_id'], bdm_uuid)
+diff --git a/nova/compute/lun_hotplug_api.py b/nova/compute/lun_hotplug_api.py
+new file mode 100644
+index 0000000..69dc118
+--- /dev/null
++++ b/nova/compute/lun_hotplug_api.py
+@@ -0,0 +1,103 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Admission only: authorize history before inspecting mutable resources.
++
++No physical wait, cleanup, or native replay belongs in the API process.
++"""
++
++import oslo_messaging
++
++from nova.compute import task_states
++from nova import exception
++from nova import objects
++
++
++def topology(context, instance):
++    try:
++        return objects.InstanceLunTopology.get_by_instance_uuid(
++            context, instance.uuid)
++    except exception.LunHotplugNotFound:
++        return None
++
++
++def managed(context, instance, volume_id):
++    saved = topology(context, instance)
++    return saved is not None and volume_id in saved.allocations
++
++
++def reject_lun_swap(context, instance, volume_id):
++    if managed(context, instance, volume_id):
++        raise exception.LunHotplugConflict()
++    bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
++        context, volume_id, instance.uuid)
++    if bdm.device_type == 'lun':
++        raise exception.LunHotplugConflict()
++
++
++def _replay(context, instance, volume_id, kind, request, key):
++    if not context.is_admin and context.project_id != instance.project_id:
++        raise exception.Forbidden()
++    return objects.VolumeHotplugOperation.get_replay(
++        context, instance.uuid, instance.project_id, volume_id, kind,
++        request, key)
++
++
++def _admit(api, context, instance, volume_id, kind, request, key):
++    if instance.locked and not context.is_admin:
++        raise exception.InstanceIsLocked(instance_uuid=instance.uuid)
++    if (instance.vm_state != 'active' or instance.task_state is not None or
++            not instance.host):
++        raise exception.LunHotplugConflict()
++    volume = api.volume_api.get_lun_volume(context, volume_id)
++    if volume['project_id'] != instance.project_id:
++        raise exception.Forbidden()
++    readiness = api.compute_rpcapi.preflight_lun_hotplug(context, instance)
++    if kind == 'attach':
++        if (not readiness['new_attach_enabled'] or
++                volume['volume_type_id'] not in
++                readiness['allowed_volume_type_ids'] or
++                volume['status'] != 'available' or volume['attachments'] or
++                volume['encrypted'] is not False or
++                volume['multiattach'] is not False or
++                api.volume_api.attachment_get_all(context,
++                                                  volume_id=volume_id)):
++            raise exception.LunHotplugUnsupported()
++        maximum = readiness['max_disk_devices']
++        if not readiness['attach_capacity']:
++            raise exception.TooManyDiskDevices(maximum=maximum)
++        api._check_volume_already_attached(context, instance, volume)
++    operation, replay = objects.VolumeHotplugOperation.admit(
++        context, instance.uuid, instance.project_id, volume_id, kind,
++        request, key, instance.host, task_states.VOLUME_HOTPLUG)
++    if not replay:
++        try:
++            api.compute_rpcapi.execute_lun_hotplug(
++                context, operation.id, instance)
++        except oslo_messaging.MessagingException:
++            # The durable ID remains pollable. A missing transport response
++            # grants neither physical replay nor cleanup authority.
++            pass
++    return operation
++
++
++def attach(api, context, instance, volume_id, request, key):
++    replay = _replay(context, instance, volume_id, 'attach', request, key)
++    if replay is not None:
++        return replay
++    return _admit(api, context, instance, volume_id, 'attach', request, key)
++
++
++def detach(api, context, instance, volume_id, key):
++    request = {'version': 1}
++    replay = _replay(context, instance, volume_id, 'detach', request, key)
++    if replay is not None:
++        return replay
++    if not managed(context, instance, volume_id):
++        return None
++    bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
++        context, volume_id, instance.uuid)
++    if bdm.is_root:
++        raise exception.LunHotplugConflict()
++    return _admit(api, context, instance, volume_id, 'detach', request, key)
+diff --git a/nova/compute/manager.py b/nova/compute/manager.py
+index bf25ffa..e60e765 100644
+--- a/nova/compute/manager.py
++++ b/nova/compute/manager.py
+@@ -7332,21 +7332,36 @@ class ComputeManager(manager.Manager):
+         except exception.LunHotplugNotFound:
+             topology = dict(instance_uuid=current.uuid, machine=None,
+                             controllers=[], allocations={},
+                             preserved_devices=[])
+         adapter = self.driver.get_lun_hotplug_adapter(current)
+         result = adapter.readiness(topology)
+         if (not isinstance(result, dict) or
+                 type(result.get('version')) is not int or
+                 result['version'] != 1):
+             raise exception.LunHotplugUnsupported()
++        bdms = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            context, current.uuid)
++        candidate = objects.BlockDeviceMapping(
++            context, device_name=None, device_type='lun', disk_bus='scsi',
++            source_type='volume', destination_type='volume',
++            guest_format=None, boot_index=-1)
++        attach_capacity = True
++        try:
++            # Same pure driver/name-limit calculation the executor repeats
++            # against fresh BDMs. Do not reserve a name or write a BDM here.
++            self._get_device_name_for_instance(current, bdms, candidate)
++        except exception.TooManyDiskDevices:
++            attach_capacity = False
+         return dict(result,
++                    max_disk_devices=CONF.compute.max_disk_devices_to_attach,
++                    attach_capacity=attach_capacity,
+                     new_attach_enabled=CONF.compute.enable_lun_hotplug,
+                     allowed_volume_type_ids=list(
+                         CONF.compute.lun_hotplug_allowed_volume_type_ids))
+ 
+     def supports_instance_boot_order(self, context):
+         # The check runs on the compute host, where virt_type is set.
+         return self.driver.capabilities.get(
+             'supports_instance_boot_order', False)
+ 
+     @wrap_exception()
+diff --git a/nova/compute/rpcapi.py b/nova/compute/rpcapi.py
+index 3b90043..ab79cc0 100644
+--- a/nova/compute/rpcapi.py
++++ b/nova/compute/rpcapi.py
+@@ -830,21 +830,26 @@ class ComputeAPI(object):
+     def preflight_lun_hotplug(self, ctxt, instance):
+         """Read current compute readiness without version fallback."""
+         client = self.router.client(ctxt)
+         if not client.can_send_version('6.6'):
+             raise exception.LunHotplugUnsupported()
+         cctxt = client.prepare(
+             server=_compute_host(None, instance), version='6.6')
+         result = cctxt.call(ctxt, 'preflight_lun_hotplug', instance=instance)
+         if (not isinstance(result, dict) or
+                 type(result.get('version')) is not int or
+-                result['version'] != 1):
++                result['version'] != 1 or
++                type(result.get('new_attach_enabled')) is not bool or
++                not isinstance(result.get('allowed_volume_type_ids'), list) or
++                type(result.get('max_disk_devices')) is not int or
++                result['max_disk_devices'] < -1 or
++                type(result.get('attach_capacity')) is not bool):
+             raise exception.LunHotplugUnsupported()
+         return result
+ 
+     def supports_instance_boot_order(self, ctxt, instance):
+         version = '6.5'
+         client = self.router.client(ctxt)
+         if not client.can_send_version(version):
+             # Older computes cannot validate this feature. Fail closed.
+             return False
+         cctxt = client.prepare(
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index 0459ec4..8de12f3 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -309,20 +309,45 @@ def _replay(
+         if (
+             existing.request != normalized or
+             existing.kind != kind or
+             existing.volume_id != volume_id
+         ):
+             _conflict()
+         return _dict(existing)
+     return None
+ 
+ 
++@db.pick_context_manager_reader
++def get_replay(context, instance_uuid, project_id, volume_id, kind, request,
++               idempotency_key):
++    """Authorized callers may look up history before mutable admission."""
++    return _replay(context, project_id, instance_uuid, idempotency_key,
++                   kind, volume_id, _json(request))
++
++
++@db.pick_context_manager_reader
++def get_latest_by_instance(context, instance_uuid, project_id, volume_ids):
++    """One scoped query; history remains available after BDM removal."""
++    if not volume_ids:
++        return []
++    rows = (context.session.query(models.VolumeHotplugOperation)
++            .filter_by(instance_uuid=instance_uuid, project_id=project_id)
++            .filter(models.VolumeHotplugOperation.volume_id.in_(volume_ids))
++            .order_by(models.VolumeHotplugOperation.created_at.desc(),
++                      models.VolumeHotplugOperation.id.desc()).all())
++    latest = {}
++    for row in rows:
++        if row.volume_id not in latest:
++            latest[row.volume_id] = _dict(row)
++    return list(latest.values())
++
++
+ @db.pick_context_manager_writer
+ def admit(
+     context,
+     instance_uuid,
+     project_id,
+     volume_id,
+     kind,
+     request,
+     idempotency_key,
+     host,
+diff --git a/nova/objects/lun_hotplug.py b/nova/objects/lun_hotplug.py
+index ceabb33..cf23d97 100644
+--- a/nova/objects/lun_hotplug.py
++++ b/nova/objects/lun_hotplug.py
+@@ -117,20 +117,35 @@ class VolumeHotplugOperation(_JournalObject):
+         'attachment_id': fields.UUIDField(nullable=True),
+         'recovery_of': fields.UUIDField(nullable=True),
+     }
+ 
+     @base.remotable_classmethod
+     def get_by_id(cls, context, operation_id):
+         return cls._from_db(
+             context, cls(context), db.get_operation(context, operation_id)
+         )
+ 
++    @base.remotable_classmethod
++    def get_replay(cls, context, instance_uuid, project_id, volume_id, kind,
++                   request, idempotency_key):
++        values = db.get_replay(context, instance_uuid, project_id, volume_id,
++                               kind, request, idempotency_key)
++        if values is not None:
++            return cls._from_db(context, cls(context), values)
++
++    @base.remotable_classmethod
++    def get_latest_by_instance(cls, context, instance_uuid, project_id,
++                               volume_ids):
++        return [cls._from_db(context, cls(context), values) for values in
++                db.get_latest_by_instance(context, instance_uuid, project_id,
++                                          volume_ids)]
++
+     @base.remotable_classmethod
+     def admit(
+         cls,
+         context,
+         instance_uuid,
+         project_id,
+         volume_id,
+         kind,
+         request,
+         idempotency_key,
+diff --git a/nova/policies/__init__.py b/nova/policies/__init__.py
+index c6baf6a..564fffe 100644
+--- a/nova/policies/__init__.py
++++ b/nova/policies/__init__.py
+@@ -60,20 +60,21 @@ from nova.policies import server_shares
+ from nova.policies import server_tags
+ from nova.policies import server_topology
+ from nova.policies import server_boot_order
+ from nova.policies import servers
+ from nova.policies import servers_migrations
+ from nova.policies import services
+ from nova.policies import shelve
+ from nova.policies import simple_tenant_usage
+ from nova.policies import suspend_server
+ from nova.policies import tenant_networks
++from nova.policies import volume_hotplug
+ from nova.policies import volumes
+ from nova.policies import volumes_attachments
+ from nova.policies import server_keypairs
+ 
+ 
+ def list_rules():
+     return itertools.chain(
+         base.list_rules(),
+         admin_actions.list_rules(),
+         admin_password.list_rules(),
+@@ -121,14 +122,15 @@ def list_rules():
+         server_tags.list_rules(),
+         server_topology.list_rules(),
+         server_boot_order.list_rules(),
+         servers.list_rules(),
+         servers_migrations.list_rules(),
+         services.list_rules(),
+         shelve.list_rules(),
+         simple_tenant_usage.list_rules(),
+         suspend_server.list_rules(),
+         tenant_networks.list_rules(),
++        volume_hotplug.list_rules(),
+         volumes.list_rules(),
+         volumes_attachments.list_rules(),
+         server_keypairs.list_rules()
+     )
+diff --git a/nova/policies/volume_hotplug.py b/nova/policies/volume_hotplug.py
+new file mode 100644
+index 0000000..5df4997
+--- /dev/null
++++ b/nova/policies/volume_hotplug.py
+@@ -0,0 +1,25 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++from oslo_policy import policy
++
++from nova.policies import base
++
++
++SHOW = 'os_compute_api:os-volume-hotplug:show'
++SHOW_DELETED = 'os_compute_api:os-volume-hotplug:show_deleted'
++PATH = '/servers/{server_id}/os-volume_hotplug_operations/{operation_id}'
++
++
++def list_rules():
++    return [policy.DocumentedRuleDefault(
++        name=SHOW, check_str=base.PROJECT_READER_OR_ADMIN,
++        description='Read a saved LUN operation for a live owning server.',
++        operations=[{'method': 'GET', 'path': PATH}], scope_types=['project']),
++        policy.DocumentedRuleDefault(
++            name=SHOW_DELETED, check_str=base.ADMIN,
++            description='Read LUN history after server deletion, including '
++                        'a read-only search of cells after mapping archive.',
++            operations=[{'method': 'GET', 'path': PATH}],
++            scope_types=['project'])]
+diff --git a/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py b/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
+new file mode 100644
+index 0000000..7184069
+--- /dev/null
++++ b/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
+@@ -0,0 +1,501 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Public HTTP contract backed by real cell journal/OVO transactions."""
++
++import copy
++from unittest import mock
++
++import fixtures as test_fixtures
++from oslo_serialization import jsonutils
++import oslo_messaging
++from oslo_utils.fixture import uuidsentinel as uuids
++from oslo_utils import timeutils
++import webob
++
++from nova.compute import api as compute
++from nova.compute import rpcapi
++from nova import context
++from nova.db.main import api as db
++from nova.db.main import lun_hotplug as repository
++from nova import exception
++from nova import objects
++from nova import test
++from nova.tests import fixtures
++from nova.tests.unit.api.openstack import fakes
++from nova.volume import cinder
++
++
++HEADER = 'OpenStack-Volume-Hotplug-Operation-ID'
++REQUEST = dict(version=1, device_type='lun', disk_bus='scsi',
++               delete_on_termination=False, device=None, tag=None)
++
++
++class LunHotplugHTTPTest(test.TestCase):
++    def setUp(self):
++        super().setUp()
++        self.useFixture(fixtures.RealPolicyFixture())
++        self.context = context.RequestContext(
++            'user', 'project', roles=['member', 'reader'])
++        self.admin = context.RequestContext(
++            'admin', 'admin-project', roles=['admin', 'member', 'reader'])
++        db.instance_create(self.admin, dict(
++            uuid=uuids.instance, project_id='project', user_id='user',
++            host='compute1', vm_state='active', task_state=None,
++            root_device_name='/dev/sda'))
++        self.instance = objects.Instance.get_by_uuid(
++            self.admin, uuids.instance)
++        self.real_get = compute.API.get
++        self.get_instance = self.useFixture(test_fixtures.MockPatchObject(
++            compute.API, 'get', return_value=self.instance)).mock
++        self.preflight = self.useFixture(test_fixtures.MockPatchObject(
++            rpcapi.ComputeAPI, 'preflight_lun_hotplug', return_value=dict(
++                version=1, machine={}, new_attach_enabled=True,
++                allowed_volume_type_ids=[uuids.volume_type],
++                max_disk_devices=4, attach_capacity=True))).mock
++        self.execute = self.useFixture(test_fixtures.MockPatchObject(
++            rpcapi.ComputeAPI, 'execute_lun_hotplug')).mock
++        self.volume = dict(id=uuids.volume, project_id='project',
++                           status='available', attachments=[],
++                           volume_type_id=uuids.volume_type,
++                           encrypted=False, multiattach=False)
++        self.volume_get = self.useFixture(test_fixtures.MockPatchObject(
++            cinder.API, 'get_lun_volume', return_value=self.volume)).mock
++        self.reservations = self.useFixture(test_fixtures.MockPatchObject(
++            cinder.API, 'attachment_get_all', return_value=[])).mock
++        self.legacy_attach = self.useFixture(test_fixtures.MockPatchObject(
++            compute.API, 'attach_volume', return_value='/dev/vdb')).mock
++        self.legacy_detach = self.useFixture(test_fixtures.MockPatchObject(
++            compute.API, 'detach_volume')).mock
++        self.path = '/v2.1/servers/%s/os-volume_attachments' % uuids.instance
++
++    def http(self, method='POST', body=None, path=None, version='2.108',
++             key=uuids.key, ctxt=None):
++        req = webob.Request.blank(path or self.path)
++        req.method = method
++        req.headers['OpenStack-API-Version'] = 'compute ' + version
++        if key is not None:
++            req.headers['Idempotency-Key'] = key
++        if body is not None:
++            req.content_type = 'application/json'
++            req.body = jsonutils.dump_as_bytes(body)
++        return req.get_response(fakes.wsgi_app_v21(
++            fake_auth_context=ctxt or self.context))
++
++    def attach(self, **changes):
++        body = dict(volumeId=uuids.volume, device_type='lun')
++        body.update(changes)
++        return self.http(body={'volumeAttachment': body})
++
++    def journal(self, kind='attach', key=uuids.key):
++        operation, unused = objects.VolumeHotplugOperation.admit(
++            self.admin, uuids.instance, 'project', uuids.volume, kind,
++            REQUEST if kind == 'attach' else {'version': 1}, key,
++            'compute1', 'volume_hotplug')
++        return operation
++
++    def terminal(self, operation):
++        operation.finish(operation.revision, 'failed',
++                         reason_code=operation.kind + '_rejected')
++        return operation
++
++    def bdm(self, device_type='lun', volume_id=uuids.volume,
++            bdm_uuid=uuids.bdm, device='/dev/sdb'):
++        bdm = objects.BlockDeviceMapping(
++            self.admin, uuid=bdm_uuid, instance_uuid=uuids.instance,
++            volume_id=volume_id, source_type='volume',
++            destination_type='volume', device_type=device_type,
++            disk_bus='scsi', device_name=device, boot_index=-1,
++            delete_on_termination=False, tag=None,
++            attachment_id=uuids.attachment)
++        bdm.create()
++        return bdm
++
++    def managed(self):
++        self.bdm()
++        operation = self.journal(key=uuids.attach_key)
++        operation.claim(operation.revision, 'compute1', 'executor')
++        owner = dict(host='compute1', executor_id='executor', generation=1)
++        topology = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.admin, uuids.instance)
++        topology.controllers = [dict(id=uuids.controller, index=1,
++                                     alias='ua-scsi', model='virtio-scsi',
++                                     pci_address=None, managed=True)]
++        topology.allocations = {uuids.volume: dict(
++            volume_id=uuids.volume, bdm_uuid=uuids.bdm, alias='ua-lun',
++            controller=1, bus=0, target=0, unit=0)}
++        operation.update(operation.revision,
++                         {'observations': {'invariant_verified': True}},
++                         topology=dict(topology), owner=owner)
++        operation.finish(operation.revision, 'succeeded', owner=owner)
++        return operation
++
++    def test_attach_headers_canonical_request_and_no_legacy_effect(self):
++        response = self.attach(delete_on_termination='false')
++        self.assertEqual(200, response.status_int, response.text)
++        op = objects.VolumeHotplugOperation.get_by_id(
++            self.admin, response.headers[HEADER])
++        self.assertEqual(REQUEST, op.request)
++        self.assertEqual('pending', op.status)
++        self.assertEqual(uuids.key, op.idempotency_key)
++        self.assertTrue(response.headers['Location'].endswith(
++            '/servers/%s/os-volume_hotplug_operations/%s' % (
++                uuids.instance, op.id)))
++        self.assertIsNone(response.json['volumeAttachment']['device'])
++        self.execute.assert_called_once()
++        self.legacy_attach.assert_not_called()
++        self.assertEqual(0, len(objects.BlockDeviceMappingList.
++                               get_by_instance_uuid(self.admin,
++                                                    uuids.instance)))
++
++    def test_invalid_shapes_and_old_version_never_admit(self):
++        for changes in ({'disk_bus': 'virtio'},
++                        {'delete_on_termination': 'true'},
++                        {'device': '/dev/vdb'}, {'tag': 'tag'},
++                        {'disk_bus': None}):
++            with self.subTest(changes=changes):
++                self.assertEqual(400, self.attach(**changes).status_int)
++        response = self.http(version='2.107', body={'volumeAttachment': {
++            'volumeId': uuids.volume, 'device_type': 'lun'}})
++        self.assertEqual(400, response.status_int, response.text)
++        self.assertRaises(exception.LunHotplugNotFound,
++                          repository.get_topology, self.admin, uuids.instance)
++        self.execute.assert_not_called()
++
++    def test_ordinary_devices_preserve_behavior_and_reject_new_bus(self):
++        for device_type in ('disk', 'cdrom'):
++            body = {'volumeAttachment': {'volumeId': uuids.volume,
++                                        'device_type': device_type}}
++            response = self.http(body=body)
++            self.assertEqual(200, response.status_int, response.text)
++            self.assertNotIn(HEADER, response.headers)
++            body['volumeAttachment']['disk_bus'] = 'scsi'
++            self.assertEqual(400, self.http(body=body).status_int)
++        self.assertEqual(2, self.legacy_attach.call_count)
++        self.execute.assert_not_called()
++
++    def test_uuid_normalization_absent_key_and_invalid_key(self):
++        body = {'volumeAttachment': {'volumeId': uuids.volume,
++                                     'device_type': 'lun'}}
++        self.assertEqual(400, self.http(body=body, key='invalid').status_int)
++        response = self.http(body=body, key=uuids.key.upper())
++        self.assertEqual(200, response.status_int, response.text)
++        operation = objects.VolumeHotplugOperation.get_by_id(
++            self.admin, response.headers[HEADER])
++        self.assertEqual(uuids.key, operation.idempotency_key)
++        self.terminal(operation)
++        response = self.http(body=body, key=None)
++        self.assertEqual(200, response.status_int, response.text)
++        generated = objects.VolumeHotplugOperation.get_by_id(
++            self.admin, response.headers[HEADER])
++        self.assertNotEqual(uuids.key, generated.idempotency_key)
++        self.assertEqual(generated.idempotency_key,
++                         response.headers['Idempotency-Key'])
++
++    def test_terminal_replay_before_mutable_checks_and_changed_conflict(self):
++        operation = self.terminal(self.journal())
++        self.volume_get.side_effect = AssertionError('mutable volume read')
++        self.preflight.side_effect = AssertionError('mutable compute read')
++        db.instance_update(self.admin, uuids.instance,
++                           {'task_state': 'unrelated', 'vm_state': 'stopped'})
++        response = self.attach(disk_bus='scsi', delete_on_termination=False)
++        self.assertEqual(200, response.status_int, response.text)
++        self.assertEqual(operation.id, response.headers[HEADER])
++        self.assertEqual(409, self.attach(device='/dev/sdc').status_int)
++        self.execute.assert_not_called()
++
++    def test_existing_lun_key_cannot_be_reused_for_legacy_disk_attach(self):
++        self.journal()
++        for version in ('2.1', '2.107', '2.108'):
++            response = self.http(version=version, body={'volumeAttachment': {
++                'volumeId': uuids.volume}})
++            self.assertEqual(409, response.status_int, response.text)
++        self.legacy_attach.assert_not_called()
++
++    def test_direct_compute_swap_cannot_replace_managed_lun(self):
++        self.managed()
++        self.instance.launched_at = timeutils.utcnow()
++        api = compute.API()
++        old = dict(id=uuids.volume, size=1,
++                   attachments={uuids.instance: {'attachment_id':
++                                                uuids.attachment}})
++        new = dict(id=uuids.replacement, size=1, attach_status='detached')
++        with mock.patch.object(api.volume_api, 'begin_detaching') as begin:
++            self.assertRaises(exception.LunHotplugConflict, api.swap_volume,
++                              self.context, self.instance, old, new)
++            begin.assert_not_called()
++
++    def test_capacity_and_volume_admission_reject_before_journal(self):
++        for field, value in (('project_id', 'other'), ('status', 'in-use'),
++                             ('attachments', [{'id': uuids.attachment}]),
++                             ('encrypted', True), ('multiattach', True),
++                             ('volume_type_id', uuids.other_type)):
++            original = copy.deepcopy(self.volume)
++            self.volume[field] = value
++            self.assertIn(self.attach().status_int, (400, 403, 409))
++            self.volume.clear()
++            self.volume.update(original)
++        self.reservations.return_value = [{'status': 'reserved'}]
++        self.assertEqual(400, self.attach().status_int)
++        self.reservations.return_value = []
++        self.preflight.return_value['max_disk_devices'] = 1
++        self.preflight.return_value['attach_capacity'] = False
++        self.assertEqual(403, self.attach().status_int)
++        self.assertRaises(exception.LunHotplugNotFound,
++                          repository.get_topology, self.admin, uuids.instance)
++        self.execute.assert_not_called()
++
++    def test_old_compute_and_disabled_attach_never_create_journal(self):
++        self.preflight.side_effect = exception.LunHotplugUnsupported()
++        self.assertEqual(400, self.attach().status_int)
++        self.preflight.side_effect = None
++        self.preflight.return_value['new_attach_enabled'] = False
++        self.assertEqual(400, self.attach().status_int)
++        self.assertRaises(exception.LunHotplugNotFound,
++                          repository.get_topology, self.admin, uuids.instance)
++        self.execute.assert_not_called()
++
++    def test_lost_execute_reply_retains_pollable_operation_and_no_replay(self):
++        self.execute.side_effect = oslo_messaging.MessagingTimeout()
++        response = self.attach()
++        self.assertEqual(200, response.status_int, response.text)
++        operation = objects.VolumeHotplugOperation.get_by_id(
++            self.admin, response.headers[HEADER])
++        self.assertEqual('pending', operation.status)
++        self.assertEqual(operation.id, self.attach().headers[HEADER])
++        self.assertEqual(1, self.execute.call_count)
++        self.assertEqual(operation.id, objects.InstanceLunTopology.
++                         get_by_instance_uuid(self.admin, uuids.instance).
++                         active_operation_id)
++
++    def test_old_detach_ignores_new_attach_flag_and_capacity(self):
++        self.managed()
++        self.volume['status'] = 'in-use'
++        self.preflight.return_value.update(new_attach_enabled=False,
++                                           max_disk_devices=0,
++                                           attach_capacity=False)
++        response = self.http('DELETE', path=self.path + '/' + uuids.volume,
++                             version='2.1')
++        self.assertEqual(202, response.status_int, response.text)
++        operation = objects.VolumeHotplugOperation.get_by_id(
++            self.admin, response.headers[HEADER])
++        self.assertEqual('detach', operation.kind)
++        self.assertEqual({'version': 1}, operation.request)
++        self.execute.assert_called_once()
++        self.legacy_detach.assert_not_called()
++
++    def test_managed_root_detach_rejected_before_admission(self):
++        self.managed()
++        bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.admin, uuids.volume, uuids.instance)
++        bdm.boot_index = 0
++        bdm.save()
++        response = self.http('DELETE', path=self.path + '/' + uuids.volume,
++                             version='2.1')
++        self.assertEqual(409, response.status_int, response.text)
++        self.execute.assert_not_called()
++        self.assertIsNone(objects.InstanceLunTopology.get_by_instance_uuid(
++            self.admin, uuids.instance).active_operation_id)
++
++    def test_policy_runs_before_replay_or_mutable_reads(self):
++        self.terminal(self.journal())
++        other = context.RequestContext('other', 'other', roles=['member'])
++        response = self.http(body={'volumeAttachment': {
++            'volumeId': uuids.volume, 'device_type': 'lun'}}, ctxt=other)
++        self.assertEqual(403, response.status_int, response.text)
++        self.volume_get.assert_not_called()
++        self.preflight.assert_not_called()
++        self.execute.assert_not_called()
++
++    def test_locked_server_rejects_new_attach_but_allows_exact_replay(self):
++        self.instance.locked = True
++        response = self.attach()
++        self.assertEqual(409, response.status_int, response.text)
++        self.assertRaises(exception.LunHotplugNotFound,
++                          repository.get_topology, self.admin, uuids.instance)
++        operation = self.terminal(self.journal())
++        response = self.attach()
++        self.assertEqual(200, response.status_int, response.text)
++        self.assertEqual(operation.id, response.headers[HEADER])
++        self.execute.assert_not_called()
++
++    def test_read_policy_roles(self):
++        operation = self.terminal(self.journal())
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        for project, roles, expected in (
++                ('project', ['reader'], 200),
++                ('project', ['member', 'reader'], 200),
++                ('other', ['reader'], 403),
++                ('project', [], 403),
++                ('other', ['admin', 'member', 'reader'], 200)):
++            ctxt = context.RequestContext('user', project, roles=roles)
++            response = self.http('GET', path=path, ctxt=ctxt)
++            self.assertEqual(expected, response.status_int, response.text)
++
++    def test_archived_mapping_uses_actual_scoped_cell_reader(self):
++        operation = self.terminal(self.journal('detach'))
++        # There is deliberately no InstanceMapping in this real API DB.
++        self.get_instance.side_effect = lambda ctxt, server_id, **kwargs: (
++            self.real_get(compute.API(), ctxt, server_id, **kwargs))
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        with mock.patch('nova.context.scatter_gather_skip_cell0',
++                        side_effect=lambda ctxt, fn, *args:
++                        {'cell': fn(ctxt, *args)}) as scatter:
++            response = self.http('GET', path=path, ctxt=self.admin)
++            self.assertEqual(200, response.status_int, response.text)
++            scatter.assert_called_once()
++            response = self.http('GET', path=path.replace(
++                uuids.instance, uuids.other_instance), ctxt=self.admin)
++            self.assertEqual(404, response.status_int, response.text)
++
++    def test_old_version_detach_replay_after_bdm_removal(self):
++        operation = self.terminal(self.journal('detach'))
++        self.volume_get.side_effect = AssertionError('mutable read')
++        response = self.http('DELETE', path=self.path + '/' + uuids.volume,
++                             version='2.1')
++        self.assertEqual(202, response.status_int, response.text)
++        self.assertEqual(operation.id, response.headers[HEADER])
++        self.legacy_detach.assert_not_called()
++        self.execute.assert_not_called()
++
++    def test_unadopted_lun_detach_and_swap_fail_before_effects(self):
++        self.bdm()
++        response = self.http('DELETE', path=self.path + '/' + uuids.volume,
++                             version='2.1', key=None)
++        self.assertEqual(409, response.status_int, response.text)
++        for version in ('2.1', '2.85', '2.108'):
++            response = self.http('PUT', path=self.path + '/' + uuids.volume,
++                                 version=version, ctxt=self.admin,
++                                 body={'volumeAttachment': {
++                                     'volumeId': uuids.replacement}})
++            self.assertEqual(409, response.status_int, response.text)
++        self.legacy_detach.assert_not_called()
++        bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.admin, uuids.volume, uuids.instance)
++        self.assertEqual(uuids.volume, bdm.volume_id)
++
++    def test_lun_update_preserves_delete_on_termination(self):
++        self.bdm()
++        for version in ('2.85', '2.108'):
++            response = self.http('PUT', path=self.path + '/' + uuids.volume,
++                                 version=version, body={'volumeAttachment': {
++                                     'volumeId': uuids.volume,
++                                     'delete_on_termination': 'true'}})
++            self.assertEqual(400, response.status_int, response.text)
++        self.assertFalse(objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.admin, uuids.volume, uuids.instance).delete_on_termination)
++
++    def test_operation_get_whitelists_actual_protected_native_intents(self):
++        operation = self.journal()
++        operation.claim(operation.revision, 'compute1', 'executor')
++        owner = dict(host='compute1', executor_id='executor', generation=1)
++        operation.update(operation.revision, {'phases': {'read': 'NOT_SENT'}},
++                         owner=owner)
++        operation.seal_native_intent(operation.revision, 'read', {
++            'connection_info': {'data': {'auth_password': 'protected-secret'}},
++            'xml': '/dev/disk/by-id/protected-path'}, owner)
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        response = self.http('GET', path=path)
++        self.assertEqual(200, response.status_int, response.text)
++        self.assertEqual({'id', 'volume_id', 'kind', 'status', 'phase',
++                          'reason_code', 'revision', 'created_at',
++                          'updated_at'},
++                         set(response.json['volumeHotplugOperation']))
++        self.assertNotIn('protected', response.text)
++        self.assertEqual(operation.revision,
++                         objects.VolumeHotplugOperation.get_by_id(
++                             self.admin, operation.id).revision)
++        self.assertEqual(404, self.http('GET', path=path.replace(
++            uuids.instance, uuids.other_instance)).status_int)
++        other = context.RequestContext('other', 'other', roles=['reader'])
++        self.assertEqual(403, self.http('GET', path=path,
++                                      ctxt=other).status_int)
++        self.assertEqual(404, self.http('GET', path=path,
++                                      version='2.107').status_int)
++        self.execute.assert_not_called()
++
++    def test_orphan_history_admin_only_and_unavailable_cells_are_not_404(self):
++        operation = self.terminal(self.journal('detach'))
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        self.get_instance.side_effect = exception.InstanceNotFound(
++            instance_id=uuids.instance)
++        with mock.patch('nova.context.scatter_gather_skip_cell0') as scatter:
++            scatter.return_value = {'cell': operation}
++            self.assertEqual(403, self.http('GET', path=path).status_int)
++            scatter.assert_not_called()
++            response = self.http('GET', path=path, ctxt=self.admin)
++            self.assertEqual(200, response.status_int, response.text)
++            scatter.return_value = {'cell': None}
++            self.assertEqual(404, self.http('GET', path=path,
++                                          ctxt=self.admin).status_int)
++            scatter.return_value = {
++                'cell': None, 'down': context.did_not_respond_sentinel}
++            self.assertEqual(503, self.http('GET', path=path,
++                                          ctxt=self.admin).status_int)
++
++    def test_deleted_states_require_admin_even_with_live_row_and_mapping(self):
++        operation = self.terminal(self.journal())
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        for state in ('soft-delete', 'deleted'):
++            self.instance.vm_state = state
++            with mock.patch('nova.context.scatter_gather_skip_cell0',
++                            return_value={'cell': operation}) as scatter:
++                response = self.http('GET', path=path)
++                self.assertEqual(403, response.status_int, response.text)
++                scatter.assert_not_called()
++                self.assertEqual(200, self.http('GET', path=path,
++                                              ctxt=self.admin).status_int)
++
++    def test_unavailable_instance_cell_is_503_without_mutation(self):
++        operation = self.journal()
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        self.get_instance.side_effect = exception.NovaException(
++            'private cell connection detail')
++        response = self.http('GET', path=path)
++        self.assertEqual(503, response.status_int, response.text)
++        self.assertNotIn('private', response.text)
++        self.assertEqual(operation.revision,
++                         objects.VolumeHotplugOperation.get_by_id(
++                             self.admin, operation.id).revision)
++
++    def test_attachment_fields_are_gated_and_latest_lookup_is_scoped(self):
++        self.bdm()
++        operation = self.terminal(self.journal())
++        for path in (self.path, self.path + '/' + uuids.volume):
++            response = self.http('GET', path=path)
++            self.assertEqual(200, response.status_int, response.text)
++            result = (response.json['volumeAttachments'][0] if
++                      path == self.path else response.json['volumeAttachment'])
++            self.assertEqual('lun', result['device_type'])
++            self.assertEqual('scsi', result['disk_bus'])
++            self.assertEqual(operation.id, result['latest_operation']['id'])
++            old = self.http('GET', path=path, version='2.107').json
++            result = (old['volumeAttachments'][0] if path == self.path else
++                      old['volumeAttachment'])
++            self.assertEqual('lun', result['device_type'])
++            self.assertNotIn('disk_bus', result)
++            self.assertNotIn('latest_operation', result)
++
++    def test_list_uses_one_scoped_latest_lookup_for_multiple_bdms(self):
++        self.bdm()
++        self.bdm(volume_id=uuids.volume2, bdm_uuid=uuids.bdm2,
++                 device='/dev/sdc')
++        self.terminal(self.journal())
++        original = objects.VolumeHotplugOperation.get_latest_by_instance
++        with mock.patch.object(objects.VolumeHotplugOperation,
++                               'get_latest_by_instance',
++                               wraps=original) as latest:
++            response = self.http('GET')
++            self.assertEqual(200, response.status_int, response.text)
++            latest.assert_called_once()
++            args = latest.call_args.args
++            self.assertEqual((uuids.instance, 'project'), args[1:3])
++            self.assertEqual({uuids.volume, uuids.volume2}, set(args[3]))
++            self.assertEqual(2, len(response.json['volumeAttachments']))
+diff --git a/nova/tests/unit/api/openstack/compute/test_volumes.py b/nova/tests/unit/api/openstack/compute/test_volumes.py
+index a5da4ad..66fd9b0 100644
+--- a/nova/tests/unit/api/openstack/compute/test_volumes.py
++++ b/nova/tests/unit/api/openstack/compute/test_volumes.py
+@@ -462,20 +462,27 @@ class VolumeApiTestV21(test.NoDBTestCase):
+         self.assertEqual(200, resp.status_int)
+ 
+ 
+ class VolumeAttachTestsV21(test.NoDBTestCase):
+     validation_error = exception.ValidationError
+     microversion = '2.1'
+     _prefix = '/servers/id/os-volume_attachments'
+ 
+     def setUp(self):
+         super(VolumeAttachTestsV21, self).setUp()
++        # These legacy cases describe an instance without managed LUN state.
++        # New LUN routing itself is exercised against the real DB separately.
++        self.stub_out('nova.objects.VolumeHotplugOperation.get_replay',
++                      lambda *a, **k: None)
++        self.stub_out('nova.objects.InstanceLunTopology.get_by_instance_uuid',
++                      mock.Mock(side_effect=exception.LunHotplugNotFound(
++                          resource_id=FAKE_UUID)))
+         self.stub_out('nova.objects.BlockDeviceMapping'
+                       '.get_by_volume_and_instance',
+                       fake_bdm_get_by_volume_and_instance)
+         self.stub_out('nova.compute.api.API.get', fake_get_instance)
+         self.stub_out('nova.volume.cinder.API.get', fake_get_volume)
+         self.context = context.get_admin_context()
+         self.expected_show = {'volumeAttachment':
+             {'device': '/dev/fake0',
+              'serverId': FAKE_UUID,
+              'id': FAKE_UUID_A,
+@@ -1209,20 +1216,21 @@ class VolumeAttachTestsV279(VolumeAttachTestsV2_75):
+         req.method = 'GET'
+         req.headers['content-type'] = 'application/json'
+ 
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=True,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         bdms = objects.BlockDeviceMappingList(objects=[vol_bdm])
+ 
+         mock_get_bdms.return_value = bdms
+         result = self.attachments.index(req, FAKE_UUID)
+ 
+@@ -1236,20 +1244,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+                        'get_by_volume_and_instance')
+     @mock.patch.object(block_device_obj.BlockDeviceMapping, 'save')
+     def test_swap_volume(self, mock_save_bdm, mock_get_bdm):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=uuids.source_swap_vol,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_bdm.return_value = vol_bdm
+         # On the newer microversion, this test will try to look up the
+         # BDM to check for update of other fields.
+         super(UpdateVolumeAttachTests, self).test_swap_volume()
+ 
+@@ -1271,20 +1280,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+     @mock.patch.object(block_device_obj.BlockDeviceMapping, 'save')
+     def test_update_volume(self, mock_bdm_save,
+                            mock_get_vol_and_inst, mock_swap):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_A,
+             'tag': 'fake-tag',
+@@ -1303,20 +1313,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+     @mock.patch.object(block_device_obj.BlockDeviceMapping, 'save')
+     def test_update_volume_with_bool_from_string(
+             self, mock_bdm_save, mock_get_vol_and_inst, mock_swap):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=True,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_A,
+             'tag': 'fake-tag',
+@@ -1351,20 +1362,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+     @mock.patch.object(block_device_obj.BlockDeviceMapping, 'save')
+     def test_update_volume_swap(self, mock_bdm_save,
+                                 mock_get_vol_and_inst, mock_swap):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=uuids.source_swap_vol,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_B,
+             'tag': 'fake-tag',
+@@ -1384,20 +1396,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+     @mock.patch.object(block_device_obj.BlockDeviceMapping, 'save')
+     def test_update_volume_swap_only_old_microversion(
+             self, mock_bdm_save, mock_get_vol_and_inst, mock_swap):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=uuids.source_swap_vol,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_B,
+         }}
+@@ -1425,20 +1438,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+                        'get_by_volume_and_instance')
+     def test_update_volume_with_changed_attachment_id(self,
+                                                       mock_get_vol_and_inst):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_A,
+             'id': uuids.attachment_id2,
+@@ -1467,20 +1481,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+                        'get_by_volume_and_instance')
+     def test_update_volume_with_changed_serverId(self,
+                                                  mock_get_vol_and_inst):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_A,
+             'serverId': uuids.server_id,
+@@ -1508,20 +1523,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+     @mock.patch.object(objects.BlockDeviceMapping,
+                        'get_by_volume_and_instance')
+     def test_update_volume_with_changed_device(self, mock_get_vol_and_inst):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_A,
+             'device': '/dev/sdz',
+@@ -1546,20 +1562,21 @@ class UpdateVolumeAttachTests(VolumeAttachTestsV279):
+     @mock.patch.object(objects.BlockDeviceMapping,
+                        'get_by_volume_and_instance')
+     def test_update_volume_with_changed_tag(self, mock_get_vol_and_inst):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=False,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         mock_get_vol_and_inst.return_value = vol_bdm
+ 
+         body = {'volumeAttachment': {
+             'volumeId': FAKE_UUID_A,
+            'tag': 'icanhaznewtag',
+@@ -1623,20 +1640,21 @@ class VolumeAttachTestsV289(UpdateVolumeAttachTests):
+     @mock.patch('nova.objects.BlockDeviceMappingList.get_by_instance_uuid')
+     def test_list(self, mock_get_bdms):
+         vol_bdm = objects.BlockDeviceMapping(
+             self.context,
+             id=1,
+             uuid=uuids.bdm,
+             instance_uuid=FAKE_UUID,
+             volume_id=FAKE_UUID_A,
+             source_type='volume',
+             destination_type='volume',
++            device_type='disk',
+             delete_on_termination=True,
+             connection_info=None,
+             tag='fake-tag',
+             device_name='/dev/fake0',
+             attachment_id=uuids.attachment_id)
+         bdms = objects.BlockDeviceMappingList(objects=[vol_bdm])
+         mock_get_bdms.return_value = bdms
+ 
+         req = fakes.HTTPRequest.blank(
+             '/v2/servers/id/os-volume_attachments',
+@@ -1747,20 +1765,25 @@ class VolumeAttachTestsV2107(VolumeAttachTestsV289):
+             exception.ValidationError,
+             self.attachments.create,
+             req,
+             FAKE_UUID,
+             body=body,
+         )
+ 
+ 
+ class SwapVolumeMultiattachTestCase(test.NoDBTestCase):
+ 
++    def setUp(self):
++        super().setUp()
++        self.stub_out('nova.compute.api.API.reject_lun_volume_swap',
++                      lambda *a, **k: None)
++
+     @mock.patch('nova.api.openstack.common.get_instance')
+     @mock.patch('nova.volume.cinder.API.begin_detaching')
+     @mock.patch('nova.volume.cinder.API.roll_detaching')
+     def test_swap_multiattach_multiple_readonly_attachments_fails(
+             self, mock_roll_detaching, mock_begin_detaching,
+             mock_get_instance):
+         """Tests that trying to swap from a multiattach volume with
+         multiple read/write attachments will return an error.
+         """
+ 
+diff --git a/nova/tests/unit/compute/test_api.py b/nova/tests/unit/compute/test_api.py
+index 39d27f1..c657c4a 100644
+--- a/nova/tests/unit/compute/test_api.py
++++ b/nova/tests/unit/compute/test_api.py
+@@ -2959,20 +2959,23 @@ class _ComputeAPIUnitTestMixIn(object):
+     def test_swap_volume_with_swap_volume_error_new_attach_flow(self):
+         self._test_swap_volume(expected_exception=AttributeError,
+                                attachment_id=uuids.attachment_id)
+ 
+     def test_swap_volume_new_vol_already_attached_new_flow(self):
+         self._test_swap_volume(attachment_id=uuids.attachment_id,
+                                volume_already_attached=True)
+ 
+     def _test_swap_volume(self, expected_exception=None, attachment_id=None,
+                           volume_already_attached=False):
++        self.stub_out('nova.objects.InstanceLunTopology.get_by_instance_uuid',
++                      mock.Mock(side_effect=exception.LunHotplugNotFound(
++                          resource_id=uuids.vol_instance)))
+         volumes = self._get_volumes_for_test_swap_volume()
+         instance = self._get_instance_for_test_swap_volume()
+ 
+         def fake_vol_api_begin_detaching(context, volume_id):
+             self.assertTrue(uuidutils.is_uuid_like(volume_id))
+             volumes[volume_id]['status'] = 'detaching'
+ 
+         def fake_vol_api_roll_detaching(context, volume_id):
+             self.assertTrue(uuidutils.is_uuid_like(volume_id))
+             if volumes[volume_id]['status'] == 'detaching':
+diff --git a/nova/tests/unit/compute/test_lun_hotplug_conductor.py b/nova/tests/unit/compute/test_lun_hotplug_conductor.py
+index e7cb113..f8da25a 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug_conductor.py
++++ b/nova/tests/unit/compute/test_lun_hotplug_conductor.py
+@@ -1,39 +1,45 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Real object-action serialization with DB access forbidden on compute."""
+ 
+ import contextlib
+ import copy
++from types import SimpleNamespace
+ from unittest import mock
+ 
+ from oslo_db import exception as db_exception
+ import oslo_messaging as messaging
+ from oslo_serialization import jsonutils
+ from oslo_utils.fixture import uuidsentinel as uuids
+ from oslo_versionedobjects import base as ovo_base
+ from oslo_versionedobjects import exception as ovo_exception
++import webob
+ 
++from nova.compute import api as compute_api
+ from nova.compute import lun_hotplug
++from nova.compute import rpcapi as compute_rpcapi
+ from nova.conductor import manager as conductor_manager
+ from nova.conductor import rpcapi as conductor_rpcapi
+ from nova import context as nova_context
+ from nova.db.main import api as db
+ from nova.db.main import lun_hotplug as repository
+ from nova.db.main import models
+ from nova import exception
+ from nova import objects
+ from nova.objects import base
+ from nova import test
++from nova.tests.unit.api.openstack import fakes
+ from nova.tests.unit.compute import test_lun_hotplug as local
++from nova.virt.libvirt import driver as libvirt_driver
+ 
+ 
+ class ConductorWire:
+     """Replace only transport; use actual client/handler/OVO/DB code.
+ 
+     Each delivery reconstructs context and OVOs, including repeated delivery.
+     The server alone may access DB; its scope always ends before a reply or
+     timeout reaches compute. Hooks model faults at the committed RPC boundary.
+     """
+ 
+@@ -124,20 +130,31 @@ class LunConductorBoundaryTest(local.LunExecutorFixture, test.TestCase):
+         self.domain.info = checked_info
+ 
+     def assert_compute_boundary(self):
+         self.assertTrue(db.DISABLE_DB_ACCESS)
+         self.assertIs(base.NovaObject.indirection_api, self.indirection)
+         self.assertFalse(self.wire.active)
+         for context in [self.context] + self.wire.contexts[-1:]:
+             self.assertRaises(db_exception.NoEngineContextEstablished,
+                               lambda: context.session)
+ 
++    def use_real_naming_helper(self):
++        self.instance.flavor = objects.Flavor(
++            id=1, name='tiny', flavorid='1', vcpus=1, memory_mb=512,
++            root_gb=1, ephemeral_gb=0, swap=0, extra_specs={})
++        self.instance.old_flavor = None
++        self.instance.new_flavor = None
++        self.instance.save()
++        driver = object.__new__(libvirt_driver.LibvirtDriver)
++        self.driver.get_device_name_for_instance.side_effect = (
++            driver.get_device_name_for_instance)
++
+     def admit(self, kind='attach'):
+         operation, replay = objects.VolumeHotplugOperation.admit(
+             self.context, local.UUID, 'project', local.VOLUME, kind,
+             local.REQUEST if kind == 'attach' else {'version': 1},
+             uuids.key if kind == 'attach' else uuids.detach_key,
+             'compute1', 'volume_hotplug')
+         self.assertFalse(replay)
+         self.assertIsInstance(operation, objects.VolumeHotplugOperation)
+         return operation
+ 
+@@ -172,20 +189,162 @@ class LunConductorBoundaryTest(local.LunExecutorFixture, test.TestCase):
+         if kind == 'detach':
+             self.assertEqual('succeeded', self.execute(self.admit())['status'])
+             self.events.clear()
+         return self.admit(kind)
+ 
+     def test_compute_direct_repository_access_is_forbidden(self):
+         self.assertRaises(exception.DBNotAllowed, repository.get_topology,
+                           self.context, local.UUID)
+         self.assertEqual([], self.wire.calls)
+ 
++    def test_scoped_replay_and_latest_reads_cross_conductor(self):
++        attached = self.admit()
++        self.assertEqual('succeeded', self.execute(attached)['status'])
++        detached = self.admit('detach')
++        self.assertEqual('succeeded', self.execute(detached)['status'])
++        operation_type = objects.VolumeHotplugOperation
++        replay = operation_type.get_replay(
++            self.context, local.UUID, 'project', local.VOLUME, 'detach',
++            {'version': 1}, uuids.detach_key)
++        self.assertEqual(detached.id, replay.id)
++        self.assertEqual('succeeded', replay.status)
++        self.assertTrue(replay.native_intents)
++        latest = operation_type.get_latest_by_instance(
++            self.context, local.UUID, 'project', [local.VOLUME])
++        self.assertEqual([detached.id], [op.id for op in latest])
++        self.assertIsInstance(latest[0], operation_type)
++        for instance_uuid, project in ((uuids.other, 'project'),
++                                       (local.UUID, 'other')):
++            self.assertIsNone(operation_type.get_replay(
++                self.context, instance_uuid, project, local.VOLUME,
++                'detach', {'version': 1}, uuids.detach_key))
++            self.assertEqual([], operation_type.get_latest_by_instance(
++                self.context, instance_uuid, project, [local.VOLUME]))
++        self.assertEqual([], operation_type.get_latest_by_instance(
++            self.context, local.UUID, 'project', [uuids.other_volume]))
++        self.assertRaises(exception.LunHotplugConflict,
++                          operation_type.get_replay,
++                          self.context, local.UUID, 'project', local.VOLUME,
++                          'attach', local.REQUEST, uuids.detach_key)
++        self.assert_compute_boundary()
++
++    def test_http_admission_executor_status_and_replay_roundtrip(self):
++        self.context.project_id = 'project'
++        self.context.roles = ['admin', 'member', 'reader']
++        self.use_real_naming_helper()
++        queued = []
++        header = 'OpenStack-Volume-Hotplug-Operation-ID'
++        path = '/v2.1/servers/%s/os-volume_attachments' % local.UUID
++
++        def get_instance(context, instance_id, **kwargs):
++            return objects.Instance.get_by_uuid(context, instance_id)
++
++        def enqueue(context, operation_id, instance):
++            queued.append((context, operation_id, instance))
++
++        def request(method, url, key, body=None, version='2.108'):
++            req = webob.Request.blank(url, method=method)
++            req.headers['OpenStack-API-Version'] = 'compute ' + version
++            req.headers['Idempotency-Key'] = key
++            if body is not None:
++                req.content_type = 'application/json'
++                req.body = jsonutils.dump_as_bytes(body)
++            return req.get_response(fakes.wsgi_app_v21(
++                fake_auth_context=self.context))
++
++        with mock.patch('nova.volume.cinder.API',
++                        return_value=self.volume_api), \
++                mock.patch.object(compute_api.API, 'get',
++                                  side_effect=get_instance), \
++                mock.patch.object(compute_rpcapi.ComputeAPI,
++                                  'preflight_lun_hotplug',
++                                  side_effect=self.manager.
++                                  preflight_lun_hotplug), \
++                mock.patch.object(compute_rpcapi.ComputeAPI,
++                                  'execute_lun_hotplug', side_effect=enqueue):
++            body = {'volumeAttachment': dict(volumeId=local.VOLUME,
++                                             device_type='lun',
++                                             delete_on_termination='false')}
++            accepted = request('POST', path, uuids.key, body)
++            self.assertEqual(200, accepted.status_int, accepted.text)
++            operation_id = accepted.headers[header]
++            self.assertEqual([], self.events)
++            self.assertEqual(1, len(queued))
++            self.assertEqual(local.REQUEST, objects.VolumeHotplugOperation.
++                             get_by_id(self.context, operation_id).request)
++            self.assertEqual('succeeded', self.manager.execute_lun_hotplug(
++                *queued.pop())['status'])
++            effects = list(self.events)
++            self.assertEqual(8, len(effects))
++            shown = request('GET', accepted.headers['Location'], uuids.key)
++            self.assertEqual(200, shown.status_int, shown.text)
++            self.assertEqual('succeeded',
++                             shown.json['volumeHotplugOperation']['status'])
++            self.assertNotIn('native_intents', shown.text)
++            self.assertNotIn('/dev/mapper', shown.text)
++            replay = request('POST', path, uuids.key, body)
++            self.assertEqual(200, replay.status_int, replay.text)
++            self.assertEqual(operation_id, replay.headers[header])
++            self.assertEqual([], queued)
++            self.assertEqual(effects, self.events)
++            self.flags(enable_lun_hotplug=False, group='compute')
++            detached = request('DELETE', path + '/' + local.VOLUME,
++                               uuids.detach_key, version='2.1')
++            self.assertEqual(202, detached.status_int, detached.text)
++            self.assertEqual(1, len(queued))
++            self.assertEqual('succeeded', self.manager.execute_lun_hotplug(
++                *queued.pop())['status'])
++            effects = list(self.events)
++            self.assertFalse(objects.BlockDeviceMappingList.
++                             get_by_instance_uuid(self.context, local.UUID))
++            replay = request('DELETE', path + '/' + local.VOLUME,
++                             uuids.detach_key, version='2.1')
++            self.assertEqual(202, replay.status_int, replay.text)
++            self.assertEqual(detached.headers[header], replay.headers[header])
++            self.assertEqual([], queued)
++            self.assertEqual(effects, self.events)
++            shown = request('GET', detached.headers['Location'], uuids.key)
++            self.assertEqual('succeeded',
++                             shown.json['volumeHotplugOperation']['status'])
++            self.assert_compute_boundary()
++
++    def test_executor_rechecks_capacity_after_api_admission(self):
++        queued = []
++        api = object.__new__(compute_api.API)
++        api.volume_api = self.volume_api
++        api.compute_rpcapi = SimpleNamespace(
++            preflight_lun_hotplug=self.manager.preflight_lun_hotplug,
++            execute_lun_hotplug=lambda *args: queued.append(args))
++        operation = api.attach_lun_volume(
++            self.context, self.instance, local.VOLUME, local.REQUEST,
++            uuids.key)
++        self.assertEqual(1, len(queued))
++        self.assertEqual([], self.events)
++        self.driver.get_device_name_for_instance.side_effect = (
++            exception.TooManyDiskDevices(maximum=1))
++        self.assertEqual('failed', self.execute(operation)['status'])
++        self.assertEqual([], self.events)
++        self.assertFalse(objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, local.UUID))
++        self.assert_guard(operation, active=False)
++        self.assert_compute_boundary()
++
++    def test_real_libvirt_naming_helper_from_preflight_to_executor(self):
++        self.use_real_naming_helper()
++        self.assertTrue(self.manager.preflight_lun_hotplug(
++            self.context, self.instance)['attach_capacity'])
++        operation = self.admit()
++        result = self.execute(operation)
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual(8, len(self.events))
++        self.assert_compute_boundary()
++
+     def test_preflight_uses_serialized_conductor_reads(self):
+         result = self.manager.preflight_lun_hotplug(
+             self.context, self.instance)
+         self.assertEqual(1, result['version'])
+         self.assertEqual([], self.events)
+         self.assertIsNone(objects.Instance.get_by_uuid(
+             self.context, local.UUID).task_state)
+         self.assert_compute_boundary()
+ 
+     def test_attach_detach_crosses_real_conductor_boundary(self):
+diff --git a/nova/tests/unit/compute/test_lun_hotplug_contract.py b/nova/tests/unit/compute/test_lun_hotplug_contract.py
+index a4b61bd..6a88680 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug_contract.py
++++ b/nova/tests/unit/compute/test_lun_hotplug_contract.py
+@@ -55,29 +55,56 @@ class LunPreflightContractTest(test.TestCase):
+         self.assertEqual('6.6', service.SERVICE_VERSION_HISTORY[70][
+             'compute_rpc'])
+         self.assertEqual('1.1', objects.VolumeHotplugOperation.VERSION)
+         self.assertEqual('1.0', objects.InstanceLunTopology.VERSION)
+         self.assertFalse(driver.ComputeDriver.capabilities[
+             'supports_lun_hotplug'])
+         base = object.__new__(driver.ComputeDriver)
+         self.assertRaises(exception.LunHotplugUnsupported,
+                           base.get_lun_hotplug_adapter, self.instance)
+ 
++    def test_preflight_reports_capacity_without_reservation(self):
++        self.flags(max_disk_devices_to_attach=1, group='compute')
++        db.instance_update(self.context, uuids.instance,
++                           {'root_device_name': '/dev/sda'})
++        result = self.manager.preflight_lun_hotplug(
++            self.context, self.instance)
++        self.assertEqual(1, result['max_disk_devices'])
++        self.assertIs(True, result['attach_capacity'])
++        self.assertEqual([], list(objects.BlockDeviceMappingList.
++                                 get_by_instance_uuid(self.context,
++                                                      uuids.instance)))
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, uuids.instance).task_state)
++
++    def test_preflight_capacity_uses_same_pure_driver_helper_as_executor(self):
++        self.manager.driver.get_device_name_for_instance.side_effect = (
++            exception.TooManyDiskDevices(maximum=1))
++        result = self.manager.preflight_lun_hotplug(
++            self.context, self.instance)
++        self.assertIs(False, result['attach_capacity'])
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, uuids.instance).task_state)
++
+     def test_disabled_preflight_reads_without_admitting_or_writing(self):
+         result = self.manager.preflight_lun_hotplug(
+             self.context, self.instance)
+         self.assertEqual({'version': 1, 'machine': {},
+                           'new_attach_enabled': False,
++                          'max_disk_devices': -1, 'attach_capacity': True,
+                           'allowed_volume_type_ids': []}, result)
+         self.assertEqual([mock.call.get_lun_hotplug_adapter(mock.ANY),
+                           mock.call.get_lun_hotplug_adapter().readiness(
+-                              mock.ANY)], self.manager.driver.mock_calls)
++                              mock.ANY),
++                          mock.call.get_device_name_for_instance(
++                              mock.ANY, mock.ANY, mock.ANY)],
++                         self.manager.driver.mock_calls)
+         self.assertIsNone(objects.Instance.get_by_uuid(
+             self.context, uuids.instance).task_state)
+         self.assertRaises(exception.LunHotplugNotFound,
+                           repository.get_topology,
+                           self.context, uuids.instance)
+ 
+     def test_fresh_host_project_and_driver_checks(self):
+         for change in ({'host': 'other'}, {'project_id': 'other'},
+                        {'vm_state': 'stopped'}):
+             db.instance_update(self.context, uuids.instance, change)
+diff --git a/nova/tests/unit/compute/test_rpcapi.py b/nova/tests/unit/compute/test_rpcapi.py
+index 4a94b43..5794bcb 100644
+--- a/nova/tests/unit/compute/test_rpcapi.py
++++ b/nova/tests/unit/compute/test_rpcapi.py
+@@ -475,21 +475,23 @@ class ComputeRpcAPITestCase(test.NoDBTestCase):
+         client = mock.Mock()
+         with mock.patch.object(compute_rpcapi.ComputeAPI, 'router',
+                                new_callable=mock.PropertyMock) as router:
+             router.return_value.client.return_value = client
+             client.can_send_version.return_value = False
+             self.assertRaises(exception.LunHotplugUnsupported,
+                               rpcapi.preflight_lun_hotplug,
+                               self.context, self.fake_instance_obj)
+             client.prepare.assert_not_called()
+             client.can_send_version.return_value = True
+-            expected = {'version': 1, 'new_attach_enabled': False}
++            expected = {'version': 1, 'new_attach_enabled': False,
++                        'allowed_volume_type_ids': [],
++                        'max_disk_devices': -1, 'attach_capacity': True}
+             client.prepare.return_value.call.return_value = expected
+             self.assertEqual(expected, rpcapi.preflight_lun_hotplug(
+                 self.context, self.fake_instance_obj))
+             client.prepare.assert_called_once_with(
+                 server='fake_host', version='6.6')
+             client.prepare.return_value.call.assert_called_once_with(
+                 self.context, 'preflight_lun_hotplug',
+                 instance=self.fake_instance_obj)
+ 
+     def test_lun_preflight_rejects_unknown_contract_response(self):
+@@ -499,20 +501,44 @@ class ComputeRpcAPITestCase(test.NoDBTestCase):
+                                new_callable=mock.PropertyMock) as router:
+             router.return_value.client.return_value = client
+             client.can_send_version.return_value = True
+             for result in (None, {}, {'version': 2}, {'version': True},
+                            {'version': 1.0}):
+                 client.prepare.return_value.call.return_value = result
+                 self.assertRaises(exception.LunHotplugUnsupported,
+                                   rpcapi.preflight_lun_hotplug,
+                                   self.context, self.fake_instance_obj)
+ 
++    def test_lun_preflight_rejects_invalid_capacity_response(self):
++        rpcapi = compute_rpcapi.ComputeAPI()
++        client = mock.Mock()
++        valid = dict(version=1, new_attach_enabled=True,
++                     allowed_volume_type_ids=[], max_disk_devices=-1,
++                     attach_capacity=True)
++        with mock.patch.object(compute_rpcapi.ComputeAPI, 'router',
++                               new_callable=mock.PropertyMock) as router:
++            router.return_value.client.return_value = client
++            client.can_send_version.return_value = True
++            for field, value in (('max_disk_devices', True),
++                                 ('max_disk_devices', -2),
++                                 ('max_disk_devices', 2.0),
++                                 ('attach_capacity', None),
++                                 ('attach_capacity', 1),
++                                 ('attach_capacity', 'false'),
++                                 ('new_attach_enabled', 'false'),
++                                 ('allowed_volume_type_ids', {})):
++                client.prepare.return_value.call.return_value = dict(
++                    valid, **{field: value})
++                self.assertRaises(exception.LunHotplugUnsupported,
++                                  rpcapi.preflight_lun_hotplug,
++                                  self.context, self.fake_instance_obj)
++
+     def test_supports_instance_boot_order(self):
+         rpcapi = compute_rpcapi.ComputeAPI()
+         client = mock.Mock()
+         with mock.patch.object(compute_rpcapi.ComputeAPI, 'router',
+                                new_callable=mock.PropertyMock) as router:
+             router.return_value.client.return_value = client
+             client.can_send_version.return_value = False
+             self.assertFalse(rpcapi.supports_instance_boot_order(
+                 self.context, self.fake_instance_obj))
+             client.prepare.assert_not_called()
+diff --git a/nova/tests/unit/objects/test_objects.py b/nova/tests/unit/objects/test_objects.py
+index 00f019f..ad982ae 100644
+--- a/nova/tests/unit/objects/test_objects.py
++++ b/nova/tests/unit/objects/test_objects.py
+@@ -1119,21 +1119,21 @@ object_data = {
+     'InstanceGroupList': '1.8-90f8f1a445552bb3bbc9fa1ae7da27d4',
+     'InstanceInfoCache': '1.5-cd8b96fefe0fc8d4d337243ba0bf0e1e',
+     'InstanceList': '2.6-238f125650c25d6d12722340d726f723',
+     'InstanceMapping': '1.2-3bd375e65c8eb9c45498d2f87b882e03',
+     'InstanceMappingList': '1.3-d34b6ebb076d542ae0f8b440534118da',
+     'InstanceNUMACell': '1.6-25d9120d83a18356f4146f2a6fe2cc8d',
+     'InstanceNUMATopology': '1.3-ec0030cb0402a49c96da7051c037082a',
+     'InstancePCIRequest': '1.4-b27808ae189699df27f8f5b908b6393e',
+     'InstancePCIRequests': '1.1-65e38083177726d806684cb1cc0136d2',
+     'InstanceLunTopology': '1.0-3e6ca6d9e7ed5ea63d137932cd3f47d7',
+-    'VolumeHotplugOperation': '1.1-a88f9fecbc1391c0c33086bc97161c3d',
++    'VolumeHotplugOperation': '1.1-a36fb784535fe778ff7459d43a7e702a',
+     'InstanceBootDevice': '1.0-160fc7d5387f88fdf5a3eeff17bb7592',
+     'InstanceBootDeviceList': '1.0-8dff78b7044c6d4eb6aaf532b7de1385',
+     'KeyPair': '1.4-1244e8d1b103cc69d038ed78ab3a8cc6',
+     'KeyPairList': '1.3-94aad3ac5c938eef4b5e83da0212f506',
+     'LibvirtLiveMigrateBDMInfo': '1.1-5f4a68873560b6f834b74e7861d71aaf',
+     'LibvirtLiveMigrateData': '1.13-c92e9c98bfccafe84e52c08efbec41d8',
+     'LibvirtLiveMigrateNUMAInfo': '1.0-0e777677f3459d0ed1634eabbdb6c22f',
+     'LibvirtVPMEMDevice': '1.0-17ffaf47585199eeb9a2b83d6bde069f',
+     'MemoryDiagnostics': '1.0-2c995ae0f2223bb0f8e523c5cc0b83da',
+     'Migration': '1.8-6ed577d80e71e9b9d88b8cf358af3781',

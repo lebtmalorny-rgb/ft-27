@@ -1,0 +1,1439 @@
+# Review package: 1c3cd50a62e62c05a92882af29dd296cd96c4b48..4a84762d9a5df8c4991f04786edd46fe9ae3e779
+
+## Commits
+4a84762 Bind adopted LUN topology to current boot and firmware state
+
+## Files changed
+ doc/source/user/lun-hotplug.rst                   |  16 +
+ nova/compute/lun_adoption.py                      |   3 +-
+ nova/compute/lun_startup.py                       |   2 +
+ nova/compute/lun_target.py                        |   3 +
+ nova/db/main/lun_adoption.py                      |   5 +
+ nova/db/main/lun_hotplug.py                       |   2 +
+ nova/tests/unit/compute/test_lun_adoption.py      |  58 ++++
+ nova/tests/unit/db/main/test_lun_adoption.py      |  11 +
+ nova/tests/unit/virt/libvirt/test_driver.py       |  76 +++++
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py  |  43 +++
+ nova/tests/unit/virt/libvirt/test_lun_topology.py | 110 +++++++
+ nova/virt/libvirt/driver.py                       |   5 +
+ nova/virt/libvirt/lun_boot.py                     | 353 ++++++++++++++++++++++
+ nova/virt/libvirt/lun_hotplug.py                  |  22 +-
+ nova/virt/libvirt/lun_topology.py                 |  29 +-
+ 15 files changed, 732 insertions(+), 6 deletions(-)
+
+## Diff
+diff --git a/doc/source/user/lun-hotplug.rst b/doc/source/user/lun-hotplug.rst
+index 5262f2a..949077c 100644
+--- a/doc/source/user/lun-hotplug.rst
++++ b/doc/source/user/lun-hotplug.rst
+@@ -264,10 +264,26 @@ remain necessary. New adopted volumes must satisfy the configured volume type
+ allowlist; subsequent managed detach/restore remain possible if it changes.
+ 
+ The unreleased wire requires compute service 74 / RPC 6.10,
+ ``InstanceDeviceMutation`` 1.11 and ``InstanceLunTopology`` 1.1. Destination
+ qualification also requires service 74 / RPC 6.10; old objects/receivers refuse
+ rather than dropping adopted identity. Scheduler RPC remains 4.6. Mixed-version
+ partial activation is unsupported. External Cinder administrators and untracked
+ libvirt writers are outside Nova's transaction; fresh detach/restore binding
+ and identity checks remain mandatory. Unit evidence does not qualify hardware,
+ Linux/QEMU/SAN execution, firmware, backend isolation or operational HA.
++
++Accepted legacy topology also records a versioned current boot descriptor:
++OS boot order, supported loader and file-NVRAM configuration, firmware options,
++and actual per-device boot order associated with the protected frontend and BDM.
++Firmware paths remain internal. Preview and acceptance never read or modify
++NVRAM contents. Unsupported boot forms refuse adoption; schema1 does not acquire
++boot guarantees retroactively.
++
++Same-host regeneration preserves the accepted current order and exact firmware
++configuration. Desired PVS boot policy remains separate: applying a different
++future order needs the lifecycle producer's protected transition. Destination
++compatibility checks remain read-only. An accepted source-host firmware path is
++not destination resource ownership: current target use refuses when no qualified
++local binding exists. Migration producers must add a protected relocation and
++ownership receipt before using destination firmware or NVRAM resources; this
++source change does not qualify migration of those resources.
+diff --git a/nova/compute/lun_adoption.py b/nova/compute/lun_adoption.py
+index 82fd510..c48a323 100644
+--- a/nova/compute/lun_adoption.py
++++ b/nova/compute/lun_adoption.py
+@@ -122,21 +122,22 @@ def inventory(compute, context, instance, record=None):
+             raise exception.LunHotplugConflict()
+         evidence[volume_id] = dict(volume=copy.deepcopy(volume),
+             attachment=copy.deepcopy(attachment), connector=local)
+     topology = snapshot['topology']
+     if topology is None:
+         topology = dict(instance_uuid=current.uuid, schema_version=2,
+             machine=None, controllers=[], allocations={}, preserved_devices=[])
+     else:
+         topology = lun_hotplug.semantic_topology(topology)
+     adapter = compute.driver.get_lun_hotplug_adapter(current)
+-    proposed, native_evidence = adapter.adoption_inventory(topology, bindings)
++    proposed, native_evidence = adapter.adoption_inventory(
++        topology, bindings, boot_bindings=snapshot['bindings'])
+     for volume_id, observed in evidence.items():
+         declared = observed['attachment']['connection_info']['data'].get(
+             'multipath_id')
+         if declared is not None and native.identity.normalize_wwid(
+                 declared) != proposed['allocations'][volume_id]['wwid']:
+             raise exception.LunHotplugConflict()
+     after = objects.InstanceDeviceMutation.adoption_snapshot(
+         context, current.uuid, current.project_id)
+     expected_generation = (record['admission_generation'] if record is not None
+                            else snapshot['generation'])
+diff --git a/nova/compute/lun_startup.py b/nova/compute/lun_startup.py
+index 6bfac6a..3ebcb80 100644
+--- a/nova/compute/lun_startup.py
++++ b/nova/compute/lun_startup.py
+@@ -385,20 +385,22 @@ def validate_attachment(driver, instance, session, binding):
+ 
+ def connect_volume(driver, instance, session, binding, configure=None):
+     """Connect once using the real startup grant and its atomic CI writer."""
+     from nova.virt.libvirt import lun_hotplug as native
+ 
+     if not isinstance(session, Session):
+         raise exception.DeviceMutationConflict()
+     session.action('check')
+     session.check_binding(instance, binding)
+     topology = session.record['request']['topology']
++    from nova.virt.libvirt import lun_boot
++    lun_boot.require_local_resources(topology, instance, CONF.host)
+     allocation = topology['allocations'].get(binding['volume_id'])
+     if allocation:
+         if (not allocation.get('wwid') or
+                 allocation['bdm_uuid'] != binding['uuid'] or
+                 binding['device_type'] != 'lun' or
+                 binding['disk_bus'] != 'scsi' or
+                 binding['delete_on_termination']):
+             raise exception.LunHotplugConflict()
+     elif binding['device_type'] not in (None, 'disk', 'cdrom'):
+         raise exception.LunHotplugConflict()
+diff --git a/nova/compute/lun_target.py b/nova/compute/lun_target.py
+index df404a5..64c8a64 100644
+--- a/nova/compute/lun_target.py
++++ b/nova/compute/lun_target.py
+@@ -243,20 +243,23 @@ class TargetSession(lun_startup.Session):
+                 lun_startup.EXECUTOR, checked['connector'])
+         self.owner = self.record['action_receipts']['destination']['owner']
+         self.compute = compute
+ 
+     @property
+     def bindings(self):
+         return self.record['action_receipts']['destination']['bindings']
+ 
+     def check_binding(self, instance, binding):
+         import nova.conf
++        from nova.virt.libvirt import lun_boot
++        lun_boot.require_local_resources(
++            self.record['request']['topology'], instance, nova.conf.CONF.host)
+         destination = self.record['action_receipts']['destination']
+         if (self.record['instance_uuid'] != instance.uuid or
+                 destination['target']['host'] != nova.conf.CONF.host or
+                 self.owner['host'] != nova.conf.CONF.host or
+                 instance.host != self.record['request']['binding']['host'] or
+                 instance.node != self.record['request']['binding']['node'] or
+                 binding not in self.bindings):
+             raise exception.DeviceMutationConflict()
+ 
+     def preflight(self):
+diff --git a/nova/db/main/lun_adoption.py b/nova/db/main/lun_adoption.py
+index e8377db..dd7e435 100644
+--- a/nova/db/main/lun_adoption.py
++++ b/nova/db/main/lun_adoption.py
+@@ -111,20 +111,25 @@ def commit(context, token_id, revision, owner, candidate):
+         owner)
+     if owner['role'] != 'compute':
+         contract.conflict()
+     contract.exact(candidate, ('version', 'snapshot', 'topology', 'evidence'))
+     saved = record['action_receipts']['adoption']['snapshot']
+     if (candidate['version'] != 1 or candidate['snapshot'] != saved or
+             adoption.digest(candidate) != record['request'][
+                 'inventory_digest']):
+         contract.conflict()
+     proposed = candidate['topology']
++    from nova.virt.libvirt import lun_boot
++    lun_boot.check_bindings(proposed, saved['bindings'])
++    if lun_boot.saved(proposed)['origin'] != {
++            k: saved[k] for k in ('host', 'node', 'instance_uuid')}:
++        contract.conflict()
+     topology_db._validate_topology(proposed)
+     if (proposed['schema_version'] != 2 or
+             proposed['instance_uuid'] != instance.uuid):
+         contract.conflict()
+     bindings = {b['volume_id']: b for b in saved['bindings']
+                 if b['device_type'] == 'lun'}
+     if (not bindings or len(bindings) != sum(b['device_type'] == 'lun'
+             for b in saved['bindings']) or
+             set(proposed['allocations']) != set(bindings)):
+         contract.conflict()
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index 073dc23..840ebb9 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -178,20 +178,22 @@ def _reason(reason_code):
+ 
+ def _validate_topology(topology):
+     if (
+         not isinstance(topology, dict) or
+         type(topology.get('schema_version')) is not int or
+         topology.get('schema_version') not in (1, 2) or
+         not isinstance(topology.get('controllers'), list) or
+         not isinstance(topology.get('allocations'), dict)
+     ):
+         raise exception.LunHotplugUnsupported()
++    from nova.virt.libvirt import lun_boot
++    lun_boot.validate(topology)
+     indices, aliases, pci, controller_ids = set(), set(), set(), set()
+     for controller in topology['controllers']:
+         if not isinstance(controller, dict):
+             raise exception.LunHotplugUnsupported()
+         index, alias = controller.get('index'), controller.get('alias')
+         address = controller.get('pci_address')
+         if (
+             not uuidutils.is_uuid_like(controller.get('id')) or
+             controller.get('model') != 'virtio-scsi' or
+             type(controller.get('managed')) is not bool
+diff --git a/nova/tests/unit/compute/test_lun_adoption.py b/nova/tests/unit/compute/test_lun_adoption.py
+index 9c0ea63..25797d9 100644
+--- a/nova/tests/unit/compute/test_lun_adoption.py
++++ b/nova/tests/unit/compute/test_lun_adoption.py
+@@ -425,20 +425,78 @@ class LunAdoptionIntegrationTest(local.LunExecutorFixture, test.TestCase):
+             self.assertTrue(preview['eligible'])
+             body = {'lunAdoption': {k: preview[k] for k in
+                 ('version', 'inventory_digest', 'expected_revision')}}
+             self.assertEqual(202, self.http('POST', '', body).status_int)
+         self.assertIn(('/dev/disk/by-id/accepted-lun', local.native_test.WWID),
+                       seen)
+         self.assertEqual('succeeded', self.http(suffix='/' + uuids.adopt).json[
+             'lunAdoption']['status'])
+         self.assertEqual([], self.events)
+ 
++    def test_boot_publication_roundtrip_and_readiness_rejects_drift(self):
++        from nova import exception
++        from nova.virt.libvirt import lun_topology
++        firmware = ('<loader readonly="yes" type="pflash">'
++                    '/private/OVMF.fd</loader><nvram template="/private/VARS">'
++                    '/private/guest-vars</nvram><boot dev="network"/>')
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '</os>', firmware + '</os>')
++        preview = self.http().json['lunAdoptionPreview']
++        self.assertTrue(preview['eligible'])
++        self.assertNotIn('/private', str(preview))
++        body = {'lunAdoption': {k: preview[k] for k in
++            ('version', 'inventory_digest', 'expected_revision')}}
++        self.assertEqual(202, self.http('POST', '', body).status_int)
++        self.assertNotIn('/private',
++                         self.http(suffix='/' + uuids.adopt).text)
++        topology = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, local.UUID)
++        restored = objects.InstanceLunTopology.obj_from_primitive(
++            topology.obj_to_primitive(), self.context)
++        self.assertEqual('/private/guest-vars',
++                         restored.machine['boot']['os']['nvram']['path'])
++        xml = lun_topology.saved_frontend(dict(restored), [dict(self.bdm)])
++        self.assertIn('dev="network"', xml)
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                'dev="network"', 'dev="hd"')
++        self.assertRaises(exception.LunHotplugConflict,
++            self.driver.get_lun_hotplug_adapter(self.instance).readiness,
++            dict(restored))
++        self.assertEqual([], self.events)
++
++    def test_current_device_boot_order_digest_is_semantic_and_bound_to_bdm(
++            self):
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '<target dev="sdb"', '<boot order="2"/><target dev="sdb"')
++        first = lun_adoption.inventory(self.manager, self.context,
++                                       self.instance)
++        self.assertEqual({'uuid': self.bdm.uuid, 'volume_id': local.VOLUME},
++                         first['topology']['machine']['boot']['bindings'][
++                             'disk:sdb'])
++        from nova.compute import lun_adoption_contract as contract
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                'order="2"', 'order="02"')
++        second = lun_adoption.inventory(self.manager, self.context,
++                                       self.instance)
++        self.assertEqual(contract.digest(first), contract.digest(second))
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                'order="02"', 'order="3"')
++        third = lun_adoption.inventory(self.manager, self.context,
++                                       self.instance)
++        self.assertNotEqual(contract.digest(first), contract.digest(third))
++        self.assertEqual([], self.events)
++
+ 
+ class LunAdoptionConductorTest(LunAdoptionIntegrationTest):
+     def setUp(self):
+         super().setUp()
+         from nova.conductor import rpcapi as conductor_rpcapi
+         self.wire = remote.ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=self.wire):
+             self.indirection = conductor_rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+             self.indirection)
+diff --git a/nova/tests/unit/db/main/test_lun_adoption.py b/nova/tests/unit/db/main/test_lun_adoption.py
+index a87faff..e3b0f9d 100644
+--- a/nova/tests/unit/db/main/test_lun_adoption.py
++++ b/nova/tests/unit/db/main/test_lun_adoption.py
+@@ -59,20 +59,22 @@ class LunAdoptionTest(mutation_test.DeviceMutationTest):
+                 **binding, instance_uuid=uuids.instance,
+                 attachment_id=getattr(uuids, 'attachment_' +
+                                                      binding['uuid']),
+                 device_type='lun', disk_bus='scsi', source_type='volume',
+                 destination_type='volume', delete_on_termination=False,
+                 boot_index=-1, connection_info='{}'), legacy=False)
+         snapshot = repository.snapshot(self.context, uuids.instance, 'project')
+         topology = lun_topology.adopt(live, inactive,
+             dict(topology_test.empty(), instance_uuid=uuids.instance),
+                 bindings)
++        topology['machine']['boot']['origin'] = {
++            k: snapshot[k] for k in ('host', 'node', 'instance_uuid')}
+         for index, allocation in enumerate(topology['allocations'].values()):
+             allocation['wwid'] = '3' + str(index + 1) * 32
+         return dict(version=1, snapshot=snapshot, topology=topology,
+                     evidence={'test': 'protected-inventory'})
+ 
+     def test_atomic_publish_receipt_replay_and_stale_owner(self):
+         repository = self._adoption()
+         candidate = self.candidate(repository)
+         from nova.compute import lun_adoption_contract as adoption
+         self.request['inventory_digest'] = adoption.digest(candidate)
+@@ -163,10 +165,19 @@ class LunAdoptionTest(mutation_test.DeviceMutationTest):
+             repository.claim, self.context, row['id'], row['revision'],
+             'compute2', 'worker')
+         row = repository.claim(self.context, row['id'], row['revision'],
+                                'compute1', 'worker')
+         self.assertRaises(exception.DeviceMutationConflict,
+             repository.commit, self.context, row['id'], row['revision'],
+             dict(self.owner(row), id='another'), candidate)
+         self.assertEqual('succeeded', repository.commit(self.context,
+             row['id'],
+             row['revision'], self.owner(row), candidate)['status'])
++
++    def test_schema2_publication_requires_complete_boot_descriptor(self):
++        from nova.db.main import lun_hotplug as topology_db
++        repository = self._adoption()
++        candidate = self.candidate(repository)
++        candidate['topology']['machine'].pop('boot', None)
++        self.assertRaises(exception.LunHotplugConflict,
++                          topology_db._validate_topology,
++                          candidate['topology'])
+diff --git a/nova/tests/unit/virt/libvirt/test_driver.py b/nova/tests/unit/virt/libvirt/test_driver.py
+index a6fa7c0..88ec661 100644
+--- a/nova/tests/unit/virt/libvirt/test_driver.py
++++ b/nova/tests/unit/virt/libvirt/test_driver.py
+@@ -2891,20 +2891,96 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+                         bus='0', slot=str(slot), function='0'))
+                     slot += 1
+         topology = dict(test_lun_topology.empty(), instance_uuid=instance.uuid)
+         topology, allocation = lun_topology.plan(
+             etree.tostring(root), etree.tostring(root), topology,
+             test_lun_topology.VOLUME, test_lun_topology.BDM)
+         # Retain an empty controller (the disk has already been detached).
+         topology['allocations'] = {}
+         return drvr, instance, image, disk_info, topology
+ 
++    def test_managed_guest_adopted_current_boot_overrides_generated_default(
++            self):
++        self._check_adopted_boot()
++
++    def test_managed_guest_adopted_uefi_same_host_restore(self):
++        self._check_adopted_boot(uefi=True)
++
++    def test_managed_guest_adopted_uefi_changed_path_refuses_before_use(self):
++        self._check_adopted_boot(uefi=True, drift=True)
++
++    def test_managed_guest_adopted_future_policy_needs_explicit_transition(
++            self):
++        self._check_adopted_boot(policy=True)
++
++    def test_managed_guest_adopted_target_resources_need_provenance(self):
++        self._check_adopted_boot(uefi=True, target=True)
++
++    def _check_adopted_boot(self, uefi=False, drift=False, policy=False,
++                            target=False):
++        from nova.virt.libvirt import lun_boot
++        from nova.virt.libvirt import lun_topology
++        drvr, instance, image, disk_info, topology = (
++            self._managed_guest_fixture())
++        instance.kernel_id = None
++        instance.ramdisk_id = None
++        instance.host = 'compute1'
++        instance.node = 'node1'
++        self.flags(host='target' if target else 'compute1')
++        xml = lun_topology.saved_frontend(topology, [])
++        root = etree.fromstring(xml.encode())
++        etree.SubElement(root.find('os'), 'boot', dev='network')
++        etree.SubElement(root.find('os'), 'boot', dev='hd')
++        if uefi:
++            etree.SubElement(root.find('os'), 'loader', type='pflash',
++                readonly='yes').text = '/firmware/OVMF.fd'
++            etree.SubElement(root.find('os'), 'nvram',
++                template='/firmware/VARS.fd').text = '/instances/vars.fd'
++        topology['schema_version'] = 2
++        topology['machine']['boot'] = lun_boot.capture(root, [])
++        topology['machine']['boot']['origin'] = dict(
++            host='compute1', node='node1', instance_uuid=instance.uuid)
++        self.flags(enable_lun_hotplug=False, group='compute')
++        original = drvr._configure_guest_by_virt_type
++
++        def firmware(guest, *args):
++            original(guest, *args)
++            if uefi:
++                guest.os_loader = ('/wrong/OVMF.fd' if drift else
++                                   '/firmware/OVMF.fd')
++                guest.os_loader_type = 'pflash'
++                guest.os_nvram_template = '/firmware/VARS.fd'
++        bdi = {'boot_order': [{'device_id': 'root', 'device_type': 'disk',
++                                 'boot_index': 0}]
++               } if policy else None
++        with mock.patch.object(objects.InstanceLunTopology,
++                'get_by_instance_uuid', return_value=topology), \
++                mock.patch.object(drvr, '_configure_guest_by_virt_type',
++                                  side_effect=firmware), \
++                mock.patch.object(drvr, '_connect_volume') as connect:
++            if drift or policy or target:
++                expected = (lun_boot.ResourceUnavailable if target else
++                            exception.LunHotplugConflict)
++                self.assertRaises(expected,
++                    drvr._get_guest_config, instance, _fake_network_info(self),
++                    image, disk_info, context=self.context,
++                    block_device_info=bdi)
++                connect.assert_not_called()
++                return
++            guest = drvr._get_guest_config(instance, _fake_network_info(self),
++                image, disk_info, context=self.context)
++        self.assertEqual(['network', 'hd'], [b.get('dev') for b in
++            guest.format_dom().findall('os/boot')])
++        if uefi:
++            self.assertEqual('/instances/vars.fd',
++                             guest.format_dom().findtext('os/nvram'))
++
+     def test_managed_guest_restores_empty_controller_once(self):
+         drvr, instance, image, disk_info, topology = (
+             self._managed_guest_fixture())
+         with test.nested(
+             mock.patch.object(objects.InstanceLunTopology,
+                 'get_by_instance_uuid', return_value=topology),
+             mock.patch.object(drvr, '_create_consoles',
+                 wraps=drvr._create_consoles),
+             mock.patch.object(drvr, '_connect_volume'),
+         ) as (get_topology, consoles, connect):
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+index 96ef3e2..7a6e15c 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -105,20 +105,63 @@ class NativeAdapterTest(test.NoDBTestCase):
+                 topology, [{'uuid': BDM, 'volume_id': VOLUME,
+                             'device_name': '/dev/sdb'}],
+                 self.instance.image_meta, self.instance.flavor)
+         self.assertEqual(topology['machine'], result['machine'])
+         self.driver._host.get_guest.assert_not_called()
+         self.driver._connect_volume.assert_not_called()
+         self.driver._get_guest_config.assert_not_called()
+         self.driver._create_consoles.assert_not_called()
+         self.driver._create_guest.assert_not_called()
+ 
++    def test_uefi_target_compatibility_does_not_require_resource_preparation(
++            self):
++        from nova.virt.libvirt import config
++        live, inactive, bindings = topology_test.LunAdoptionTopologyTest(
++            'test_adopt_complete_existing_controller_without_allocating'
++        ).fixture()
++        firmware = ('<loader readonly="yes" type="pflash" secure="yes">'
++                    '/firmware/OVMF.fd</loader><nvram template="/firmware/'
++                    'VARS.fd">/instances/vars.fd</nvram>')
++        topology = topology_test.lun_topology.adopt(
++            live.replace('</os>', firmware + '</os>'),
++            inactive.replace('</os>', firmware + '</os>'),
++            topology_test.empty(), bindings)
++        for allocation in topology['allocations'].values():
++            allocation['wwid'] = WWID
++        self.instance.flavor = objects.Flavor(
++            extra_specs={}, root_gb=10, ephemeral_gb=0, swap=0,
++            vcpus=2, memory_mb=2048)
++        caps = config.LibvirtConfigDomainCaps()
++        caps.parse_str('<domainCapabilities><machine>' +
++            topology['machine']['type'] + '</machine><os supported="yes">'
++            '<loader supported="yes"><value>/firmware/OVMF.fd</value>'
++            '<enum name="type"><value>pflash</value></enum>'
++            '<enum name="secure"><value>yes</value></enum></loader></os>'
++            '<devices><disk supported="yes"><enum name="bus">'
++            '<value>scsi</value></enum><enum name="diskDevice">'
++            '<value>lun</value><value>disk</value></enum></disk></devices>'
++            '</domainCapabilities>')
++        self.driver._host._get_domain_capabilities.return_value = caps
++        self.driver._host.get_guest.side_effect = AssertionError(
++            'compatibility must be domainless')
++        with mock.patch('nova.virt.libvirt.storage_adapters.qualify_selected'):
++            result = self.adapter.target_preflight(topology, bindings,
++                self.instance.image_meta, self.instance.flavor)
++            self.assertEqual('/instances/vars.fd',
++                result['machine']['boot']['os']['nvram']['path'])
++            caps.os.secure_boot_supported = False
++            self.assertRaises(exception.LunHotplugUnsupported,
++                self.adapter.target_preflight, topology, bindings,
++                self.instance.image_meta, self.instance.flavor)
++        self.driver._connect_volume.assert_not_called()
++        self.driver._create_guest.assert_not_called()
++
+     def test_backing_overlap_in_either_scope_rejects_detach_entry(self):
+         topology, allocation, config = self.installed_disk()
+         unrelated = {'wwids': ['3' + '1' * 32]}
+         overlap = {'wwids': [WWID]}
+         for scopes in ((overlap, unrelated), (unrelated, overlap)):
+             self.backing.side_effect = scopes
+             self.assertRaises(exception.LunHotplugConflict,
+                               self.adapter.detach_topology_intent,
+                               topology, VOLUME)
+         self.backing.side_effect = None
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_topology.py b/nova/tests/unit/virt/libvirt/test_lun_topology.py
+index da3a6de..70ae3aa 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_topology.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_topology.py
+@@ -646,10 +646,120 @@ class LunAdoptionTopologyTest(test.NoDBTestCase):
+         inactive = inactive.replace('slot="0x05" function="0x0"',
+                             'slot="0x05" function="0x0" multifunction="on"')
+         topology = lun_topology.adopt(live, inactive, empty(), bindings)
+         self.assertEqual('scsi', topology['controllers'][0].get('type'))
+         self.assertEqual('on',
+             topology['controllers'][0].get('pci_multifunction'))
+         configs = []
+         lun_topology.apply_config(configs, dict(topology, allocations={}), [])
+         self.assertEqual('on',
+             configs[0].format_dom().find('address').get('multifunction'))
++
++    def test_adoption_rejects_os_boot_scope_drift(self):
++        live, inactive, bindings = self.fixture()
++        live = live.replace('</os>', '<boot dev="hd"/></os>')
++        inactive = inactive.replace('</os>', '<boot dev="network"/></os>')
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.adopt,
++                          live, inactive, empty(), bindings)
++
++    def test_boot_order_changes_native_digest(self):
++        from nova.virt.libvirt import lun_hotplug as native
++        live, inactive, bindings = self.fixture()
++        hd = live.replace('</os>', '<boot dev="hd"/></os>')
++        network = live.replace('</os>', '<boot dev="network"/></os>')
++        self.assertNotEqual(native._devices_digest(hd),
++                            native._devices_digest(network))
++
++    def test_restore_refuses_unexplained_accepted_boot_drift(self):
++        live, inactive, bindings = self.fixture()
++        live = live.replace('</os>', '<boot dev="hd"/></os>')
++        inactive = inactive.replace('</os>', '<boot dev="hd"/></os>')
++        topology = lun_topology.adopt(live, inactive, empty(), bindings)
++        changed = inactive.replace('dev="hd"', 'dev="network"')
++        self.assertRaises(exception.LunHotplugConflict,
++                          lun_topology.restore_xml, changed, topology)
++
++    def test_uefi_file_nvram_and_nondefault_order_survive_saved_frontend(self):
++        from lxml import etree
++        live, inactive, bindings = self.fixture()
++        firmware = ('<loader readonly="yes" type="pflash" secure="yes">'
++                    '/firmware/OVMF.fd</loader><nvram template="/firmware/'
++                    'VARS.fd">/instances/vars.fd</nvram>'
++                    '<boot dev="network"/><boot dev="hd"/>')
++        live = live.replace('</os>', firmware + '</os>')
++        inactive = inactive.replace('</os>', firmware + '</os>')
++        topology = lun_topology.adopt(live, inactive, empty(), bindings)
++        self.assertIn('boot', topology['machine'])
++        xml = lun_topology.saved_frontend(topology, bindings)
++        root = etree.fromstring(xml.encode())
++        self.assertEqual(['network', 'hd'],
++                         [b.get('dev') for b in root.findall('os/boot')])
++        self.assertEqual('/instances/vars.fd', root.findtext('os/nvram'))
++        self.assertEqual('yes', root.find('os/loader').get('secure'))
++        for old, new in (('/instances/vars.fd', '/different/vars.fd'),
++                         ('secure="yes"', 'secure="no"'),
++                         ('/firmware/OVMF.fd', '/other/OVMF.fd')):
++            self.assertRaises(exception.LunHotplugConflict,
++                lun_topology.adopt, live, inactive.replace(old, new),
++                empty(), bindings)
++
++    def test_actual_device_boot_order_is_not_bdm_boot_index(self):
++        from lxml import etree
++        live, inactive, bindings = self.fixture()
++        bindings[0]['boot_index'] = -1
++        live = live.replace('<target dev="sdb"',
++                            '<boot order="02"/><target dev="sdb"')
++        inactive = inactive.replace('<target dev="sdb"',
++                                    '<boot order="2"/><target dev="sdb"')
++        topology = lun_topology.adopt(live, inactive, empty(), bindings)
++        self.assertIn('boot', topology['machine'])
++        root = etree.fromstring(lun_topology.saved_frontend(
++            topology, bindings).encode())
++        disk = root.find('./devices/disk/target[@dev="sdb"]/..')
++        self.assertEqual('2', disk.find('boot').get('order'))
++        changed = inactive.replace('order="2"', 'order="3"')
++        self.assertRaises(exception.LunHotplugConflict,
++            lun_topology.adopt, live, changed, empty(), bindings)
++
++    def test_adoption_refuses_unsupported_or_ambiguous_boot(self):
++        live, inactive, bindings = self.fixture()
++        for addition in ('<kernel>/private/kernel</kernel>',
++                         '<boot dev="hd"/><boot dev="hd"/>',
++                         '<nvram type="network"><source protocol="rbd"/>'
++                         '</nvram>'):
++            current = live.replace('</os>', addition + '</os>')
++            persistent = inactive.replace('</os>', addition + '</os>')
++            self.assertRaises(exception.LunHotplugUnsupported,
++                lun_topology.adopt, current, persistent, empty(), bindings)
++
++    def test_boot_descriptor_rejects_duplicate_orders_and_unknown_extensions(
++            self):
++        live, inactive, bindings = self.fixture()
++        for first, second in (('order="1"', 'order="1"'),
++                              ('order="0"', 'order="2"'),
++                              ('order="1" loadparm="secret"', 'order="2"')):
++            current = live.replace('<target dev="sdb"',
++                '<boot ' + first + '/><target dev="sdb"').replace(
++                '<target dev="sdc"', '<boot ' + second + '/><target dev="sdc"')
++            persistent = inactive.replace('<target dev="sdb"',
++                '<boot ' + first + '/><target dev="sdb"').replace(
++                '<target dev="sdc"', '<boot ' + second + '/><target dev="sdc"')
++            self.assertRaises(exception.LunHotplugUnsupported,
++                lun_topology.adopt, current, persistent, empty(), bindings)
++
++    def test_schema1_boot_semantics_are_not_reinterpreted_as_observed(self):
++        topology, unused = lun_topology.plan(XML, XML, empty(), VOLUME, BDM)
++        topology['schema_version'] = 1
++        self.assertNotIn('boot', topology['machine'])
++        current = XML.replace('</os>', '<boot dev="network"/></os>')
++        self.assertIn('dev="network"',
++                      lun_topology.restore_xml(current, topology))
++
++    def test_adoption_refuses_unrepresented_boot_loader_and_os_mode(self):
++        live, inactive, bindings = self.fixture()
++        for transform in (
++                lambda x: x.replace('hvm</type>', 'exe</type>'),
++                lambda x: x.replace('<devices>',
++                    '<bootloader>/private/pygrub</bootloader><devices>')):
++            self.assertRaises(exception.LunHotplugUnsupported,
++                lun_topology.adopt, transform(live), transform(inactive),
++                empty(), bindings)
+diff --git a/nova/virt/libvirt/driver.py b/nova/virt/libvirt/driver.py
+index d147368..6965b3f 100644
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -119,20 +119,21 @@ from nova.virt.libvirt import blockinfo
+ from nova.virt.libvirt import config as vconfig
+ from nova.virt.libvirt.cpu import api as libvirt_cpu
+ from nova.virt.libvirt import designer
+ from nova.virt.libvirt import event as libvirtevent
+ from nova.virt.libvirt import guest as libvirt_guest
+ from nova.virt.libvirt import host
+ from nova.virt.libvirt import imagebackend
+ from nova.virt.libvirt import imagecache
+ from nova.virt.libvirt import instancejobtracker
+ from nova.virt.libvirt import lun_hotplug
++from nova.virt.libvirt import lun_boot
+ from nova.virt.libvirt import lun_topology
+ from nova.virt.libvirt import migration as libvirt_migrate
+ from nova.virt.libvirt.storage import dmcrypt
+ from nova.virt.libvirt.storage import lvm
+ from nova.virt.libvirt import utils as libvirt_utils
+ from nova.virt.libvirt import vif as libvirt_vif
+ from nova.virt.libvirt.volume import cephfs
+ from nova.virt.libvirt.volume import fs
+ from nova.virt.libvirt.volume import mount
+ from nova.virt.libvirt.volume import nfs
+@@ -8144,20 +8145,23 @@ class LibvirtDriver(driver.ComputeDriver):
+             caps = self._host.get_capabilities()
+             self._guest_configure_sev(guest, caps.host.cpu.arch,
+                                       guest.os_mach_type)
+ 
+         if vpmems:
+             self._guest_add_vpmems(guest, vpmems)
+ 
+         self._guest_add_iommu_device(guest, image_meta, flavor)
+ 
+         if managed:
++            guest.lun_boot_explicit_policy = bool(
++                driver.block_device_info_get_boot_order(block_device_info))
++            lun_boot.prepare_guest(guest, topology, instance, CONF.host)
+             # format_dom validates all saved identities, machine and addresses
+             # after every device is present, before the first storage effect.
+             guest.to_xml()
+             if deferred_volumes:
+                 if (not isinstance(lun_session, lun_startup.Session) or
+                         lun_session.record['request']['topology'][
+                             'revision'] != topology['revision'] or
+                         lun_hotplug_coordinator.semantic_topology(
+                             lun_session.record['request']['topology']) !=
+                         lun_hotplug_coordinator.semantic_topology(topology)):
+@@ -12118,20 +12122,21 @@ class LibvirtDriver(driver.ComputeDriver):
+                     lun_session.record['request']['action'] !=
+                     'live_migrate' or
+                     lun_session.record['request']['topology']['revision'] !=
+                     topology['revision'] or
+                     lun_hotplug_coordinator.semantic_topology(topology) !=
+                     lun_hotplug_coordinator.semantic_topology(
+                         lun_session.record['request']['topology'])):
+                 raise exception.LunHotplugConflict()
+             lun_session.action('check')
+             lun_session.preflight()
++            lun_boot.require_local_resources(topology, instance, CONF.host)
+             supplied = driver.block_device_info_get_mapping(block_device_info)
+             expected = {b['uuid']: b for b in lun_session.bindings}
+             if (len(supplied) != len(expected) or
+                     {b['uuid'] for b in supplied} != set(expected) or
+                     any(b['volume_id'] != expected[b['uuid']]['volume_id'] or
+                         b['connection_info'] != expected[b['uuid']][
+                             'connection_info'] for b in supplied)):
+                 raise exception.LunHotplugConflict()
+             managed_frontends = {}
+             for bdm in supplied:
+diff --git a/nova/virt/libvirt/lun_boot.py b/nova/virt/libvirt/lun_boot.py
+new file mode 100644
+index 0000000..765a303
+--- /dev/null
++++ b/nova/virt/libvirt/lun_boot.py
+@@ -0,0 +1,353 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# obtain a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Protected current boot configuration, independent of future PVS policy.
++
++File names are identity/configuration only. This module never opens firmware
++or NVRAM, and does not authorize destination resource relocation.
++"""
++import posixpath
++
++from lxml import etree
++
++from nova import exception
++
++
++_OS_FIELDS = ('boot', 'loader', 'nvram', 'bios', 'bootmenu', 'firmware',
++              'smbios')
++
++
++def _unsupported():
++    raise exception.LunHotplugUnsupported()
++
++
++def _attributes(node, allowed):
++    if set(node.attrib) - set(allowed) or len(node):
++        _unsupported()
++    values = dict(node.attrib)
++    for key, choices in allowed.items():
++        if key in values and choices and values[key] not in choices:
++            _unsupported()
++    return values
++
++
++def _path(value):
++    if (not isinstance(value, str) or not value.startswith('/') or
++            value != posixpath.normpath(value) or '\x00' in value):
++        _unsupported()
++    return value
++
++
++def observe(root):
++    """Canonical supported native configuration; no BDM order inference."""
++    from nova.virt.libvirt import lun_topology
++    os = root.find('os')
++    if (os is None or set(os.attrib) - {'firmware'} or
++            os.get('firmware') not in (None, 'bios', 'efi') or
++            len(root.findall('os')) != 1 or len(os.findall('type')) != 1):
++        _unsupported()
++    os_type = os.find('type')
++    if (os_type.text != 'hvm' or set(os_type.attrib) - {'arch', 'machine'} or
++            root.find('bootloader') is not None or
++            root.find('bootloader_args') is not None):
++        _unsupported()
++    if any(c.tag not in ('type',) + _OS_FIELDS for c in os):
++        _unsupported()
++    result = dict(firmware=os.get('firmware'), boot=[], loader=None,
++                  nvram=None, bios=None, bootmenu=None, features=[],
++                  smbios=None)
++    for tag in _OS_FIELDS:
++        nodes = os.findall(tag)
++        if tag != 'boot' and len(nodes) > 1:
++            _unsupported()
++        for node in nodes:
++            if tag == 'boot':
++                attrs = _attributes(node, {'dev': ('hd', 'network', 'cdrom',
++                                                   'fd')})
++                if set(attrs) != {'dev'} or attrs['dev'] in result['boot']:
++                    _unsupported()
++                result['boot'].append(attrs['dev'])
++            elif tag == 'firmware':
++                if node.attrib:
++                    _unsupported()
++                for feature in node:
++                    if feature.tag != 'feature':
++                        _unsupported()
++                    attrs = _attributes(feature, {
++                        'name': ('secure-boot', 'enrolled-keys'),
++                        'enabled': ('yes', 'no')})
++                    if set(attrs) != {'name', 'enabled'}:
++                        _unsupported()
++                    result['features'].append(attrs)
++                names = [x['name'] for x in result['features']]
++                if len(set(names)) != len(names):
++                    _unsupported()
++                result['features'].sort(key=lambda f: f['name'])
++            elif tag == 'smbios':
++                result[tag] = _attributes(node, {
++                    'mode': ('sysinfo', 'emulate', 'host')})
++            elif tag == 'loader':
++                attrs = _attributes(node, {
++                    'readonly': ('yes', 'no'), 'type': ('rom', 'pflash'),
++                    'secure': ('yes', 'no'), 'stateless': ('yes', 'no')})
++                result[tag] = dict(path=_path(node.text), attributes=attrs)
++            elif tag == 'nvram':
++                attrs = _attributes(node, {
++                    'template': (), 'format': ('raw', 'qcow2'),
++                    'templateFormat': ('raw', 'qcow2'), 'type': ('file',)})
++                if 'template' in attrs:
++                    _path(attrs['template'])
++                # Explicit file is semantically the ordinary text-path form.
++                attrs.pop('type', None)
++                result[tag] = dict(path=_path(node.text), attributes=attrs)
++            else:
++                allowed = ({'useserial': ('yes', 'no'), 'rebootTimeout': ()}
++                           if tag == 'bios' else
++                           {'enable': ('yes', 'no'), 'timeout': ()})
++                attrs = _attributes(node, allowed)
++                for key in ('rebootTimeout', 'timeout'):
++                    if key in attrs:
++                        try:
++                            value = int(attrs[key], 10)
++                        except ValueError:
++                            _unsupported()
++                        if value < (-1 if key == 'rebootTimeout' else 0):
++                            _unsupported()
++                        attrs[key] = str(value)
++                result[tag] = attrs
++    if result['nvram'] and (not result['loader'] or
++            result['loader']['attributes'].get('type') != 'pflash'):
++        _unsupported()
++    orders, identities, devices = set(), set(), []
++    for device in root.findall('./devices/*'):
++        boots = device.findall('boot')
++        if not boots:
++            continue
++        if len(boots) != 1 or device.tag not in ('disk', 'interface'):
++            _unsupported()
++        attrs = _attributes(boots[0], {'order': ()})
++        try:
++            order = int(attrs['order'], 10)
++        except (KeyError, ValueError):
++            _unsupported()
++        ident = lun_topology._identity(device)
++        if order < 1 or order in orders or ident in identities:
++            _unsupported()
++        orders.add(order)
++        identities.add(ident)
++        devices.append(dict(identity=ident, order=order))
++    if devices and result['boot']:
++        _unsupported()
++    return dict(version=1, os=result,
++                devices=sorted(devices, key=lambda d: d['identity']))
++
++
++def capture(root, bindings, origin=None):
++    result = observe(root)
++    associated = {}
++    for device in result['devices']:
++        if not device['identity'].startswith('disk:'):
++            continue
++        name = device['identity'].split(':', 1)[1]
++        matches = [b for b in bindings if b['device_name'] in
++                   (name, '/dev/' + name)]
++        if len(matches) > 1:
++            raise exception.LunHotplugConflict()
++        if matches:
++            associated[device['identity']] = {
++                k: matches[0][k] for k in ('uuid', 'volume_id')}
++    return dict(result, bindings=associated, origin=origin)
++
++
++def saved(topology):
++    if topology.get('schema_version') != 2:
++        return None
++    value = (topology.get('machine') or {}).get('boot')
++    if (not isinstance(value, dict) or set(value) != {
++            'version', 'os', 'devices', 'bindings', 'origin'} or
++            type(value['version']) is not int or value['version'] != 1):
++        raise exception.LunHotplugConflict()
++    return value
++
++
++def check(root, topology):
++    expected = saved(topology)
++    if expected and observe(root) != {k: expected[k] for k in
++                                     ('version', 'os', 'devices')}:
++        raise exception.LunHotplugConflict()
++
++
++def apply(root, descriptor):
++    """Populate synthetic/regenerated XML only, never an existing domain."""
++    from nova.virt.libvirt import lun_topology
++    os = root.find('os')
++    for child in list(os):
++        if child.tag != 'type':
++            os.remove(child)
++    os.attrib.clear()
++    value = descriptor['os']
++    if value['firmware']:
++        os.set('firmware', value['firmware'])
++    for tag in ('loader', 'nvram'):
++        if value[tag]:
++            etree.SubElement(os, tag, **value[tag]['attributes']).text = (
++                value[tag]['path'])
++    if value['features']:
++        firmware = etree.SubElement(os, 'firmware')
++        for feature in value['features']:
++            etree.SubElement(firmware, 'feature', **feature)
++    for name in value['boot']:
++        etree.SubElement(os, 'boot', dev=name)
++    for tag in ('bios', 'bootmenu', 'smbios'):
++        if value[tag] is not None:
++            etree.SubElement(os, tag, **value[tag])
++    nodes = {}
++    for device in root.findall('./devices/*'):
++        for boot in device.findall('boot'):
++            device.remove(boot)
++        try:
++            ident = lun_topology._identity(device)
++        except exception.LunHotplugUnsupported:
++            continue
++        if ident in nodes:
++            raise exception.LunHotplugConflict()
++        nodes[ident] = device
++    for device in descriptor['devices']:
++        if device['identity'] not in nodes:
++            raise exception.LunHotplugConflict()
++        etree.SubElement(nodes[device['identity']], 'boot',
++                         order=str(device['order']))
++
++
++def rebuild(root, topology, explicit_policy=False):
++    expected = saved(topology)
++    if expected is None:
++        return
++    actual = observe(root)
++    # Generated default order is not current order. Firmware resource identity
++    # must nevertheless be supplied by the builder, never copied to a new host
++    # as if this module had established ownership or relocation.
++    for key in ('firmware', 'loader', 'nvram', 'features'):
++        if actual['os'][key] != expected['os'][key]:
++            raise exception.LunHotplugConflict()
++    if explicit_policy and (actual['devices'] != expected['devices'] or
++            actual['os']['boot'] != expected['os']['boot']):
++        raise exception.LunHotplugConflict()
++    apply(root, expected)
++    check(root, topology)
++
++
++def release(topology, identity):
++    expected = saved(topology)
++    if expected:
++        expected['devices'] = [d for d in expected['devices']
++                               if d['identity'] != identity]
++        expected['bindings'].pop(identity, None)
++
++
++class ResourceUnavailable(exception.LunHotplugUnsupported):
++    msg_fmt = 'Accepted firmware resources lack a current local binding.'
++
++
++def require_local_resources(topology, instance, host):
++    descriptor = saved(topology)
++    if descriptor and (descriptor['os']['loader'] or
++                       descriptor['os']['nvram']):
++        if descriptor['origin'] != dict(host=host, node=instance.node,
++                                       instance_uuid=instance.uuid):
++            # Current target contracts have no relocation/resource receipt.
++            # Read-only compatibility is still allowed, but source paths are
++            # not destination ownership or permission to prepare resources.
++            raise ResourceUnavailable()
++
++
++def prepare_guest(guest, topology, instance, host):
++    require_local_resources(topology, instance, host)
++    descriptor = saved(topology)
++    if descriptor and descriptor['os']['nvram']:
++        nvram = descriptor['os']['nvram']
++        if (guest.os_nvram is None and guest.os_nvram_template ==
++                nvram['attributes'].get('template')):
++            # Existing source-host configuration, not new-host relocation.
++            guest.os_nvram = nvram['path']
++
++
++def check_bindings(topology, bindings):
++    descriptor = saved(topology)
++    if descriptor is None:
++        return
++    for identity, association in descriptor['bindings'].items():
++        matches = [b for b in bindings if b['uuid'] == association['uuid'] and
++                   b['volume_id'] == association['volume_id'] and
++                   b['device_name'] in (identity.split(':', 1)[1],
++                                       '/dev/' + identity.split(':', 1)[1])]
++        if len(matches) != 1:
++            raise exception.LunHotplugConflict()
++
++
++def target_compatibility(topology, capabilities):
++    descriptor = saved(topology)
++    if descriptor is None:
++        return
++    loader = descriptor['os']['loader']
++    if loader:
++        os = capabilities.os
++        if (os is None or os.loader_supported != 'yes' or
++                loader['path'] not in os.loader_paths or
++                loader['attributes'].get('type') == 'pflash' and
++                os.uefi_supported is not True or
++                loader['attributes'].get('secure') == 'yes' and
++                os.secure_boot_supported is not True):
++            raise exception.LunHotplugUnsupported()
++
++
++def validate(topology):
++    """Validate saved nested JSON by round-tripping the supported grammar."""
++    from oslo_utils import uuidutils
++    descriptor = saved(topology)
++    if descriptor is None:
++        return
++    try:
++        if (not isinstance(descriptor['bindings'], dict) or
++                not isinstance(descriptor['devices'], list)):
++            raise ValueError()
++        origin = descriptor['origin']
++        if origin is not None and (set(origin) != {
++                'host', 'node', 'instance_uuid'} or
++                not uuidutils.is_uuid_like(origin['instance_uuid']) or
++                not isinstance(origin['host'], str) or not origin['host'] or
++                origin['node'] is not None and (
++                    not isinstance(origin['node'], str) or
++                    not origin['node'])):
++            raise ValueError()
++        root = etree.Element('domain')
++        etree.SubElement(
++            etree.SubElement(root, 'os'), 'type').text = 'hvm'
++        devices = etree.SubElement(root, 'devices')
++        identities = set()
++        for device in descriptor['devices']:
++            if (set(device) != {'identity', 'order'} or
++                    type(device['order']) is not int):
++                raise ValueError()
++            kind, name = device['identity'].split(':', 1)
++            node = etree.SubElement(devices, kind)
++            if kind == 'disk':
++                etree.SubElement(node, 'target', dev=name)
++            elif kind == 'interface':
++                etree.SubElement(node, 'mac', address=name)
++            else:
++                raise ValueError()
++            identities.add(device['identity'])
++        for identity, association in descriptor['bindings'].items():
++            if (identity not in identities or
++                    not identity.startswith('disk:') or
++                    set(association) != {'uuid', 'volume_id'} or
++                    any(not uuidutils.is_uuid_like(association[k])
++                        for k in ('uuid', 'volume_id'))):
++                raise ValueError()
++        apply(root, descriptor)
++        if observe(root) != {k: descriptor[k] for k in
++                             ('version', 'os', 'devices')}:
++            raise ValueError()
++    except (AttributeError, KeyError, TypeError, ValueError):
++        raise exception.LunHotplugConflict() from None
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+index 4a1f63f..94a80e3 100644
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -30,20 +30,21 @@ import time
+ 
+ from lxml import etree
+ from os_brick import exception as brick_exception
+ from os_brick.initiator import linuxscsi
+ from oslo_serialization import jsonutils
+ 
+ from nova import exception
+ from nova.privsep import lun_hotplug as identity
+ from nova.virt import block_device
+ from nova.virt.libvirt import guest as libvirt_guest
++from nova.virt.libvirt import lun_boot
+ from nova.virt.libvirt import lun_topology
+ 
+ 
+ def _hash(value):
+     return hashlib.sha256(jsonutils.dumps(
+         value, sort_keys=True, separators=(',', ':'), allow_nan=False,
+         default=None).encode('utf-8')).hexdigest()
+ 
+ 
+ def connection_identity(connection_info):
+@@ -106,20 +107,25 @@ def _parse(xml):
+ def _normalized_device(node):
+     """Protected full device/backend fingerprint with narrow runtime removal.
+ 
+     Do not use topology._shape here: it deliberately omits backend sources.
+     Generated aliases and runtime tap names do not identify guest devices.
+     Unknown/unsupported XML remains a conservative mismatch, not normalization.
+     """
+     attributes = dict(node.attrib)
+     if node.tag == 'address':
+         attributes = dict(lun_topology._semantic_address(node))
++    elif node.tag == 'boot' and 'order' in attributes:
++        try:
++            attributes['order'] = str(int(attributes['order'], 10))
++        except ValueError:
++            raise exception.LunHotplugUnsupported()
+     elif node.tag == 'controller':
+         attributes = lun_topology._controller_attributes(node)
+     pty = node.tag in ('serial', 'console', 'channel') and (
+         node.get('type') == 'pty')
+     if pty:
+         attributes.pop('tty', None)
+     children = []
+     for child in node:
+         if pty and child.tag == 'source':
+             continue  # Libvirt allocates the runtime pseudo-terminal.
+@@ -251,21 +257,24 @@ def _independent_backing(xml, wwid=None, departing_alias=None):
+ def _devices_digest(xml, departing_alias=None):
+     machine, devices, pci, usb = lun_topology._snapshot(xml)
+     root = _parse(xml)
+     native = root.find('devices')
+     if departing_alias is not None:
+         matches = [node for node in native
+                    if node.tag == 'disk' and _selected(node, departing_alias)]
+         if len(matches) != 1:
+             raise exception.LunHotplugConflict()
+         native.remove(matches[0])
+-    return _hash({'machine': machine, 'devices': _normalized_device(native)})
++    return _hash({'machine': machine, 'devices': _normalized_device(native),
++                  'os': {'attributes': dict(root.find('os').attrib),
++                         'children': [_normalized_device(c)
++                                      for c in root.find('os')]}})
+ 
+ 
+ def _descriptor(node, selector=None):
+     alias = node.find('alias')
+     alias = None if alias is None else alias.get('name')
+     adopted = isinstance(selector, dict) and selector.get(
+         'identity_kind') == 'adopted'
+     if adopted:
+         alias = alias if alias and alias.startswith('ua-') else None
+         if alias != selector.get('alias'):
+@@ -421,20 +430,22 @@ class NativeAdapter:
+         """Read domain identity/RUNNING during intentional partial topology."""
+         self._guest()
+ 
+     def _ready_snapshots(self, topology):
+         guest = self._guest()
+         xmls = {'live': guest.get_xml_desc(),
+                 'config': guest.get_xml_desc(dump_inactive=True)}
+         machine, devices, pci, usb = lun_topology._snapshot(xmls['live'])
+         other, inactive, other_pci, other_usb = lun_topology._snapshot(
+             xmls['config'])
++        for xml in xmls.values():
++            lun_boot.check(_parse(xml), topology)
+         saved = topology.get('machine')
+         if (machine['uuid'] != self.instance.uuid or
+                 topology['instance_uuid'] != self.instance.uuid or
+                 machine != other or
+                 not lun_topology._same_devices(devices, inactive) or
+                 not lun_topology._same_ports(pci, other_pci) or
+                 not lun_topology._same_ports(usb, other_usb) or
+                 (saved and (any(saved.get(k) != v
+                                 for k, v in machine.items()) or
+                             not lun_topology._same_ports(
+@@ -479,30 +490,34 @@ class NativeAdapter:
+         """Strict read-only domain/topology readiness; no allocation/effect.
+ 
+         This does not confer admission or dispatch authority. Call again under
+         the executor lock with fresh durable state immediately before effects.
+         """
+         from nova.virt.libvirt import storage_adapters
+         storage_adapters.qualify_selected()
+         xmls, machine = self._ready_snapshots(topology)
+         return {'version': 1, 'machine': machine}
+ 
+-    def adoption_inventory(self, topology, bindings):
++    def adoption_inventory(self, topology, bindings, boot_bindings=None):
+         """Observe already connected LUNs; no connector/setup/native scope."""
+         from nova.virt.libvirt import storage_adapters
+         storage_adapters.qualify_selected()
+         guest = self._guest()
+         xmls = {'live': guest.get_xml_desc(),
+                 'config': guest.get_xml_desc(dump_inactive=True)}
+         _validate_detach_layout(xmls)
+         proposed = lun_topology.adopt(
+-            xmls['live'], xmls['config'], topology, bindings)
++            xmls['live'], xmls['config'], topology, bindings,
++            boot_bindings=boot_bindings, boot_origin=dict(
++                host=getattr(self.instance, 'host', None),
++                node=getattr(self.instance, 'node', None),
++                instance_uuid=self.instance.uuid))
+         evidence = dict(native={s: _devices_digest(x) for s,
+             x in xmls.items()},
+                         identities={})
+         for binding in bindings:
+             allocation = proposed['allocations'][binding['volume_id']]
+             ci = binding['connection_info']
+             authorization = connection_identity(ci)
+             if block_device.get_volume_id(ci) != binding['volume_id']:
+                 raise exception.LunHotplugConflict()
+             proofs = []
+@@ -727,20 +742,21 @@ class NativeAdapter:
+                  pinned.properties.obj_attr_is_set(k)}
+         if before != after or any(
+                 getattr(flavor, key) != getattr(self.instance.flavor, key)
+                 for key in ('extra_specs', 'root_gb', 'ephemeral_gb', 'swap')):
+             raise exception.LunHotplugConflict()
+         lun_topology.saved_frontend(topology, bindings)
+         host = self.driver._host
+         host._check_machine_type(host.get_capabilities(), machine['type'])
+         caps = host._get_domain_capabilities(
+             arch='x86_64', machine_type=machine['type'], virt_type='kvm')
++        lun_boot.target_compatibility(topology, caps)
+         disk = caps.devices.disk
+         if (caps.machine_type != machine['type'] or disk is None or
+                 not disk.supported or 'scsi' not in disk.buses or
+                 not {'disk', 'lun'} <= disk.device_types):
+             raise exception.LunHotplugUnsupported()
+         return {'version': 1, 'machine': copy.deepcopy(machine)}
+ 
+     def controller_config(self, controller):
+         """Build exactly the durable controller alias/index/PCI address."""
+         devices = []
+diff --git a/nova/virt/libvirt/lun_topology.py b/nova/virt/libvirt/lun_topology.py
+index 435a90a..c43b9ea 100644
+--- a/nova/virt/libvirt/lun_topology.py
++++ b/nova/virt/libvirt/lun_topology.py
+@@ -12,20 +12,21 @@
+ 
+ """Conservative, host-independent LUN topology planning helpers."""
+ 
+ import copy
+ import uuid
+ 
+ from lxml import etree
+ 
+ from nova import exception
+ from nova.virt.libvirt import config
++from nova.virt.libvirt import lun_boot
+ 
+ 
+ def _identity(device):
+     if device.tag == 'controller':
+         ident = 'controller:%s:%s' % (device.get('type'), device.get('index'))
+         if device.get('type') == 'usb':
+             ident += ':' + str(device.get('model'))
+         return ident
+     if device.tag == 'disk':
+         target = device.find('target')
+@@ -295,21 +296,22 @@ def pin_image_meta(image_meta, topology):
+ def allocation_matches(descriptor, allocation):
+     """Schema2 adopted identities do not promote runtime aliases."""
+     if allocation.get('identity_kind') == 'adopted':
+         return (descriptor['identity'] == 'disk:' + allocation[
+             'target_dev'] and
+                 descriptor['alias'] == allocation['alias'])
+     return (descriptor['identity'].startswith('disk:') and
+             descriptor['alias'] == allocation['alias'])
+ 
+ 
+-def adopt(live_xml, persistent_xml, topology, bindings):
++def adopt(live_xml, persistent_xml, topology, bindings, boot_bindings=None,
++          boot_origin=None):
+     """Accept existing frontend identities only; never allocate or edit XML.
+ 
+     Bindings are protected server-side BDM observations. Storage authorization
+     and whole-device identity are qualified by the caller before publication.
+     """
+     machine, live, ports, usb = _snapshot(live_xml)
+     other, inactive, other_ports, other_usb = _snapshot(persistent_xml)
+     if (machine != other or machine['uuid'] != topology['instance_uuid'] or
+             not _same_devices(live, inactive) or
+             not _same_ports(ports, other_ports) or
+@@ -317,23 +319,32 @@ def adopt(live_xml, persistent_xml, topology, bindings):
+         raise exception.LunHotplugConflict()
+     saved = topology.get('machine')
+     if saved and (any(saved.get(k) != v for k, v in machine.items()) or
+                   not _same_ports(saved.get('pci_controllers', []), ports) or
+                   not _same_ports(saved.get('usb_controllers', []), usb)):
+         raise exception.LunHotplugConflict()
+     for descriptor in topology.get('preserved_devices', []):
+         if not _same_device(live.get(descriptor['identity']), descriptor):
+             raise exception.LunHotplugConflict()
+     result = copy.deepcopy(topology)
++    boot = lun_boot.capture(etree.fromstring(live_xml),
++                            bindings if boot_bindings is None
++                            else boot_bindings,
++                            origin=boot_origin)
++    if lun_boot.observe(etree.fromstring(persistent_xml)) != {
++            k: boot[k] for k in ('version', 'os', 'devices')}:
++        raise exception.LunHotplugConflict()
++    if topology.get('schema_version') == 2 and topology.get('machine'):
++        lun_boot.check(etree.fromstring(live_xml), topology)
+     result['schema_version'] = 2
+     result['machine'] = dict(machine, pci_controllers=ports,
+-        usb_controllers=usb)
++        usb_controllers=usb, boot=boot)
+     result['preserved_devices'] = list(live.values())
+     seen = set()
+     for binding in bindings:
+         volume = binding['volume_id']
+         name = binding['device_name'].removeprefix('/dev/')
+         descriptor = live.get('disk:' + name)
+         if volume in seen or descriptor is None:
+             raise exception.LunHotplugConflict()
+         seen.add(volume)
+         shape = descriptor['shape']
+@@ -390,20 +401,22 @@ def adopt(live_xml, persistent_xml, topology, bindings):
+     if actual != expected or not actual or not set(
+             topology['allocations']).issubset(seen):
+         raise exception.LunHotplugConflict()
+     return result
+ 
+ 
+ def plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid):
+     live_machine, live, ports, usb = _snapshot(live_xml)
+     inactive_machine, inactive, inactive_ports, inactive_usb = _snapshot(
+         persistent_xml)
++    for xml in (live_xml, persistent_xml):
++        lun_boot.check(etree.fromstring(xml), topology)
+     if live_machine != inactive_machine or not _same_devices(live, inactive):
+         raise exception.LunHotplugConflict()
+     # PCI descriptors include target topology which addresses alone omit.
+     if (not _same_ports(ports, inactive_ports) or
+             not _same_ports(usb, inactive_usb)):
+         raise exception.LunHotplugConflict()
+     if topology['instance_uuid'] != live_machine['uuid']:
+         raise exception.LunHotplugConflict()
+     saved_machine = topology.get('machine')
+     if saved_machine and any(saved_machine.get(k) != v
+@@ -416,20 +429,22 @@ def plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid):
+             saved_machine.get('usb_controllers', []), usb):
+         raise exception.LunHotplugConflict()
+     for previous in topology.get('preserved_devices', []):
+         if not _same_device(live.get(previous['identity']), previous):
+             raise exception.LunHotplugConflict()
+     result = copy.deepcopy(topology)
+     if volume_id in result['allocations']:
+         raise exception.LunHotplugConflict()
+     result['machine'] = dict(live_machine, pci_controllers=ports,
+                              usb_controllers=usb)
++    if lun_boot.saved(topology):
++        result['machine']['boot'] = copy.deepcopy(lun_boot.saved(topology))
+     result['preserved_devices'] = list(live.values())
+     controllers = result['controllers']
+     scsi_indices = {int(k.split(':')[2]) for k in live
+                     if k.startswith('controller:scsi:')}
+     occupied = {_address(etree.Element('address', **d['address']))
+                 for d in live.values()}
+     managed_indices = {c['index'] for c in controllers}
+     for allocation in result['allocations'].values():
+         matching = [d for d in live.values()
+                     if allocation_matches(d, allocation)]
+@@ -495,20 +510,21 @@ def plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid):
+     allocation = {'volume_id': volume_id, 'bdm_uuid': bdm_uuid,
+                   'alias': config.make_libvirt_device_alias(volume_id),
+                   'controller': chosen['index'], 'bus': 0, 'target': 0,
+                   'unit': unit}
+     result['allocations'][volume_id] = allocation
+     return result, allocation
+ 
+ 
+ def restore_xml(xml, topology):
+     root = etree.fromstring(xml.encode() if isinstance(xml, str) else xml)
++    lun_boot.check(root, topology)
+     os_type = root.find('./os/type')
+     machine = topology['machine']
+     if (root.get('type') != machine['domain_type'] or
+             root.findtext('uuid') != machine['uuid'] or os_type is None or
+             os_type.get('arch') != machine['arch'] or
+             os_type.get('machine') != machine['type']):
+         raise exception.LunHotplugConflict()
+     devices = root.find('devices')
+     if devices is None:
+         raise exception.LunHotplugConflict()
+@@ -586,20 +602,22 @@ class DeferredVolume(config.LibvirtConfigGuestDisk):
+ 
+ class ManagedGuest(config.LibvirtConfigGuest):
+     """Guest whose every XML serialization restores durable addresses."""
+ 
+     def __init__(self, topology):
+         super().__init__()
+         self.lun_topology = topology
+ 
+     def format_dom(self):
+         root = super().format_dom()
++        lun_boot.rebuild(root, self.lun_topology,
++                         getattr(self, 'lun_boot_explicit_policy', False))
+         return etree.fromstring(restore_xml(
+             etree.tostring(root), self.lun_topology).encode())
+ 
+ 
+ class AdoptedPCIAddress(config.LibvirtConfigGuestDeviceAddressPCI):
+     """Preserve the accepted controller's PCI multifunction semantics."""
+     def __init__(self, multifunction):
+         super().__init__()
+         self.multifunction = multifunction
+ 
+@@ -670,31 +688,36 @@ def release_allocation(topology, volume_id):
+     """Release a confirmed detached disk; retain its empty controller.
+ 
+     This pure helper cannot authorize cleanup. The coordinator may persist its
+     result only after native disk absence and attachment cleanup are confirmed.
+     Ordinary disk/NIC mutation must likewise maintain preserved_devices under
+     the lifecycle guard; stale descriptors deliberately fail regeneration.
+     """
+     result = copy.deepcopy(topology)
+     allocation = result['allocations'].pop(volume_id, None)
+     if allocation is not None:
++        matches = [d['identity'] for d in result['preserved_devices']
++                   if allocation_matches(d, allocation)]
++        for identity in matches:
++            lun_boot.release(result, identity)
+         result['preserved_devices'] = [d for d in result['preserved_devices']
+             if not allocation_matches(d, allocation)]
+     return result
+ 
+ 
+ def saved_frontend(topology, bindings):
+     """Validate a saved layout without discovering a domain or any backend.
+ 
+     This is a compatibility probe only. Its synthetic sources must never be
+     supplied to a domain definition; actual regeneration uses ManagedGuest.
+     """
++    lun_boot.check_bindings(topology, bindings)
+     machine = topology['machine']
+     root = etree.Element('domain', type=machine['domain_type'])
+     etree.SubElement(root, 'uuid').text = machine['uuid']
+     os = etree.SubElement(root, 'os')
+     etree.SubElement(os, 'type', arch=machine['arch'],
+                      machine=machine['type']).text = 'hvm'
+     devices = etree.SubElement(root, 'devices')
+     managed = {c['alias'] for c in topology['controllers'] if c['alias']}
+     managed.update(a['alias'] for a in topology['allocations'].values()
+                    if a['alias'])
+@@ -741,14 +764,16 @@ def saved_frontend(topology, bindings):
+         disk.source_path = '/dev/qualification-only'
+         disk.driver_format = 'raw'
+         disk.target_bus = 'scsi'
+         disk.target_dev = binding['device_name'].removeprefix('/dev/')
+         disk.alias = allocation['alias']
+         configs.append(disk)
+         bdms.append(dict(volume_id=binding['volume_id'], uuid=binding['uuid'],
+                          mount_device=binding['device_name']))
+     apply_config(configs, topology, bdms)
+     devices.extend(c.format_dom() for c in configs)
++    if lun_boot.saved(topology):
++        lun_boot.apply(root, lun_boot.saved(topology))
+     xml = etree.tostring(root, encoding='unicode')
+     restored = restore_xml(xml, topology)
+     _snapshot(restored)
+     return restored

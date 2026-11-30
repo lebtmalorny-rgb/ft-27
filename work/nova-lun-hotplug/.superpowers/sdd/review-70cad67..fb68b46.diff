@@ -1,0 +1,367 @@
+# Review package: 70cad6746569474e36eb00e7bc50685004168352..fb68b4649daec738b0373dcb435e03a02e07bfc7
+
+## Commits
+fb68b46 Reject late stop witnesses and normalize live QGA state
+
+## Files changed
+ nova/tests/unit/compute/test_lun_stop.py | 218 +++++++++++++++++++++++++++++++
+ nova/virt/libvirt/local_power.py         |  24 +++-
+ 2 files changed, 240 insertions(+), 2 deletions(-)
+
+## Diff
+diff --git a/nova/tests/unit/compute/test_lun_stop.py b/nova/tests/unit/compute/test_lun_stop.py
+index 2e6fdbe..93de596 100644
+--- a/nova/tests/unit/compute/test_lun_stop.py
++++ b/nova/tests/unit/compute/test_lun_stop.py
+@@ -13,31 +13,49 @@ from nova.compute import api
+ from nova.compute import rpcapi
+ from nova.db.main import api as db
+ from nova import exception
+ from nova import objects
+ from nova import test
+ from nova.tests.unit.compute import test_lun_hotplug as hotplug
+ from nova.virt.libvirt import driver as libvirt_driver
+ from nova.virt.libvirt.cpu import api as cpu_api
+ 
+ 
++def qga_source(test_method):
++    """Capture a real persistent QGA frontend during initial LUN admission."""
++    test_method.qga_source = True
++    return test_method
++
++
+ class StopTest(hotplug.LunExecutorFixture, test.TestCase):
+     admit = hotplug.LunExecutorTest.admit
+     executor = hotplug.LunExecutorTest.executor
+     execute = hotplug.LunExecutorTest.execute
+     operation = hotplug.LunExecutorTest.operation
+     bdm = hotplug.LunExecutorTest.bdm
+ 
+     def setUp(self):
+         super().setUp()
+         db.instance_update(self.context, hotplug.UUID,
+                            {'launched_at': timeutils.utcnow()})
++        if getattr(getattr(self, self._testMethodName), 'qga_source', False):
++            for key, xml in self.domain.xml.items():
++                root = etree.fromstring(xml.encode())
++                channel = etree.SubElement(root.find('devices'), 'channel',
++                                           type='unix')
++                etree.SubElement(channel, 'source', mode='bind',
++                                 path='/var/lib/libvirt/qemu/qga.sock')
++                etree.SubElement(channel, 'target', type='virtio',
++                                 name='org.qemu.guest_agent.0')
++                etree.SubElement(channel, 'address', type='virtio-serial',
++                                 controller='0', bus='0', port='1')
++                self.domain.xml[key] = etree.tostring(root, encoding='unicode')
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+         service.version = 76
+         service.save()
+         self.flags(host='compute1')
+         # Only native/transport peers are replaced. All lifecycle methods,
+         # helpers and DB/OVO writes run their actual implementation.
+         driver = object.__new__(libvirt_driver.LibvirtDriver)
+         driver._host = self.driver._host
+@@ -894,10 +912,210 @@ class StopTest(hotplug.LunExecutorFixture, test.TestCase):
+             root.attrib.pop('id', None)
+             return etree.tostring(root, encoding='unicode')
+         self.domain.XMLDesc = xml
+         self.assertRaises(exception.DeviceMutationConflict, self.stop)
+         self.assertEqual([], self.events)
+ 
+     def test_crashed_domain_is_not_already_off(self):
+         self.domain.raw = 6
+         self.assertRaises(exception.DeviceMutationConflict, self.stop)
+         self.assertEqual([], self.events)
++
++    def late_stop_witness(self, boundary):
++        from types import SimpleNamespace
++        self.flags(shutdown_timeout=5)
++        self.serials()
++        mapping, mounts, intent = self.share()
++        wire = self.enable_conductor()
++        clock = SimpleNamespace(now=0)
++        if boundary == 'owner':
++            from oslo_serialization import jsonutils
++
++            def after(context, method, request, result):
++                if (self.domain.raw == 5 and
++                        jsonutils.loads(request).get('objmethod') ==
++                        'local_power_check'):
++                    clock.now = 10
++            wire.after = after
++        else:
++            original = self.domain.info
++
++            def info():
++                if self.domain.raw == 5:
++                    clock.now = 10
++                return original()
++            self.domain.info = info
++        with mock.patch('nova.virt.libvirt.local_power.time', SimpleNamespace(
++                monotonic=lambda: clock.now)), mock.patch(
++                'nova.console.serial.release_port') as release, mock.patch(
++                'nova.privsep.fs.umount_once', side_effect=lambda *a:
++                setattr(self, 'table', None)) as umount:
++            self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        record = self.assert_unknown()
++        self.assertEqual({'stop_domain'}, set(record['phases']))
++        release.assert_not_called()
++        umount.assert_not_called()
++        self.assertEqual('active', objects.ShareMapping.
++            get_by_instance_uuid_and_share_id(self.context, hotplug.UUID,
++                                              mapping.share_id).status)
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_late_owner_check_cannot_confirm_first_off_witness(self):
++        self.late_stop_witness('owner')
++
++    def test_late_native_read_cannot_confirm_first_off_witness(self):
++        self.late_stop_witness('native')
++
++    def qga_runtime(self, state='connected'):
++        original = self.domain.XMLDesc
++
++        def xml(flags=0):
++            root = etree.fromstring(original(flags).encode())
++            if flags == 0 and self.domain.raw != 5:
++                root.find('./devices/channel/target').set('state', state)
++            return etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc = xml
++
++    @qga_source
++    def test_qga_output_state_disappears_after_actual_stop(self):
++        self.qga_runtime()
++        self.enable_conductor()
++        self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def qga_persistent_drift(self, child, attribute, value):
++        self.qga_runtime()
++        original = self.domain.shutdown
++
++        def shutdown():
++            result = original()
++            root = etree.fromstring(self.domain.xml[2].encode())
++            root.find('./devices/channel/' + child).set(attribute, value)
++            self.domain.xml[2] = etree.tostring(root, encoding='unicode')
++            return result
++        self.domain.shutdown = shutdown
++        self.assertRaises((exception.DeviceMutationConflict,
++                           exception.LunHotplugConflict), self.stop)
++        self.assert_unknown()
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    @qga_source
++    def test_qga_persistent_target_identity_change_stays_unknown(self):
++        self.qga_persistent_drift('target', 'name', 'other.agent')
++
++    @qga_source
++    def test_qga_persistent_source_change_stays_unknown(self):
++        self.qga_persistent_drift('source', 'path', '/different/qga.sock')
++
++    @qga_source
++    def test_qga_disconnected_output_state_disappears_after_stop(self):
++        self.qga_runtime('disconnected')
++        self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def test_timely_off_witness_does_not_time_limit_later_children(self):
++        from types import SimpleNamespace
++        from nova.console import serial
++        self.flags(shutdown_timeout=5)
++        self.serials()
++        clock = SimpleNamespace(now=0)
++        original = serial.release_port
++
++        def release(host, port):
++            clock.now = 10
++            return original(host, port)
++        with mock.patch('nova.virt.libvirt.local_power.time', SimpleNamespace(
++                monotonic=lambda: clock.now)), mock.patch.object(
++                serial, 'release_port', release):
++            self.stop()
++        self.assert_stopped(['shutdown'])
++        self.assertEqual(10, clock.now)
++
++    def ordinary_backend_stop(self, backend):
++        from oslo_serialization import jsonutils
++        from oslo_utils.fixture import uuidsentinel as uuids
++        from nova.virt.libvirt.volume import fibrechannel
++        from nova.virt.libvirt.volume import nfs
++        binding = self.ordinary_binding()
++        host = mock.Mock()
++        host.find_secret.return_value = None
++        if backend == 'nfs':
++            volume_driver = nfs.LibvirtNFSVolumeDriver(host)
++            ci = dict(driver_volume_type='nfs', serial=binding.volume_id,
++                      data=dict(export='192.0.2.10:/cinder',
++                                name='volume-' + binding.volume_id,
++                                format='raw'))
++            ci['data']['device_path'] = volume_driver._get_device_path(ci)
++        else:
++            volume_driver = object.__new__(
++                fibrechannel.LibvirtFibreChannelVolumeDriver)
++            volume_driver.host = host
++            ci = dict(driver_volume_type='fibre_channel',
++                      serial=binding.volume_id, data=dict(
++                          target_wwn=['5006016843e00abc'], target_lun=8,
++                          device_path='/dev/mapper/ordinary-' + backend,
++                          encrypted=True, volume_id=binding.volume_id))
++            if backend == 'luks':
++                host.find_secret.return_value = mock.Mock()
++                host.find_secret.return_value.UUIDString.return_value = (
++                    uuids.ordinary_secret)
++        conf = volume_driver.get_config(ci, dict(type='disk', dev='sda',
++                                                 bus='scsi'))
++        generated = conf.format_dom()
++        if backend == 'luks':
++            self.assertEqual(
++                'luks', generated.find('encryption').get('format'))
++        elif backend == 'luks2':
++            self.assertIsNone(generated.find('encryption'))
++            self.assertEqual(ci['data']['device_path'],
++                             generated.find('source').get('dev'))
++        else:
++            self.assertEqual('file', generated.get('type'))
++            self.assertEqual(ci['data']['device_path'],
++                             generated.find('source').get('file'))
++        for key, xml in self.domain.xml.items():
++            root = etree.fromstring(xml.encode())
++            disk = root.find('./devices/disk')
++            disk.set('type', generated.get('type'))
++            for tag in ('driver', 'source', 'encryption'):
++                old = disk.find(tag)
++                if old is not None:
++                    disk.remove(old)
++                new = generated.find(tag)
++                if new is not None:
++                    disk.append(copy.deepcopy(new))
++            self.domain.xml[key] = etree.tostring(root, encoding='unicode')
++        db.block_device_mapping_update(self.context, binding.id,
++            {'connection_info': jsonutils.dumps(ci)}, legacy=False)
++        before = objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.context, binding.volume_id, hotplug.UUID).obj_to_primitive()
++        xml_before = copy.deepcopy(self.domain.xml)
++        self.enable_conductor()
++        with mock.patch.object(self.driver, '_get_volume_config',
++                side_effect=AssertionError('unexpected rebuild')) as build, \
++                mock.patch.object(self.driver, '_connect_volume',
++                side_effect=AssertionError('unexpected connect')) as connect, \
++                mock.patch.object(self.driver, '_disconnect_volume',
++                side_effect=AssertionError('unexpected disconnect')) as detach:
++            self.stop()
++        build.assert_not_called()
++        connect.assert_not_called()
++        detach.assert_not_called()
++        self.assert_stopped(['shutdown'])
++        self.assertEqual(xml_before, self.domain.xml)
++        current = objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.context, binding.volume_id, hotplug.UUID).obj_to_primitive()
++        self.assertEqual(before, current)
++        self.assertEqual('succeeded', self.record()['status'])
++        host.create_secret.assert_not_called()
++        host.delete_secret.assert_not_called()
++
++    def test_native_luks1_ordinary_volume_sibling_stops_without_rebuild(self):
++        self.ordinary_backend_stop('luks')
++
++    def test_external_luks2_ordinary_sibling_stops_without_rebuild(self):
++        self.ordinary_backend_stop('luks2')
++
++    def test_nfs_volume_sibling_stops_without_connect_or_disconnect(self):
++        self.ordinary_backend_stop('nfs')
+diff --git a/nova/virt/libvirt/local_power.py b/nova/virt/libvirt/local_power.py
+index d0815e4..7fe626c 100644
+--- a/nova/virt/libvirt/local_power.py
++++ b/nova/virt/libvirt/local_power.py
+@@ -20,20 +20,36 @@ from nova.compute import device_mutation_contract as common
+ from nova.compute import local_power_contract as contract
+ from nova.compute import lun_local_power
+ from nova.compute import lun_startup
+ from nova.console import serial
+ from nova import exception
+ from nova.virt.libvirt import lun_boot
+ from nova.virt.libvirt import lun_hotplug
+ from nova.virt.libvirt import lun_topology
+ 
+ 
++def _live_devices_digest(xml):
++    """Ignore only documented QGA live target state, never backend sources.
++
++    libvirt's virtio channel target state is output-only in active XML since
++    1.2.11. Persistent XML uses the unmodified full fingerprint separately.
++    """
++    root = lun_hotplug._parse(xml)
++    for target in root.findall(
++            './devices/channel/target[@type="virtio"]'):
++        if (target.get('name') == 'org.qemu.guest_agent.0' and
++                target.get('state') in ('connected', 'disconnected')):
++            del target.attrib['state']
++    return lun_hotplug._devices_digest(
++        etree.tostring(root, encoding='unicode'))
++
++
+ class _RetainedAdapter(lun_hotplug.NativeAdapter):
+     def __init__(self, driver, instance, guest):
+         super().__init__(driver, instance)
+         self.retained = guest
+ 
+     def _guest(self):
+         return self.retained
+ 
+ 
+ class Stop:
+@@ -139,22 +155,22 @@ class Stop:
+                                                snapshots[1][1]) or
+                 snapshots[0][2:] != snapshots[1][2:]):
+             common.conflict()
+         live_id = root.get('id')
+         value = dict(uuid=guest.uuid, live_id=int(live_id) if live_id is not
+                      None and live_id != '-1' else None,
+                      raw=guest._domain.info()[0],
+                      active=bool(guest.is_active()),
+                      persistent=True, policy=policies[0],
+                      layout_hash=common.digest(dict(layout=snapshots,
+-                         backends=[lun_hotplug._devices_digest(x)
+-                                   for x in (xml, inactive)],
++                         backends=[_live_devices_digest(xml),
++                                   lun_hotplug._devices_digest(inactive)],
+                          boot=[lun_boot.observe(t) for t in
+                                (root, configured)])))
+         contract.observation(value)
+         return value
+ 
+     def prepare(self, timeout, retry_interval, shares):
+         before = self.before
+         clean = self.session.record['request']['clean_shutdown']
+         decision = ('already_off' if contract.off(before) else
+                     'explicit_nonclean' if not clean else
+@@ -220,20 +236,24 @@ class Stop:
+             method = (self.guest._domain.shutdown if decision == 'clean'
+                       else self.guest._domain.destroy)
+             acknowledged = scope.native_call(method)
+             if type(acknowledged) is not int or acknowledged != 0:
+                 common.conflict()
+         while True:
+             if decision == 'clean' and time.monotonic() >= deadline:
+                 common.conflict()
+             self._scope(scope)
+             current = scope.native_call(self.observe)
++            # Both owner RPC and native reads may block past the deadline.
++            # A first late off witness cannot authorize clean completion.
++            if decision == 'clean' and time.monotonic() >= deadline:
++                common.conflict()
+             if any(current[k] != self.before[k] for k in (
+                     'uuid', 'persistent', 'policy', 'layout_hash')):
+                 common.conflict()
+             if contract.off(current):
+                 break
+             if (current['live_id'] != self.before['live_id'] or
+                     decision != 'clean' or time.monotonic() >= deadline):
+                 common.conflict()
+             time.sleep(min(1, max(0, deadline - time.monotonic())))
+         mode = ('already_off_no_send' if not sent else

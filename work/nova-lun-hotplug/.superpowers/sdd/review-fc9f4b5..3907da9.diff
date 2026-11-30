@@ -1,0 +1,62 @@
+# Review package: fc9f4b55af5c145e4da0cf6d19e134c27e5bfe7d..3907da947711f514b7fd375f9e8aba90bad868f7
+
+## Commits
+3907da9 Retain core FC connect reply-loss regression
+
+## Files changed
+ nova/tests/unit/compute/test_lun_owned_connection.py | 17 ++++++++++++++---
+ 1 file changed, 14 insertions(+), 3 deletions(-)
+
+## Diff
+diff --git a/nova/tests/unit/compute/test_lun_owned_connection.py b/nova/tests/unit/compute/test_lun_owned_connection.py
+index af4e27b..4938b54 100644
+--- a/nova/tests/unit/compute/test_lun_owned_connection.py
++++ b/nova/tests/unit/compute/test_lun_owned_connection.py
+@@ -177,33 +177,44 @@ class LunOwnedConnectionTest(core.LunExecutorFixture, test.TestCase):
+             self.bdm().connection_info)['data'])
+ 
+     def test_iscsi_core_uses_installed_owned_factory(self):
+         self.prepare_connector('iscsi')
+         op = self.admit()
+         self.assertEqual('succeeded', self.execute(op)['status'])
+         self.assertEqual(1, self.factory.call_count)
+         self.assertEqual([('iscsiadm', '--login')], self.commands)
+         self.assertEqual(0, self.native_scopes[0]._workers)
+ 
+-    def test_iscsi_lost_reply_blocks_cleanup_and_replay(self):
+-        self.prepare_connector('iscsi', lost=True)
++    def _connect_lost_reply(self, protocol):
++        self.prepare_connector(protocol, lost=True)
+         op = self.admit()
+         self.assertEqual('needs_reconciliation', self.execute(op)['status'])
+-        self.assertEqual([('iscsiadm', '--login')], self.commands)
++        self.assertEqual(1, len(self.commands))
+         self.assertEqual('UNKNOWN', self.operation(op)['phases']['connect'])
+         self.assertTrue(self.native_scopes[0].uncertain)
++        self.assertEqual(0, self.native_scopes[0]._workers)
++        self.assertIsNotNone(self.bdm())
+         before = copy.deepcopy(self.events)
++        commands = copy.deepcopy(self.commands)
+         self.execute(op)
+         self.assertEqual(before, self.events)
++        self.assertEqual(commands, self.commands)
+         self.assertEqual(1, self.factory.call_count)
+         self.assertNotIn('attachment_delete', self.events)
+ 
++    def test_fc_lost_reply_blocks_cleanup_and_replay(self):
++        self._connect_lost_reply('fibre_channel')
++
++    def test_iscsi_lost_reply_blocks_cleanup_and_replay(self):
++        self._connect_lost_reply('iscsi')
++        self.assertEqual([('iscsiadm', '--login')], self.commands)
++
+     def detach_case(self, protocol, lost=False, multipath=False, proof=None):
+         self.prepare_connector(protocol, multipath=multipath)
+         original_fail = execution._Execution.fail
+ 
+         def debug_fail(current):
+             import traceback
+ 
+             self.addDetail(
+                 'native_failure',
+                 __import__('testtools').content.text_content(

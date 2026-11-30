@@ -1,0 +1,937 @@
+# Review package: 67fe26c..1c960b4
+
+## Commits
+1c960b4 Seal LUN native phase intents and isolate single-attempt Cinder mutations
+
+## Files changed
+ nova/db/main/lun_hotplug.py                        |  35 ++++
+ .../b6d4e2a9017c_add_lun_hotplug_journal.py        |   1 +
+ nova/db/main/models.py                             |   1 +
+ nova/objects/lun_hotplug.py                        |   8 +
+ nova/tests/unit/db/main/test_lun_hotplug.py        | 105 +++++++++++-
+ nova/tests/unit/db/main/test_migrations.py         |   3 +-
+ nova/tests/unit/objects/test_lun_hotplug.py        |  17 +-
+ nova/tests/unit/objects/test_objects.py            |   2 +-
+ nova/tests/unit/volume/test_cinder.py              | 186 +++++++++++++++++++++
+ nova/volume/cinder.py                              |  98 ++++++++++-
+ 10 files changed, 447 insertions(+), 9 deletions(-)
+
+## Diff
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index ad02fd7..dacea26 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -28,20 +28,21 @@ from oslo_utils import uuidutils
+ 
+ from nova.db.main import api as db
+ from nova.db.main import models
+ from nova import exception
+ 
+ TERMINAL = frozenset(('succeeded', 'failed'))
+ JSON_COLUMNS = frozenset(
+     (
+         'request',
+         'phases',
++        'native_intents',
+         'observations',
+         'controllers',
+         'allocations',
+         'machine',
+         'preserved_devices',
+     )
+ )
+ MUTABLE = frozenset(
+     (
+         'status',
+@@ -421,20 +422,21 @@ def admit(
+         kind=kind,
+         request=normalized,
+         request_hash=hashlib.sha256(normalized.encode('utf-8')).hexdigest(),
+         idempotency_key=idempotency_key,
+         revision=0,
+         host=host,
+         task_state=task_state,
+         generation=0,
+         status='pending',
+         phases='{}',
++        native_intents='{}',
+         observations='{}',
+     )
+     context.session.add(row)
+     try:
+         context.session.flush()
+     except db_exc.DBDuplicateEntry:
+         # Roll back the whole admission, including the instance guard.
+         _conflict()
+     return _dict(row), False
+ 
+@@ -524,39 +526,72 @@ def update(
+                 'allocations': _json(topology['allocations']),
+                 'machine': _json(topology.get('machine')),
+                 'preserved_devices': _json(
+                     topology.get('preserved_devices', [])
+                 ),
+             },
+         )
+     return _cas(context, row, values)
+ 
+ 
++@db.pick_context_manager_writer
++def seal_native_intent(
++    context, operation_id, expected_revision, phase, payload, owner
++):
++    """Seal trusted internal effect arguments before dispatch, never rebind.
++
++    The hash covers canonical JSON of payload alone. This data is cell-local
++    and may contain sensitive connection details; never expose it as topology
++    or as a tenant response. Callers must use the persisted payload to send the
++    effect, rather than recomputing arguments after acquiring dispatch.
++    """
++    row, topology, instance = _locked(context, operation_id, expected_revision)
++    _owner(row, owner)
++    if jsonutils.loads(row.phases).get(phase) != 'NOT_SENT':
++        _conflict()
++    if not isinstance(payload, dict):
++        raise exception.LunHotplugUnsupported()
++    normalized = _json(payload)
++    intent = {'payload': jsonutils.loads(normalized),
++              'sha256': hashlib.sha256(normalized.encode('utf-8')).hexdigest()}
++    intents = jsonutils.loads(row.native_intents)
++    if phase in intents:
++        if intents[phase] != intent:
++            _conflict()
++        return _dict(row)
++    intents[phase] = intent
++    return _cas(context, row, {'native_intents': _json(intents)})
++
++
+ def _transition(
+     context,
+     operation_id,
+     expected_revision,
+     phase,
+     owner,
+     target,
+     observations=None,
+ ):
+     row, topology, instance = _locked(context, operation_id, expected_revision)
+     _owner(row, owner)
+     phases = jsonutils.loads(row.phases)
+     allowed = {
+         'DISPATCHED': ('NOT_SENT',),
+         'CONFIRMED': ('DISPATCHED', 'UNKNOWN'),
+         'UNKNOWN': ('DISPATCHED',),
+     }
+     if phases.get(phase) not in allowed[target]:
+         _conflict()
++    if target == 'DISPATCHED' and phase not in jsonutils.loads(
++        row.native_intents
++    ):
++        _conflict()
+     # One unresolved effect at a time; do not dispatch beyond uncertainty.
+     if target == 'DISPATCHED' and any(
+         value in ('DISPATCHED', 'UNKNOWN') for value in phases.values()
+     ):
+         _conflict()
+     phases[phase] = target
+     values = {'phases': _json(phases), 'phase': phase}
+     if target in ('DISPATCHED', 'UNKNOWN'):
+         current_observations = jsonutils.loads(row.observations)
+         current_observations.pop('invariant_verified', None)
+diff --git a/nova/db/main/migrations/versions/b6d4e2a9017c_add_lun_hotplug_journal.py b/nova/db/main/migrations/versions/b6d4e2a9017c_add_lun_hotplug_journal.py
+index cefc625..a446511 100644
+--- a/nova/db/main/migrations/versions/b6d4e2a9017c_add_lun_hotplug_journal.py
++++ b/nova/db/main/migrations/versions/b6d4e2a9017c_add_lun_hotplug_journal.py
+@@ -54,20 +54,21 @@ def upgrade():
+         sa.Column('request_hash', sa.String(64), nullable=False),
+         sa.Column('idempotency_key', sa.String(255), nullable=False),
+         sa.Column('revision', sa.Integer, nullable=False),
+         sa.Column('host', sa.String(255), nullable=False),
+         sa.Column('task_state', sa.String(255), nullable=False),
+         sa.Column('executor_id', sa.String(255)),
+         sa.Column('generation', sa.Integer, nullable=False),
+         sa.Column('status', sa.String(32), nullable=False),
+         sa.Column('phase', sa.String(64)),
+         sa.Column('phases', sa.Text, nullable=False),
++        sa.Column('native_intents', sa.Text, nullable=False),
+         sa.Column('reason_code', sa.String(64)),
+         sa.Column('observations', sa.Text, nullable=False),
+         sa.Column('bdm_uuid', sa.String(36)),
+         sa.Column('attachment_id', sa.String(36)),
+         sa.Column('recovery_of', sa.String(36)),
+         sa.UniqueConstraint(
+             'project_id',
+             'instance_uuid',
+             'idempotency_key',
+             name='uniq_volume_hotplug_operations0project0instance0key',
+diff --git a/nova/db/main/models.py b/nova/db/main/models.py
+index ec8e7a9..b37a640 100644
+--- a/nova/db/main/models.py
++++ b/nova/db/main/models.py
+@@ -1315,15 +1315,16 @@ class VolumeHotplugOperation(BASE, NovaBase):
+     request_hash = sa.Column(sa.String(64), nullable=False)
+     idempotency_key = sa.Column(sa.String(255), nullable=False)
+     revision = sa.Column(sa.Integer, nullable=False, default=0)
+     host = sa.Column(sa.String(255), nullable=False)
+     task_state = sa.Column(sa.String(255), nullable=False)
+     executor_id = sa.Column(sa.String(255), nullable=True)
+     generation = sa.Column(sa.Integer, nullable=False, default=0)
+     status = sa.Column(sa.String(32), nullable=False, default='pending')
+     phase = sa.Column(sa.String(64), nullable=True)
+     phases = sa.Column(sa.Text, nullable=False, default='{}')
++    native_intents = sa.Column(sa.Text, nullable=False, default='{}')
+     reason_code = sa.Column(sa.String(64), nullable=True)
+     observations = sa.Column(sa.Text, nullable=False, default='{}')
+     bdm_uuid = sa.Column(sa.String(36), nullable=True)
+     attachment_id = sa.Column(sa.String(36), nullable=True)
+     recovery_of = sa.Column(sa.String(36), nullable=True)
+diff --git a/nova/objects/lun_hotplug.py b/nova/objects/lun_hotplug.py
+index e4b221c..f1ed1c7 100644
+--- a/nova/objects/lun_hotplug.py
++++ b/nova/objects/lun_hotplug.py
+@@ -96,20 +96,21 @@ class VolumeHotplugOperation(_JournalObject):
+         'request_hash': fields.StringField(),
+         'idempotency_key': fields.StringField(),
+         'revision': fields.IntegerField(),
+         'host': fields.StringField(),
+         'task_state': fields.StringField(),
+         'executor_id': fields.StringField(nullable=True),
+         'generation': fields.IntegerField(),
+         'status': fields.StringField(),
+         'phase': fields.StringField(nullable=True),
+         'phases': fields.Field(_JSONValue()),
++        'native_intents': fields.Field(_JSONValue()),
+         'reason_code': fields.StringField(nullable=True),
+         'observations': fields.Field(_JSONValue()),
+         'bdm_uuid': fields.UUIDField(nullable=True),
+         'attachment_id': fields.UUIDField(nullable=True),
+         'recovery_of': fields.UUIDField(nullable=True),
+     }
+ 
+     @base.remotable_classmethod
+     def get_by_id(cls, context, operation_id):
+         return cls._from_db(
+@@ -160,20 +161,27 @@ class VolumeHotplugOperation(_JournalObject):
+             db.update(
+                 self._context,
+                 self.id,
+                 expected_revision,
+                 changes,
+                 topology=topology,
+                 owner=owner,
+             ),
+         )
+ 
++    @base.remotable
++    def seal_native_intent(self, expected_revision, phase, payload, owner):
++        self._from_db(
++            self._context, self,
++            db.seal_native_intent(self._context, self.id, expected_revision,
++                                  phase, payload, owner))
++
+     @base.remotable
+     def dispatch(self, expected_revision, phase, owner):
+         self._from_db(
+             self._context,
+             self,
+             db.dispatch(
+                 self._context, self.id, expected_revision, phase, owner
+             ),
+         )
+ 
+diff --git a/nova/tests/unit/db/main/test_lun_hotplug.py b/nova/tests/unit/db/main/test_lun_hotplug.py
+index 98954e9..52f5ae8 100644
+--- a/nova/tests/unit/db/main/test_lun_hotplug.py
++++ b/nova/tests/unit/db/main/test_lun_hotplug.py
+@@ -5,25 +5,27 @@
+ #      http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ # WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ # License for the specific language governing permissions and limitations
+ # under the License.
+ 
+ import concurrent.futures
+ import copy
++import hashlib
++import importlib
+ import threading
+ 
+ import fixtures
+-import importlib
+ 
++from oslo_serialization import jsonutils
+ from oslo_utils.fixture import uuidsentinel as uuids
+ 
+ from nova import context
+ from nova.db.main import api as db
+ from nova.db.main import models
+ from nova import exception
+ from nova import test
+ from nova.tests import fixtures as nova_fixtures
+ 
+ 
+@@ -64,29 +66,126 @@ class LunHotplugTest(test.TestCase):
+         op, replay = self.admit()
+         self.assertFalse(replay)
+         op = self.repo.claim(
+             self.context, op['id'], op['revision'], 'compute1', 'executor1'
+         )
+         self.owner = dict(
+             host='compute1', executor_id='executor1', generation=1
+         )
+         return op
+ 
+-    def phase(self):
++    def phase(self, seal=True):
+         op = self.claim()
+-        return self.repo.update(
++        op = self.repo.update(
+             self.context,
+             op['id'],
+             op['revision'],
+             {'phases': {'attach_live': 'NOT_SENT'}},
+             owner=self.owner,
+         )
++        if seal:
++            op = self.repo.seal_native_intent(
++                self.context, op['id'], op['revision'], 'attach_live',
++                {'domain_uuid': uuids.instance, 'nested': [1, True, None]},
++                self.owner)
++        return op
++
++    def test_unsealed_phase_cannot_dispatch(self):
++        op = self.phase(seal=False)
++        self.assertRaises(
++            exception.LunHotplugConflict, self.repo.dispatch,
++            self.context, op['id'], op['revision'], 'attach_live', self.owner)
++
++    def test_native_intent_is_canonical_immutable_and_separate(self):
++        op = self.phase(seal=False)
++        payload = {'z': [True, None, {'unit': 0}], 'alias': 'ua-lun'}
++        sealed = self.repo.seal_native_intent(
++            self.context, op['id'], op['revision'], 'attach_live', payload,
++            self.owner)
++        canonical = jsonutils.dumps(payload, sort_keys=True,
++                                    separators=(',', ':'))
++        expected = {'payload': payload,
++                    'sha256': hashlib.sha256(canonical.encode()).hexdigest()}
++        self.assertEqual({'attach_live': expected}, sealed['native_intents'])
++        self.assertEqual(op['request'], sealed['request'])
++        repeated = self.repo.seal_native_intent(
++            self.context, op['id'], sealed['revision'], 'attach_live',
++            {'alias': 'ua-lun', 'z': [True, None, {'unit': 0}]}, self.owner)
++        self.assertEqual(sealed, repeated)
++        self.assertRaises(
++            exception.LunHotplugConflict, self.repo.seal_native_intent,
++            self.context, op['id'], sealed['revision'], 'attach_live',
++            dict(payload, alias='different'), self.owner)
++        for replacement in ({}, {'attach_live': expected}):
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.update,
++                self.context, op['id'], sealed['revision'],
++                {'native_intents': replacement}, owner=self.owner)
++        for transition in (self.repo.dispatch, self.repo.unknown,
++                           self.repo.confirm):
++            sealed = transition(self.context, op['id'], sealed['revision'],
++                                'attach_live', self.owner)
++            self.assertEqual({'attach_live': expected},
++                             sealed['native_intents'])
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.seal_native_intent,
++                self.context, op['id'], sealed['revision'], 'attach_live',
++                payload, self.owner)
++        self.assertEqual(sealed, self.repo.get_operation(
++            context.get_admin_context(), op['id']))
++
++    def test_seal_enforces_registration_revision_owner_and_instance(self):
++        op = self.phase(seal=False)
++        for phase, revision, owner in (
++            ('missing', op['revision'], self.owner),
++            ('attach_live', op['revision'] - 1, self.owner),
++            ('attach_live', op['revision'], dict(self.owner, generation=2)),
++        ):
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.seal_native_intent,
++                self.context, op['id'], revision, phase, {}, owner)
++        for changes in ({'host': 'other'}, {'task_state': 'migrating'},
++                        {'vm_state': 'stopped'}):
++            db.instance_update(self.context, uuids.instance, changes)
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.seal_native_intent,
++                self.context, op['id'], op['revision'], 'attach_live', {},
++                self.owner)
++            db.instance_update(
++                self.context, uuids.instance,
++                dict(host='compute1', task_state='volume_hotplug',
++                     vm_state='active'))
++        for payload in (None, [], {'invalid': float('nan')},
++                        {'invalid': object()}):
++            self.assertRaises(
++                exception.LunHotplugUnsupported, self.repo.seal_native_intent,
++                self.context, op['id'], op['revision'], 'attach_live', payload,
++                self.owner)
++
++    def test_seal_refreshes_topology_guard_under_lock(self):
++        op = self.phase(seal=False)
++        with db.get_context_manager(self.context).writer.using(self.context):
++            cached = self.context.session.query(
++                models.InstanceLunTopology).filter_by(
++                    instance_uuid=uuids.instance).one()
++            self.context.session.query(models.InstanceLunTopology).filter_by(
++                instance_uuid=uuids.instance).update(
++                    {'active_operation_id': uuids.other_operation},
++                    synchronize_session=False)
++            self.assertEqual(op['id'], cached.active_operation_id)
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.seal_native_intent,
++                self.context, op['id'], op['revision'], 'attach_live', {},
++                self.owner)
++        reread = self.repo.get_operation(self.context, op['id'])
++        self.assertEqual({}, reread['native_intents'])
++        self.assertEqual(op['revision'], reread['revision'])
+ 
+     def test_replay_precedes_current_instance_admission_checks(self):
+         original, replay = self.admit(request={'b': 2, 'a': 1})
+         self.assertFalse(replay)
+         db.instance_update(self.context, uuids.instance, {'host': 'other'})
+         actual, replay = self.admit(request={'a': 1, 'b': 2})
+         self.assertTrue(replay)
+         self.assertEqual(original, actual)
+         self.assertEqual(
+             'volume_hotplug',
+diff --git a/nova/tests/unit/db/main/test_migrations.py b/nova/tests/unit/db/main/test_migrations.py
+index 0a5096d..8290e58 100644
+--- a/nova/tests/unit/db/main/test_migrations.py
++++ b/nova/tests/unit/db/main/test_migrations.py
+@@ -461,21 +461,22 @@ class NovaMigrationsWalk(
+             self.assertTableExists(connection, name)
+             self.assertForeignKeyNotExists(connection, name, 'instance_uuid')
+         self.assertIndexExists(connection, 'volume_hotplug_operations',
+             'volume_hotplug_operations_instance_uuid_idx')
+         operation = oslodbutils.get_table(connection,
+                                           'volume_hotplug_operations')
+         values = dict(id='operation1', instance_uuid='instance1',
+             project_id='project1', volume_id='volume1', kind='attach',
+             request='{}', request_hash='hash', idempotency_key='key1',
+             revision=0, host='compute1', task_state='volume_hotplug',
+-            generation=0, status='pending', phases='{}', observations='{}')
++            generation=0, status='pending', phases='{}', native_intents='{}',
++            observations='{}')
+         connection.execute(operation.insert().values(**values))
+         # A changed operation/volume cannot reuse the scoped idempotency key.
+         duplicate = dict(values, id='operation2', volume_id='volume2')
+         with connection.begin_nested():
+             self.assertRaises(db_exc.DBDuplicateEntry,
+                 connection.execute, operation.insert().values(**duplicate))
+         connection.execute(operation.delete())
+ 
+ 
+ class TestMigrationsWalkSQLite(
+diff --git a/nova/tests/unit/objects/test_lun_hotplug.py b/nova/tests/unit/objects/test_lun_hotplug.py
+index d0ec592..c29e7b2 100644
+--- a/nova/tests/unit/objects/test_lun_hotplug.py
++++ b/nova/tests/unit/objects/test_lun_hotplug.py
+@@ -80,21 +80,36 @@ class LunHotplugObjectTest(test.TestCase):
+             self.context, uuids.instance
+         )
+         topology.machine = {'type': 'q35'}
+         topology.preserved_devices = [{'alias': 'root', 'unit': 0}]
+         operation.update(
+             operation.revision,
+             {'phases': {'live': 'NOT_SENT'}},
+             topology=dict(topology),
+             owner=owner,
+         )
+-        operation.dispatch(operation.revision, 'live', owner)
++        operation.seal_native_intent(
++            operation.revision, 'live',
++            {'alias': 'ua-lun', 'nested': [True, None, {'unit': 0}]}, owner)
++        restored_operation = operation.obj_from_primitive(
++            operation.obj_to_primitive(), context=self.context)
++        self.assertEqual(operation.native_intents,
++                         restored_operation.native_intents)
++        self.assertEqual(
++            {'alias': 'ua-lun', 'nested': [True, None, {'unit': 0}]},
++            restored_operation.native_intents['live']['payload'])
++        # A locally changed/serialized object cannot rebind the repository.
++        restored_operation.native_intents['live']['payload']['alias'] = 'other'
++        restored_operation.dispatch(restored_operation.revision, 'live', owner)
++        self.assertEqual('ua-lun', restored_operation.native_intents[
++            'live']['payload']['alias'])
++        operation = restored_operation
+         self.assertEqual('DISPATCHED', operation.phases['live'])
+         operation.confirm(
+             operation.revision,
+             'live',
+             owner,
+             observations={'invariant_verified': True},
+         )
+         operation.finish(operation.revision, 'succeeded', owner=owner)
+         reread = self.module.InstanceLunTopology.get_by_instance_uuid(
+             self.context, uuids.instance
+diff --git a/nova/tests/unit/objects/test_objects.py b/nova/tests/unit/objects/test_objects.py
+index 9b0b540..8792d6a 100644
+--- a/nova/tests/unit/objects/test_objects.py
++++ b/nova/tests/unit/objects/test_objects.py
+@@ -1119,21 +1119,21 @@ object_data = {
+     'InstanceGroupList': '1.8-90f8f1a445552bb3bbc9fa1ae7da27d4',
+     'InstanceInfoCache': '1.5-cd8b96fefe0fc8d4d337243ba0bf0e1e',
+     'InstanceList': '2.6-238f125650c25d6d12722340d726f723',
+     'InstanceMapping': '1.2-3bd375e65c8eb9c45498d2f87b882e03',
+     'InstanceMappingList': '1.3-d34b6ebb076d542ae0f8b440534118da',
+     'InstanceNUMACell': '1.6-25d9120d83a18356f4146f2a6fe2cc8d',
+     'InstanceNUMATopology': '1.3-ec0030cb0402a49c96da7051c037082a',
+     'InstancePCIRequest': '1.4-b27808ae189699df27f8f5b908b6393e',
+     'InstancePCIRequests': '1.1-65e38083177726d806684cb1cc0136d2',
+     'InstanceLunTopology': '1.0-3e6ca6d9e7ed5ea63d137932cd3f47d7',
+-    'VolumeHotplugOperation': '1.0-277365d2403b0850fab09716a3c331d5',
++    'VolumeHotplugOperation': '1.0-332242b1995036eac73844b08f868826',
+     'InstanceBootDevice': '1.0-160fc7d5387f88fdf5a3eeff17bb7592',
+     'InstanceBootDeviceList': '1.0-8dff78b7044c6d4eb6aaf532b7de1385',
+     'KeyPair': '1.4-1244e8d1b103cc69d038ed78ab3a8cc6',
+     'KeyPairList': '1.3-94aad3ac5c938eef4b5e83da0212f506',
+     'LibvirtLiveMigrateBDMInfo': '1.1-5f4a68873560b6f834b74e7861d71aaf',
+     'LibvirtLiveMigrateData': '1.13-c92e9c98bfccafe84e52c08efbec41d8',
+     'LibvirtLiveMigrateNUMAInfo': '1.0-0e777677f3459d0ed1634eabbdb6c22f',
+     'LibvirtVPMEMDevice': '1.0-17ffaf47585199eeb9a2b83d6bde069f',
+     'MemoryDiagnostics': '1.0-2c995ae0f2223bb0f8e523c5cc0b83da',
+     'Migration': '1.8-6ed577d80e71e9b9d88b8cf358af3781',
+diff --git a/nova/tests/unit/volume/test_cinder.py b/nova/tests/unit/volume/test_cinder.py
+index 64966cb..0b46758 100644
+--- a/nova/tests/unit/volume/test_cinder.py
++++ b/nova/tests/unit/volume/test_cinder.py
+@@ -8,25 +8,29 @@
+ #         http://www.apache.org/licenses/LICENSE-2.0
+ #
+ #    Unless required by applicable law or agreed to in writing, software
+ #    distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ #    WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ #    License for the specific language governing permissions and limitations
+ #    under the License.
+ 
+ from unittest import mock
+ 
++import fixtures
++import requests
++import requests_mock
+ from cinderclient import api_versions as cinder_api_versions
+ from cinderclient import exceptions as cinder_exception
+ from cinderclient.v3 import limits as cinder_limits
+ from keystoneauth1 import loading as ks_loading
+ from keystoneauth1 import session
++from keystoneauth1 import token_endpoint
+ from keystoneclient import exceptions as keystone_exception
+ from oslo_utils.fixture import uuidsentinel as uuids
+ from oslo_utils import timeutils
+ 
+ import nova.conf
+ from nova import context
+ from nova import exception
+ from nova import test
+ from nova.tests.unit.fake_instance import fake_instance_obj
+ from nova.volume import cinder
+@@ -1318,10 +1322,192 @@ class CinderClientTestCase(test.NoDBTestCase):
+     @mock.patch('nova.service_auth._SERVICE_AUTH')
+     @mock.patch('nova.volume.cinder._ADMIN_AUTH')
+     def test_admin_context_without_user_token_but_with_service_token(
+         self, mock_admin_auth, mock_service_auth
+     ):
+         self.flags(send_service_user_token=True, group='service_user')
+         admin_ctx = context.get_admin_context()
+         params = cinder._get_cinderclient_parameters(admin_ctx)
+         self.assertEqual(mock_admin_auth, params[0].user_auth)
+         self.assertEqual(mock_service_auth, params[0].service_auth)
++
++
++class LunCinderApiTestCase(test.NoDBTestCase):
++    """Real cinderclient + keystoneauth + requests; fake only the HTTP peer."""
++
++    def setUp(self):
++        super().setUp()
++        self.api = cinder.API()
++        self.ctx = context.get_admin_context()
++        self.url = 'http://cinder.test/v3/project'
++        self.flags(endpoint_template=self.url, http_retries=3, group='cinder')
++        self.http = requests_mock.Mocker()
++        self.http.start()
++        self.addCleanup(self.http.stop)
++        self.useFixture(fixtures.MockPatchObject(
++            cinder, '_SESSION', session.Session(connect_retries=3)))
++        self.useFixture(fixtures.MockPatchObject(
++            cinder, '_get_cinderclient_parameters',
++            return_value=(token_endpoint.Token(self.url, 'test-token'),
++                          {}, self.url)))
++        self.useFixture(fixtures.MockPatchObject(
++            cinder, '_check_microversion', side_effect=lambda ctx, url, v: v))
++
++    def _mutation(self, action):
++        if action == 'create':
++            return ('POST', '/attachments',
++                    lambda: self.api.attachment_create_once(
++                        self.ctx, uuids.volume, uuids.instance,
++                        connector={'host': 'compute1'}, mountpoint='/dev/sdb'))
++        if action == 'update':
++            return ('PUT', '/attachments/' + uuids.attachment,
++                    lambda: self.api.attachment_update_once(
++                        self.ctx, uuids.attachment, {'host': 'compute1'},
++                        mountpoint='/dev/sdb'))
++        if action == 'complete':
++            return ('POST', '/attachments/' + uuids.attachment + '/action',
++                    lambda: self.api.attachment_complete_once(
++                        self.ctx, uuids.attachment))
++        return ('DELETE', '/attachments/' + uuids.attachment,
++                lambda: self.api.attachment_delete_once(
++                    self.ctx, uuids.attachment))
++
++    def _assert_single_attempt(self, response, expected):
++        for action in ('create', 'update', 'complete', 'delete'):
++            method, path, call = self._mutation(action)
++            peer = self.http.register_uri(method, self.url + path, **response)
++            with mock.patch.object(cinder.LOG, 'error') as log, \
++                    mock.patch.object(cinder._SESSION,
++                                      '_http_log_request') as request_log, \
++                    mock.patch.object(cinder._SESSION,
++                                      '_http_log_response') as response_log:
++                self.assertRaises(expected, call)
++                log.assert_not_called()
++                request_log.assert_not_called()
++                response_log.assert_not_called()
++            self.assertEqual(1, peer.call_count, action)
++
++    def test_mutations_do_not_replay_after_500(self):
++        self._assert_single_attempt(
++            {'status_code': 500, 'json': {'error': {'message': 'secret'}}},
++            cinder_exception.ClientException)
++
++    def test_mutations_do_not_replay_after_504(self):
++        self._assert_single_attempt(
++            {'status_code': 504, 'json': {'error': {'message': 'secret'}}},
++            cinder_exception.ClientException)
++
++    def test_mutations_do_not_replay_after_connect_timeout(self):
++        self._assert_single_attempt(
++            {'exc': requests.exceptions.ConnectTimeout('uncertain')},
++            exception.CinderConnectionFailed)
++
++    def test_mutations_do_not_replay_after_read_timeout(self):
++        self._assert_single_attempt(
++            {'exc': requests.exceptions.ReadTimeout('uncertain')},
++            exception.CinderConnectionFailed)
++
++    def test_mutations_do_not_follow_redirects(self):
++        self._assert_single_attempt(
++            {'status_code': 307,
++             'headers': {'Location': self.url + '/other'}},
++            cinder_exception.ClientException)
++
++    def test_mutation_success_shapes_and_body(self):
++        for action in ('create', 'update', 'complete', 'delete'):
++            method, path, call = self._mutation(action)
++            peer = self.http.register_uri(
++                method, self.url + path, status_code=200,
++                json={'attachment': {'id': uuids.attachment,
++                      'connection_info': {'driver_volume_type': 'iscsi',
++                                          'target_lun': 1}}})
++            result = call()
++            if action in ('create', 'update'):
++                self.assertEqual(uuids.attachment, result['id'])
++                self.assertEqual(1, result['connection_info']['data'][
++                    'target_lun'])
++                connector = peer.last_request.json()['attachment']['connector']
++                self.assertEqual(
++                    {'host': 'compute1', 'mountpoint': '/dev/sdb'}, connector)
++            else:
++                self.assertIsNone(result)
++            self.assertEqual(1, peer.call_count)
++            self.assertEqual('volume 3.44', peer.last_request.headers[
++                'OpenStack-API-Version'])
++
++    def test_delete_404_is_not_silent_absence(self):
++        peer = self.http.delete(self.url + '/attachments/' + uuids.attachment,
++                                status_code=404)
++        self.assertRaises(exception.VolumeAttachmentNotFound,
++                          self.api.attachment_delete_once,
++                          self.ctx, uuids.attachment)
++        self.assertEqual(1, peer.call_count)
++
++    def test_legacy_update_and_delete_still_retry_500_and_504(self):
++        for action in ('update', 'delete'):
++            for code in (500, 504):
++                method = 'PUT' if action == 'update' else 'DELETE'
++                peer = self.http.register_uri(
++                    method, self.url + '/attachments/' + uuids.attachment,
++                    status_code=code, json={'error': {'message': 'legacy'}})
++                call = getattr(self.api, 'attachment_' + action)
++                args = (self.ctx, uuids.attachment)
++                if action == 'update':
++                    args += ({'host': 'compute1'},)
++                self.assertRaises(
++                    cinder_exception.ClientException, call, *args)
++                self.assertEqual(5, peer.call_count)
++
++    def test_single_attempt_client_construction_and_isolation(self):
++        client = cinder.cinderclient(
++            self.ctx, '3.44', single_attempt=True)
++        self.assertEqual(0, client.client.connect_retries)
++        self.assertEqual(0, client.client.status_code_retries)
++        self.assertEqual(0, client.client.retries)
++        legacy = cinder.cinderclient(self.ctx, '3.44')
++        self.assertEqual(3, legacy.client.connect_retries)
++        self.assertIs(cinder._SESSION, legacy.client.session)
++        self.assertIsNot(cinder._SESSION, client.client.session)
++
++    def _volume(self):
++        return dict(id=uuids.volume, volume_type='type-name',
++                    volume_type_id=uuids.type, encrypted=False,
++                    multiattach=False,
++                    status='available', attachments=[],
++                    **{'os-vol-tenant-attr:tenant_id': 'owning-project'})
++
++    def test_volume_read_uses_real_type_uuid_and_strict_metadata(self):
++        peer = self.http.get(self.url + '/volumes/' + uuids.volume,
++                             json={'volume': self._volume()})
++        result = self.api.get_lun_volume(self.ctx, uuids.volume)
++        self.assertEqual(dict(id=uuids.volume, volume_type_id=uuids.type,
++                              encrypted=False, multiattach=False,
++                              status='available', attachments=[],
++                              project_id='owning-project'), result)
++        self.assertEqual('volume 3.63', peer.last_request.headers[
++            'OpenStack-API-Version'])
++
++    def test_volume_read_rejects_missing_or_misleading_metadata(self):
++        for field in ('volume_type_id', 'encrypted', 'multiattach',
++                      'os-vol-tenant-attr:tenant_id', 'status', 'attachments'):
++            volume = self._volume()
++            volume.pop(field)
++            self.http.get(self.url + '/volumes/' + uuids.volume,
++                          json={'volume': volume})
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.api.get_lun_volume, self.ctx, uuids.volume)
++        for field, value in (('volume_type_id', 'type-name'),
++                             ('encrypted', None), ('multiattach', 'false'),
++                             ('os-vol-tenant-attr:tenant_id', '')):
++            volume = dict(self._volume(), **{field: value})
++            self.http.get(self.url + '/volumes/' + uuids.volume,
++                          json={'volume': volume})
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.api.get_lun_volume, self.ctx, uuids.volume)
++
++    def test_legacy_get_still_returns_type_name(self):
++        volume = FakeVolume(uuids.volume)
++        volume.volume_type = 'type-name'
++        with mock.patch.object(cinder, 'cinderclient') as factory:
++            factory.return_value.volumes.get.return_value = volume
++            self.assertEqual('type-name', self.api.get(
++                self.ctx, uuids.volume)['volume_type_id'])
+diff --git a/nova/volume/cinder.py b/nova/volume/cinder.py
+index bb97264..e17b4ea 100644
+--- a/nova/volume/cinder.py
++++ b/nova/volume/cinder.py
+@@ -20,26 +20,28 @@ Handles all requests relating to volumes + cinder.
+ 
+ import collections
+ import copy
+ import functools
+ import sys
+ import urllib
+ 
+ from cinderclient import api_versions as cinder_api_versions
+ from cinderclient import client as cinder_client
+ from cinderclient import exceptions as cinder_exception
++from keystoneauth1 import adapter as ks_adapter
+ from keystoneauth1 import exceptions as keystone_exception
+ from keystoneauth1 import loading as ks_loading
+ from oslo_log import log as logging
+ from oslo_serialization import jsonutils
+ from oslo_utils import excutils
+ from oslo_utils import strutils
++from oslo_utils import uuidutils
+ import retrying
+ 
+ from nova import availability_zones as az
+ import nova.conf
+ from nova import exception
+ from nova.i18n import _
+ from nova import service_auth
+ 
+ 
+ CONF = nova.conf.CONF
+@@ -212,35 +214,52 @@ def _get_cinderclient_parameters(context):
+ 
+     return auth, service_parameters, url
+ 
+ 
+ def is_microversion_supported(context, microversion):
+     # NOTE(efried): Work around bug #1752152.  Call the cinderclient() builder
+     # in a way that just does a microversion check.
+     cinderclient(context, microversion=microversion, check_only=True)
+ 
+ 
++class _SingleAttemptSession(ks_adapter.Adapter):
++    """Scope transport policy without modifying the shared Keystone session."""
++
++    def request(self, url, method, **kwargs):
++        kwargs.update(connect_retries=0, status_code_retries=0,
++                      allow_reauth=False, redirect=False, log=False)
++        response = super().request(url, method, **kwargs)
++        if 300 <= response.status_code < 400:
++            raise cinder_exception.ClientException(
++                response.status_code, message='Unexpected Cinder redirect')
++        return response
++
++
+ def cinderclient(context, microversion=None, skip_version_check=False,
+-                 check_only=False):
++                 check_only=False, single_attempt=False):
+     """Constructs a cinder client object for making API requests.
+ 
+     :param context: The nova request context for auth.
+     :param microversion: Optional microversion to check against the client.
+         This implies that Cinder v3 is required for any calls that require a
+         microversion. If the microversion is not available, this method will
+         raise an CinderAPIVersionNotAvailable exception.
+     :param skip_version_check: If True and a specific microversion is
+         requested, the version discovery check is skipped and the microversion
+         is used directly. This should only be used if a previous check for the
+         same microversion was successful.
+     :param check_only: If True, don't build the actual client; just do the
+         setup and version checking.
++    :param single_attempt: Scope zero transport retries to this client. Auth
++        and version discovery remain read-only setup; mutating requests cannot
++        be replayed by connection/status retries, reauthentication or
++        redirects.
+     :raises: UnsupportedCinderAPIVersion if a major version other than 3 is
+         requested.
+     :raises: CinderAPIVersionNotAvailable if microversion checking is requested
+         and the specified microversion is higher than what the service can
+         handle.
+     :returns: A cinderclient.client.Client wrapper, unless check_only is False.
+     """
+ 
+     endpoint_override = None
+     auth, service_parameters, url = _get_cinderclient_parameters(context)
+@@ -261,26 +280,34 @@ def cinderclient(context, microversion=None, skip_version_check=False,
+     # be handled by the backing server.
+     if microversion is not None:
+         if skip_version_check:
+             version = microversion
+         else:
+             version = _check_microversion(context, url, microversion)
+ 
+     if check_only:
+         return
+ 
++    retry_options = {}
++    request_session = _SESSION
++    if single_attempt:
++        retry_options = dict(retries=0, status_code_retries=0)
++        request_session = _SingleAttemptSession(session=_SESSION)
++
+     return cinder_client.Client(version,
+-                                session=_SESSION,
++                                session=request_session,
+                                 auth=auth,
+                                 endpoint_override=endpoint_override,
+-                                connect_retries=CONF.cinder.http_retries,
++                                connect_retries=(0 if single_attempt else
++                                                 CONF.cinder.http_retries),
+                                 global_request_id=context.global_id,
++                                **retry_options,
+                                 **service_parameters)
+ 
+ 
+ def _untranslate_volume_summary_view(context, vol):
+     """Maps keys for volumes summary view."""
+     d = {}
+     d['id'] = vol.id
+     d['status'] = vol.status
+     d['size'] = vol.size
+     d['availability_zone'] = vol.availability_zone
+@@ -483,20 +510,85 @@ def translate_mixed_exceptions(method):
+     return translate_cinder_exception(wrapper)
+ 
+ 
+ def _reraise(desired_exc):
+     raise desired_exc.with_traceback(sys.exc_info()[2])
+ 
+ 
+ class API(object):
+     """API for interacting with the volume manager."""
+ 
++    @translate_volume_exception
++    def get_lun_volume(self, context, volume_id):
++        """Strict internal metadata read, including the real type UUID (3.63).
++
++        The returned attachments are the volume view's attached rows, not all
++        reservations. Admission must also query attachment_get_all(volume_id=)
++        to detect reserved/attaching attachments. Missing metadata fails
++        closed.
++        """
++        volume = cinderclient(context, '3.63').volumes.get(volume_id).to_dict()
++        type_id = volume.get('volume_type_id')
++        project_id = volume.get('os-vol-tenant-attr:tenant_id')
++        if (
++            volume.get('id') != volume_id or
++            not uuidutils.is_uuid_like(type_id) or
++            type(volume.get('encrypted')) is not bool or
++            type(volume.get('multiattach')) is not bool or
++            not isinstance(project_id, str) or not project_id or
++            not isinstance(volume.get('status'), str) or
++            not volume['status'] or
++            not isinstance(volume.get('attachments'), list)
++        ):
++            raise exception.LunHotplugUnsupported()
++        return dict(id=volume['id'], volume_type_id=type_id,
++                    encrypted=volume['encrypted'],
++                    multiattach=volume['multiattach'], status=volume['status'],
++                    project_id=project_id, attachments=volume['attachments'])
++
++    @staticmethod
++    def _lun_connector(connector, mountpoint):
++        connector = copy.deepcopy(connector)
++        if connector is not None and mountpoint:
++            connector.setdefault('mountpoint', mountpoint)
++        return connector
++
++    @translate_volume_exception
++    def attachment_create_once(self, context, volume_id, instance_id,
++                               connector=None, mountpoint=None):
++        """One native create; unknown outcomes propagate for reconciliation."""
++        client = cinderclient(context, '3.44', single_attempt=True)
++        result = client.attachments.create(
++            volume_id, self._lun_connector(connector, mountpoint), instance_id)
++        return _translate_attachment_ref(result)
++
++    @translate_attachment_exception
++    def attachment_update_once(self, context, attachment_id, connector,
++                               mountpoint=None):
++        """One native update, returning normalized connection info."""
++        client = cinderclient(context, '3.44', single_attempt=True)
++        result = client.attachments.update(
++            attachment_id, self._lun_connector(connector, mountpoint))
++        return _translate_attachment_ref(result.to_dict())
++
++    @translate_attachment_exception
++    def attachment_complete_once(self, context, attachment_id):
++        """One native complete; neither retry nor infer success on timeout."""
++        client = cinderclient(context, '3.44', single_attempt=True)
++        client.attachments.complete(attachment_id)
++
++    @translate_attachment_exception
++    def attachment_delete_once(self, context, attachment_id):
++        """One native delete; explicit 404 is translated, not swallowed."""
++        cinderclient(context, '3.44', single_attempt=True).attachments.delete(
++            attachment_id)
++
+     @translate_volume_exception
+     def get(self, context, volume_id, microversion=None):
+         """Get the details about a volume given it's ID.
+ 
+         :param context: the nova request context
+         :param volume_id: the id of the volume to get
+         :param microversion: optional string microversion value
+         :raises: CinderAPIVersionNotAvailable if the specified microversion is
+             not available.
+         """

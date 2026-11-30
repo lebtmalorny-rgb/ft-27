@@ -1,0 +1,1660 @@
+# Review package: 44a8d69..e050e82
+
+## Commits
+e050e82 Execute durable once-only LUN attach phases on compute
+
+## Files changed
+ nova/compute/lun_hotplug.py                 | 610 +++++++++++++++++++++++
+ nova/compute/manager.py                     |   6 +
+ nova/compute/rpcapi.py                      |  12 +-
+ nova/db/main/lun_hotplug.py                 |  46 ++
+ nova/tests/unit/compute/test_lun_hotplug.py | 747 ++++++++++++++++++++++++++++
+ nova/tests/unit/compute/test_rpcapi.py      |  20 +
+ nova/virt/libvirt/lun_hotplug.py            |   4 +
+ 7 files changed, 1444 insertions(+), 1 deletion(-)
+
+## Diff
+diff --git a/nova/compute/lun_hotplug.py b/nova/compute/lun_hotplug.py
+new file mode 100644
+index 0000000..e4d6cce
+--- /dev/null
++++ b/nova/compute/lun_hotplug.py
+@@ -0,0 +1,610 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Once-only compute execution. No automatic recovery, rollback or takeover.
++
++The external UUID lock MUST have the same lock_path and underlying mount in
++all compute/recovery containers on a host. Lock release is not remote fencing.
++Protected sealed payloads are internal cell data, never RPC response data.
++"""
++import copy
++import hashlib
++import os
++import re
++
++from oslo_concurrency import lockutils
++from oslo_serialization import jsonutils
++from oslo_utils import uuidutils
++
++from nova.compute import task_states
++import nova.conf
++from nova.db.main import lun_hotplug as repository
++from nova import exception
++from nova import objects
++
++CONF = nova.conf.CONF
++_PROCESS_IDENTITY = (None, None)
++FLOW_VERSION = 1
++ATTACH_FLOW = (
++    'bdm_create', 'attachment_create', 'bdm_link', 'controller_live',
++    'controller_config', 'attachment_update', 'bdm_prepare', 'connect',
++    'bdm_connected', 'disk_live', 'disk_config', 'attachment_complete')
++
++
++def executor_identity():
++    """Initialize in each process incarnation, including prefork workers."""
++    global _PROCESS_IDENTITY
++    pid = os.getpid()
++    if _PROCESS_IDENTITY[0] != pid:
++        _PROCESS_IDENTITY = (pid, uuidutils.generate_uuid())
++    return '%s:%s' % (_PROCESS_IDENTITY[1], pid)
++
++
++def digest(value):
++    return hashlib.sha256(jsonutils.dumps(
++        value, sort_keys=True, separators=(',', ':'), allow_nan=False,
++        default=None).encode()).hexdigest()
++
++
++def request_contract(request):
++    """Task4 supplies exactly this v1 shape; no client authority is accepted.
++
++    device is None or an exact /dev/sd[a-z]+ name, tag is currently None.
++    Non-null tags are unsupported until guest metadata semantics are wired.
++    """
++    if (not isinstance(request, dict) or set(request) != {
++            'version', 'device_type', 'disk_bus', 'delete_on_termination',
++            'device', 'tag'} or type(request['version']) is not int or
++            request['version'] != 1 or request['device_type'] != 'lun' or
++            request['disk_bus'] != 'scsi' or
++            request['delete_on_termination'] is not False or
++            request['tag'] is not None or
++            (request['device'] is not None and (
++                not isinstance(request['device'], str) or
++                not re.fullmatch(r'/dev/sd[a-z]+', request['device'])))):
++        raise exception.LunHotplugUnsupported()
++    return copy.deepcopy(request)
++
++
++def attachment_record(record):
++    """Normalize actual Nova-translated Cinder records without losing origin.
++
++    Reserved rows have top-level metadata; mapped rows carry it inside CI.
++    Conflicting copies are rejected, never silently preferred.
++    """
++    if not isinstance(record, dict):
++        raise exception.LunHotplugConflict()
++    ci = record.get('connection_info')
++    if not isinstance(ci, dict):
++        raise exception.LunHotplugConflict()
++    result = {'connection_info': copy.deepcopy(ci)}
++    for key in ('id', 'volume_id', 'instance', 'status'):
++        values = [source[key] for source in (record, ci)
++                  if key in source and source[key] is not None]
++        if not values or any(v != values[0] for v in values):
++            raise exception.LunHotplugConflict()
++        result[key] = values[0]
++    if not uuidutils.is_uuid_like(result['id']):
++        raise exception.LunHotplugConflict()
++    return result
++
++
++class XMLSnapshot:
++    """Dispatch uses the exact sealed XML, never rebuilt mutable arguments."""
++    def __init__(self, xml):
++        self.xml = xml
++
++    def to_xml(self):
++        return self.xml
++
++
++class Executor:
++    def __init__(self, manager):
++        self.manager = manager
++        self.executor_id = executor_identity()
++
++    @staticmethod
++    def observe(operation):
++        # Deliberately no claims, phase transitions or inferred settlement.
++        return dict(version=1, operation_id=operation['id'],
++                    status=operation['status'], phase=operation['phase'],
++                    reason_code=operation['reason_code'])
++
++    def execute(self, context, operation_id, instance):
++        with lockutils.lock(instance.uuid, lock_file_prefix='nova-',
++                            external=True):
++            execution = _Execution(self, context, operation_id, instance)
++            execution.check_guard(claimed=False)
++            if (execution.op['executor_id'] or
++                    execution.op['status'] in repository.TERMINAL):
++                return self.observe(execution.op)
++            execution.op = repository.claim(
++                context, operation_id, execution.op['revision'],
++                self.manager.host, self.executor_id)
++            execution.owner = dict(host=self.manager.host,
++                                   executor_id=self.executor_id, generation=1)
++            try:
++                if execution.op['kind'] != 'attach':
++                    raise exception.LunHotplugUnsupported()
++                execution.attach()
++            except Exception:
++                # Exception text may contain secrets/XML: never journal it.
++                execution.fail()
++            return self.observe(execution.op)
++
++
++class _Execution:
++    def __init__(self, executor, context, operation_id, instance):
++        self.executor = executor
++        self.manager = executor.manager
++        self.context = context
++        self.operation_id = operation_id
++        self.supplied = instance
++        self.owner = None
++        self.adapter = None
++        self.original_topology = None
++        self.flow = ()
++
++    def refresh(self):
++        self.op = repository.get_operation(self.context, self.operation_id)
++        return self.op
++
++    def topology(self):
++        return repository.get_topology(self.context, self.op['instance_uuid'])
++
++    def check_guard(self, claimed=True):
++        op = self.refresh()
++        current = objects.Instance.get_by_uuid(
++            self.context, self.supplied.uuid,
++            expected_attrs=['system_metadata'])
++        if (op['instance_uuid'] != current.uuid or
++                op['project_id'] != current.project_id or
++                op['project_id'] != self.supplied.project_id or
++                op['host'] != self.manager.host or
++                current.host != op['host'] or
++                self.supplied.host != current.host):
++            raise exception.LunHotplugConflict()
++        if op['status'] not in repository.TERMINAL:
++            if (current.vm_state != 'active' or
++                    current.task_state != task_states.VOLUME_HOTPLUG or
++                    op['task_state'] != task_states.VOLUME_HOTPLUG or
++                    self.topology()['active_operation_id'] != op['id']):
++                raise exception.LunHotplugConflict()
++        if claimed and (not self.owner or
++                        op['executor_id'] != self.owner['executor_id'] or
++                        op['generation'] != self.owner['generation']):
++            raise exception.LunHotplugConflict()
++        self.instance = current
++        if claimed and 'bdm_create' in op['native_intents']:
++            self.check_plan()
++        if self.adapter is not None:
++            self.adapter.check_running()
++        return op
++
++    def check_plan(self):
++        """Never reinterpret a reserved address/name from mutable DB state."""
++        plan = self.sealed('bdm_create')['plan']
++        if plan != self.plan:
++            raise exception.LunHotplugConflict()
++        actual, expected = self.topology(), plan['topology']
++        for key in ('controllers', 'machine', 'preserved_devices'):
++            if actual[key] != expected[key]:
++                raise exception.LunHotplugConflict()
++        allocations = copy.deepcopy(actual['allocations'])
++        if self.op['volume_id'] in allocations:
++            # The first physically proved WWID is added after connect. Every
++            # later use independently verifies it against the original auth.
++            allocations[self.op['volume_id']].pop('wwid', None)
++        if allocations != expected['allocations']:
++            raise exception.LunHotplugConflict()
++
++    def update(self, changes, topology=None):
++        self.check_guard()
++        self.op = repository.update(
++            self.context, self.op['id'], self.op['revision'], changes,
++            topology=topology, owner=self.owner)
++
++    def sealed(self, phase):
++        seal = self.op['native_intents'][phase]
++        payload = seal['payload']
++        if (digest(payload) != seal['sha256'] or
++                type(payload.get('version')) is not int or
++                payload['version'] != FLOW_VERSION or
++                payload.get('kind') != self.op['kind'] or
++                payload.get('phase') != phase or
++                payload.get('flow') != list(self.flow)):
++            raise exception.LunHotplugConflict()
++        return copy.deepcopy(payload['arguments'])
++
++    def run_phase(self, phase, arguments, send, observe):
++        """Reusable sealed-phase primitive; detach supplies its own flow.
++
++        No writer context spans send/observe. Only the dispatching stack can
++        send. A restarted executor never enters this method for a claimed op.
++        """
++        self.check_guard()
++        position = self.flow.index(phase)
++        if (self.op['phases'].get(phase) != 'NOT_SENT' or
++                any(self.op['phases'].get(p) != 'CONFIRMED'
++                    for p in self.flow[:position])):
++            raise exception.LunHotplugConflict()
++        payload = dict(version=FLOW_VERSION, kind=self.op['kind'], phase=phase,
++                       flow=list(self.flow), arguments=arguments)
++        self.op = repository.seal_native_intent(
++            self.context, self.op['id'], self.op['revision'], phase,
++            payload, self.owner)
++        self.check_guard()
++        self.op = repository.dispatch(
++            self.context, self.op['id'], self.op['revision'], phase,
++            self.owner)
++        self.check_guard()
++        saved = self.sealed(phase)
++        result = send(saved)
++        self.check_guard()
++        observe(saved, result)
++        self.check_guard()
++        self.op = repository.confirm(
++            self.context, self.op['id'], self.op['revision'], phase,
++            self.owner)
++        return result
++
++    def bdm(self):
++        rows = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, self.op['instance_uuid'])
++        rows = [b for b in rows if b.volume_id == self.op['volume_id']]
++        if len(rows) != 1:
++            raise exception.LunHotplugConflict()
++        bdm = rows[0]
++        if (bdm.uuid != self.op['bdm_uuid'] or bdm.device_type != 'lun' or
++                bdm.disk_bus != 'scsi' or bdm.delete_on_termination or
++                bdm.source_type != 'volume' or
++                bdm.destination_type != 'volume' or
++                bdm.device_name != self.plan['device_name']):
++            raise exception.LunHotplugConflict()
++        return bdm
++
++    def attachment(self, attachment_id=None):
++        ident = attachment_id or self.op['attachment_id']
++        record = attachment_record(self.manager.volume_api.attachment_get(
++            self.context, ident))
++        if (record['id'] != ident or
++                record['instance'] != self.op['instance_uuid'] or
++                record['volume_id'] != self.op['volume_id']):
++            raise exception.LunHotplugConflict()
++        return record
++
++    def prepared_ci(self, record):
++        ci = copy.deepcopy(record['connection_info'])
++        for value in (ci.get('serial'), ci.get('volume_id'),
++                      ci.get('data', {}).get('volume_id')):
++            if value is not None and value != self.op['volume_id']:
++                raise exception.LunHotplugConflict()
++        ci.setdefault('serial', self.op['volume_id'])
++        return ci
++
++    def write_bdm(self, phase, values):
++        def send(saved):
++            repository.write_bdm(self.context, self.op['id'],
++                                 self.op['revision'], phase, self.owner)
++
++        def observe(saved, result):
++            bdm = self.bdm()
++            if any(getattr(bdm, k) != v for k, v in saved['values'].items()):
++                raise exception.LunHotplugConflict()
++
++        arguments = {'values': values}
++        if phase == 'bdm_create':
++            arguments['plan'] = self.plan
++        self.run_phase(phase, arguments, send, observe)
++
++    def require_attachment(self, statuses):
++        record = self.attachment()
++        if (record['status'] not in statuses or
++                self.bdm().attachment_id != record['id']):
++            raise exception.LunHotplugConflict()
++        return record
++
++    def connection(self):
++        bdm = self.bdm()
++        self.require_attachment(('attaching', 'attached'))
++        ci = jsonutils.loads(bdm.connection_info)
++        phase = ('bdm_connected' if self.op['phases'].get('bdm_connected') ==
++                 'CONFIRMED' else 'bdm_prepare')
++        protected = jsonutils.loads(self.sealed(phase)['values'][
++            'connection_info'])
++        if ci != protected:
++            raise exception.LunHotplugConflict()
++        # A freshly read attachment must not silently broaden the original
++        # Cinder authorization or substitute a different volume identity.
++        current = self.prepared_ci(self.attachment())
++        authorization = self.adapter.connection_intent(
++            'connect', self.op['bdm_uuid'], self.op['attachment_id'], current,
++            encrypted=False, multiattach=False)['connection_identity']
++        original = self.sealed('connect')['intent']['connection_identity']
++        if authorization != original:
++            raise exception.LunHotplugConflict()
++        return ci
++
++    def connected(self):
++        ci = self.connection()
++        original = self.sealed('connect')['intent']
++        allocation = self.topology()['allocations'][self.op['volume_id']]
++        observed = self.adapter.observe_connected(
++            ci, allocation, original['connection_identity'],
++            saved_wwid=allocation.get('wwid'))
++        if observed.get('state') != 'CONNECTED':
++            raise exception.LunHotplugConflict()
++        return observed['identity']
++
++    def device_phase(self, phase, config, identity=None):
++        scope = phase.rsplit('_', 1)[1]
++        intent = self.adapter.device_intent('attach', scope, config, identity)
++
++        def send(saved):
++            self.require_attachment(('reserved', 'attaching', 'attached'))
++            if self.adapter.observe_device(saved['intent']) != {
++                    'state': 'ABSENT'}:
++                raise exception.LunHotplugConflict()
++            if saved['intent'].get('identity') is not None:
++                actual = self.connected()
++                if (actual['connection_ref'] != saved['intent']['identity'][
++                        'connection_ref'] or actual['wwid'] !=
++                        saved['intent']['identity']['wwid']):
++                    raise exception.LunHotplugConflict()
++            self.adapter.execute_device(saved['intent'],
++                                        XMLSnapshot(saved['xml']))
++
++        def observe(saved, result):
++            if self.adapter.observe_device(saved['intent']) != {
++                    'state': 'MATCH'}:
++                raise exception.LunHotplugConflict()
++
++        self.run_phase(phase, dict(intent=intent, xml=config.to_xml()),
++                       send, observe)
++
++    def available_volume(self):
++        volume = self.manager.volume_api.get_lun_volume(
++            self.context, self.op['volume_id'])
++        if (volume['id'] != self.op['volume_id'] or
++                volume['project_id'] != self.op['project_id'] or
++                volume['status'] != 'available' or volume['attachments'] or
++                volume['encrypted'] is not False or
++                volume['multiattach'] is not False or
++                volume['volume_type_id'] not in
++                CONF.compute.lun_hotplug_allowed_volume_type_ids or
++                self.manager.volume_api.attachment_get_all(
++                    self.context, volume_id=self.op['volume_id'])):
++            raise exception.LunHotplugUnsupported()
++        return volume
++
++    def attach(self):
++        request = request_contract(self.op['request'])
++        if (not CONF.compute.enable_lun_hotplug or
++                not self.manager.driver.capabilities.get(
++                    'supports_lun_hotplug', False)):
++            raise exception.LunHotplugUnsupported()
++        api = self.manager.volume_api
++        volume = self.available_volume()
++        self.volume_type = volume['volume_type_id']
++        self.adapter = self.manager.driver.get_lun_hotplug_adapter(
++            self.instance)
++        self.original_topology = self.topology()
++        ready = self.adapter.readiness(self.original_topology)
++        if type(ready.get('version')) is not int or ready['version'] != 1:
++            raise exception.LunHotplugUnsupported()
++        bdms = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, self.instance.uuid)
++        if any(b.volume_id == self.op['volume_id'] for b in bdms):
++            raise exception.LunHotplugConflict()
++        bdm_uuid = uuidutils.generate_uuid()
++        candidate = objects.BlockDeviceMapping(
++            self.context, uuid=bdm_uuid, device_name=request['device'],
++            disk_bus='scsi', device_type='lun', source_type='volume',
++            destination_type='volume', volume_id=self.op['volume_id'],
++            delete_on_termination=False, boot_index=-1)
++        name = self.manager._get_device_name_for_instance(
++            self.instance, bdms, candidate)
++        if (not isinstance(name, str) or
++                not re.fullmatch(r'/dev/sd[a-z]+', name) or
++                (request['device'] is not None and
++                 name != request['device']) or
++                any(b.device_name == name for b in bdms)):
++            raise exception.LunHotplugUnsupported()
++        planned, allocation, meta = self.adapter.preflight(
++            self.original_topology, self.op['volume_id'], bdm_uuid)
++        new = [c for c in planned['controllers']
++               if c not in self.original_topology['controllers']]
++        self.flow = tuple(p for p in ATTACH_FLOW
++                          if new or not p.startswith('controller_'))
++        self.plan = dict(device_name=name, bdm_uuid=bdm_uuid,
++                         volume_type_id=self.volume_type,
++                         topology={k: copy.deepcopy(planned[k]) for k in (
++                             'instance_uuid', 'schema_version', 'controllers',
++                             'allocations', 'machine', 'preserved_devices')})
++        self.update({'bdm_uuid': bdm_uuid,
++                     'phases': {p: 'NOT_SENT' for p in self.flow}},
++                    topology=planned)
++        self.write_bdm('bdm_create', dict(
++            uuid=bdm_uuid, instance_uuid=self.instance.uuid,
++            volume_id=self.op['volume_id'], device_name=name, disk_bus='scsi',
++            device_type='lun', source_type='volume', destination_type='volume',
++            delete_on_termination=False, boot_index=-1))
++
++        def create(saved):
++            self.bdm()
++            if self.available_volume()['volume_type_id'] != self.volume_type:
++                raise exception.LunHotplugConflict()
++            return api.attachment_create_once(self.context, **saved)
++
++        def created(saved, result):
++            record = attachment_record(result)
++            confirmed = self.attachment(record['id'])
++            if confirmed['status'] != 'reserved':
++                raise exception.LunHotplugConflict()
++            self.update({'attachment_id': record['id']})
++
++        self.run_phase('attachment_create', dict(
++            volume_id=self.op['volume_id'], instance_id=self.instance.uuid),
++            create, created)
++        self.write_bdm('bdm_link', {'attachment_id': self.op['attachment_id']})
++        if new:
++            config = self.adapter.controller_config(new[0])
++            for scope in ('live', 'config'):
++                self.device_phase('controller_' + scope, config)
++        connector = self.manager.driver.get_volume_connector(self.instance)
++
++        def update_attachment(saved):
++            self.require_attachment(('reserved',))
++            return api.attachment_update_once(self.context, **saved)
++
++        def updated(saved, result):
++            returned = attachment_record(result)
++            current = self.require_attachment(('attaching',))
++            if returned != current:
++                raise exception.LunHotplugConflict()
++
++        self.run_phase('attachment_update', dict(
++            attachment_id=self.op['attachment_id'], connector=connector,
++            mountpoint=name),
++            update_attachment, updated)
++        ci = self.prepared_ci(self.require_attachment(('attaching',)))
++        # Validate protocol/authorization before connect preparation.
++        intent = self.adapter.connection_intent(
++            'connect', bdm_uuid, self.op['attachment_id'], ci,
++            encrypted=False, multiattach=False)
++        self.write_bdm('bdm_prepare', {'connection_info': jsonutils.dumps(ci)})
++
++        def connect(saved):
++            current = self.connection()
++            if digest(current) != saved['intent']['connection_sha256']:
++                raise exception.LunHotplugConflict()
++            self.adapter.execute_connection(
++                saved['intent'], current, bdm_uuid=self.op['bdm_uuid'],
++                attachment_id=self.op['attachment_id'])
++            return current
++
++        def connected(saved, result):
++            proof = self.adapter.observe_connected(
++                result, allocation, saved['intent']['connection_identity'])
++            if proof.get('state') != 'CONNECTED':
++                raise exception.LunHotplugConflict()
++
++        ci = self.run_phase('connect', {'intent': intent}, connect, connected)
++        self.write_bdm('bdm_connected',
++                       {'connection_info': jsonutils.dumps(ci)})
++        verified = self.connected()
++        topology = self.topology()
++        allocation = topology['allocations'][self.op['volume_id']]
++        allocation['wwid'] = verified['wwid']
++        self.update({}, topology=topology)
++        config, identity = self.adapter.disk_config(
++            self.connection(), allocation, name[5:], meta,
++            saved_wwid=allocation['wwid'])
++        if identity['connection_ref'] != verified['connection_ref']:
++            raise exception.LunHotplugConflict()
++        for scope in ('live', 'config'):
++            self.device_phase('disk_' + scope, config, identity)
++
++        def complete(saved):
++            self.require_attachment(('attaching',))
++            self.connected()
++            for phase in ('disk_live', 'disk_config'):
++                observed = self.adapter.observe_device(
++                    self.sealed(phase)['intent'])
++                if observed != {'state': 'MATCH'}:
++                    raise exception.LunHotplugConflict()
++            api.attachment_complete_once(self.context, **saved)
++
++        self.run_phase('attachment_complete', {
++            'attachment_id': self.op['attachment_id']},
++            complete,
++            lambda a, result: self.require_attachment(('attached',)))
++        self.verify_invariant()
++        self.update({'observations': {'invariant_verified': True}})
++        self.check_guard()
++        self.op = repository.finish(self.context, self.op['id'],
++                                    self.op['revision'], 'succeeded',
++                                    owner=self.owner)
++
++    def verify_invariant(self):
++        self.check_guard()
++        self.adapter.readiness(self.topology())
++        identity = self.connected()
++        self.require_attachment(('attached',))
++        volume = self.manager.volume_api.get_lun_volume(
++            self.context, self.op['volume_id'])
++        attachments = volume['attachments']
++        if (volume['id'] != self.op['volume_id'] or
++                volume['project_id'] != self.op['project_id'] or
++                volume['volume_type_id'] != self.volume_type or
++                volume['encrypted'] is not False or
++                volume['multiattach'] is not False or
++                volume['status'] != 'in-use' or len(attachments) != 1 or
++                attachments[0].get('attachment_id') !=
++                self.op['attachment_id'] or
++                attachments[0].get('server_id', self.instance.uuid) !=
++                self.instance.uuid):
++            raise exception.LunHotplugConflict()
++        all_refs = self.manager.volume_api.attachment_get_all(
++            self.context, volume_id=self.op['volume_id'])
++        if (len(all_refs) != 1 or
++                attachment_record(all_refs[0]) != self.attachment()):
++            raise exception.LunHotplugConflict()
++        for phase in self.flow:
++            if phase.startswith(('disk_', 'controller_')):
++                intent = self.sealed(phase)['intent']
++                observed = self.adapter.observe_device(intent)
++                if (observed != {'state': 'MATCH'} or
++                        (phase.startswith('disk_') and
++                         intent['identity']['connection_ref'] !=
++                         identity['connection_ref'])):
++                    raise exception.LunHotplugConflict()
++
++    def fail(self):
++        """Preserve uncertainty even when a read finds a matching row."""
++        try:
++            self.refresh()
++            # Lost Cinder create response: retain a unique attributable ID,
++            # but never confirm it or assume there is no delayed duplicate.
++            try:
++                if (self.op['phase'] == 'attachment_create' and
++                        not self.op['attachment_id']):
++                    refs = self.manager.volume_api.attachment_get_all(
++                        self.context, volume_id=self.op['volume_id'])
++                    records = [attachment_record(r) for r in refs]
++                    matches = [r for r in records if
++                               r['instance'] == self.op['instance_uuid'] and
++                               r['volume_id'] == self.op['volume_id']]
++                    if len(matches) == 1:
++                        self.update({'attachment_id': matches[0]['id']})
++            except Exception:
++                # Failed discovery cannot turn the prior dispatch back into
++                # NOT_SENT, or prevent recording its uncertain outcome.
++                pass
++            self.refresh()
++            dispatched = [p for p, state in self.op['phases'].items()
++                          if state == 'DISPATCHED']
++            if dispatched:
++                self.op = repository.unknown(
++                    self.context, self.op['id'], self.op['revision'],
++                    dispatched[0], self.owner)
++            if any(s != 'NOT_SENT' for s in self.op['phases'].values()):
++                self.op = repository.update(
++                    self.context, self.op['id'], self.op['revision'],
++                    {'status': 'needs_reconciliation',
++                     'reason_code': 'attach_uncertain', 'observations': {}},
++                    owner=self.owner)
++            else:
++                if self.original_topology is not None:
++                    original = dict(self.original_topology,
++                                    revision=self.topology()['revision'])
++                    self.op = repository.update(
++                        self.context, self.op['id'], self.op['revision'], {},
++                        topology=original, owner=self.owner)
++                self.op = repository.finish(
++                    self.context, self.op['id'], self.op['revision'], 'failed',
++                    owner=self.owner, reason_code='attach_rejected')
++        except Exception:
++            # A stale owner cannot advance. Leave the durable evidence intact.
++            self.refresh()
+diff --git a/nova/compute/manager.py b/nova/compute/manager.py
+index 409c715..cfd3928 100644
+--- a/nova/compute/manager.py
++++ b/nova/compute/manager.py
+@@ -55,20 +55,21 @@ from oslo_service import periodic_task
+ from oslo_utils import excutils
+ from oslo_utils import strutils
+ from oslo_utils import timeutils
+ from oslo_utils import units
+ 
+ from nova.accelerator import cyborg
+ from nova import block_device
+ from nova.compute import api as compute
+ from nova.compute import build_results
+ from nova.compute import claims
++from nova.compute import lun_hotplug
+ from nova.compute import power_state
+ from nova.compute import resource_tracker
+ from nova.compute import rpcapi as compute_rpcapi
+ from nova.compute import task_states
+ from nova.compute import utils as compute_utils
+ from nova.compute.utils import wrap_instance_event
+ from nova.compute import vm_states
+ from nova import conductor
+ import nova.conf
+ import nova.context
+@@ -7304,20 +7305,25 @@ class ComputeManager(manager.Manager):
+             # want NotImplementedError to get raised back to the API. We still
+             # need to honor the compute RPC API contract and return 'enabled'
+             # or 'disabled' though.
+             return 'enabled' if enabled else 'disabled'
+ 
+     @wrap_exception()
+     def get_host_uptime(self, context):
+         """Returns the result of calling "uptime" on the target host."""
+         return self.driver.get_host_uptime()
+ 
++    def execute_lun_hotplug(self, context, operation_id, instance):
++        """Execute the durable once-only flow, without legacy error cleanup."""
++        return lun_hotplug.Executor(self).execute(
++            context, operation_id, instance)
++
+     def preflight_lun_hotplug(self, context, instance):
+         """Readiness only; does not admit, claim, allocate or dispatch."""
+         if not self.driver.capabilities.get('supports_lun_hotplug', False):
+             raise exception.LunHotplugUnsupported()
+         current = objects.Instance.get_by_uuid(
+             context, instance.uuid, expected_attrs=['system_metadata'])
+         if (current.host != self.host or current.host != instance.host or
+                 current.project_id != instance.project_id or
+                 current.vm_state != vm_states.ACTIVE):
+             raise exception.LunHotplugConflict()
+diff --git a/nova/compute/rpcapi.py b/nova/compute/rpcapi.py
+index 0c642a3..3b90043 100644
+--- a/nova/compute/rpcapi.py
++++ b/nova/compute/rpcapi.py
+@@ -400,21 +400,21 @@ class ComputeAPI(object):
+                  finish_snapshot_based_resize_at_dest()
+         * ...  - Remove instance argument from check_instance_shared_storage()
+         * ...  - Rename the instance_type argument of prep_resize() to flavor
+         * ...  - Rename the instance_type argument of resize_instance() to
+                  flavor
+         * 6.1 - Add reimage_boot_volume parameter to rebuild_instance()
+         * 6.2 - Add target_state parameter to rebuild_instance()
+         * 6.3 - Add delete_attachment parameter to remove_volume_connection
+         * 6.4 - Add allow_share() and deny_share()
+         * 6.5 - Add supports_instance_boot_order()
+-        * 6.6 - Add strict read-only preflight_lun_hotplug()
++        * 6.6 - Add strict LUN preflight and durable execute_lun_hotplug()
+     '''
+ 
+     VERSION_ALIASES = {
+         'icehouse': '3.23',
+         'juno': '3.35',
+         'kilo': '4.0',
+         'liberty': '4.5',
+         'mitaka': '4.11',
+         'newton': '4.13',
+         'ocata': '4.13',
+@@ -810,20 +810,30 @@ class ComputeAPI(object):
+             ctxt, 'finish_revert_snapshot_based_resize_at_source',
+             instance=instance, migration=migration)
+ 
+     def get_console_output(self, ctxt, instance, tail_length):
+         version = self._ver(ctxt, '5.0')
+         cctxt = self.router.client(ctxt).prepare(
+                 server=_compute_host(None, instance), version=version)
+         return cctxt.call(ctxt, 'get_console_output',
+                           instance=instance, tail_length=tail_length)
+ 
++    def execute_lun_hotplug(self, ctxt, operation_id, instance):
++        """Dispatch only an admitted operation ID; never downconvert."""
++        client = self.router.client(ctxt)
++        if not client.can_send_version('6.6'):
++            raise exception.LunHotplugUnsupported()
++        cctxt = client.prepare(
++            server=_compute_host(None, instance), version='6.6')
++        cctxt.cast(ctxt, 'execute_lun_hotplug', operation_id=operation_id,
++                   instance=instance)
++
+     def preflight_lun_hotplug(self, ctxt, instance):
+         """Read current compute readiness without version fallback."""
+         client = self.router.client(ctxt)
+         if not client.can_send_version('6.6'):
+             raise exception.LunHotplugUnsupported()
+         cctxt = client.prepare(
+             server=_compute_host(None, instance), version='6.6')
+         result = cctxt.call(ctxt, 'preflight_lun_hotplug', instance=instance)
+         if (not isinstance(result, dict) or
+                 type(result.get('version')) is not int or
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index dacea26..7c7d17a 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -123,20 +123,21 @@ def _locked(context, operation_id, expected_revision):
+     snapshot = _operation(context, operation_id)
+     instance = _instance(context, snapshot.instance_uuid)
+     topology = _topology(context, snapshot.instance_uuid)
+     row = _operation(context, operation_id, lock=True)
+     if (
+         row.revision != expected_revision or
+         row.status in TERMINAL or
+         topology is None or
+         topology.active_operation_id != row.id or
+         instance.host != row.host or
++        instance.project_id != row.project_id or
+         instance.task_state != row.task_state or
+         instance.vm_state != 'active'
+     ):
+         _conflict()
+     return row, topology, instance
+ 
+ 
+ def _owner(row, owner):
+     if (
+         not row.executor_id or
+@@ -680,19 +681,64 @@ def finish(
+         jsonutils.loads(row.observations).get('invariant_verified') is not True
+     ):
+         _conflict()
+     _reason(reason_code)
+     count = (
+         context.session.query(models.Instance)
+         .filter_by(
+             uuid=row.instance_uuid,
+             deleted=0,
+             host=row.host,
++            project_id=row.project_id,
+             task_state=row.task_state,
+             vm_state='active',
+         )
+         .update({'task_state': None}, synchronize_session=False)
+     )
+     if count != 1:
+         _conflict()
+     _cas(context, topology, {'active_operation_id': None})
+     return _cas(context, row, {'status': status, 'reason_code': reason_code})
++
++
++@db.pick_context_manager_writer
++def write_bdm(context, operation_id, expected_revision, phase, owner):
++    """Apply only sealed local BDM writes under the journal/instance guard.
++
++    No external calls occur here. Dispatch and confirmation are separate
++    commits so interruption retains the same once-only evidence as remote I/O.
++    """
++    row, topology, instance = _locked(context, operation_id, expected_revision)
++    _owner(row, owner)
++    if jsonutils.loads(row.phases).get(phase) != 'DISPATCHED':
++        _conflict()
++    seal = jsonutils.loads(row.native_intents)[phase]
++    payload = seal['payload']
++    actual_hash = hashlib.sha256(_json(payload).encode()).hexdigest()
++    if (actual_hash != seal['sha256'] or
++            payload.get('version') != 1 or payload.get('kind') != 'attach' or
++            payload.get('phase') != phase):
++        _conflict()
++    values = payload['arguments']['values']
++    existing = context.session.query(models.BlockDeviceMapping).filter_by(
++        instance_uuid=row.instance_uuid, volume_id=row.volume_id,
++        deleted=0).all()
++    if phase == 'bdm_create':
++        if (existing or values.get('uuid') != row.bdm_uuid or
++                values.get('instance_uuid') != row.instance_uuid or
++                values.get('volume_id') != row.volume_id):
++            _conflict()
++        db.block_device_mapping_create(context, values, legacy=False)
++    elif phase in ('bdm_link', 'bdm_prepare', 'bdm_connected'):
++        allowed = {'attachment_id'} if phase == 'bdm_link' else {
++            'connection_info'}
++        if (set(values) != allowed or len(existing) != 1 or
++                existing[0].uuid != row.bdm_uuid or
++                (phase == 'bdm_link' and
++                 (values['attachment_id'] != row.attachment_id or
++                  existing[0].attachment_id not in (
++                      None, row.attachment_id)))):
++            _conflict()
++        db.block_device_mapping_update(context, existing[0].id, values,
++                                       legacy=False)
++    else:
++        _conflict()
+diff --git a/nova/tests/unit/compute/test_lun_hotplug.py b/nova/tests/unit/compute/test_lun_hotplug.py
+new file mode 100644
+index 0000000..6a4d8dc
+--- /dev/null
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -0,0 +1,747 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Actual cell journal/BDMs/adapter with stateful external peers."""
++import copy
++import importlib
++import tempfile
++from types import SimpleNamespace
++from unittest import mock
++
++from lxml import etree
++from oslo_serialization import jsonutils
++from oslo_utils.fixture import uuidsentinel as uuids
++
++from nova.compute import manager
++from nova import context
++from nova.db.main import api as db
++from nova.db.main import lun_hotplug as repository
++from nova import exception
++from nova import objects
++from nova import test
++from nova.tests import fixtures
++from nova.tests.unit.virt.libvirt import test_lun_hotplug as native_test
++from nova.virt.libvirt import guest
++from nova.virt.libvirt import lun_hotplug as native
++from nova.virt.libvirt.volume import fibrechannel
++from nova.volume import cinder
++
++UUID = native_test.UUID
++VOLUME = native_test.VOLUME
++REQUEST = dict(version=1, device_type='lun', disk_bus='scsi',
++               delete_on_termination=False, device=None, tag=None)
++
++
++class Domain:
++    def __init__(self, events):
++        self.xml = {0: native_test.XML, 2: native_test.XML}
++        self.events = events
++        self.running = True
++
++    def UUIDString(self):
++        return UUID
++
++    def info(self):
++        return (1 if self.running else 3, 0, 0, 0, 0)
++
++    def isPersistent(self):
++        return 1
++
++    def XMLDesc(self, flags=0):
++        return self.xml[flags]
++
++    def attachDeviceFlags(self, xml, flags):
++        node = etree.fromstring(xml.encode())
++        scope = 'live' if flags == 1 else 'config'
++        self.events.append(node.tag + '_' + scope)
++        key = 0 if flags == 1 else 2
++        root = etree.fromstring(self.xml[key].encode())
++        root.find('devices').append(node)
++        self.xml[key] = etree.tostring(root, encoding='unicode')
++
++
++class Cinder:
++    def __init__(self, events):
++        self.events = events
++        self.records = {}
++        self.volume = dict(id=VOLUME, project_id='project',
++                           volume_type_id=uuids.type, encrypted=False,
++                           multiattach=False, attachments=[],
++                           status='available')
++        self.connection = dict(driver_volume_type='fibre_channel',
++                               target_wwn=[native_test.WWPN], target_lun=7)
++
++    def get_lun_volume(self, context, volume_id):
++        return copy.deepcopy(dict(self.volume, id=volume_id))
++
++    def translated(self, record):
++        return cinder._translate_attachment_ref(copy.deepcopy(record))
++
++    def attachment_get_all(self, context, volume_id=None):
++        return [self.translated(r) for r in self.records.values()
++                if r['volume_id'] == volume_id]
++
++    def attachment_get(self, context, attachment_id):
++        return self.translated(self.records[attachment_id])
++
++    def attachment_create_once(self, context, volume_id, instance_id,
++                               connector=None, mountpoint=None):
++        self.events.append('attachment_create')
++        ident = uuids.attachment
++        self.records[ident] = dict(id=ident, volume_id=volume_id,
++                                   instance=instance_id, status='reserved',
++                                   attach_mode='rw', connection_info={})
++        return self.translated(self.records[ident])
++
++    def attachment_update_once(self, context, attachment_id, connector,
++                               mountpoint=None):
++        self.events.append('attachment_update')
++        record = self.records[attachment_id]
++        record.update(status='attaching',
++                      connection_info=copy.deepcopy(self.connection))
++        return self.translated(record)
++
++    def attachment_complete_once(self, context, attachment_id):
++        self.events.append('attachment_complete')
++        self.records[attachment_id]['status'] = 'attached'
++        self.volume['status'] = 'in-use'
++        self.volume['attachments'] = [{'attachment_id': attachment_id}]
++
++
++class LunExecutorTest(test.TestCase):
++    def setUp(self):
++        super().setUp()
++        self.useFixture(fixtures.LibvirtFixture())
++        lock_dir = tempfile.TemporaryDirectory()
++        self.addCleanup(lock_dir.cleanup)
++        self.flags(lock_path=lock_dir.name, group='oslo_concurrency')
++        self.flags(enable_lun_hotplug=True,
++                   lun_hotplug_allowed_volume_type_ids=[uuids.type],
++                   group='compute')
++        self.context = context.get_admin_context()
++        db.instance_create(self.context, dict(
++            uuid=UUID, project_id='project', user_id='user', host='compute1',
++            vm_state='active', task_state=None, root_device_name='/dev/sda',
++            system_metadata={'image_hw_machine_type': 'pc'}))
++        self.instance = objects.Instance.get_by_uuid(
++            self.context, UUID, expected_attrs=['system_metadata'])
++        self.events = []
++        self.domain = Domain(self.events)
++        self.volume_api = Cinder(self.events)
++        self.connected = False
++        self.manager = object.__new__(manager.ComputeManager)
++        self.manager.host = 'compute1'
++        self.manager.volume_api = self.volume_api
++        self.driver = mock.Mock()
++        self.manager.driver = self.driver
++        self.driver.capabilities = {'supports_lun_hotplug': True}
++        self.driver._host.get_guest.return_value = guest.Guest(self.domain)
++        self.driver.get_lun_hotplug_adapter.side_effect = (
++            lambda instance: native.NativeAdapter(self.driver, instance))
++        self.driver.get_volume_connector.return_value = {'host': 'compute1'}
++        self.driver.get_device_name_for_instance.side_effect = (
++            lambda instance, bdms, bdm: bdm.device_name or '/dev/sdb')
++        backend = object.__new__(fibrechannel.LibvirtFibreChannelVolumeDriver)
++        backend.host = mock.Mock()
++        backend.host.find_secret.return_value = None
++        self.driver._get_volume_config.side_effect = (
++            lambda instance, ci, di, image_meta=None:
++                backend.get_config(ci, di))
++        self.driver._get_volume_driver.return_value = SimpleNamespace(
++            connect_volume=self.connect)
++        self.stub_out('nova.virt.libvirt.lun_hotplug.identity.inspect_device',
++                      self.inspect)
++        self.stub_out('nova.virt.libvirt.lun_hotplug.identity.'
++                      'observe_connection', self.inventory)
++
++    def connect(self, ci, instance):
++        self.events.append('connect')
++        self.connected = True
++        ci['data']['device_path'] = '/dev/mapper/test-lun'
++
++    def inspect(self, path, expected, saved_wwid=None):
++        if (not self.connected or path != '/dev/mapper/test-lun' or
++                expected != {'protocol': 'fibre_channel', 'paths': [
++                    {'target': native_test.WWPN, 'lun': 7}]} or
++                saved_wwid not in (None, native_test.WWID)):
++            raise exception.LunHotplugConflict()
++        return dict(protocol='fibre_channel', wwid=native_test.WWID,
++                    paths=[dict(target=native_test.WWPN, lun=7)],
++                    multipath=True)
++
++    def inventory(self, expected, saved_wwid):
++        return {'state': 'CONNECTED' if self.connected else 'ABSENT'}
++
++    def admit(self, request=None, kind='attach'):
++        op, replay = repository.admit(
++            self.context, UUID, 'project', VOLUME, kind,
++            REQUEST if request is None else request, uuids.key,
++            'compute1', 'volume_hotplug')
++        return op
++
++    def executor(self):
++        self.assertIsNotNone(
++            importlib.util.find_spec('nova.compute.lun_hotplug'))
++        module = importlib.import_module('nova.compute.lun_hotplug')
++        return module.Executor(self.manager)
++
++    def execute(self, op):
++        return self.executor().execute(self.context, op['id'], self.instance)
++
++    def operation(self, op):
++        return repository.get_operation(self.context, op['id'])
++
++    def bdm(self):
++        return objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.context, VOLUME, UUID)
++
++    def test_success_uses_actual_adapter_bdm_and_translated_attachments(self):
++        op = self.admit()
++        result = self.execute(op)
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual(['attachment_create', 'controller_live',
++                          'controller_config', 'attachment_update', 'connect',
++                          'disk_live', 'disk_config', 'attachment_complete'],
++                         self.events)
++        bdm = self.bdm()
++        self.assertEqual('lun', bdm.device_type)
++        self.assertFalse(bdm.delete_on_termination)
++        self.assertEqual(uuids.attachment, bdm.attachment_id)
++        ci = jsonutils.loads(bdm.connection_info)
++        self.assertEqual(VOLUME, ci['serial'])
++        self.assertEqual('/dev/mapper/test-lun', ci['data']['device_path'])
++        topology = repository.get_topology(self.context, UUID)
++        self.assertEqual(native_test.WWID,
++                         topology['allocations'][VOLUME]['wwid'])
++        self.assertIsNone(topology['active_operation_id'])
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, UUID).task_state)
++        original = copy.deepcopy(self.events)
++        self.flags(enable_lun_hotplug=False, group='compute')
++        self.assertEqual(result, self.execute(op))
++        self.assertEqual(original, self.events)
++
++    def assert_retained(self, op):
++        current = self.operation(op)
++        self.assertEqual('needs_reconciliation', current['status'])
++        self.assertEqual(op['id'], repository.get_topology(
++            self.context, UUID)['active_operation_id'])
++        self.assertEqual('volume_hotplug', objects.Instance.get_by_uuid(
++            self.context, UUID).task_state)
++        before = (copy.deepcopy(self.events), copy.deepcopy(self.domain.xml),
++                  copy.deepcopy(self.volume_api.records), self.connected)
++        self.flags(enable_lun_hotplug=False, group='compute')
++        self.execute(op)
++        self.assertEqual(before, (self.events, self.domain.xml,
++                                  self.volume_api.records, self.connected))
++        for method in ('power_off', 'power_on', 'reboot', 'pause', 'unpause',
++                       'detach_volume', 'attach_volume'):
++            getattr(self.driver, method).assert_not_called()
++        self.assertNotIn('invariant_verified', current['observations'])
++
++    def test_final_invariant_reads_volume_status_independently(self):
++        complete = self.volume_api.attachment_complete_once
++
++        def partial(*args, **kwargs):
++            complete(*args, **kwargs)
++            self.volume_api.volume['status'] = 'available'
++        self.volume_api.attachment_complete_once = partial
++        op = self.admit()
++        self.execute(op)
++        self.assert_retained(op)
++        self.assertTrue(self.connected)
++        self.assertEqual('attached', self.volume_api.records[
++            uuids.attachment]['status'])
++
++    def test_mutated_protected_ci_is_not_reauthorized_before_qemu(self):
++        module = importlib.import_module('nova.compute.lun_hotplug')
++        original = module._Execution.device_phase
++
++        def altered(execution, phase, config, identity=None):
++            if phase == 'disk_live':
++                bdm = self.bdm()
++                ci = jsonutils.loads(bdm.connection_info)
++                ci['data']['auth_password'] = 'changed-after-seal'
++                bdm.connection_info = jsonutils.dumps(ci)
++                bdm.save()
++                # Rebuild matching mutable arguments: original durable hash
++                # must remain authoritative, not a new self-consistent pair.
++                allocation = execution.topology()['allocations'][VOLUME]
++                config, identity = execution.adapter.disk_config(
++                    ci, allocation, 'sdb', self.instance.image_meta)
++            return original(execution, phase, config, identity)
++        op = self.admit()
++        with mock.patch.object(module._Execution, 'device_phase', altered):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('disk_live', self.events)
++
++    def test_real_manager_handler_executes_attach(self):
++        op = self.admit()
++        self.assertTrue(hasattr(self.manager, 'execute_lun_hotplug'))
++        result = self.manager.execute_lun_hotplug(
++            self.context, op['id'], self.instance)
++        self.assertEqual('succeeded', result['status'])
++        self.assertIn('disk_config', self.events)
++
++    def test_requested_name_preserved_and_tag_rejected(self):
++        op = self.admit(dict(REQUEST, device='/dev/sdz'))
++        self.assertEqual('succeeded', self.execute(op)['status'])
++        self.assertEqual('/dev/sdz', self.bdm().device_name)
++
++    def test_controller_reused_without_another_controller_effect(self):
++        # An empty retained controller is a legitimate initial durable state.
++        from nova.db.main import models
++        adapter = native.NativeAdapter(self.driver, self.instance)
++        op = self.admit()
++        topology = repository.get_topology(self.context, UUID)
++        planned, allocation, meta = adapter.preflight(topology, VOLUME,
++                                                      uuids.bdm)
++        config = adapter.controller_config(planned['controllers'][0])
++        for flags in (1, 2):
++            self.domain.attachDeviceFlags(config.to_xml(), flags)
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.InstanceLunTopology).filter_by(
++                instance_uuid=UUID).update({
++                    'controllers': jsonutils.dumps(planned['controllers'])})
++        self.events.clear()
++        self.assertEqual('succeeded', self.execute(op)['status'])
++        self.assertFalse(any(e.startswith('controller_') for e in self.events))
++        self.assertEqual(1, len(repository.get_topology(
++            self.context, UUID)['controllers']))
++
++    def test_restart_after_process_death_only_reads_durable_claim(self):
++        original = repository.confirm
++
++        def crash(context, op_id, revision, phase, owner, **kwargs):
++            if phase == 'connect':
++                raise KeyboardInterrupt()
++            return original(context, op_id, revision, phase, owner, **kwargs)
++        op = self.admit()
++        with mock.patch.object(repository, 'confirm', crash):
++            self.assertRaises(KeyboardInterrupt, self.execute, op)
++        current = self.operation(op)
++        self.assertEqual('DISPATCHED', current['phases']['connect'])
++        before = copy.deepcopy(self.events)
++        self.execute(op)
++        self.assertEqual(current, self.operation(op))
++        self.assertEqual(before, self.events)
++        self.assertTrue(self.connected)
++        self.assertIsNotNone(self.bdm())
++        self.assertEqual(1, len(self.volume_api.records))
++
++    def test_cinder_authorization_preserves_unobserved_path(self):
++        self.volume_api.connection['target_wwn'].append('5006016843e00def')
++        original = self.inspect
++
++        def inspect(path, expected, saved_wwid=None):
++            observed = copy.deepcopy(expected)
++            observed['paths'] = observed['paths'][:1]
++            return original(path, observed, saved_wwid)
++        self.stub_out('nova.virt.libvirt.lun_hotplug.identity.inspect_device',
++                      inspect)
++        op = self.admit()
++        self.assertEqual('succeeded', self.execute(op)['status'])
++        identity = self.operation(op)['native_intents']['disk_live'][
++            'payload']['arguments']['intent']['identity']
++        self.assertEqual(1, len(identity['paths']))
++        self.assertEqual(2, len(identity['authorized_paths']))
++
++    def test_stop_after_long_call_cannot_advance_or_clear_guard(self):
++        original = self.connect
++
++        def stop(ci, instance):
++            original(ci, instance)
++            self.domain.running = False
++        self.driver._get_volume_driver.return_value.connect_volume = stop
++        op = self.admit()
++        self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('disk_live', self.events)
++        self.assertTrue(self.connected)
++
++    def test_executor_identity_is_stable_per_process_and_not_reused_pid(self):
++        module = importlib.import_module('nova.compute.lun_hotplug')
++        with mock.patch.object(module.os, 'getpid', return_value=101) as pid:
++            first = self.executor().executor_id
++            self.assertEqual(first, self.executor().executor_id)
++            pid.return_value = 102
++            second = self.executor().executor_id
++            self.assertNotEqual(first, second)
++            pid.return_value = 101
++            self.assertNotEqual(first, self.executor().executor_id)
++
++    def test_volume_reservation_rechecked_before_create_send(self):
++        original = repository.dispatch
++
++        def reserved(context, op_id, revision, phase, owner):
++            result = original(context, op_id, revision, phase, owner)
++            if phase == 'attachment_create':
++                self.volume_api.records[uuids.other] = dict(
++                    id=uuids.other, volume_id=VOLUME, instance=uuids.other_vm,
++                    status='reserved', connection_info={})
++            return result
++        op = self.admit()
++        with mock.patch.object(repository, 'dispatch', reserved):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('attachment_create', self.events)
++        self.assertEqual(1, len(self.volume_api.records))
++
++    def test_attachment_ownership_rechecked_before_complete_send(self):
++        original = repository.confirm
++
++        def changed(context, op_id, revision, phase, owner, **kwargs):
++            result = original(context, op_id, revision, phase, owner, **kwargs)
++            if phase == 'disk_config':
++                self.volume_api.records[uuids.attachment][
++                    'instance'] = uuids.other
++            return result
++        op = self.admit()
++        with mock.patch.object(repository, 'confirm', changed):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('attachment_complete', self.events)
++        self.assertTrue(self.connected)
++
++    def test_attachment_ownership_rechecked_before_cinder_update(self):
++        original = repository.confirm
++
++        def changed(context, op_id, revision, phase, owner, **kwargs):
++            result = original(context, op_id, revision, phase, owner, **kwargs)
++            if phase == 'controller_config':
++                self.volume_api.records[uuids.attachment][
++                    'instance'] = uuids.other
++            return result
++        op = self.admit()
++        with mock.patch.object(repository, 'confirm', changed):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('attachment_update', self.events)
++
++    def test_disk_collision_before_send_never_issues_native_attach(self):
++        original = repository.dispatch
++
++        def changed(context, op_id, revision, phase, owner):
++            result = original(context, op_id, revision, phase, owner)
++            if phase == 'disk_live':
++                args = result['native_intents'][phase]['payload']['arguments']
++                self.domain.attachDeviceFlags(args['xml'], 1)
++                self.events.clear()
++            return result
++        op = self.admit()
++        with mock.patch.object(repository, 'dispatch', changed):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertEqual([], self.events)
++        root = etree.fromstring(self.domain.xml[0].encode())
++        self.assertEqual(1, len(root.xpath(
++            "./devices/disk[alias/@name='ua-%s']" % VOLUME)))
++
++    def test_future_phase_cannot_skip_confirmed_dependencies(self):
++        module = importlib.import_module('nova.compute.lun_hotplug')
++        original = module._Execution.run_phase
++
++        def skip(execution, phase, arguments, send, observe):
++            if phase == 'controller_live':
++                phase = 'disk_live'
++            return original(execution, phase, arguments, send, observe)
++        op = self.admit()
++        with mock.patch.object(module._Execution, 'run_phase', skip):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertEqual(['attachment_create'], self.events)
++
++    def test_finish_failure_invalidates_the_saved_proof_bit(self):
++        original = repository.finish
++
++        def fail(context, op_id, revision, status, **kwargs):
++            if status == 'succeeded':
++                raise RuntimeError('database unavailable')
++            return original(context, op_id, revision, status, **kwargs)
++        op = self.admit()
++        with mock.patch.object(repository, 'finish', fail):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertTrue(self.connected)
++        self.assertEqual('attached', self.volume_api.records[
++            uuids.attachment]['status'])
++
++    def test_lost_create_and_failed_lookup_still_record_uncertainty(self):
++        original = self.volume_api.attachment_create_once
++
++        def lost(*args, **kwargs):
++            original(*args, **kwargs)
++            self.volume_api.attachment_get_all = mock.Mock(
++                side_effect=RuntimeError('read unavailable'))
++            raise RuntimeError('response lost')
++        self.volume_api.attachment_create_once = lost
++        op = self.admit()
++        self.execute(op)
++        self.assert_retained(op)
++        self.assertEqual(1, len(self.volume_api.records))
++
++    def test_project_drift_after_effect_cannot_advance_journal(self):
++        snapshot = {}
++        original = self.connect
++
++        def moved(ci, instance):
++            original(ci, instance)
++            snapshot.update(repository.get_operation(self.context, op['id']))
++            db.instance_update(self.context, UUID, {'project_id': 'other'})
++        self.driver._get_volume_driver.return_value.connect_volume = moved
++        op = self.admit()
++        self.execute(op)
++        self.assertEqual(snapshot, self.operation(op))
++        self.assertEqual('DISPATCHED', self.operation(op)['phases']['connect'])
++        self.assertTrue(self.connected)
++        self.assertNotIn('disk_live', self.events)
++
++    def test_reserved_address_cannot_be_replanned_from_mutable_topology(self):
++        from nova.db.main import models
++        original = repository.confirm
++
++        def changed(context, op_id, revision, phase, owner, **kwargs):
++            result = original(context, op_id, revision, phase, owner, **kwargs)
++            if phase == 'bdm_connected':
++                topology = repository.get_topology(context, UUID)
++                topology['allocations'][VOLUME]['unit'] += 1
++                with db.get_context_manager(context).writer.using(context):
++                    context.session.query(
++                        models.InstanceLunTopology).filter_by(
++                            instance_uuid=UUID).update({'allocations':
++                            jsonutils.dumps(topology['allocations'])})
++            return result
++        op = self.admit()
++        with mock.patch.object(repository, 'confirm', changed):
++            self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('disk_live', self.events)
++
++    def test_cinder_mapping_drift_never_widens_original_authorization(self):
++        original = self.connect
++
++        def changed(ci, instance):
++            original(ci, instance)
++            self.volume_api.records[uuids.attachment]['connection_info'][
++                'target_wwn'].append('5006016843e00def')
++        self.driver._get_volume_driver.return_value.connect_volume = changed
++        op = self.admit()
++        self.execute(op)
++        self.assert_retained(op)
++        self.assertNotIn('disk_live', self.events)
++
++    def test_attachment_normalizer_rejects_conflicting_provenance(self):
++        module = importlib.import_module('nova.compute.lun_hotplug')
++        record = dict(id=uuids.attachment, volume_id=VOLUME, instance=UUID,
++                      status='attached', connection_info=dict(
++                          volume_id=uuids.other, instance=UUID,
++                          status='attached'))
++        self.assertRaises(exception.LunHotplugConflict,
++                          module.attachment_record, record)
++
++    def test_external_uuid_lock_excludes_a_separate_process(self):
++        import os
++        import subprocess
++        import sys
++        from oslo_concurrency import lockutils
++        import nova.conf
++        lock_path = lockutils._get_lock_path(
++            UUID, 'nova-', nova.conf.CONF.oslo_concurrency.lock_path)
++        code = ("import fcntl,sys; f=open(sys.argv[1], 'a'); "
++                "fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB)")
++        original = self.connect
++        probes = []
++
++        def locked(ci, instance):
++            semaphore = lockutils.internal_lock(UUID)
++            acquired = semaphore.acquire(blocking=False)
++            if acquired:
++                semaphore.release()
++            self.assertFalse(acquired, 'legacy UUID lock must also be held')
++            probes.append(subprocess.run(
++                [sys.executable, '-c', code, lock_path], capture_output=True))
++            original(ci, instance)
++        self.driver._get_volume_driver.return_value.connect_volume = locked
++        op = self.admit()
++        self.assertEqual('succeeded', self.execute(op)['status'])
++        self.assertTrue(os.path.exists(lock_path))
++        self.assertEqual(1, len(probes))
++        self.assertNotEqual(0, probes[0].returncode)
++        after = subprocess.run([sys.executable, '-c', code, lock_path],
++                               capture_output=True)
++        self.assertEqual(0, after.returncode, after.stderr)
++
++    def test_uuid_host_project_mismatch_rejects_before_claim(self):
++        op = self.admit()
++        for field, value in (('uuid', uuids.other), ('host', 'other'),
++                             ('project_id', 'other')):
++            supplied = self.instance.obj_clone()
++            setattr(supplied, field, value)
++            self.assertRaises((exception.LunHotplugConflict,
++                               exception.InstanceNotFound),
++                              self.executor().execute, self.context,
++                              op['id'], supplied)
++            self.assertEqual(op, self.operation(op))
++        self.assertEqual([], self.events)
++
++    def test_unsupported_protocol_and_backend_identity_retain_resources(self):
++        self.volume_api.connection['driver_volume_type'] = 'rbd'
++        op = self.admit()
++        self.execute(op)
++        self.assert_retained(op)
++        self.assertFalse(self.connected)
++        self.assertNotIn('disk_live', self.events)
++
++    def test_backend_volume_identity_must_match_before_serial_is_added(self):
++        self.volume_api.connection['volume_id'] = uuids.other
++        op = self.admit()
++        self.execute(op)
++        self.assert_retained(op)
++        self.assertFalse(self.connected)
++
++    def test_adapter_readiness_unknown_contract_rejects_before_effects(self):
++        with mock.patch.object(native.NativeAdapter, 'readiness',
++                               return_value={'version': 2}):
++            op = self.admit()
++            self.assertEqual('failed', self.execute(op)['status'])
++        self.assertEqual([], self.events)
++
++
++def interruption_test(phase, stage):
++    def test_interrupt(self):
++        module = importlib.import_module('nova.compute.lun_hotplug')
++        original_dispatch = repository.dispatch
++        original_confirm = repository.confirm
++        original_run = module._Execution.run_phase
++        observed_at_send = []
++
++        def dispatch(context, op_id, revision, current, owner):
++            if current == phase and stage == 'before_dispatch':
++                raise RuntimeError('injected private error')
++            result = original_dispatch(
++                context, op_id, revision, current, owner)
++            if current == phase and stage == 'after_dispatch':
++                raise RuntimeError('injected private error')
++            return result
++
++        def confirm(context, op_id, revision, current, owner, **kwargs):
++            if current == phase and stage == 'before_confirmation':
++                raise RuntimeError('injected private error')
++            return original_confirm(context, op_id, revision, current,
++                                    owner, **kwargs)
++
++        def run(execution, current, arguments, send, observe):
++            def effect(saved):
++                # A fresh independent context sees committed dispatch before
++                # every local/remote native mutation. No writer spans I/O.
++                from oslo_db import exception as db_exception
++                self.assertRaises(db_exception.NoEngineContextEstablished,
++                                  lambda: self.context.session)
++                snapshot = repository.get_operation(
++                    context.get_admin_context(), execution.op['id'])
++                self.assertEqual('DISPATCHED', snapshot['phases'][current])
++                observed_at_send.append(current)
++                result = send(saved)
++                if current == phase and stage == 'lost_response':
++                    raise RuntimeError('injected private error')
++                return result
++            return original_run(execution, current, arguments, effect, observe)
++
++        op = self.admit()
++        with mock.patch.object(repository, 'dispatch', dispatch), \
++                mock.patch.object(repository, 'confirm', confirm), \
++                mock.patch.object(module._Execution, 'run_phase', run):
++            self.execute(op)
++        current = self.operation(op)
++        if phase == 'bdm_create' and stage == 'before_dispatch':
++            self.assertEqual('failed', current['status'])
++            topology = repository.get_topology(self.context, UUID)
++            self.assertEqual({}, topology['allocations'])
++            self.assertEqual([], topology['controllers'])
++            self.assertIsNone(topology['active_operation_id'])
++        else:
++            self.assert_retained(op)
++        position = module.ATTACH_FLOW.index(phase)
++        sent = stage in ('lost_response', 'before_confirmation')
++        expected = list(module.ATTACH_FLOW[:position + int(sent)])
++        self.assertEqual(expected, observed_at_send)
++        bdms = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, UUID)
++        self.assertEqual(int(position > 0 or sent), len(bdms))
++        attachment_expected = position > 1 or (position == 1 and sent)
++        self.assertEqual(int(attachment_expected),
++                         len(self.volume_api.records))
++        if attachment_expected and phase == 'attachment_create':
++            self.assertEqual(uuids.attachment, current['attachment_id'])
++        connect_index = module.ATTACH_FLOW.index('connect')
++        self.assertEqual(position > connect_index or (
++            position == connect_index and sent), self.connected)
++        for scope in ('live', 'config'):
++            index = module.ATTACH_FLOW.index('disk_' + scope)
++            xml = self.domain.xml[0 if scope == 'live' else 2]
++            self.assertEqual(
++                position > index or (position == index and sent),
++                             ('ua-' + VOLUME) in xml)
++        self.assertNotIn('private error', jsonutils.dumps(current))
++    return test_interrupt
++
++
++for _phase in ('bdm_create', 'attachment_create', 'bdm_link',
++               'controller_live',
++               'controller_config', 'attachment_update', 'bdm_prepare',
++               'connect', 'bdm_connected', 'disk_live', 'disk_config',
++               'attachment_complete'):
++    for _stage in ('before_dispatch', 'after_dispatch', 'lost_response',
++                   'before_confirmation'):
++        setattr(LunExecutorTest, 'test_interrupt_%s_%s' % (_phase, _stage),
++                interruption_test(_phase, _stage))
++
++
++def rejection_test(change):
++    def rejected(self):
++        request = copy.deepcopy(REQUEST)
++        if change == 'disabled':
++            self.flags(enable_lun_hotplug=False, group='compute')
++        elif change == 'driver':
++            self.driver.capabilities = {}
++        elif change == 'allowlist':
++            self.flags(lun_hotplug_allowed_volume_type_ids=[], group='compute')
++        elif change == 'tag':
++            request['tag'] = 'database'
++        elif change == 'version':
++            request['version'] = True
++        elif change == 'path':
++            request['connection_info'] = {'data': {'device_path': '/dev/sda'}}
++        elif change == 'volume_project':
++            self.volume_api.volume['project_id'] = 'other'
++        elif change == 'reserved':
++            self.volume_api.records[uuids.reserved] = dict(
++                id=uuids.reserved, volume_id=VOLUME, instance=UUID,
++                status='reserved', connection_info={})
++        elif change in ('encrypted', 'multiattach'):
++            self.volume_api.volume[change] = True
++        elif change == 'status':
++            self.volume_api.volume['status'] = 'in-use'
++        elif change == 'domain':
++            self.domain.running = False
++        op = self.admit(
++            request, kind='detach' if change == 'detach' else 'attach')
++        result = self.execute(op)
++        self.assertEqual('failed', result['status'])
++        self.assertEqual([], self.events)
++        self.assertEqual(0, len(
++            objects.BlockDeviceMappingList.get_by_instance_uuid(
++                self.context, UUID)))
++        topology = repository.get_topology(self.context, UUID)
++        self.assertEqual({}, topology['allocations'])
++        self.assertEqual([], topology['controllers'])
++        self.assertIsNone(topology['active_operation_id'])
++    return rejected
++
++
++for _change in ('disabled', 'driver', 'allowlist', 'tag', 'version', 'path',
++                'volume_project', 'reserved', 'encrypted', 'multiattach',
++                'status', 'domain', 'detach'):
++    setattr(LunExecutorTest, 'test_reject_' + _change, rejection_test(_change))
+diff --git a/nova/tests/unit/compute/test_rpcapi.py b/nova/tests/unit/compute/test_rpcapi.py
+index ae5ceef..4a94b43 100644
+--- a/nova/tests/unit/compute/test_rpcapi.py
++++ b/nova/tests/unit/compute/test_rpcapi.py
+@@ -443,20 +443,40 @@ class ComputeRpcAPITestCase(test.NoDBTestCase):
+     def test_pre_live_migration(self):
+         self.flags(long_rpc_timeout=1234)
+         expected_args = {'instance': self.fake_instance_obj,
+                          'disk': 'disk', 'host': 'host', 'migrate_data': None}
+         self._test_compute_api('pre_live_migration', 'call',
+                 expected_args, instance=self.fake_instance_obj,
+                 block_migration='block_migration', disk='disk', host='host',
+                 migrate_data=None, version='6.0',
+                 call_monitor_timeout=60, timeout=1234)
+ 
++    def test_lun_execute_requires_66_without_fallback(self):
++        rpcapi = compute_rpcapi.ComputeAPI()
++        client = mock.Mock()
++        with mock.patch.object(compute_rpcapi.ComputeAPI, 'router',
++                               new_callable=mock.PropertyMock) as router:
++            router.return_value.client.return_value = client
++            client.can_send_version.return_value = False
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              rpcapi.execute_lun_hotplug, self.context,
++                              uuids.operation, self.fake_instance_obj)
++            client.prepare.assert_not_called()
++            client.can_send_version.return_value = True
++            rpcapi.execute_lun_hotplug(self.context, uuids.operation,
++                                      self.fake_instance_obj)
++            client.prepare.assert_called_once_with(
++                server='fake_host', version='6.6')
++            client.prepare.return_value.cast.assert_called_once_with(
++                self.context, 'execute_lun_hotplug',
++                operation_id=uuids.operation, instance=self.fake_instance_obj)
++
+     def test_lun_preflight_requires_66_without_fallback(self):
+         rpcapi = compute_rpcapi.ComputeAPI()
+         client = mock.Mock()
+         with mock.patch.object(compute_rpcapi.ComputeAPI, 'router',
+                                new_callable=mock.PropertyMock) as router:
+             router.return_value.client.return_value = client
+             client.can_send_version.return_value = False
+             self.assertRaises(exception.LunHotplugUnsupported,
+                               rpcapi.preflight_lun_hotplug,
+                               self.context, self.fake_instance_obj)
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+index e0b93c6..2bab9cf 100644
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -204,20 +204,24 @@ class NativeAdapter:
+ 
+     def _guest(self):
+         guest = self.driver._host.get_guest(self.instance)
+         if (guest.uuid != self.instance.uuid or
+                 not guest.has_persistent_configuration() or
+                 guest._domain.info()[0] !=
+                 libvirt_guest.libvirt.VIR_DOMAIN_RUNNING):
+             raise exception.LunHotplugUnsupported()
+         return guest
+ 
++    def check_running(self):
++        """Read domain identity/RUNNING during intentional partial topology."""
++        self._guest()
++
+     def _ready_snapshots(self, topology):
+         guest = self._guest()
+         xmls = {'live': guest.get_xml_desc(),
+                 'config': guest.get_xml_desc(dump_inactive=True)}
+         machine, devices, pci, usb = lun_topology._snapshot(xmls['live'])
+         other, inactive, other_pci, other_usb = lun_topology._snapshot(
+             xmls['config'])
+         saved = topology.get('machine')
+         if (machine['uuid'] != self.instance.uuid or
+                 topology['instance_uuid'] != self.instance.uuid or

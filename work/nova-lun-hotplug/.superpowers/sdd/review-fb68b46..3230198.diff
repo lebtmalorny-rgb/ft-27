@@ -1,0 +1,2868 @@
+# Review package: fb68b4649daec738b0373dcb435e03a02e07bfc7..32301989bb10fecb2c4fd1bded2bc4c8d186c570
+
+## Commits
+3230198 Protect captured boot policy state and pure lifecycle transitions
+
+## Files changed
+ nova/compute/boot_policy.py                        | 113 ++++++
+ nova/compute/device_mutation_repository.py         |   5 +-
+ nova/compute/device_mutation_wire.py               |   4 +-
+ nova/compute/local_power_contract.py               |   6 +-
+ nova/compute/lun_hotplug.py                        |  12 +-
+ nova/compute/manager.py                            |   2 +-
+ nova/compute/pvs_contract.py                       |  11 +-
+ nova/compute/pvs_mutation.py                       |  10 +-
+ nova/compute/rpcapi.py                             |   1 +
+ nova/db/main/device_mutation.py                    |   3 +
+ nova/db/main/local_power.py                        | 126 +++++-
+ nova/db/main/lun_adoption.py                       |  13 +-
+ nova/db/main/lun_hotplug.py                        |   8 +
+ .../d8f6a4c1239e_add_boot_policy_anchor.py         |  17 +
+ nova/db/main/models.py                             |   1 +
+ nova/db/main/pvs_mutation.py                       |  32 +-
+ nova/objects/device_mutation.py                    |  13 +-
+ nova/objects/lun_hotplug.py                        |  21 +-
+ nova/objects/service.py                            |   4 +-
+ nova/tests/unit/compute/test_lun_boot_inputs.py    | 436 +++++++++++++++++++++
+ nova/tests/unit/compute/test_lun_hotplug.py        | 130 ++++++
+ nova/tests/unit/compute/test_lun_local_power.py    |  18 +-
+ nova/tests/unit/compute/test_lun_stop.py           |   4 +-
+ nova/tests/unit/compute/test_network_mutation.py   |  13 +-
+ nova/tests/unit/compute/test_pvs_mutation.py       |   2 +
+ nova/tests/unit/db/main/test_lun_adoption.py       |  54 +++
+ nova/tests/unit/db/main/test_migrations.py         |  16 +
+ nova/tests/unit/objects/test_objects.py            |   4 +-
+ .../unit/virt/libvirt/test_boot_transition.py      | 320 +++++++++++++++
+ nova/virt/libvirt/lun_boot.py                      | 238 +++++++++++
+ nova/virt/libvirt/lun_topology.py                  |  10 +-
+ 31 files changed, 1576 insertions(+), 71 deletions(-)
+
+## Diff
+diff --git a/nova/compute/boot_policy.py b/nova/compute/boot_policy.py
+new file mode 100644
+index 0000000..9e36afc
+--- /dev/null
++++ b/nova/compute/boot_policy.py
+@@ -0,0 +1,113 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# obtain a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Fixed consumed-policy references; no publication or native authority."""
++import re
++
++from nova.compute import device_mutation_contract as common
++
++BDM_FIELDS = ('uuid', 'volume_id', 'attachment_id', 'device_name',
++    'device_type',
++              'disk_bus', 'source_type', 'destination_type', 'image_id',
++              'snapshot_id', 'no_device', 'boot_index')
++INSTANCE_FIELDS = ('uuid', 'image_ref', 'kernel_id', 'ramdisk_id',
++                   'root_device_name', 'architecture', 'os_type', 'vm_mode',
++                   'default_ephemeral_device', 'default_swap_device',
++                   'config_drive', 'root_gb', 'ephemeral_gb')
++NIC_FIELDS = ('uuid', 'address', 'network_id')
++
++
++def _positive(value):
++    if type(value) is not int or value < 1:
++        common.conflict()
++
++
++def _sha(value):
++    if not isinstance(value, str) or re.fullmatch('[0-9a-f]{64}',
++        value) is None:
++        common.conflict()
++
++
++def policy_reference(value):
++    common.exact(value, ('token_id', 'generation', 'request_hash'))
++    common.uuid(value['token_id'])
++    _positive(value['generation'])
++    _sha(value['request_hash'])
++
++
++def validate_anchor(value):
++    if value is None:
++        return
++    common.exact(value, ('version', 'policy', 'publication'))
++    if type(value['version']) is not int or value['version'] != 1:
++        common.conflict()
++    if value['policy'] is not None:
++        policy_reference(value['policy'])
++    pub = value['publication']
++    common.exact(pub, ('token_id', 'owner_generation', 'topology_revision',
++                       'boot_sha256'))
++    common.uuid(pub['token_id'])
++    _positive(pub['owner_generation'])
++    _positive(pub['topology_revision'])
++    _sha(pub['boot_sha256'])
++
++
++def reference(record):
++    return dict(token_id=record['id'],
++        generation=record['admission_generation'],
++                request_hash=record['request_hash'])
++
++
++def validate_publication(record, anchor, instance_uuid):
++    """Validate a future d/e terminal receipt, never create one here.
++
++    action_receipts.boot_publication has exactly version, policy,
++    owner_generation, topology_revision, boot_sha256, boot. The token and
++    instance identity come from its retained journal row. The boot descriptor
++    is historical; current topology may have since removed a boot device.
++    """
++    from nova.virt.libvirt import lun_boot
++    pub = anchor['publication']
++    if (record['id'] != pub['token_id'] or
++            record['instance_uuid'] != instance_uuid or
++            record['kind'] not in ('lifecycle_start', 'lifecycle_reboot_hard',
++                                   'lifecycle_reboot_soft') or
++            record['flow_version'] != 2 or record['status'] != 'succeeded' or
++            record['closed_at'] is None or
++            record['owner_generation'] != pub['owner_generation']):
++        common.conflict()
++    receipt = record['action_receipts'].get('boot_publication')
++    common.exact(receipt, ('version', 'policy', 'owner_generation',
++                           'topology_revision', 'boot_sha256', 'boot'))
++    _positive(receipt['owner_generation'])
++    _positive(receipt['topology_revision'])
++    _sha(receipt['boot_sha256'])
++    if (type(receipt['version']) is not int or receipt['version'] != 1 or
++            receipt['policy'] != anchor['policy'] or
++            any(receipt[k] != pub[k] for k in (
++                'owner_generation', 'topology_revision', 'boot_sha256')) or
++            common.digest(receipt['boot']) != pub['boot_sha256'] or
++            common.digest(record['request']) != record['request_hash']):
++        common.conflict()
++    lun_boot.validate(dict(schema_version=2,
++        machine={'boot': receipt['boot']}))
++
++
++def validate_policy_record(record, instance_uuid):
++    from nova.compute import pvs_contract
++    if (record['instance_uuid'] != instance_uuid or
++            record['kind'] != 'boot_order_replace' or
++            record['status'] != 'succeeded' or record['closed_at'] is None or
++            record['flow_version'] != record['request']['version'] or
++            common.digest(record['request']) != record['request_hash']):
++        common.conflict()
++    policy_reference(reference(record))
++    pvs_contract.request(record['kind'], record['request'])
++    state = record['phases']['boot_order_replace']
++    if state['hash'] != common.digest(state['intent']):
++        common.conflict()
++    pvs_contract.validate_intent(
++        record, 'boot_order_replace', state['intent']['arguments'])
++    result = common.output(record, 'boot_order_replace')
++    pvs_contract.validate_result(record, 'boot_order_replace', result)
++    return result
+diff --git a/nova/compute/device_mutation_repository.py b/nova/compute/device_mutation_repository.py
+index c8b92c5..db693aa 100644
+--- a/nova/compute/device_mutation_repository.py
++++ b/nova/compute/device_mutation_repository.py
+@@ -211,20 +211,21 @@ def write_volume_attach_state(context, token_id, *, expected_revision, owner,
+ 
+ def write_snapshot_connection(context, token_id, *, expected_revision, owner,
+                               grant, connection_info, verification,
+                               terminal, job):
+     return _action(context, token_id, 'write_snapshot_connection',
+         expected_revision=expected_revision, owner=owner, grant=grant,
+         connection_info=connection_info, verification=verification,
+         terminal=terminal, job=job)[0]
+ 
+ 
+-def require_pvs(context):
+-    if objects.InstanceDeviceMutation.require_pvs_contract(context, 1) != 1:
++def require_pvs(context, version=1):
++    if objects.InstanceDeviceMutation.require_pvs_contract(
++            context, version) != version:
+         raise exception.DeviceMutationUnsupported()
+ 
+ 
+ def complete_pvs_share(context, token_id, *, expected_revision, owner, grant,
+                        result):
+     return _action(context, token_id, 'complete_pvs_share',
+         expected_revision=expected_revision, owner=owner, grant=grant,
+         result=result)[0]
+diff --git a/nova/compute/device_mutation_wire.py b/nova/compute/device_mutation_wire.py
+index 0ea148a..16acc07 100644
+--- a/nova/compute/device_mutation_wire.py
++++ b/nova/compute/device_mutation_wire.py
+@@ -10,21 +10,21 @@ import nova.conf
+ from nova import exception
+ from nova import objects
+ 
+ RPC_VERSION = '6.7'
+ SERVICE_VERSION = 71
+ CALL_STEPS = frozenset(('reserve_bdm', 'interface_attach'))
+ STEPS = frozenset(('reserve_bdm', 'attach', 'attach_legacy', 'detach', 'swap',
+                    'snapshot_create', 'snapshot_delete', 'interface_attach',
+                    'interface_detach', 'fixed_ip_add', 'fixed_ip_remove',
+                    'share_allow', 'share_deny'))
+-SUPPORT = {'storage': (1, 2, 3), 'network': (1,), 'pvs': (1,)}
++SUPPORT = {'storage': (1, 2, 3), 'network': (1,), 'pvs': (1, 2)}
+ 
+ 
+ def validate(token_id, generation, step):
+     contract.uuid(token_id)
+     if type(generation) is not int or generation < 1 or step not in STEPS:
+         contract.conflict()
+ 
+ 
+ def selected(service, attribute):
+     transport = getattr(service, attribute, None)
+@@ -48,21 +48,21 @@ class Transport:
+             return version
+         return self.rpc.require_device_mutation_contract(
+             context, host, 'storage', version)
+ 
+     def require_network_contract(self, context, host, version):
+         repository.require_network(context)
+         return self.rpc.require_device_mutation_contract(
+             context, host, 'network', version)
+ 
+     def require_pvs_contract(self, context, host, version):
+-        repository.require_pvs(context)
++        repository.require_pvs(context, version)
+         return self.rpc.require_device_mutation_contract(
+             context, host, 'pvs', version)
+ 
+     def reserve(self, context, instance, token_id, generation, step):
+         if step != 'reserve_bdm':
+             contract.conflict()
+         return self.rpc.execute_device_mutation(
+             context, instance, token_id, generation, step)
+ 
+     def cast(self, context, instance, token_id, generation, step):
+diff --git a/nova/compute/local_power_contract.py b/nova/compute/local_power_contract.py
+index e08c8f3..97c5c31 100644
+--- a/nova/compute/local_power_contract.py
++++ b/nova/compute/local_power_contract.py
+@@ -1,18 +1,18 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Explicit local power requests; no startup or recovery authority."""
+ from nova.compute import device_mutation_contract as common
+ 
+-SERVICE_VERSION = 76
++SERVICE_VERSION = 77
+ 
+ KINDS = frozenset(('lifecycle_stop', 'lifecycle_start',
+                    'lifecycle_reboot_soft', 'lifecycle_reboot_hard'))
+ TASKS = {'lifecycle_stop': 'powering-off',
+          'lifecycle_start': 'powering-on',
+          'lifecycle_reboot_soft': 'rebooting',
+          'lifecycle_reboot_hard': 'rebooting_hard'}
+ STATES = {'lifecycle_stop': ('active', 'error'),
+           'lifecycle_start': ('stopped',),
+           'lifecycle_reboot_soft': ('active',),
+@@ -49,22 +49,22 @@ def intent(action, arguments):
+     kind = 'lifecycle_' + action
+     if action == 'reboot':
+         if arguments.get('reboot_type') not in ('SOFT', 'HARD'):
+             common.conflict()
+         kind += '_' + arguments['reboot_type'].lower()
+     value = dict(arguments, version=2)
+     request(kind, value)
+     return kind, value
+ 
+ 
+-# The actual stop body/wire requires service76; service75 was admission only.
+-RPC_VERSION = '6.11'
++# Service77 requires protected snapshot v2; old before-images refuse.
++RPC_VERSION = '6.12'
+ NATIVE_PROFILE = 'libvirt-10-qemu-8.2-kvm-x86-stop-v1'
+ 
+ 
+ def observation(value):
+     common.exact(value, ('uuid', 'live_id', 'raw', 'active', 'persistent',
+                          'policy', 'layout_hash'))
+     common.uuid(value['uuid'])
+     if (type(value['raw']) is not int or type(value['active']) is not bool or
+             value['persistent'] is not True or
+             (value['live_id'] is not None and
+diff --git a/nova/compute/lun_hotplug.py b/nova/compute/lun_hotplug.py
+index dfcad7b..410ccc6 100644
+--- a/nova/compute/lun_hotplug.py
++++ b/nova/compute/lun_hotplug.py
+@@ -90,23 +90,26 @@ def attachment_record(record):
+                   if key in source and source[key] is not None]
+         if not values or any(v != values[0] for v in values):
+             raise exception.LunHotplugConflict()
+         result[key] = values[0]
+     if not uuidutils.is_uuid_like(result['id']):
+         raise exception.LunHotplugConflict()
+     return result
+ 
+ 
+ def semantic_topology(topology):
+-    return {key: copy.deepcopy(topology[key]) for key in (
++    result = {key: copy.deepcopy(topology[key]) for key in (
+         'instance_uuid', 'schema_version', 'controllers', 'allocations',
+         'machine', 'preserved_devices')}
++    result['boot_policy_anchor'] = copy.deepcopy(
++        topology.get('boot_policy_anchor'))
++    return result
+ 
+ 
+ def bdm_binding(bdm):
+     return {key: getattr(bdm, key) for key in (
+         'uuid', 'instance_uuid', 'volume_id', 'attachment_id', 'device_name',
+         'device_type', 'disk_bus', 'source_type', 'destination_type',
+         'delete_on_termination', 'boot_index', 'connection_info')}
+ 
+ 
+ def observe_detach_devices(adapter, intents):
+@@ -321,21 +324,22 @@ class _Execution:
+             if op['phase'] not in ('bdm_destroy', 'allocation_release'):
+                 self.detach_bdm()
+         return op
+ 
+     def check_plan(self):
+         """Never reinterpret a reserved address/name from mutable DB state."""
+         plan = self.sealed('bdm_create')['plan']
+         if plan != self.plan:
+             raise exception.LunHotplugConflict()
+         actual, expected = self.topology(), plan['topology']
+-        for key in ('controllers', 'machine', 'preserved_devices'):
++        for key in ('controllers', 'machine', 'preserved_devices',
++                    'boot_policy_anchor'):
+             if actual[key] != expected[key]:
+                 raise exception.LunHotplugConflict()
+         allocations = copy.deepcopy(actual['allocations'])
+         if self.op['volume_id'] in allocations:
+             allocation = allocations[self.op['volume_id']]
+             # First identity is sealed before the atomic CI/WWID write. Only
+             # that not-yet-confirmed write may still have no durable WWID.
+             if ('wwid' in allocation or
+                     self.op['phases'].get('bdm_connected') == 'CONFIRMED'):
+                 self.require_saved_identity(allocation)
+@@ -617,23 +621,21 @@ class _Execution:
+                 any(b.device_name == name for b in bdms)):
+             raise exception.LunHotplugUnsupported()
+         planned, allocation, meta = self.adapter.preflight(
+             self.original_topology, self.op['volume_id'], bdm_uuid)
+         new = [c for c in planned['controllers']
+                if c not in self.original_topology['controllers']]
+         self.flow = tuple(p for p in ATTACH_FLOW
+                           if new or not p.startswith('controller_'))
+         self.plan = dict(device_name=name, bdm_uuid=bdm_uuid,
+                          volume_type_id=self.volume_type,
+-                         topology={k: copy.deepcopy(planned[k]) for k in (
+-                             'instance_uuid', 'schema_version', 'controllers',
+-                             'allocations', 'machine', 'preserved_devices')})
++                         topology=semantic_topology(planned))
+         self.update({'bdm_uuid': bdm_uuid,
+                      'phases': {p: 'NOT_SENT' for p in self.flow}},
+                     topology=planned)
+         self.write_bdm('bdm_create', dict(
+             uuid=bdm_uuid, instance_uuid=self.instance.uuid,
+             volume_id=self.op['volume_id'], device_name=name, disk_bus='scsi',
+             device_type='lun', source_type='volume', destination_type='volume',
+             delete_on_termination=False, boot_index=-1))
+ 
+         def create(saved):
+diff --git a/nova/compute/manager.py b/nova/compute/manager.py
+index 24c6520..7934bf9 100644
+--- a/nova/compute/manager.py
++++ b/nova/compute/manager.py
+@@ -624,21 +624,21 @@ class ComputeVirtAPI(virtapi.VirtAPI):
+                       'provider %s in placement.', trait_name, rp_uuid)
+ 
+         if new_traits is not None:
+             self.reportclient.set_traits_for_provider(
+                 context, rp_uuid, new_traits, generation=trait_info.generation)
+ 
+ 
+ class ComputeManager(manager.Manager):
+     """Manages the running instances from creation to destruction."""
+ 
+-    target = messaging.Target(version='6.11')
++    target = messaging.Target(version='6.12')
+ 
+     def __init__(self, compute_driver=None, *args, **kwargs):
+         """Load configuration options and connect to the hypervisor."""
+         # We want the ComputeManager, ResourceTracker and ComputeVirtAPI all
+         # using the same instance of SchedulerReportClient which has the
+         # ProviderTree cache for this compute service.
+         # NOTE(danms): We do not use the global placement client
+         # singleton here, because the above-mentioned stack of objects
+         # maintain local state in the client. Thus, keeping our own
+         # private object for that stack avoids any potential conflict
+diff --git a/nova/compute/pvs_contract.py b/nova/compute/pvs_contract.py
+index b3e9246..fd8135c 100644
+--- a/nova/compute/pvs_contract.py
++++ b/nova/compute/pvs_contract.py
+@@ -51,21 +51,21 @@ def order(value):
+ def request(kind, value):
+     if kind in SHARES:
+         common.exact(value, ('version', 'mapping'))
+         mapping(value['mapping'])
+         if type(value['version']) is not int or value['version'] != 1:
+             common.conflict()
+         if kind == 'share_allow' and value['mapping']['status'] != 'attaching':
+             common.conflict()
+         return
+     common.exact(value, ('version', 'order'))
+-    if type(value['version']) is not int or value['version'] != 1:
++    if type(value['version']) is not int or value['version'] not in (1, 2):
+         common.conflict()
+     order(value['order'])
+ 
+ 
+ def validate_intent(record, name, args):
+     if record['kind'] in SHARES and name == 'share_mapping_prepare':
+         if args != record['request']['mapping']:
+             common.conflict()
+         return
+     if record['kind'] in SHARES:
+@@ -107,21 +107,28 @@ def validate_intent(record, name, args):
+             common.uuid(value['compute_uuid'])
+             if (value['contract'] != 'exclusive_host_nfs_v1' or
+                     value['access_to'] != args['access_to'] or
+                     value['host'] != record['admitted_host'] or
+                     type(value['compute_id']) is not int or
+                     args['mapping']['share_proto'] != 'NFS'):
+                 common.conflict()
+         if args['rule_before'] is not None:
+             validate_rule(args, args['rule_before'])
+         return
+-    common.exact(args, ('before', 'binding', 'devices', 'pending_power_cycle'))
++    keys = ('before', 'binding', 'devices', 'pending_power_cycle')
++    if record['request']['version'] == 2:
++        keys += ('boot_context',)
++        common.exact(args.get('boot_context'), ('version', 'topology'))
++        if type(args['boot_context']['version']) is not int or (
++                args['boot_context']['version'] != 1):
++            common.conflict()
++    common.exact(args, keys)
+     if type(args['pending_power_cycle']) is not bool:
+         common.conflict()
+     if not isinstance(args['before'], list) or not isinstance(
+             args['binding'], list) or not isinstance(args['devices'], list):
+         common.conflict()
+     devices = []
+     seen = set()
+     for index, device in enumerate(args['devices']):
+         common.exact(device, ('uuid', 'device_type',
+                      'device_id', 'boot_index'))
+diff --git a/nova/compute/pvs_mutation.py b/nova/compute/pvs_mutation.py
+index 6b556c5..3be75ff 100644
+--- a/nova/compute/pvs_mutation.py
++++ b/nova/compute/pvs_mutation.py
+@@ -17,43 +17,45 @@ import nova.conf
+ from nova import exception
+ from nova import objects
+ 
+ 
+ def selected_transport(api):
+     from nova.compute import device_mutation_wire
+     return device_mutation_wire.selected(api, '_pvs_mutation_transport')
+ 
+ 
+ def begin(api, context, instance, kind, request):
+-    repository.require_pvs(context)
++    version = 2 if kind == 'boot_order_replace' else 1
++    repository.require_pvs(context, version)
+     transport = selected_transport(api)
+-    if transport.require_pvs_contract(context, instance.host, 1) != 1:
++    if transport.require_pvs_contract(context, instance.host,
++        version) != version:
+         raise exception.DeviceMutationUnsupported()
+     record, unused = repository.begin(context, uuidutils.generate_uuid(),
+         instance_uuid=instance.uuid, project_id=instance.project_id,
+         kind=kind, request=request, admitted_host=instance.host,
+         initial_owner=dict(role='api', id=uuidutils.generate_uuid(),
+                            generation=0, host=nova.conf.CONF.host))
+     return record
+ 
+ 
+ def action(context, record, method, **kwargs):
+     return getattr(repository, method)(context, record['id'],
+         expected_revision=record['revision'], owner=mutation.owner(record),
+         **kwargs)
+ 
+ 
+ def replace_boot(api, context, instance, order):
+     record = begin(api, context, instance, 'boot_order_replace',
+-                   dict(version=1, order=order))
++                   dict(version=2, order=order))
+     args = objects.InstanceDeviceMutation.pvs_boot_inputs(
+-        context, instance.uuid, instance.project_id, order)
++        context, instance.uuid, instance.project_id, order, version=2)
+     args['devices'] = [dict(uuid=uuidutils.generate_uuid(), boot_index=index,
+                             **device) for index, device in enumerate(order)]
+     record = action(context, record, 'seal', phase='boot_order_replace',
+                     intent=args)
+     record = action(context, record, 'apply_local', phase='boot_order_replace',
+                     intent=args)
+     result = common.output(record, 'boot_order_replace')
+     action(context, record, 'finish', outcome='succeeded', completion=result)
+     saved = objects.InstanceBootDeviceList(objects=[objects.InstanceBootDevice(
+         context, instance_uuid=instance.uuid, **device)
+diff --git a/nova/compute/rpcapi.py b/nova/compute/rpcapi.py
+index be4f0ff..0d1af91 100644
+--- a/nova/compute/rpcapi.py
++++ b/nova/compute/rpcapi.py
+@@ -406,20 +406,21 @@ class ComputeAPI(object):
+         * 6.2 - Add target_state parameter to rebuild_instance()
+         * 6.3 - Add delete_attachment parameter to remove_volume_connection
+         * 6.4 - Add allow_share() and deny_share()
+         * 6.5 - Add supports_instance_boot_order()
+         * 6.6 - Add strict LUN preflight and durable execute_lun_hotplug()
+         * 6.7 - Add typed ordinary device mutation and durable event wake
+         * 6.8 - Add domainless admitted LUN destination preflight
+         * 6.9 - Bind current receiving connector provenance
+         * 6.10 - Explicit legacy LUN adoption and schema2 target selectors
+         * 6.11 - Exact managed stop token and handoff generation
++        * 6.12 - Protected full boot inputs and consumed-policy snapshot v2
+     '''
+ 
+     VERSION_ALIASES = {
+         'icehouse': '3.23',
+         'juno': '3.35',
+         'kilo': '4.0',
+         'liberty': '4.5',
+         'mitaka': '4.11',
+         'newton': '4.13',
+         'ocata': '4.13',
+diff --git a/nova/db/main/device_mutation.py b/nova/db/main/device_mutation.py
+index 4f206f0..0397665 100644
+--- a/nova/db/main/device_mutation.py
++++ b/nova/db/main/device_mutation.py
+@@ -571,20 +571,23 @@ def _phase_authority(record, name):
+     return local, predecessors
+ 
+ 
+ @db.pick_context_manager_writer
+ def seal(context, token_id, *, expected_revision, owner, phase, intent):
+     row, topology, instance = _locked(context, token_id, expected_revision,
+                                       owner=owner)
+     record = _dict(row)
+     local, predecessors = _phase_authority(record, phase)
+     contract.validate_intent(record, phase, intent)
++    if row.kind == 'boot_order_replace' and row.flow_version == 2:
++        from nova.db.main import pvs_mutation
++        pvs_mutation.check_boot(context, record, instance, intent)
+     from nova.compute import network_contract
+     if row.kind in network_contract.KINDS:
+         from nova.db.main import network_mutation
+         network_mutation.check_baseline(topology, instance, intent['baseline'])
+         if intent['node'] != instance.node:
+             conflict()
+         network_mutation.claim_ports(context, record, intent)
+     if row.kind == 'volume_extended':
+         _storage_binding(context, row.instance_uuid, intent['binding'])
+         _check_baseline(topology, instance, intent['baseline'],
+diff --git a/nova/db/main/local_power.py b/nova/db/main/local_power.py
+index d7ecc01..cab60c8 100644
+--- a/nova/db/main/local_power.py
++++ b/nova/db/main/local_power.py
+@@ -1,79 +1,168 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Protected local power before-images and purpose-specific journal writes."""
+ import copy
+ 
++from nova.compute import boot_policy
+ from nova.compute import device_mutation_contract as common
+ from nova.compute import local_power_contract as contract
+ from nova.compute import storage_contract
+ from nova.db.main import api as db
+ from nova.db.main import device_mutation as journal
+ from nova.db.main import models
+ from nova.db.main import pvs_mutation
+ from nova.db.main import startup
++from nova import exception
+ 
+ 
+ def capture(context, instance, topology):
+     """Capture authoritative before-image in the admitting writer transaction.
+ 
+     instance_barrier calls this before changing its exclusion counter or task.
+     The subsequent CAS covers this complete before-image; a losing transaction
+     rolls it all back. Native run identity belongs to the later effect unit.
+     """
++    anchor, anchor_records = capture_anchor(context, instance.uuid, topology)
+     bindings = [storage_contract.bdm_binding(b) for b in
+                 context.session.query(models.BlockDeviceMapping).filter_by(
+                     instance_uuid=instance.uuid, deleted=0,
+                     source_type='volume').all()]
+     source = {k: getattr(instance, k) for k in (
+         'host', 'node', 'vm_state', 'task_state', 'power_state', 'image_ref')}
+     source['generation'] = instance.device_admission_generation
+     policy_rows = pvs_mutation._boot_values(
+         pvs_mutation._boot_rows(context, instance.uuid))
+     policies = context.session.query(models.InstanceDeviceMutation).filter_by(
+         instance_uuid=instance.uuid, kind='boot_order_replace',
+         status='succeeded').order_by(
+             models.InstanceDeviceMutation.admission_generation.desc()).first()
+     policy = None
+     if policies is not None:
+-        saved = journal._dict(policies)
+-        result = common.output(saved, 'boot_order_replace')
++        saved, result = _policy_record(policies, instance.uuid)
+         if result['devices'] != policy_rows:
+             common.conflict()
+         receipt_binding = saved['phases'][
+             'boot_order_replace']['intent']['arguments']['binding']
+-        current_binding = pvs_mutation._boot_inputs(
+-            context, instance, saved['request']['order'])['binding']
+-        historical = copy.deepcopy(receipt_binding)
+-        current = copy.deepcopy(current_binding)
+-        # A desired frontend survives Cinder attachment replacement. All other
+-        # selected identities stay exact; current CI/attachment authority comes
+-        # only from the current volume snapshot, never this historical receipt.
+-        for bindings_to_compare in (historical, current):
+-            for binding in bindings_to_compare:
+-                binding['identity'].pop('attachment_id', None)
+-        if historical != current:
+-            common.conflict()
++        consumed = (anchor is not None and
++                    anchor['policy'] == boot_policy.reference(saved))
++        current_binding = None
++        if not consumed:
++            current_binding = pvs_mutation._boot_inputs(
++                context, instance, saved['request']['order'])['binding']
++            historical = copy.deepcopy(receipt_binding)
++            current = copy.deepcopy(current_binding)
++            # A desired frontend survives Cinder attachment
++            # replacement. All other
++            # selected identities stay exact; current
++            # CI/attachment authority comes
++            # only from the current volume snapshot, never this
++            # historical receipt.
++            for bindings_to_compare in (historical, current):
++                for binding in bindings_to_compare:
++                    binding['identity'].pop('attachment_id', None)
++            if historical != current:
++                common.conflict()
+         policy = dict(token_id=saved['id'],
+                       generation=saved['admission_generation'],
+                       request_hash=saved['request_hash'],
+                       order=copy.deepcopy(saved['request']['order']),
+                       binding=copy.deepcopy(receipt_binding),
+-                      current_binding=current_binding)
+-    return dict(version=1, source=source,
++                      current_binding=current_binding,
++                      boot_context=copy.deepcopy(saved[
++                          'phases']['boot_order_replace']['intent'][
++                              'arguments'].get('boot_context')))
++    if policies is None and policy_rows:
++        common.conflict()
++    boot_inputs = dict(version=1,
++        instance={k: getattr(instance,
++            k) for k in boot_policy.INSTANCE_FIELDS},
++        system_metadata=db.instance_system_metadata_get(context,
++            instance.uuid),
++        bdms=[{k: getattr(b, k) for k in boot_policy.BDM_FIELDS} for b in
++              context.session.query(models.BlockDeviceMapping).filter_by(
++                  instance_uuid=instance.uuid, deleted=0).order_by(
++                      models.BlockDeviceMapping.uuid).all()],
++        nics=[{k: getattr(v, k) for k in boot_policy.NIC_FIELDS} for v in
++              context.session.query(models.VirtualInterface).filter_by(
++                  instance_uuid=instance.uuid, deleted=0).order_by(
++                      models.VirtualInterface.uuid).all()],
++        anchor=anchor, anchor_records=anchor_records)
++    return dict(version=2, source=source, boot_inputs=boot_inputs,
+                 topology=(startup._topology(context, instance.uuid)
+                           if topology is not None else None),
+                 bindings=bindings, policy=policy, policy_rows=policy_rows)
+ 
+ 
++def _policy_record(row, instance_uuid):
++    try:
++        record = journal._dict(row)
++        return record, boot_policy.validate_policy_record(record,
++            instance_uuid)
++    except (KeyError, TypeError, ValueError, AttributeError):
++        common.conflict()
++
++
++def _terminal_binding(record):
++    # Bounded projection: never copy an older local_power before-image and
++    # thereby grow a receipt chain. Exact terminal revision plus content hashes
++    # bind the two retained records validated under this transaction's barrier.
++    result = {k: record[k] for k in ('id', 'instance_uuid', 'kind', 'status',
++        'revision', 'owner_generation', 'admission_generation',
++            'request_hash')}
++    result['closed_at'] = record['closed_at'].isoformat()
++    return result
++
++
++def capture_anchor(context, instance_uuid, topology):
++    from nova.db.main import lun_hotplug
++    if topology is None:
++        return None, None
++    try:
++        anchor = lun_hotplug._dict(topology)['boot_policy_anchor']
++        boot_policy.validate_anchor(anchor)
++        if anchor is None:
++            return None, None
++        publication = context.session.query(
++            models.InstanceDeviceMutation).filter_by(
++                id=anchor['publication']['token_id']).first()
++        if publication is None:
++            common.conflict()
++        publication_record = journal._dict(publication)
++        boot_policy.validate_publication(
++            publication_record, anchor, instance_uuid)
++        captured = dict(publication=dict(_terminal_binding(publication_record),
++            boot_publication=copy.deepcopy(
++                publication_record['action_receipts']['boot_publication'])),
++            policy=None)
++        if anchor['policy'] is not None:
++            policy = context.session.query(
++                models.InstanceDeviceMutation).filter_by(
++                    id=anchor['policy']['token_id']).first()
++            if policy is None:
++                common.conflict()
++            record, unused = _policy_record(policy, instance_uuid)
++            if boot_policy.reference(record) != anchor['policy']:
++                common.conflict()
++            captured['policy'] = dict(_terminal_binding(record),
++                intent_sha256=common.digest(record['phases'][
++                    'boot_order_replace']['intent']),
++                result_sha256=common.digest(record['phase_results'][
++                    'boot_order_replace']))
++        return anchor, captured
++    except (KeyError, TypeError, ValueError, AttributeError,
++            exception.LunHotplugConflict, exception.LunHotplugUnsupported):
++        common.conflict()
++
++
+ def publication_barrier(context, host):
+     # Match accepted Service -> instance -> journal ordering. This is a
+     # publication anchor and version floor, never native readiness proof.
+     count = context.session.query(models.Service).filter_by(
+         host=host, binary='nova-compute', deleted=0).filter(
+             models.Service.version >= contract.SERVICE_VERSION).update(
+                 {'report_count': models.Service.report_count,
+                  'updated_at': models.Service.updated_at},
+                 synchronize_session=False)
+     if count != 1:
+@@ -87,21 +176,21 @@ def admit(context, token_id, instance_uuid, project_id, host, initial_owner,
+     record, unused = journal.begin(context, token_id,
+         instance_uuid=instance_uuid, project_id=project_id, kind=kind,
+         request=request, admitted_host=host,
+         initial_owner=initial_owner)
+     return record
+ 
+ 
+ def check_state(row, instance):
+     record = journal._dict(row)
+     snapshot = record['action_receipts'].get('local_power')
+-    if not snapshot or snapshot['version'] != 1:
++    if not snapshot or snapshot['version'] != 2:
+         common.conflict()
+     source = snapshot['source']
+     task = contract.TASKS[row.kind]
+     if (instance.project_id != row.project_id or
+             instance.host != row.admitted_host or
+             instance.host != source['host'] or
+             instance.node != source['node'] or
+             instance.task_state != task or
+             instance.vm_state != source['vm_state'] or
+             instance.image_ref != source['image_ref']):
+@@ -127,21 +216,22 @@ def _locked(context, token_id, revision, owner):
+                                             owner=owner)
+     record = journal._dict(row)
+     if (row.kind != 'lifecycle_stop' or row.flow_version != 2 or
+             row.owner_role != 'compute' or row.owner_host != instance.host):
+         common.conflict()
+     snapshot = record['action_receipts']['local_power']
+     current = capture(context, instance, journal._topology(
+         context, instance.uuid))
+     # The barrier counter and own task change are not a native generation.
+     if any(current[k] != snapshot[k] for k in (
+-            'topology', 'bindings', 'policy', 'policy_rows')) or (
++            'topology', 'bindings', 'policy', 'policy_rows',
++                'boot_inputs')) or (
+                 instance.power_state != snapshot['source']['power_state']):
+         common.conflict()
+     inputs = record['action_receipts'].get('stop_inputs')
+     if (inputs is not None and
+             inputs != {'numa': _numa(context, instance.uuid)}):
+         common.conflict()
+     plan = record['action_receipts'].get('stop')
+     if plan is not None:
+         if (_numa(context, instance.uuid) != plan['cpu']['numa'] or
+                 sorted(_shares(context, instance.uuid),
+diff --git a/nova/db/main/lun_adoption.py b/nova/db/main/lun_adoption.py
+index dd7e435..125a3a6 100644
+--- a/nova/db/main/lun_adoption.py
++++ b/nova/db/main/lun_adoption.py
+@@ -133,22 +133,31 @@ def commit(context, token_id, revision, owner, candidate):
+             for b in saved['bindings']) or
+             set(proposed['allocations']) != set(bindings)):
+         contract.conflict()
+     for volume, allocation in proposed['allocations'].items():
+         binding = bindings[volume]
+         if (binding['uuid'] != allocation['bdm_uuid'] or
+                 not binding['attachment_id'] or
+                 binding['delete_on_termination'] is not False or
+                 not isinstance(allocation.get('wwid'), str)):
+             contract.conflict()
+-    if saved['topology'] is not None:
+-        previous = saved['topology']
++    previous = saved['topology']
++    accepted_anchor = (previous.get('boot_policy_anchor')
++                       if previous is not None else None)
++    if proposed.get('boot_policy_anchor') != accepted_anchor:
++        contract.conflict()
++    if accepted_anchor is not None and (
++            lun_boot.saved(previous) != lun_boot.saved(proposed)):
++        # Existing schema2 observation proof must retain exact accepted boot.
++        # Adoption is not consumption or reinitialization authority.
++        contract.conflict()
++    if previous is not None:
+         if any(proposed['allocations'].get(v) != a
+                for v, a in previous['allocations'].items()) or any(
+                    c not in proposed['controllers']
+                    for c in previous['controllers']):
+             contract.conflict()
+     values = {key: topology_db._json(proposed[key]) for key in
+               ('controllers', 'allocations', 'machine', 'preserved_devices')}
+     if topology is None:
+         topology = models.InstanceLunTopology(instance_uuid=instance.uuid,
+             schema_version=2, revision=1, active_operation_id=None, **values)
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index de30d9c..8843ef7 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -34,20 +34,21 @@ TERMINAL = frozenset(('succeeded', 'failed'))
+ JSON_COLUMNS = frozenset(
+     (
+         'request',
+         'phases',
+         'native_intents',
+         'observations',
+         'controllers',
+         'allocations',
+         'machine',
+         'preserved_devices',
++        'boot_policy_anchor',
+     )
+ )
+ MUTABLE = frozenset(
+     (
+         'status',
+         'phase',
+         'phases',
+         'reason_code',
+         'observations',
+         'bdm_uuid',
+@@ -178,21 +179,26 @@ def _reason(reason_code):
+ 
+ def _validate_topology(topology):
+     if (
+         not isinstance(topology, dict) or
+         type(topology.get('schema_version')) is not int or
+         topology.get('schema_version') not in (1, 2) or
+         not isinstance(topology.get('controllers'), list) or
+         not isinstance(topology.get('allocations'), dict)
+     ):
+         raise exception.LunHotplugUnsupported()
++    from nova.compute import boot_policy
+     from nova.virt.libvirt import lun_boot
++    try:
++        boot_policy.validate_anchor(topology.get('boot_policy_anchor'))
++    except exception.DeviceMutationConflict:
++        _conflict()
+     lun_boot.validate(topology)
+     indices, aliases, pci, controller_ids = set(), set(), set(), set()
+     for controller in topology['controllers']:
+         if not isinstance(controller, dict):
+             raise exception.LunHotplugUnsupported()
+         index, alias = controller.get('index'), controller.get('alias')
+         address = controller.get('pci_address')
+         if (
+             not uuidutils.is_uuid_like(controller.get('id')) or
+             controller.get('model') != 'virtio-scsi' or
+@@ -569,20 +575,22 @@ def update(
+             _conflict()
+     if 'phase' in values and values['phase'] not in values.get(
+         'phases', jsonutils.loads(row.phases)
+     ):
+         _conflict()
+     for key in JSON_COLUMNS.intersection(values):
+         values[key] = _json(values[key])
+     if topology is not None:
+         _validate_topology(topology)
+         if (
++            topology.get('boot_policy_anchor') !=
++            _dict(reserved)['boot_policy_anchor'] or
+             topology.get('revision') != reserved.revision or
+             topology.get('instance_uuid') != row.instance_uuid or
+             topology.get('active_operation_id') != row.id
+         ):
+             _conflict()
+         _cas(
+             context,
+             reserved,
+             {
+                 'controllers': _json(topology['controllers']),
+diff --git a/nova/db/main/migrations/versions/d8f6a4c1239e_add_boot_policy_anchor.py b/nova/db/main/migrations/versions/d8f6a4c1239e_add_boot_policy_anchor.py
+new file mode 100644
+index 0000000..4c6d35c
+--- /dev/null
++++ b/nova/db/main/migrations/versions/d8f6a4c1239e_add_boot_policy_anchor.py
+@@ -0,0 +1,17 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# obtain a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Retain the exact consumed boot policy on current topology."""
++from alembic import op
++import sqlalchemy as sa
++
++revision = 'd8f6a4c1239e'
++down_revision = 'c7e5f3b0128d'
++branch_labels = None
++depends_on = None
++
++
++def upgrade():
++    # NULL is unknown history, never an initialized policy:null.
++    op.add_column('instance_lun_topologies', sa.Column(
++        'boot_policy_anchor', sa.Text, nullable=True))
+diff --git a/nova/db/main/models.py b/nova/db/main/models.py
+index b7a9642..4395b2d 100644
+--- a/nova/db/main/models.py
++++ b/nova/db/main/models.py
+@@ -1289,20 +1289,21 @@ class InstanceLunTopology(BASE, NovaBase):
+     __tablename__ = 'instance_lun_topologies'
+ 
+     instance_uuid = sa.Column(sa.String(36), primary_key=True)
+     schema_version = sa.Column(sa.Integer, nullable=False, default=1)
+     revision = sa.Column(sa.Integer, nullable=False, default=0)
+     active_operation_id = sa.Column(sa.String(36), nullable=True)
+     controllers = sa.Column(sa.Text, nullable=False, default='[]')
+     allocations = sa.Column(sa.Text, nullable=False, default='{}')
+     machine = sa.Column(sa.Text, nullable=True)
+     preserved_devices = sa.Column(sa.Text, nullable=False, default='[]')
++    boot_policy_anchor = sa.Column(sa.Text, nullable=True)
+ 
+ 
+ class VolumeHotplugOperation(BASE, NovaBase):
+     """Write-ahead intent journal; deliberately no FK/cascade to instances."""
+     __tablename__ = 'volume_hotplug_operations'
+     __table_args__ = (
+         sa.UniqueConstraint('project_id', 'instance_uuid', 'idempotency_key',
+             name='uniq_volume_hotplug_operations0project0instance0key'),
+         sa.Index('volume_hotplug_operations_instance_uuid_idx',
+                  'instance_uuid'),
+diff --git a/nova/db/main/pvs_mutation.py b/nova/db/main/pvs_mutation.py
+index 6c4f396..a37de39 100644
+--- a/nova/db/main/pvs_mutation.py
++++ b/nova/db/main/pvs_mutation.py
+@@ -23,62 +23,82 @@ def _boot_rows(context, instance_uuid):
+         instance_uuid=instance_uuid).order_by(
+             models.InstanceBootDevice.boot_index).all()
+ 
+ 
+ def _boot_values(rows):
+     return [{k: getattr(row, k) for k in (
+         'uuid', 'device_type', 'device_id', 'boot_index')} for row in rows]
+ 
+ 
+ @db.pick_context_manager_reader
+-def boot_inputs(context, instance_uuid, project_id, order):
++def boot_inputs(context, instance_uuid, project_id, order, version=1):
+     instance = context.session.query(models.Instance).filter_by(
+         uuid=instance_uuid, project_id=project_id, deleted=0).one()
+     journal._scope(context, instance_uuid, project_id)
+-    return _boot_inputs(context, instance, order)
++    return _boot_inputs(context, instance, order, version)
+ 
+ 
+-def _boot_inputs(context, instance, order):
++def _boot_inputs(context, instance, order, version=1):
+     bdms = context.session.query(models.BlockDeviceMapping).filter_by(
+         instance_uuid=instance.uuid, deleted=0).all()
+     vifs = context.session.query(models.VirtualInterface).filter_by(
+         instance_uuid=instance.uuid, deleted=0).all()
+-    return dict(before=_boot_values(_boot_rows(context, instance.uuid)),
++    result = dict(before=_boot_values(_boot_rows(context, instance.uuid)),
+                 binding=pvs_contract.boot_binding(instance, bdms, vifs, order),
+                 pending_power_cycle=instance.vm_state == 'active')
++    if version == 2:
++        result['boot_context'] = boot_context(context, instance.uuid)
++    return result
++
++
++def boot_context(context, instance_uuid):
++    from nova.compute import lun_hotplug
++    from nova.db.main import lun_hotplug as topology_db
++    # Preview reads do not acquire a topology-first lock. seal/apply/finish
++    # repeat this exact binding under their existing instance-first barrier.
++    row = context.session.query(models.InstanceLunTopology).filter_by(
++        instance_uuid=instance_uuid).populate_existing().first()
++    topology = None
++    if row is not None:
++        topology = lun_hotplug.semantic_topology(topology_db._dict(row))
++        topology['revision'] = row.revision
++    return dict(version=1, topology=topology)
+ 
+ 
+ def check_boot(context, record, instance, args):
+-    actual = _boot_inputs(context, instance, record['request']['order'])
++    actual = _boot_inputs(context, instance, record['request']['order'],
++                          record['request']['version'])
+     if actual != {k: args[k] for k in actual}:
+         common.conflict()
+     if record['request']['order'] and instance.kernel_id:
+         common.conflict()
+ 
+ 
+ def replace_boot(context, record, instance, args):
+     check_boot(context, record, instance, args)
+     context.session.query(models.InstanceBootDevice).filter_by(
+         instance_uuid=instance.uuid).delete(synchronize_session=False)
+     for device in args['devices']:
+         context.session.add(models.InstanceBootDevice(
+             instance_uuid=instance.uuid, **device))
+     context.session.flush()
+     return dict(devices=_boot_values(_boot_rows(context, instance.uuid)),
+                 pending_power_cycle=args['pending_power_cycle'])
+ 
+ 
+ def check_completion(context, record, instance, result):
+     args = record['phases']['boot_order_replace']['intent']['arguments']
+-    actual = _boot_inputs(context, instance, record['request']['order'])
++    actual = _boot_inputs(context, instance, record['request']['order'],
++                          record['request']['version'])
+     if (actual['before'] != result['devices'] or
+             actual['binding'] != args['binding'] or
++            actual.get('boot_context') != args.get('boot_context') or
+             actual['pending_power_cycle'] != result['pending_power_cycle']):
+         common.conflict()
+ 
+ 
+ def prepare_share(context, record, instance):
+     values = record['request']['mapping']
+     if values['instance_uuid'] != instance.uuid:
+         common.conflict()
+     query = context.session.query(models.ShareMapping).filter_by(
+         instance_uuid=instance.uuid, share_id=values['share_id'])
+diff --git a/nova/objects/device_mutation.py b/nova/objects/device_mutation.py
+index 1385dc4..e106c79 100644
+--- a/nova/objects/device_mutation.py
++++ b/nova/objects/device_mutation.py
+@@ -18,23 +18,23 @@ class InstanceDeviceMutation(_JournalObject):
+     # 1.3: fixed attribute PUT and swap contracts plus exact BDM rebind.
+     # 1.4: fixed snapshot/CI receipts and explicit unmanaged target proofs.
+     # 1.5: independently negotiated ordinary network consumers and writers.
+     # 1.6: PVS local writers and trusted WAITING event admission/receipts.
+     # 1.7: typed public dispatch, bounded discovery and safe admin closure.
+     # 1.8: typed startup and immutable original-source cleanup authority.
+     # 1.9: destination proposal and ordinary regeneration receipts.
+     # 1.10: immutable receiving connector provenance and regeneration v2.
+     # 1.11: exclusive read-only adoption and atomic schema2 publication.
+     # 1.12: finite local-power admission; no native power grants yet.
+-    # 1.13: fixed local stop body and atomic terminal receipt.
+-    VERSION = '1.13'
+-    MIN_VERSION = '1.13'
++    # 1.14: complete protected boot inputs and fresh PVS intent binding.
++    VERSION = '1.14'
++    MIN_VERSION = '1.14'
+     fields = {
+         'id': fields.UUIDField(),
+         'instance_uuid': fields.UUIDField(),
+         'project_id': fields.StringField(),
+         'kind': fields.StringField(),
+         'flow_version': fields.IntegerField(),
+         'request': fields.Field(_JSONValue()),
+         'request_hash': fields.StringField(),
+         'admitted_host': fields.StringField(nullable=True),
+         'admission_generation': fields.IntegerField(),
+@@ -127,29 +127,30 @@ class InstanceDeviceMutation(_JournalObject):
+ 
+     @base.remotable_classmethod
+     def admit_pvs_event(cls, context, token_id, expected_revision, receiver,
+                         cell_uuid):
+         from nova.db.main import pvs_events
+         return pvs_events.admit(context, token_id, expected_revision, receiver,
+                                 cell_uuid)
+ 
+     @base.remotable_classmethod
+     def require_pvs_contract(cls, context, version):
+-        if type(version) is not int or version != 1:
++        if type(version) is not int or version not in (1, 2):
+             raise exception.DeviceMutationUnsupported()
+         return version
+ 
+     @base.remotable_classmethod
+-    def pvs_boot_inputs(cls, context, instance_uuid, project_id, order):
++    def pvs_boot_inputs(cls, context, instance_uuid, project_id, order,
++                        version=1):
+         from nova.db.main import pvs_mutation
+         return pvs_mutation.boot_inputs(context, instance_uuid, project_id,
+-                                        order)
++                                        order, version)
+ 
+     @base.remotable_classmethod
+     def pvs_share_references(cls, context, share_id, token_id, mapping_uuid):
+         from nova.db.main import pvs_mutation
+         return pvs_mutation.share_references(context, share_id, token_id,
+                                              mapping_uuid)
+ 
+     @base.remotable_classmethod
+     def require_contract(cls, context, flow_version):
+         # An old conductor lacks this method: reject before a claim or send.
+diff --git a/nova/objects/lun_hotplug.py b/nova/objects/lun_hotplug.py
+index 070e5f9..b392022 100644
+--- a/nova/objects/lun_hotplug.py
++++ b/nova/objects/lun_hotplug.py
+@@ -35,20 +35,36 @@ class _JSONValue(fields.FieldType):
+         return _JSONValue.coerce(obj, attr, value)
+ 
+     @staticmethod
+     def from_primitive(obj, attr, value):
+         return _JSONValue.coerce(obj, attr, value)
+ 
+     def get_schema(self):
+         return {}
+ 
+ 
++class _BootAnchorValue(_JSONValue):
++    @staticmethod
++    def coerce(obj, attr, value):
++        from nova.compute import boot_policy
++        boot_policy.validate_anchor(value)
++        return _JSONValue.coerce(obj, attr, value)
++
++    @staticmethod
++    def from_primitive(obj, attr, value):
++        return _BootAnchorValue.coerce(obj, attr, value)
++
++    @staticmethod
++    def to_primitive(obj, attr, value):
++        return _BootAnchorValue.coerce(obj, attr, value)
++
++
+ class _JournalObject(
+     base.NovaTimestampObject, base.NovaObject, base.NovaObjectDictCompat
+ ):
+     MIN_VERSION = '1.0'
+ 
+     def obj_make_compatible(self, primitive, target_version):
+         if (versionutils.convert_version_to_tuple(target_version) <
+                 versionutils.convert_version_to_tuple(self.MIN_VERSION)):
+             raise exception.ObjectActionError(
+                 action='obj_make_compatible',
+@@ -61,31 +77,32 @@ class _JournalObject(
+     def _from_db(context, obj, values):
+         for field in obj.fields:
+             setattr(obj, field, values[field])
+         obj._context = context
+         obj.obj_reset_changes()
+         return obj
+ 
+ 
+ @base.NovaObjectRegistry.register
+ class InstanceLunTopology(_JournalObject):
+-    VERSION = '1.1'
+-    MIN_VERSION = '1.1'
++    VERSION = '1.2'
++    MIN_VERSION = '1.2'
+     fields = {
+         'instance_uuid': fields.UUIDField(),
+         'schema_version': fields.IntegerField(),
+         'revision': fields.IntegerField(),
+         'active_operation_id': fields.UUIDField(nullable=True),
+         'controllers': fields.Field(_JSONValue()),
+         'allocations': fields.Field(_JSONValue()),
+         'machine': fields.Field(_JSONValue(), nullable=True),
+         'preserved_devices': fields.Field(_JSONValue()),
++        'boot_policy_anchor': fields.Field(_BootAnchorValue(), nullable=True),
+     }
+ 
+     @base.remotable_classmethod
+     def get_by_instance_uuid(cls, context, instance_uuid):
+         return cls._from_db(
+             context, cls(context), db.get_topology(context, instance_uuid)
+         )
+ 
+ 
+ @base.NovaObjectRegistry.register
+diff --git a/nova/objects/service.py b/nova/objects/service.py
+index e5758c6..48fbd2a 100644
+--- a/nova/objects/service.py
++++ b/nova/objects/service.py
+@@ -24,21 +24,21 @@ from nova.notifications.objects import base as notification
+ from nova.notifications.objects import service as service_notification
+ from nova import objects
+ from nova.objects import base
+ from nova.objects import fields
+ 
+ 
+ LOG = logging.getLogger(__name__)
+ 
+ 
+ # NOTE(danms): This is the global service version counter
+-SERVICE_VERSION = 76
++SERVICE_VERSION = 77
+ 
+ 
+ # NOTE(danms): This is our SERVICE_VERSION history. The idea is that any
+ # time we bump the version, we will put an entry here to record the change,
+ # along with any pertinent data. For things that we can programmatically
+ # detect that need a bump, we put something in _collect_things() below to
+ # assemble a dict of things we can check. For example, we pretty much always
+ # want to consider the compute RPC API version a thing that requires a service
+ # bump so that we can drive version pins from it. We could include other
+ # service RPC versions at some point, minimum object versions, etc.
+@@ -250,20 +250,22 @@ SERVICE_VERSION_HISTORY = (
+     {'compute_rpc': '6.8'},
+     # Version 73: fixed receiving connector provenance and frontend binding.
+     {'compute_rpc': '6.9'},
+     # Version 74: read-only adoption and schema2 stable frontend identities.
+     {'compute_rpc': '6.10'},
+     # Version 75: private local-power admission and protected before-image.
+     # No compute power RPC or native execution authority is added.
+     {'compute_rpc': '6.10'},
+     # Version 76: exact managed local-stop token wire and fixed body.
+     {'compute_rpc': '6.11'},
++    # Version 77: protected boot snapshot v2 and strict policy anchor.
++    {'compute_rpc': '6.12'},
+ )
+ 
+ # This is the version after which we can rely on having a persistent
+ # local node identity for single-node systems.
+ NODE_IDENTITY_VERSION = 65
+ 
+ # This is used to raise an error at service startup if older than supported
+ # computes are detected.
+ # NOTE(sbauza) : Please modify it this way :
+ #  * At the beginning of a non-SLURP release (eg. 2023.2 Bobcat) (or just after
+diff --git a/nova/tests/unit/compute/test_lun_boot_inputs.py b/nova/tests/unit/compute/test_lun_boot_inputs.py
+new file mode 100644
+index 0000000..bb9703a
+--- /dev/null
++++ b/nova/tests/unit/compute/test_lun_boot_inputs.py
+@@ -0,0 +1,436 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# obtain a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Protected inputs through actual cell writers; no terminal publisher fake."""
++import copy
++
++from oslo_serialization import jsonutils
++from oslo_utils.fixture import uuidsentinel as uuids
++
++from nova import exception
++from nova import objects
++from nova import test
++from nova import context
++from nova.tests.unit.compute import test_lun_startup
++from nova.db.main import api as db
++from nova.db.main import models
++from nova.tests.unit.compute import test_lun_local_power as power
++from nova.tests.unit.db.main import test_lun_hotplug as hotplug
++
++
++def anchor():
++    return dict(version=1, policy=None, publication=dict(
++        token_id=uuids.publication, owner_generation=1,
++        topology_revision=1, boot_sha256='a' * 64))
++
++
++class BootCaptureTest(test_lun_startup._StartupFixture):
++    admit = power.LocalPowerAdmissionTest.admit
++
++    def setUp(self):
++        super().setUp()
++        service = objects.Service.get_by_compute_host(self.context, 'compute1')
++        service.version = objects.service.SERVICE_VERSION
++        service.save()
++
++    def test_complete_inventory_separate_from_storage(self):
++        db.block_device_mapping_create(self.context, dict(
++            uuid=uuids.local, instance_uuid=uuids.instance,
++            source_type='image', destination_type='local',
++                image_id=uuids.image,
++            device_name='/dev/vda', device_type='disk', disk_bus='virtio',
++            boot_index=0, no_device=False), legacy=False)
++        db.block_device_mapping_create(self.context, dict(
++            uuid=uuids.disabled, instance_uuid=uuids.instance,
++            source_type='blank', destination_type='local', no_device=True,
++            device_type='cdrom', device_name='/dev/sr0', boot_index=-1),
++            legacy=False)
++        db.virtual_interface_create(self.context, dict(
++            uuid=uuids.port, instance_uuid=uuids.instance,
++            address='52:54:00:00:00:01', network_id=12))
++        record = self.admit('stop', clean_shutdown=True)
++        snapshot = record['action_receipts']['local_power']
++        self.assertEqual(2, snapshot['version'])
++        self.assertEqual([], snapshot['bindings'])
++        inventory = snapshot['boot_inputs']
++        self.assertEqual(1, inventory['version'])
++        self.assertEqual({uuids.local, uuids.disabled},
++                         {b['uuid'] for b in inventory['bdms']})
++        local = next(b for b in inventory['bdms'] if b['uuid'] == uuids.local)
++        self.assertEqual(uuids.image, local['image_id'])
++        self.assertEqual('virtio', local['disk_bus'])
++        self.assertEqual([dict(uuid=uuids.port,
++            address='52:54:00:00:00:01', network_id=12)], inventory['nics'])
++        self.assertIn('kernel_id', inventory['instance'])
++        self.assertIn('root_device_name', inventory['instance'])
++        self.assertIsNone(inventory['anchor'])
++
++
++class AnchorWriterTest(test.TestCase):
++    def setUp(self):
++        super().setUp()
++        from nova.db.main import lun_hotplug
++        self.repo = lun_hotplug
++        self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
++        db.instance_create(self.context, dict(uuid=uuids.instance,
++            project_id='project', user_id='user', host='compute1',
++            vm_state='active', task_state=None))
++    admit = hotplug.LunHotplugTest.admit
++    claim = hotplug.LunHotplugTest.claim
++
++    def test_generic_update_cannot_forge_anchor(self):
++        row = self.claim()
++        topology = self.repo.get_topology(self.context, uuids.instance)
++        topology['boot_policy_anchor'] = anchor()
++        self.assertRaises(exception.LunHotplugConflict, self.repo.update,
++            self.context, row['id'], row['revision'], {},
++            topology=topology, owner=self.owner)
++
++    def test_generic_update_preserves_and_requires_initialized_anchor(self):
++        row = self.claim()
++        # Future terminal publication fixture only: this does not test d/e.
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.InstanceLunTopology).filter_by(
++                instance_uuid=uuids.instance).update({
++                    'boot_policy_anchor': jsonutils.dumps(anchor())})
++        topology = self.repo.get_topology(self.context, uuids.instance)
++        self.assertEqual(anchor(), topology['boot_policy_anchor'])
++        omitted = copy.deepcopy(topology)
++        omitted.pop('boot_policy_anchor')
++        self.assertRaises(exception.LunHotplugConflict, self.repo.update,
++            self.context, row['id'], row['revision'], {},
++            topology=omitted, owner=self.owner)
++        self.repo.update(self.context, row['id'], row['revision'], {},
++                         topology=topology, owner=self.owner)
++        self.assertEqual(anchor(), self.repo.get_topology(
++            self.context, uuids.instance)['boot_policy_anchor'])
++        obj = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, uuids.instance)
++        self.assertEqual(anchor(), obj.boot_policy_anchor)
++        self.assertRaises(exception.ObjectActionError, obj.obj_to_primitive,
++                          target_version='1.1')
++
++
++class AnchorCaptureTest(BootCaptureTest):
++    def seed_topology(self, value):
++        # Future d/e terminal state fixture. No production publisher exists.
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.add(models.InstanceLunTopology(
++                instance_uuid=uuids.instance, machine=jsonutils.dumps(dict(
++                    uuid=uuids.instance, arch='x86_64', type='kvm',
++                    machine='pc-q35-8.2')), boot_policy_anchor=(
++                    jsonutils.dumps(value) if value is not None else None)))
++
++    def test_missing_publication_conflicts_before_task(self):
++        self.seed_topology(anchor())
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.admit, 'stop', clean_shutdown=True)
++        self.assertIsNone(db.instance_get_by_uuid(
++            self.context, uuids.instance).task_state)
++
++    def test_new_policy_seals_observed_uninitialized_topology(self):
++        from types import SimpleNamespace
++        from nova.compute import pvs_mutation
++        from nova.compute import device_mutation_repository
++        self.seed_topology(None)
++        instance = objects.Instance.get_by_uuid(self.context, uuids.instance)
++        api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++            require_pvs_contract=lambda context, host, version: version))
++        pvs_mutation.replace_boot(api, self.context, instance, [])
++        row = self.admit('stop', clean_shutdown=True)
++        policy = row['action_receipts']['local_power']['policy']
++        record = device_mutation_repository.get(self.context,
++            policy['token_id'], instance_uuid=uuids.instance,
++            project_id='project')
++        self.assertEqual(2, record['request']['version'])
++        context = record['phases']['boot_order_replace']['intent'][
++            'arguments']['boot_context']
++        self.assertEqual(1, context['version'])
++        self.assertIsNone(context['topology']['boot_policy_anchor'])
++        self.assertEqual(uuids.instance, context['topology']['instance_uuid'])
++        self.assertEqual(context, policy['boot_context'])
++
++    def test_anchor_strict_grammar(self):
++        from nova.compute import boot_policy
++        for value in (dict(anchor(), version=True),
++                      dict(anchor(), extra=True),
++                      dict(anchor(), publication=dict(anchor()['publication'],
++                          owner_generation=False)),
++                      dict(anchor(), policy={})):
++            self.assertRaises(exception.DeviceMutationConflict,
++                              boot_policy.validate_anchor, value)
++
++    def seed_publication(self, policy_ref=None):
++        from lxml import etree
++        from oslo_utils import timeutils
++        from nova.compute import device_mutation_contract as common
++        from nova.virt.libvirt import lun_boot
++        boot = lun_boot.capture(etree.fromstring(
++            '<domain><os><type>hvm</type><boot dev="hd"/></os>'
++            '<devices/></domain>'), [])
++        value = anchor()
++        value['policy'] = policy_ref
++        value['publication']['boot_sha256'] = common.digest(boot)
++        receipt = dict(version=1, policy=policy_ref, boot=boot,
++            **{k: v for k,
++                v in value['publication'].items() if k != 'token_id'})
++        request = {'version': 2}
++        # Future d/e terminal publication row fixture only, not evidence that
++        # any actual lifecycle native effect or terminal publisher was run.
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.add(models.InstanceDeviceMutation(
++                id=uuids.publication, instance_uuid=uuids.instance,
++                project_id='project', kind='lifecycle_start', flow_version=2,
++                request=jsonutils.dumps(request), request_hash=common.digest(
++                    request), admitted_host='compute1', admission_generation=1,
++                revision=10, owner_generation=1, owner_role='compute',
++                owner_id='future-writer', owner_host='compute1',
++                status='succeeded', phases='{}', phase_results='{}',
++                action_receipts=jsonutils.dumps({'boot_publication': receipt}),
++                closed_at=timeutils.utcnow()))
++        return value
++
++    def test_valid_publication_is_historical_not_current_revision(self):
++        value = self.seed_publication()
++        self.seed_topology(value)
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.InstanceLunTopology).update({
++                'revision': 9})
++        row = self.admit('stop', clean_shutdown=True)
++        inputs = row['action_receipts']['local_power']['boot_inputs']
++        self.assertEqual(value, inputs['anchor'])
++        self.assertEqual(9, row['action_receipts']['local_power']['topology'][
++            'revision'])
++
++    def test_corrupt_publication_and_missing_policy_refuse(self):
++        value = self.seed_publication()
++        self.seed_topology(value)
++        for column, bad in (('instance_uuid', uuids.other),
++                            ('status', 'open'), ('closed_at', None),
++                            ('owner_generation', 2), ('kind',
++                                'lifecycle_stop'),
++                            ('request_hash', 'b' * 64)):
++            with db.get_context_manager(self.context).writer.using(
++                    self.context):
++                row = self.context.session.query(
++                    models.InstanceDeviceMutation).filter_by(
++                        id=uuids.publication).one()
++                old = getattr(row, column)
++                setattr(row, column, bad)
++            self.assertRaises(exception.DeviceMutationConflict,
++                              self.admit, 'stop', clean_shutdown=True)
++            with db.get_context_manager(self.context).writer.using(
++                    self.context):
++                self.context.session.query(
++                    models.InstanceDeviceMutation).filter_by(
++                        id=uuids.publication).update({column: old})
++        missing = dict(token_id=uuids.missing, generation=1,
++                       request_hash='a' * 64)
++        value['policy'] = missing
++        with db.get_context_manager(self.context).writer.using(self.context):
++            row = self.context.session.query(
++                models.InstanceDeviceMutation).one()
++            receipt = jsonutils.loads(row.action_receipts)
++            receipt['boot_publication']['policy'] = missing
++            row.action_receipts = jsonutils.dumps(receipt)
++            self.context.session.query(models.InstanceLunTopology).update({
++                'boot_policy_anchor': jsonutils.dumps(value)})
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.admit, 'stop', clean_shutdown=True)
++
++    def test_strict_ovo_field_refuses_malformed_anchor(self):
++        value = dict(anchor(), publication={})
++        self.assertRaises(exception.DeviceMutationConflict,
++            objects.InstanceLunTopology, boot_policy_anchor=value)
++
++    def test_contract_floors_and_old_snapshot_refusal(self):
++        from nova.compute import local_power_contract
++        self.assertEqual(77, local_power_contract.SERVICE_VERSION)
++        self.assertEqual('6.12', local_power_contract.RPC_VERSION)
++        self.assertEqual('1.14', objects.InstanceDeviceMutation.MIN_VERSION)
++        self.assertEqual('1.2', objects.InstanceLunTopology.MIN_VERSION)
++        row = self.admit('stop', clean_shutdown=True)
++        with db.get_context_manager(self.context).writer.using(self.context):
++            saved = self.context.session.query(
++                models.InstanceDeviceMutation).filter_by(id=row['id']).one()
++            receipts = jsonutils.loads(saved.action_receipts)
++            receipts['local_power']['version'] = 1
++            saved.action_receipts = jsonutils.dumps(receipts)
++        self.assertRaises(exception.DeviceMutationConflict, self.handoff,
++                          row, step='lifecycle_stop')
++
++    def test_exact_policy_reference_and_archiver_retention(self):
++        from types import SimpleNamespace
++        from nova.compute import pvs_mutation
++        from nova.compute import boot_policy
++        from nova.compute import device_mutation_repository
++        instance = objects.Instance.get_by_uuid(self.context, uuids.instance)
++        api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++            require_pvs_contract=lambda context, host, version: version))
++        pvs_mutation.replace_boot(api, self.context, instance, [])
++        with db.get_context_manager(self.context).reader.using(self.context):
++            policy = self.context.session.query(
++                models.InstanceDeviceMutation).filter_by(
++                    kind='boot_order_replace').one()
++            ref = dict(token_id=policy.id,
++                generation=policy.admission_generation,
++                       request_hash=policy.request_hash)
++        value = self.seed_publication(ref)
++        self.seed_topology(value)
++        before = device_mutation_repository.get(self.context, ref['token_id'],
++            instance_uuid=uuids.instance, project_id='project')
++        boot_policy.policy_reference(ref)
++        db.archive_deleted_rows(context=self.context, max_rows=100)
++        db.purge_shadow_tables(self.context, None)
++        self.assertEqual(before, device_mutation_repository.get(self.context,
++            ref['token_id'], instance_uuid=uuids.instance,
++                project_id='project'))
++        row = self.admit('stop', clean_shutdown=True)
++        self.assertEqual(value, row['action_receipts']['local_power'][
++            'boot_inputs']['anchor'])
++
++    def test_corrupt_referenced_policy_cannot_be_treated_as_pending(self):
++        from types import SimpleNamespace
++        from nova.compute import pvs_mutation
++        instance = objects.Instance.get_by_uuid(self.context, uuids.instance)
++        api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++            require_pvs_contract=lambda context, host, version: version))
++        pvs_mutation.replace_boot(api, self.context, instance, [])
++        with db.get_context_manager(self.context).reader.using(self.context):
++            policy = self.context.session.query(
++                models.InstanceDeviceMutation).filter_by(
++                    kind='boot_order_replace').one()
++            ref = dict(token_id=policy.id,
++                generation=policy.admission_generation,
++                       request_hash=policy.request_hash)
++        self.seed_topology(self.seed_publication(ref))
++        for column, bad in (('instance_uuid', uuids.other), ('status', 'open'),
++                           ('request_hash', 'c' * 64), ('closed_at', None),
++                           ('admission_generation', ref['generation'] + 1)):
++            with db.get_context_manager(self.context).writer.using(
++                    self.context):
++                policy = self.context.session.query(
++                    models.InstanceDeviceMutation).filter_by(
++                        id=ref['token_id']).one()
++                old = getattr(policy, column)
++                setattr(policy, column, bad)
++            self.assertRaises(exception.DeviceMutationConflict,
++                              self.admit, 'stop', clean_shutdown=True)
++            with db.get_context_manager(self.context).writer.using(
++                    self.context):
++                self.context.session.query(
++                    models.InstanceDeviceMutation).filter_by(
++                        id=ref['token_id']).update({column: old})
++
++    def test_latest_policy_sealed_intent_corruption_refuses(self):
++        from types import SimpleNamespace
++        from nova.compute import pvs_mutation
++        instance = objects.Instance.get_by_uuid(self.context, uuids.instance)
++        api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++            require_pvs_contract=lambda context, host, version: version))
++        pvs_mutation.replace_boot(api, self.context, instance, [])
++        with db.get_context_manager(self.context).writer.using(self.context):
++            row = self.context.session.query(
++                models.InstanceDeviceMutation).one()
++            phases = jsonutils.loads(row.phases)
++            phases['boot_order_replace']['intent']['arguments'][
++                'boot_context'] = {'version': 1, 'topology': {'forged': True}}
++            row.phases = jsonutils.dumps(phases)
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.admit, 'stop', clean_shutdown=True)
++
++    def test_malformed_retained_json_is_a_conflict(self):
++        self.seed_topology(self.seed_publication())
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.InstanceDeviceMutation).update({
++                'action_receipts': '{'})
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.admit, 'stop', clean_shutdown=True)
++
++    def test_actual_fresh_policy_capture_consumes_pure_transition_only(self):
++        from lxml import etree
++        from types import SimpleNamespace
++        from nova.compute import pvs_mutation
++        from nova.virt.libvirt import lun_boot
++        db.instance_update(self.context, uuids.instance, dict(
++            image_ref=uuids.image, root_device_name='/dev/vda'))
++        current = lun_boot.capture(etree.fromstring(
++            '<domain><os><type>hvm</type><boot dev="hd"/></os>'
++            '<devices/></domain>'), [])
++        self.seed_topology(None)
++        with db.get_context_manager(self.context).writer.using(self.context):
++            topology = self.context.session.query(models.InstanceLunTopology
++                                                  ).one()
++            machine = jsonutils.loads(topology.machine)
++            machine['boot'] = current
++            topology.machine = jsonutils.dumps(machine)
++            topology.schema_version = 2
++        instance = objects.Instance.get_by_uuid(self.context, uuids.instance)
++        api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++            require_pvs_contract=lambda context, host, version: version))
++        pvs_mutation.replace_boot(api, self.context, instance, [])
++        row = self.admit('stop', clean_shutdown=True)
++        snapshot = row['action_receipts']['local_power']
++        default = copy.deepcopy(current)
++        default['os']['boot'] = ['network']
++        before = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, uuids.instance).obj_to_primitive()
++        state = db.instance_get_by_uuid(self.context, uuids.instance)
++        transition = lun_boot.prepare_boot_overlay(snapshot, current, default,
++            [dict(device=dict(device_type='disk', device_id='root'),
++                  identity='disk:vda', device_type='disk', binding=dict(
++                      image_ref=uuids.image, root_device_name='/dev/vda'))])
++        self.assertEqual('clear', transition.mode)
++        self.assertEqual(['network'], transition.desired['os']['boot'])
++        self.assertEqual(before,
++            objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, uuids.instance).obj_to_primitive())
++        after = db.instance_get_by_uuid(self.context, uuids.instance)
++        self.assertEqual((state.vm_state, state.task_state, state.power_state),
++                         (after.vm_state, after.task_state, after.power_state))
++        self.assertEqual({}, row['phases'])
++
++    def test_ovo_nested_anchor_corruption_cannot_serialize(self):
++        obj = objects.InstanceLunTopology(boot_policy_anchor=anchor())
++        obj.boot_policy_anchor['policy'] = {}
++        self.assertRaises(exception.DeviceMutationConflict,
++                          obj.obj_to_primitive)
++
++    def test_latest_policy_malformed_json_is_a_conflict(self):
++        from types import SimpleNamespace
++        from nova.compute import pvs_mutation
++        instance = objects.Instance.get_by_uuid(self.context, uuids.instance)
++        api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++            require_pvs_contract=lambda context, host, version: version))
++        pvs_mutation.replace_boot(api, self.context, instance, [])
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(models.InstanceDeviceMutation).update({
++                'phases': '{'})
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.admit, 'stop', clean_shutdown=True)
++
++    def test_fresh_context_is_checked_at_seal_not_only_application(self):
++        self.seed_topology(None)
++        row, unused = self.begin(kind='boot_order_replace',
++                                 request={'version': 2, 'order': []})
++        args = objects.InstanceDeviceMutation.pvs_boot_inputs(
++            self.context, uuids.instance, 'project', [], version=2)
++        args['devices'] = []
++        args['boot_context']['topology']['revision'] += 1
++        self.assertRaises(exception.DeviceMutationConflict, self.action,
++                          row, 'seal', phase='boot_order_replace', intent=args)
++
++    def test_capture_binds_exact_retained_row_revisions_without_history_chain(
++            self):
++        self.seed_topology(self.seed_publication())
++        row = self.admit('stop', clean_shutdown=True)
++        captured = row['action_receipts']['local_power']['boot_inputs']
++        self.assertIn('anchor_records', captured)
++        self.assertIsNone(captured['anchor_records']['policy'])
++        publication = captured['anchor_records']['publication']
++        self.assertEqual(10, publication['revision'])
++        self.assertEqual(uuids.publication, publication['id'])
++        self.assertNotIn('action_receipts', publication)
++        self.assertEqual('succeeded', publication['status'])
+diff --git a/nova/tests/unit/compute/test_lun_hotplug.py b/nova/tests/unit/compute/test_lun_hotplug.py
+index 615560b..98f7d69 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -1764,10 +1764,140 @@ def backing_last_guard_test(detach):
+         self.assertTrue(changed[0])
+         self.assertNotIn('disconnect' if detach else 'disk_live', self.events)
+         self.assert_retained(op)
+     return test_guard
+ 
+ 
+ LunExecutorTest.test_attach_guard_after_backing_read = backing_last_guard_test(
+     False)
+ LunExecutorTest.test_detach_guard_after_backing_read = backing_last_guard_test(
+     True)
++
++
++def test_detach_preserves_consumed_anchor_after_boot_removal(self):
++    from lxml import etree
++    from nova.db.main import models
++    from nova.tests.unit.compute.test_lun_boot_inputs import anchor
++    from nova.virt.libvirt import lun_boot
++    op, unused = self.attached_detach()
++    bdm = self.bdm()
++    for scope, xml in self.domain.xml.items():
++        root = etree.fromstring(xml)
++        # lxml's compact find grammar cannot express nested predicates.
++        disk = next(d for d in root.findall('./devices/disk')
++                    if d.find('alias') is not None and
++                    d.find('alias').get('name') == 'ua-' + VOLUME)
++        etree.SubElement(disk, 'boot', order='1')
++        self.domain.xml[scope] = etree.tostring(root, encoding='unicode')
++    topology = repository.get_topology(self.context, UUID)
++    boot = lun_boot.capture(etree.fromstring(self.domain.xml[0]),
++        [dict(uuid=bdm.uuid, volume_id=bdm.volume_id,
++              device_name=bdm.device_name)])
++    # Fixture for future terminal publication. Actual detach is exercised
++    # below.
++    with db.get_context_manager(self.context).writer.using(self.context):
++        self.context.session.query(models.InstanceLunTopology).filter_by(
++            instance_uuid=UUID).update(dict(schema_version=2,
++                machine=jsonutils.dumps(dict(topology['machine'], boot=boot)),
++                boot_policy_anchor=jsonutils.dumps(anchor())))
++    self.assertEqual('succeeded', self.execute(op)['status'])
++    current = repository.get_topology(self.context, UUID)
++    self.assertEqual(anchor(), current['boot_policy_anchor'])
++    self.assertEqual([], current['machine']['boot']['devices'])
++    self.assertEqual({}, current['machine']['boot']['bindings'])
++    self.assertEqual(topology['controllers'], current['controllers'])
++
++
++LunExecutorTest.test_detach_preserves_consumed_anchor_after_boot_removal = (
++    test_detach_preserves_consumed_anchor_after_boot_removal)
++
++
++def test_consumed_policy_detach_then_power_capture_does_not_reapply(self):
++    from lxml import etree
++    from oslo_utils import timeutils
++    from nova.compute import device_mutation_contract as common
++    from nova.compute import pvs_mutation
++    from nova.db.main import models
++    from nova.virt.libvirt import lun_boot
++    self.assertEqual('succeeded', self.execute(self.admit())['status'])
++    instance = objects.Instance.get_by_uuid(self.context, UUID)
++    api = SimpleNamespace(_pvs_mutation_transport=SimpleNamespace(
++        require_pvs_contract=lambda context, host, version: version))
++    pvs_mutation.replace_boot(api, self.context, instance,
++        [dict(device_type='disk', device_id=self.bdm().uuid)])
++    topology = repository.get_topology(self.context, UUID)
++    bdm = self.bdm()
++    for scope, xml in self.domain.xml.items():
++        root = etree.fromstring(xml)
++        disk = next(d for d in root.findall('./devices/disk')
++                    if d.find('alias') is not None and
++                    d.find('alias').get('name') == 'ua-' + VOLUME)
++        etree.SubElement(disk, 'boot', order='1')
++        self.domain.xml[scope] = etree.tostring(root, encoding='unicode')
++    boot = lun_boot.capture(etree.fromstring(self.domain.xml[0]),
++        [dict(uuid=bdm.uuid, volume_id=bdm.volume_id,
++              device_name=bdm.device_name)])
++    with db.get_context_manager(self.context).writer.using(self.context):
++        policy = self.context.session.query(models.InstanceDeviceMutation
++            ).filter_by(kind='boot_order_replace').one()
++        reference = dict(token_id=policy.id,
++            generation=policy.admission_generation,
++                         request_hash=policy.request_hash)
++        publication = dict(token_id=uuids.publication, owner_generation=1,
++            topology_revision=topology['revision'] + 1,
++            boot_sha256=common.digest(boot))
++        anchor = dict(version=1, policy=reference, publication=publication)
++        receipt = dict(version=1, policy=reference, boot=boot,
++            **{k: v for k, v in publication.items() if k != 'token_id'})
++        # Future d/e terminal publication fixture only. Actual PVS intent,
++        # detach, admission/capture and pure consumer below are exercised.
++        self.context.session.add(models.InstanceDeviceMutation(
++            id=uuids.publication, instance_uuid=UUID, project_id='project',
++            kind='lifecycle_start', flow_version=2,
++            request=jsonutils.dumps({'version': 2}),
++                request_hash=common.digest(
++                {'version': 2}), admitted_host='compute1',
++            admission_generation=policy.admission_generation + 1,
++            revision=10, owner_generation=1, owner_role='compute',
++            owner_id='future-writer', owner_host='compute1',
++                status='succeeded',
++            phases='{}', phase_results='{}', action_receipts=jsonutils.dumps(
++                {'boot_publication': receipt}), closed_at=timeutils.utcnow()))
++        self.context.session.query(models.InstanceLunTopology).filter_by(
++            instance_uuid=UUID).update(dict(schema_version=2,
++                revision=publication['topology_revision'],
++                machine=jsonutils.dumps(dict(topology['machine'], boot=boot)),
++                boot_policy_anchor=jsonutils.dumps(anchor)))
++    op, unused = repository.admit(self.context, UUID, 'project', VOLUME,
++        'detach', {'version': 1}, uuids.detach_key, 'compute1',
++            'volume_hotplug')
++    self.assertEqual('succeeded', self.execute(op)['status'])
++    service = objects.Service.get_by_compute_host(self.context, 'compute1')
++    service.version = 77
++    service.save()
++    power = objects.InstanceDeviceMutation.local_power_admit(
++        self.context, uuids.power, UUID, 'project', 'compute1',
++        dict(role='api', id='api-owner', host='api1', generation=0),
++        'stop', {'clean_shutdown': True})
++    snapshot = power['action_receipts']['local_power']
++    self.assertIsNone(snapshot['policy']['current_binding'])
++    self.assertEqual([], snapshot['boot_inputs']['bdms'])
++    current = snapshot['topology']['machine']['boot']
++    default = copy.deepcopy(current)
++    default['os']['boot'] = ['network']
++    transition = lun_boot.prepare_boot_overlay(snapshot, current, default, [])
++    self.assertEqual('consumed', transition.mode)
++    self.assertEqual(current, transition.desired)
++    self.assertEqual([], transition.desired['devices'])
++    self.assertEqual(anchor, snapshot['boot_inputs']['anchor'])
++    # A distinct new intent cannot select the deleted identity.
++    pending = copy.deepcopy(snapshot)
++    pending['policy'].update(token_id=uuids.new_policy,
++                             generation=reference['generation'] + 10)
++    self.assertRaises(exception.DeviceMutationConflict,
++                      lun_boot.prepare_boot_overlay,
++                      pending, current, default, [])
++
++
++setattr(LunExecutorTest,
++        'test_consumed_policy_detach_then_power_capture_does_not_reapply',
++        test_consumed_policy_detach_then_power_capture_does_not_reapply)
+diff --git a/nova/tests/unit/compute/test_lun_local_power.py b/nova/tests/unit/compute/test_lun_local_power.py
+index a2ff6b8..21e634c 100644
+--- a/nova/tests/unit/compute/test_lun_local_power.py
++++ b/nova/tests/unit/compute/test_lun_local_power.py
+@@ -50,21 +50,21 @@ def _statement_trace(context):
+     try:
+         yield trace
+     finally:
+         event.remove(engine, 'before_execute', before_execute)
+ 
+ 
+ class LocalPowerAdmissionTest(test_lun_startup._StartupFixture):
+     def setUp(self):
+         super().setUp()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 76
++        service.version = 77
+         service.save()
+ 
+     def revoke_power(self, row, **overrides):
+         values = dict(expected_revision=row['revision'],
+                       expected_owner=self.owner(row), action_key=uuids.revoke)
+         values.update(overrides)
+         return self.repo.revoke_no_inflight(self.context, row['id'], **values)
+ 
+     def admit(self, action, **kwargs):
+         self.assertTrue(hasattr(objects.InstanceDeviceMutation,
+@@ -300,25 +300,25 @@ class LocalPowerAdmissionTest(test_lun_startup._StartupFixture):
+         snapshot = row['action_receipts']['local_power']
+         self.assertEqual([], snapshot['policy']['order'])
+         self.assertEqual([], snapshot['policy_rows'])
+         self.assertTrue(snapshot['policy']['token_id'])
+         self.assertGreater(snapshot['policy']['generation'], 0)
+         self.assertEqual({}, row['phases'])
+ 
+     def test_actual_versions_refuse_old_object(self):
+         from nova.compute import local_power_contract
+         from nova.compute import manager
+-        self.assertEqual('1.13', objects.InstanceDeviceMutation.VERSION)
+-        self.assertEqual('1.13', objects.InstanceDeviceMutation.MIN_VERSION)
+-        self.assertEqual(76, objects.service.SERVICE_VERSION)
+-        self.assertEqual(76, local_power_contract.SERVICE_VERSION)
+-        self.assertEqual('6.11', manager.ComputeManager.target.version)
++        self.assertEqual('1.14', objects.InstanceDeviceMutation.VERSION)
++        self.assertEqual('1.14', objects.InstanceDeviceMutation.MIN_VERSION)
++        self.assertEqual(77, objects.service.SERVICE_VERSION)
++        self.assertEqual(77, local_power_contract.SERVICE_VERSION)
++        self.assertEqual('6.12', manager.ComputeManager.target.version)
+         row = self.admit('stop', clean_shutdown=True)
+         obj = objects.InstanceDeviceMutation.get(self.context, row['id'],
+             instance_uuid=uuids.instance, project_id='project')
+         self.assertRaises(exception.ObjectActionError,
+                           obj.obj_to_primitive, target_version='1.12')
+ 
+     def test_unknown_or_dispatched_history_cannot_be_revoked(self):
+         from nova.db.main import models
+         from oslo_serialization import jsonutils
+         row = self.admit('stop', clean_shutdown=False)
+@@ -399,21 +399,21 @@ class LocalPowerAdmissionTest(test_lun_startup._StartupFixture):
+             'local_power']['initial_owner'])
+ 
+ 
+ class LocalPowerConductorTest(test_lun_startup._StartupFixture):
+     def setUp(self):
+         super().setUp()
+         from nova.conductor import rpcapi
+         from nova.tests.unit.compute.test_lun_hotplug_conductor import (
+             ConductorWire)
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 76
++        service.version = 77
+         service.save()
+         self.wire = ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=self.wire):
+             indirection = rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+                       indirection)
+         self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
+ 
+     def admit(self):
+         return objects.InstanceDeviceMutation.local_power_admit(
+@@ -488,21 +488,21 @@ class ManagedLocalPowerConductorTest(
+     executor = hotplug.LunExecutorTest.executor
+     execute = hotplug.LunExecutorTest.execute
+     operation = hotplug.LunExecutorTest.operation
+     bdm = hotplug.LunExecutorTest.bdm
+ 
+     def test_capture_locks_instance_before_topology_and_counter_change(self):
+         from nova.db.main import models
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 76
++        service.version = 77
+         service.save()
+         before = db.instance_get_by_uuid(self.context, hotplug.UUID)
+         with _statement_trace(self.context) as trace:
+             row = objects.InstanceDeviceMutation.local_power_admit(
+                 self.context, uuids.power, hotplug.UUID, 'project', 'compute1',
+                 dict(role='api', id='power', host='api1', generation=0),
+                 'stop', {'clean_shutdown': True})
+         instances = [entry for entry in trace
+                      if entry['table'] == models.Instance.__tablename__]
+         # SQLite executes the same statement but ignores its row lock. The
+@@ -537,21 +537,21 @@ class ManagedLocalPowerConductorTest(
+ 
+     def test_completed_topology_flag_off_capture_has_no_native_effect(self):
+         from nova.compute import device_mutation_repository as repository
+         from nova.compute import storage_contract
+         from nova.conductor import rpcapi
+         from nova.tests.unit.compute.test_lun_hotplug_conductor import (
+             ConductorWire)
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 76
++        service.version = 77
+         service.save()
+         before = objects.InstanceLunTopology.get_by_instance_uuid(
+             self.context, hotplug.UUID)
+         binding = storage_contract.bdm_binding(self.bdm())
+         self.flags(enable_lun_hotplug=False, device_mutation_enabled=False,
+                    group='compute')
+         wire = ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=wire):
+             indirection = rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+diff --git a/nova/tests/unit/compute/test_lun_stop.py b/nova/tests/unit/compute/test_lun_stop.py
+index 93de596..69f0920 100644
+--- a/nova/tests/unit/compute/test_lun_stop.py
++++ b/nova/tests/unit/compute/test_lun_stop.py
+@@ -45,21 +45,21 @@ class StopTest(hotplug.LunExecutorFixture, test.TestCase):
+                 etree.SubElement(channel, 'source', mode='bind',
+                                  path='/var/lib/libvirt/qemu/qga.sock')
+                 etree.SubElement(channel, 'target', type='virtio',
+                                  name='org.qemu.guest_agent.0')
+                 etree.SubElement(channel, 'address', type='virtio-serial',
+                                  controller='0', bus='0', port='1')
+                 self.domain.xml[key] = etree.tostring(root, encoding='unicode')
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 76
++        service.version = 77
+         service.save()
+         self.flags(host='compute1')
+         # Only native/transport peers are replaced. All lifecycle methods,
+         # helpers and DB/OVO writes run their actual implementation.
+         driver = object.__new__(libvirt_driver.LibvirtDriver)
+         driver._host = self.driver._host
+         driver.cpu_api = cpu_api.API()
+         self.manager.driver = self.driver = driver
+         self.manager.notifier = mock.Mock()
+         self.manager._notify_about_instance_usage = mock.Mock()
+@@ -133,21 +133,21 @@ class StopTest(hotplug.LunExecutorFixture, test.TestCase):
+         self.assertEqual(4, current.power_state)
+         self.assertEqual(self.before_bdm, self.bdm().obj_to_primitive())
+         self.assertEqual(self.before_topology,
+             objects.InstanceLunTopology.get_by_instance_uuid(
+                 self.context, hotplug.UUID).obj_to_primitive())
+ 
+     def test_actual_clean_stop_once_retains_all_resources(self):
+         self.stop()
+         self.assert_stopped(['shutdown'])
+         self.assertEqual(
+-            '6.11', self.client.prepare.call_args.kwargs['version'])
++            '6.12', self.client.prepare.call_args.kwargs['version'])
+ 
+     def test_actual_force_stop_once(self):
+         self.api.force_stop(self.context, self.instance, do_cast=False,
+                             clean_shutdown=False)
+         self.assert_stopped(['destroy'])
+ 
+     def test_actual_already_off_sends_nothing(self):
+         self.domain.raw = 5
+         self.stop()
+         self.assert_stopped([])
+diff --git a/nova/tests/unit/compute/test_network_mutation.py b/nova/tests/unit/compute/test_network_mutation.py
+index ef6016e..cf7e3e7 100644
+--- a/nova/tests/unit/compute/test_network_mutation.py
++++ b/nova/tests/unit/compute/test_network_mutation.py
+@@ -1271,67 +1271,74 @@ class NetworkMutationTest(test.TestCase):
+ 
+     def test_actual_storage_finishes_while_independent_nic_is_open(self):
+         self._storage_network_interleave(False)
+ 
+     def test_actual_nic_finishes_while_independent_storage_is_open(self):
+         self._storage_network_interleave(True)
+ 
+     def test_actual_nic_completion_cannot_hide_storage_target_drift(self):
+         self._storage_network_interleave(True, drift=True)
+ 
+-    def managed_peer(self, state=1):
++    def managed_peer(self, state=1, anchor=None):
+         from oslo_serialization import jsonutils
+         from nova.virt.libvirt import device_mutation as descriptors
+         db.instance_update(self.context, uuids.instance,
+                            {'vm_state': {1: 'active', 3: 'paused',
+                                4: 'stopped'}[state]})
+         self.instance.vm_state = {1: 'active', 3: 'paused',
+             4: 'stopped'}[state]
+         snap = descriptors.snapshot(self.xml)
+         machine = dict(snap['machine'],
+             pci_controllers=snap['pci_controllers'],
+                        usb_controllers=snap['usb_controllers'])
+         with db.get_context_manager(self.context).writer.using(self.context):
+             self.context.session.add(models.InstanceLunTopology(
+                 instance_uuid=uuids.instance, revision=7,
++                boot_policy_anchor=jsonutils.dumps(anchor) if anchor else None,
+                 machine=jsonutils.dumps(machine), controllers='[]',
+                 allocations='{}', active_operation_id=None,
+                 preserved_devices=jsonutils.dumps(list(snap[
+                     'devices'].values()))))
+         guest = self.compute.driver._host.get_guest(self.instance)
+         guest.get_power_state = lambda host: state
+         self.compute.driver._host.get_guest = lambda instance: guest
+ 
+-    def _managed_roundtrip(self, state):
+-        self.detach_peer(prepare=lambda: self.managed_peer(state))
++    def _managed_roundtrip(self, state, anchor=None):
++        self.detach_peer(prepare=lambda: self.managed_peer(state, anchor))
+         with mock.patch('nova.network.mutation_adapters.neutron_client',
+                         return_value=self.client), mock.patch(
+             'nova.compute.utils.notify_about_instance_action'):
+             self.api.detach_interface(self.context, self.instance, uuids.port)
+         topology = objects.InstanceLunTopology.get_by_instance_uuid(
+             self.context, uuids.instance)
+         self.assertEqual(9, topology.revision)
++        self.assertEqual(anchor, topology.boot_policy_anchor)
+         self.assertNotIn('interface:' + self.port['mac_address'],
+                          [d['identity'] for d in topology.preserved_devices])
+         for row in self.rows():
+             record = repository.get(self.context, row.id,
+                 instance_uuid=uuids.instance, project_id='project')
+             output = network_mutation.common.output(record,
+                 network_mutation.network_contract.phase(record['kind']))
+             self.assertEqual(['config'] if state == 4 else ['live', 'config'],
+                              output['verification']['scopes'])
+ 
+         from nova.tests.unit.compute.test_lun_startup import (
+             assert_completed_descriptor_startup)
+         assert_completed_descriptor_startup(
+             self, self.context, self.instance, self.xml)
+ 
++    def test_actual_descriptor_writers_preserve_consumed_anchor(self):
++        from nova.tests.unit.compute.test_lun_boot_inputs import anchor
++        # Fixture represents future terminal publication, not native evidence.
++        self._managed_roundtrip(1, anchor=anchor())
++
+     def test_managed_running_interface_roundtrip(self):
+         self._managed_roundtrip(1)
+ 
+     def test_managed_paused_interface_roundtrip(self):
+         self._managed_roundtrip(3)
+ 
+     def test_managed_stopped_interface_roundtrip(self):
+         self._managed_roundtrip(4)
+ 
+     def test_untracked_managed_attach_stops_before_neutron(self):
+diff --git a/nova/tests/unit/compute/test_pvs_mutation.py b/nova/tests/unit/compute/test_pvs_mutation.py
+index 8ad2db4..f424ba1 100644
+--- a/nova/tests/unit/compute/test_pvs_mutation.py
++++ b/nova/tests/unit/compute/test_pvs_mutation.py
+@@ -29,20 +29,22 @@ from nova import test
+ from nova.tests.unit.api.openstack import fakes
+ from nova.tests.unit.compute.test_lun_hotplug_conductor import ConductorWire
+ 
+ 
+ class PvsMutationTest(test.TestCase):
+     def setUp(self):
+         super().setUp()
+         self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
+                    group='oslo_concurrency')
+         self.context = context.get_admin_context()
++        db.service_create(self.context, dict(
++            host='compute1', binary='nova-compute', topic='compute'))
+         db.instance_create(self.context, dict(
+             uuid=uuids.instance, project_id='project', user_id='user',
+             host='compute1', node='node1', vm_state='active', task_state=None,
+             launched_at=timeutils.utcnow()))
+         db.instance_info_cache_update(self.context, uuids.instance,
+                                       {'network_info': '[]'})
+ 
+         class CheckedWire(ConductorWire):
+             def call(peer, *args, **kwargs):
+                 with mock.patch.object(db, 'DISABLE_DB_ACCESS', True):
+diff --git a/nova/tests/unit/db/main/test_lun_adoption.py b/nova/tests/unit/db/main/test_lun_adoption.py
+index e3b0f9d..d9511d5 100644
+--- a/nova/tests/unit/db/main/test_lun_adoption.py
++++ b/nova/tests/unit/db/main/test_lun_adoption.py
+@@ -174,10 +174,64 @@ class LunAdoptionTest(mutation_test.DeviceMutationTest):
+             row['revision'], self.owner(row), candidate)['status'])
+ 
+     def test_schema2_publication_requires_complete_boot_descriptor(self):
+         from nova.db.main import lun_hotplug as topology_db
+         repository = self._adoption()
+         candidate = self.candidate(repository)
+         candidate['topology']['machine'].pop('boot', None)
+         self.assertRaises(exception.LunHotplugConflict,
+                           topology_db._validate_topology,
+                           candidate['topology'])
++
++    def _anchored_candidate(self):
++        from nova.db.main import models
++        from oslo_serialization import jsonutils
++        from nova.tests.unit.compute.test_lun_boot_inputs import anchor
++        repository = self._adoption()
++        candidate = self.candidate(repository)
++        value = candidate['topology']
++        value['boot_policy_anchor'] = anchor()
++        # Future terminal state fixture, not an invocation of a publisher.
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.add(models.InstanceLunTopology(
++                instance_uuid=uuids.instance, schema_version=2, revision=1,
++                **{k: jsonutils.dumps(value[k]) for k in (
++                    'controllers', 'allocations', 'machine',
++                    'preserved_devices', 'boot_policy_anchor')}))
++        candidate['snapshot'] = repository.snapshot(
++            self.context, uuids.instance, 'project')
++        self.request['expected_revision'] = 1
++        return repository, candidate
++
++    def test_adoption_cannot_omit_initialized_anchor(self):
++        repository, candidate = self._anchored_candidate()
++        candidate['topology'].pop('boot_policy_anchor')
++        self._reject_anchored_candidate(repository, candidate)
++
++    def test_adoption_cannot_change_boot_under_initialized_anchor(self):
++        repository, candidate = self._anchored_candidate()
++        candidate['topology']['machine']['boot']['os']['boot'] = ['network']
++        self._reject_anchored_candidate(repository, candidate)
++
++    def _reject_anchored_candidate(self, repository, candidate):
++        from nova.compute import lun_adoption_contract as adoption
++        self.request['inventory_digest'] = adoption.digest(candidate)
++        row, unused = self.begin(kind='lun_adopt', request=self.request)
++        row = repository.claim(self.context, row['id'], row['revision'],
++                               'compute1', 'worker')
++        self.assertRaises(exception.DeviceMutationConflict, repository.commit,
++            self.context, row['id'], row['revision'], self.owner(row),
++                candidate)
++
++    def test_adoption_preserves_anchor_with_existing_boot_continuity(self):
++        repository, candidate = self._anchored_candidate()
++        from nova.compute import lun_adoption_contract as adoption
++        self.request['inventory_digest'] = adoption.digest(candidate)
++        row, unused = self.begin(kind='lun_adopt', request=self.request)
++        row = repository.claim(self.context, row['id'], row['revision'],
++                               'compute1', 'worker')
++        repository.commit(self.context, row['id'], row['revision'],
++                          self.owner(row), candidate)
++        topology = mutation_test.lun_hotplug.get_topology(
++            self.context, uuids.instance)
++        self.assertEqual(candidate['topology']['boot_policy_anchor'],
++                         topology['boot_policy_anchor'])
+diff --git a/nova/tests/unit/db/main/test_migrations.py b/nova/tests/unit/db/main/test_migrations.py
+index 6de937c..9e6da4c 100644
+--- a/nova/tests/unit/db/main/test_migrations.py
++++ b/nova/tests/unit/db/main/test_migrations.py
+@@ -502,20 +502,36 @@ class NovaMigrationsWalk(
+             value = connection.execute(sa.select(counter).where(
+                 table.c.uuid == 'device-migration-existing')).scalar_one()
+             self.assertEqual(0, value)
+             connection.execute(table.insert().values(
+                 uuid='device-migration-new', project_id='project'))
+             self.assertEqual(0, connection.execute(sa.select(counter).where(
+                 table.c.uuid == 'device-migration-new')).scalar_one())
+             connection.execute(table.delete().where(table.c.uuid.in_(
+                 ['device-migration-existing', 'device-migration-new'])))
+ 
++    def _pre_upgrade_d8f6a4c1239e(self, connection):
++        table = oslodbutils.get_table(connection, 'instance_lun_topologies')
++        connection.execute(table.insert().values(
++            instance_uuid='boot-anchor-legacy', schema_version=1, revision=0,
++            controllers='[]', allocations='{}', preserved_devices='[]'))
++
++    def _check_d8f6a4c1239e(self, connection):
++        table = oslodbutils.get_table(connection, 'instance_lun_topologies')
++        self.assertIsInstance(table.c.boot_policy_anchor.type, sa.Text)
++        self.assertTrue(table.c.boot_policy_anchor.nullable)
++        self.assertIsNone(connection.execute(sa.select(
++            table.c.boot_policy_anchor).where(
++                table.c.instance_uuid == 'boot-anchor-legacy')).scalar_one())
++        connection.execute(table.delete().where(
++            table.c.instance_uuid == 'boot-anchor-legacy'))
++
+ 
+ class TestMigrationsWalkSQLite(
+     NovaMigrationsWalk,
+     test_fixtures.OpportunisticDBTestMixin,
+     test.NoDBTestCase,
+ ):
+     pass
+ 
+ 
+ class TestMigrationsWalkMySQL(
+diff --git a/nova/tests/unit/objects/test_objects.py b/nova/tests/unit/objects/test_objects.py
+index e8d6b3e..207d675 100644
+--- a/nova/tests/unit/objects/test_objects.py
++++ b/nova/tests/unit/objects/test_objects.py
+@@ -1118,22 +1118,22 @@ object_data = {
+     'InstanceGroup': '1.11-852ac511d30913ee88f3c3a869a8f30a',
+     'InstanceGroupList': '1.8-90f8f1a445552bb3bbc9fa1ae7da27d4',
+     'InstanceInfoCache': '1.5-cd8b96fefe0fc8d4d337243ba0bf0e1e',
+     'InstanceList': '2.6-238f125650c25d6d12722340d726f723',
+     'InstanceMapping': '1.2-3bd375e65c8eb9c45498d2f87b882e03',
+     'InstanceMappingList': '1.3-d34b6ebb076d542ae0f8b440534118da',
+     'InstanceNUMACell': '1.6-25d9120d83a18356f4146f2a6fe2cc8d',
+     'InstanceNUMATopology': '1.3-ec0030cb0402a49c96da7051c037082a',
+     'InstancePCIRequest': '1.4-b27808ae189699df27f8f5b908b6393e',
+     'InstancePCIRequests': '1.1-65e38083177726d806684cb1cc0136d2',
+-    'InstanceDeviceMutation': '1.13-e6aa1e57e3a843285a72030d2abf46cc',
+-    'InstanceLunTopology': '1.1-3e6ca6d9e7ed5ea63d137932cd3f47d7',
++    'InstanceDeviceMutation': '1.14-08d46db70100a38971996baafe77f57d',
++    'InstanceLunTopology': '1.2-b987d898d9a7514712d7a47337a68d86',
+     'VolumeHotplugOperation': '1.1-a36fb784535fe778ff7459d43a7e702a',
+     'InstanceBootDevice': '1.0-160fc7d5387f88fdf5a3eeff17bb7592',
+     'InstanceBootDeviceList': '1.0-8dff78b7044c6d4eb6aaf532b7de1385',
+     'KeyPair': '1.4-1244e8d1b103cc69d038ed78ab3a8cc6',
+     'KeyPairList': '1.3-94aad3ac5c938eef4b5e83da0212f506',
+     'LibvirtLiveMigrateBDMInfo': '1.1-5f4a68873560b6f834b74e7861d71aaf',
+     'LibvirtLiveMigrateData': '1.13-c92e9c98bfccafe84e52c08efbec41d8',
+     'LibvirtLiveMigrateNUMAInfo': '1.0-0e777677f3459d0ed1634eabbdb6c22f',
+     'LibvirtVPMEMDevice': '1.0-17ffaf47585199eeb9a2b83d6bde069f',
+     'MemoryDiagnostics': '1.0-2c995ae0f2223bb0f8e523c5cc0b83da',
+diff --git a/nova/tests/unit/virt/libvirt/test_boot_transition.py b/nova/tests/unit/virt/libvirt/test_boot_transition.py
+new file mode 100644
+index 0000000..90abf9a
+--- /dev/null
++++ b/nova/tests/unit/virt/libvirt/test_boot_transition.py
+@@ -0,0 +1,320 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# obtain a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Pure consumer contracts for the later one-assembly builder."""
++import copy
++from lxml import etree
++from oslo_utils.fixture import uuidsentinel as uuids
++
++from nova import exception
++from nova import test
++from nova.compute import boot_policy
++from nova.compute import device_mutation_contract as common
++from nova.virt.libvirt import lun_boot
++
++
++class BootTransitionTest(test.NoDBTestCase):
++    def setUp(self):
++        super().setUp()
++        self.current = lun_boot.capture(etree.fromstring(
++            '<domain><os><type>hvm</type><boot dev="hd"/></os>'
++            '<devices/></domain>'), [])
++        self.default = copy.deepcopy(self.current)
++        self.default['os']['boot'] = ['network', 'hd']
++        self.inventory = dict(version=1, instance=dict(
++            uuid=uuids.instance, image_ref=uuids.image,
++                root_device_name='/dev/vda'),
++            system_metadata={}, bdms=[], nics=[], anchor=None)
++        self.topology = dict(instance_uuid=uuids.instance, revision=7,
++            schema_version=2, controllers=[], allocations={},
++            preserved_devices=[], machine={'boot': self.current},
++            boot_policy_anchor=None)
++        self.snapshot = dict(version=2, source=dict(generation=8),
++            boot_inputs=self.inventory, topology=self.topology,
++            policy=None, policy_rows=[], bindings=[])
++        self.frontend = [dict(device=dict(device_type='disk',
++            device_id='root'),
++            identity='disk:vda', device_type='disk', binding=dict(
++                image_ref=uuids.image, root_device_name='/dev/vda'))]
++
++    def transition(self):
++        self.assertTrue(hasattr(lun_boot, 'prepare_boot_overlay'))
++        return lun_boot.prepare_boot_overlay(
++            self.snapshot, self.current, self.default, self.frontend)
++
++    def set_policy(self, order, fresh=True):
++        from nova.compute import lun_hotplug
++        context = dict(version=1, topology=dict(
++            lun_hotplug.semantic_topology(self.topology), revision=7))
++        from types import SimpleNamespace
++        from nova.compute import pvs_contract
++        bindings = pvs_contract.boot_binding(
++            SimpleNamespace(**self.inventory['instance']),
++            [SimpleNamespace(**b) for b in self.inventory['bdms']],
++            [SimpleNamespace(**n) for n in self.inventory['nics']], order)
++        self.snapshot['policy'] = dict(token_id=uuids.policy, generation=6,
++            request_hash='a' * 64, order=order,
++                binding=copy.deepcopy(bindings),
++            current_binding=bindings,
++            boot_context=context if fresh else None)
++        self.snapshot['policy_rows'] = [dict(uuid=uuids.policy_device,
++            boot_index=index, **d) for index, d in enumerate(order)]
++
++    def consumed(self):
++        value = dict(version=1,
++            policy={k: self.snapshot['policy'][k] for k in (
++            'token_id', 'generation', 'request_hash')}, publication=dict(
++                token_id=uuids.publication, owner_generation=1,
++                topology_revision=1, boot_sha256=common.digest(self.current)))
++        self.snapshot['policy']['current_binding'] = None
++        self.inventory['anchor'] = value
++        self.topology['boot_policy_anchor'] = value
++
++    def test_absent_preserves_current_not_generated_default_and_is_pure(self):
++        before = copy.deepcopy((self.snapshot, self.current, self.default,
++                                self.frontend))
++        result = self.transition()
++        self.assertEqual('preserve', result.mode)
++        self.assertEqual(self.current, result.current)
++        self.assertEqual(self.current, result.desired)
++        self.assertEqual(before, (self.snapshot, self.current, self.default,
++                                  self.frontend))
++        self.assertIsNone(result.policy_reference)
++        self.assertEqual(7, result.topology_binding['revision'])
++        self.assertEqual(self.frontend, result.device_bindings)
++
++    def test_fresh_clear_uses_generated_os_defaults(self):
++        self.set_policy([])
++        result = self.transition()
++        self.assertEqual('clear', result.mode)
++        self.assertEqual(['network', 'hd'], result.desired['os']['boot'])
++        self.assertEqual([], result.desired['devices'])
++        self.assertEqual('a' * 64, result.policy_reference['request_hash'])
++
++    def test_consumed_clear_retains_current_after_defaults_drift(self):
++        self.set_policy([])
++        self.consumed()
++        result = self.transition()
++        self.assertEqual('consumed', result.mode)
++        self.assertEqual(self.current, result.desired)
++
++    def test_new_identical_clear_is_a_new_transition(self):
++        self.set_policy([])
++        self.consumed()
++        self.snapshot['policy']['token_id'] = uuids.new_policy
++        self.snapshot['policy']['generation'] = 9
++        self.snapshot['policy']['current_binding'] = []
++        self.assertEqual('clear', self.transition().mode)
++
++    def test_legacy_historical_clear_refuses(self):
++        self.set_policy([], fresh=False)
++        self.assertRaises(exception.DeviceMutationConflict, self.transition)
++
++    def test_replacement_clears_os_and_obsolete_device_orders(self):
++        self.set_policy([dict(device_type='disk', device_id='root')])
++        result = self.transition()
++        self.assertEqual('replace', result.mode)
++        self.assertEqual([], result.desired['os']['boot'])
++        self.assertEqual([dict(identity='disk:vda', order=1)],
++                         result.desired['devices'])
++
++    def add_bdm(self, kind='lun', source='volume'):
++        binding = dict.fromkeys(boot_policy.BDM_FIELDS)
++        binding.update(uuid=uuids.bdm, volume_id=uuids.volume if (
++            source == 'volume') else None, attachment_id=uuids.attachment,
++            device_name='/dev/sdb', device_type=kind, disk_bus='scsi',
++            source_type=source, destination_type='volume' if (
++                source == 'volume') else 'local', no_device=False,
++            boot_index=3, image_id=uuids.local_image)
++        self.inventory['bdms'].append(binding)
++        self.frontend.append(dict(device=dict(device_type=(
++            'cdrom' if kind == 'cdrom' else 'disk'), device_id=uuids.bdm),
++            identity='disk:sdb', device_type=kind,
++                binding=copy.deepcopy(binding)))
++
++    def test_all_device_types_and_exact_associations(self):
++        for kind, source in (('lun', 'volume'), ('disk', 'volume'),
++                              ('disk', 'image'), ('cdrom', 'image')):
++            with self.subTest(kind=kind, source=source):
++                self.inventory['bdms'] = []
++                self.frontend = self.frontend[:1]
++                self.add_bdm(kind, source)
++                self.set_policy([copy.deepcopy(self.frontend[-1]['device'])])
++                result = self.transition()
++                self.assertEqual([dict(identity='disk:sdb', order=1)],
++                                 result.desired['devices'])
++                self.assertEqual(lun_boot._association(
++                    self.inventory['bdms'][0]),
++                    result.desired['bindings']['disk:sdb'])
++
++    def test_nic_identity_and_priority(self):
++        nic = dict(uuid=uuids.port, address='52:54:00:00:00:01', network_id=1)
++        self.inventory['nics'] = [nic]
++        self.frontend.append(dict(device=dict(device_type='network',
++            device_id=uuids.port), device_type='interface',
++            identity='interface:52:54:00:00:00:01',
++                binding=copy.deepcopy(nic)))
++        self.set_policy([self.frontend[-1]['device'],
++            self.frontend[0]['device']])
++        result = self.transition()
++        self.assertEqual({d['identity']: d['order'] for d in
++            result.desired['devices']}, {'disk:vda': 2,
++            'interface:52:54:00:00:00:01': 1})
++        for key, value in (('uuid', uuids.other), ('network_id', 2),
++                           ('address', '52:54:00:00:00:02')):
++            old = self.frontend[-1]['binding'][key]
++            self.frontend[-1]['binding'][key] = value
++            self.assertRaises(exception.DeviceMutationConflict,
++                self.transition)
++            self.frontend[-1]['binding'][key] = old
++
++    def test_missing_duplicate_type_and_identity_drift_refuse(self):
++        self.add_bdm()
++        self.set_policy([self.frontend[-1]['device']])
++        original = copy.deepcopy(self.frontend)
++        variants = [original[:1], original + [original[-1]]]
++        for key, value in (('device_type', 'disk'), ('image_id', uuids.other),
++                           ('source_type', 'blank'), ('device_name',
++                               '/dev/sdc'),
++                           ('uuid', uuids.other), ('no_device', True)):
++            variant = copy.deepcopy(original)
++            variant[-1]['binding'][key] = value
++            variants.append(variant)
++        variant = copy.deepcopy(original)
++        variant[-1]['device_type'] = 'cdrom'
++        variants.append(variant)
++        for variant in variants:
++            self.frontend = variant
++            self.assertRaises(exception.DeviceMutationConflict,
++                self.transition)
++
++    def test_schema1_requires_observed_current_not_bios_inference(self):
++        self.topology['schema_version'] = 1
++        self.topology['machine'] = {}
++        self.assertEqual(self.current, self.transition().desired)
++        self.current = None
++        self.assertRaises(exception.DeviceMutationConflict, self.transition)
++
++    def test_replace_preserves_firmware_origin_and_does_not_apply_defaults(
++            self):
++        self.current['os']['loader'] = dict(path='/firmware/loader',
++            attributes={'type': 'pflash', 'readonly': 'yes'})
++        self.current['os']['nvram'] = dict(path='/nvram/instance',
++            attributes={'template': '/firmware/template', 'format': 'raw'})
++        self.current['origin'] = dict(instance_uuid=uuids.instance,
++                                     host='compute1', node='node1')
++        self.set_policy([dict(device_type='disk', device_id='root')])
++        result = self.transition()
++        self.assertEqual(self.current['origin'], result.desired['origin'])
++        for key in ('loader', 'nvram', 'features', 'firmware'):
++            self.assertEqual(self.current['os'][key],
++                             result.desired['os'][key])
++
++    def test_clear_removes_obsolete_explicit_device_orders(self):
++        self.current['os']['boot'] = []
++        self.current['devices'] = [dict(identity='disk:vda', order=8)]
++        self.set_policy([])
++        result = self.transition()
++        self.assertEqual([], result.desired['devices'])
++        self.assertEqual(['network', 'hd'], result.desired['os']['boot'])
++        self.assertEqual([dict(identity='disk:vda', order=8)],
++                         result.current['devices'])
++
++    def test_historical_attachment_replacement_keeps_stable_policy(self):
++        self.add_bdm()
++        self.set_policy([self.frontend[-1]['device']])
++        self.snapshot['policy']['binding'][0]['identity'][
++            'attachment_id'] = uuids.historical_attachment
++        self.assertEqual('replace', self.transition().mode)
++
++
++class SchemaPromotionTest(test.NoDBTestCase):
++    def setUp(self):
++        super().setUp()
++        from nova.tests.unit.virt.libvirt import test_lun_topology as fixture
++        from nova.virt.libvirt import lun_topology
++        self.xml = fixture.XML
++        machine, devices, pci, usb = lun_topology._snapshot(self.xml)
++        self.source = dict(instance_uuid=fixture.UUID, schema_version=1,
++            revision=7, machine=dict(machine, pci_controllers=pci,
++                                    usb_controllers=usb),
++            controllers=[], allocations={}, preserved_devices=list(
++                devices.values()), boot_policy_anchor=None)
++        self.boot = lun_boot.capture(etree.fromstring(self.xml), [])
++        self.binding = dict(token_id=uuids.power, owner_generation=2,
++            topology_revision=7, instance_uuid=fixture.UUID, live_id=10)
++        self.live = dict(view='live', read_id=uuids.live_read,
++                         binding=copy.deepcopy(self.binding), xml=self.xml)
++        self.config = dict(view='config', read_id=uuids.config_read,
++                           binding=copy.deepcopy(self.binding), xml=self.xml)
++
++    def promote(self):
++        self.assertTrue(hasattr(lun_boot, '_promote_schema1'))
++        return lun_boot._promote_schema1(self.source, self.boot, [], self.xml,
++                                        self.live, self.config, self.binding)
++
++    def test_exact_promotion_is_pure_and_preserves_every_existing_field(self):
++        before = copy.deepcopy(self.source)
++        result = self.promote()
++        self.assertEqual(before, self.source)
++        expected = copy.deepcopy(before)
++        expected['schema_version'] = 2
++        expected['machine']['boot'] = self.boot
++        self.assertEqual(expected, result)
++
++    def test_inactive_read_cannot_stand_in_for_live(self):
++        self.live = copy.deepcopy(self.config)
++        self.assertRaises(exception.DeviceMutationConflict, self.promote)
++
++    def test_wrong_owner_run_revision_or_duplicate_read_refuses(self):
++        original = copy.deepcopy(self.live)
++        for key, value in (('live_id', 11), ('owner_generation', 3),
++                           ('topology_revision', 8), ('token_id',
++                               uuids.other)):
++            self.live = copy.deepcopy(original)
++            self.live['binding'][key] = value
++            self.assertRaises(exception.DeviceMutationConflict, self.promote)
++        self.live = copy.deepcopy(original)
++        self.live['read_id'] = self.config['read_id']
++        self.assertRaises(exception.DeviceMutationConflict, self.promote)
++
++    def test_changed_addresses_or_boot_refuse(self):
++        original = copy.deepcopy(self.live)
++        for xml in (self.xml.replace('slot="0x03"', 'slot="0x04"'),
++                    self.xml.replace('</os>', '<boot dev="network"/></os>')):
++            self.live = dict(original, xml=xml)
++            self.assertRaises(exception.DeviceMutationConflict, self.promote)
++
++    def test_schema1_uefi_is_observed_and_preserved(self):
++        self.xml = self.xml.replace('</os>', '<loader readonly="yes" '
++            'type="pflash">/firmware/loader</loader><nvram '
++            'template="/firmware/template" format="raw">/nvram/guest</nvram>'
++            '</os>')
++        self.boot = lun_boot.capture(etree.fromstring(self.xml), [])
++        self.live['xml'] = self.xml
++        self.config['xml'] = self.xml
++        result = self.promote()
++        self.assertEqual(self.boot, result['machine']['boot'])
++
++
++class BootRemovalTest(test.NoDBTestCase):
++    def test_allocation_binding_removes_boot_without_preserved_descriptor(
++            self):
++        from nova.virt.libvirt import lun_topology
++        binding = dict(uuid=uuids.bdm, volume_id=uuids.volume,
++                       device_name='/dev/sdb')
++        boot = lun_boot.capture(etree.fromstring(
++            '<domain><os><type>hvm</type></os><devices><disk>'
++            '<target dev="sdb"/><boot order="1"/></disk></devices></domain>'),
++            [binding])
++        source = dict(schema_version=2, machine={'boot': boot},
++            controllers=[], preserved_devices=[], allocations={uuids.volume:
++                dict(bdm_uuid=uuids.bdm, volume_id=uuids.volume)},
++            boot_policy_anchor={'retained': 'comparison-only'})
++        result = lun_topology.release_allocation(source, uuids.volume)
++        self.assertEqual([], result['machine']['boot']['devices'])
++        self.assertEqual({}, result['machine']['boot']['bindings'])
++        self.assertEqual(source['boot_policy_anchor'],
++                         result['boot_policy_anchor'])
++        self.assertEqual([dict(identity='disk:sdb', order=1)],
++                         source['machine']['boot']['devices'])
+diff --git a/nova/virt/libvirt/lun_boot.py b/nova/virt/libvirt/lun_boot.py
+index 304b7cd..6732bf9 100644
+--- a/nova/virt/libvirt/lun_boot.py
++++ b/nova/virt/libvirt/lun_boot.py
+@@ -379,10 +379,248 @@ def validate(topology):
+                         {'uuid', 'volume_id', 'source_type',
+                          'destination_type'}) or
+                     _association(association) != association):
+                 raise ValueError()
+         apply(root, descriptor)
+         if observe(root) != {k: descriptor[k] for k in
+                              ('version', 'os', 'devices')}:
+             raise ValueError()
+     except (AttributeError, KeyError, TypeError, ValueError):
+         raise exception.LunHotplugConflict() from None
++
++
++class BootTransition:
++    """Finite preparation data without native or publication authority."""
++    def __init__(self, current, desired, mode, policy_reference,
++                 topology_binding, device_bindings):
++        import copy
++        self.current = copy.deepcopy(current)
++        self.desired = copy.deepcopy(desired)
++        self.mode = mode
++        self.policy_reference = copy.deepcopy(policy_reference)
++        self.topology_binding = copy.deepcopy(topology_binding)
++        self.device_bindings = copy.deepcopy(device_bindings)
++
++
++def _frontend_bindings(inputs, frontend):
++    """Check the builder's full identity map against protected row inventory.
++
++    c2 must produce each entry from its one assembled disk/VIF configuration.
++    XML addresses and the complete frontend are independently checked by the
++    ManagedGuest builder. This function does not authorize caller XML.
++    """
++    from nova.compute import device_mutation_contract as common
++    expected = {}
++    bdms = inputs['bdms']
++    nics = inputs['nics']
++    if len({b['uuid'] for b in bdms}) != len(bdms) or (
++            len({n['uuid'] for n in nics}) != len(nics)):
++        common.conflict()
++    for bdm in bdms:
++        if bdm['no_device']:
++            continue
++        kind = bdm['device_type'] or 'disk'
++        if kind not in ('disk', 'lun', 'cdrom') or not bdm['device_name']:
++            common.conflict()
++        expected[('cdrom' if kind == 'cdrom' else 'disk', bdm['uuid'])] = (
++            'disk:' + bdm['device_name'].removeprefix('/dev/'), kind, bdm)
++    instance = inputs['instance']
++    if instance['image_ref'] and not any(
++            not b['no_device'] and b['boot_index'] == 0 for b in bdms):
++        name = instance['root_device_name']
++        expected[('disk', 'root')] = (
++            'disk:' + name.removeprefix('/dev/') if name else None, 'disk',
++            dict(image_ref=instance['image_ref'], root_device_name=name))
++    for nic in nics:
++        if not isinstance(nic['address'], str):
++            common.conflict()
++        expected[('network', nic['uuid'])] = (
++            'interface:' + nic['address'].lower(), 'interface', nic)
++    seen, identities, result = set(), set(), {}
++    if not isinstance(frontend, list):
++        common.conflict()
++    for entry in frontend:
++        common.exact(entry, ('device', 'identity', 'device_type', 'binding'))
++        common.exact(entry['device'], ('device_type', 'device_id'))
++        key = (entry['device']['device_type'], entry['device']['device_id'])
++        if (key not in expected or key in seen or
++                entry['identity'] in identities):
++            common.conflict()
++        identity, kind, binding = expected[key]
++        if (entry['binding'] != binding or entry['device_type'] != kind or
++                identity is not None and entry['identity'] != identity or
++                identity is None and (not isinstance(entry['identity'], str) or
++                    not entry['identity'].startswith('disk:'))):
++            common.conflict()
++        seen.add(key)
++        identities.add(entry['identity'])
++        result[key] = entry
++    if seen != set(expected):
++        common.conflict()
++    return result
++
++
++def prepare_boot_overlay(snapshot, current_boot, generated_default_boot,
++                         frontend):
++    """Pure current-to-desired boot transition for one prepared frontend.
++
++    Only a protected v2 local-power snapshot is understood. Schema1 callers
++    must supply a qualified observed current descriptor; schema1 is not BIOS.
++    The later builder owns observation provenance, defaults and map production.
++    """
++    import copy
++    from types import SimpleNamespace
++    from nova.compute import boot_policy
++    from nova.compute import device_mutation_contract as common
++    from nova.compute import lun_hotplug
++    from nova.compute import pvs_contract
++
++    if (snapshot.get('version') != 2 or type(snapshot['version']) is not int or
++            snapshot.get('boot_inputs', {}).get('version') != 1 or
++            current_boot is None):
++        common.conflict()
++    inputs = snapshot['boot_inputs']
++    topology = snapshot['topology']
++    if (topology is None or
++            topology['instance_uuid'] != inputs['instance']['uuid']):
++        common.conflict()
++    anchor = inputs['anchor']
++    boot_policy.validate_anchor(anchor)
++    if topology.get('boot_policy_anchor') != anchor:
++        common.conflict()
++    validate(dict(schema_version=2, machine={'boot': current_boot}))
++    validate(dict(schema_version=2, machine={'boot': generated_default_boot}))
++    if topology['schema_version'] == 2 and saved(topology) != current_boot:
++        common.conflict()
++    check_bindings(dict(schema_version=2, machine={'boot': current_boot}),
++                   inputs['bdms'])
++    mapping = _frontend_bindings(inputs, frontend)
++    identities = {m['identity'] for m in mapping.values()}
++    for descriptor in (current_boot, generated_default_boot):
++        if any(d['identity'] not in identities for d in descriptor['devices']):
++            common.conflict()
++    binding = dict(lun_hotplug.semantic_topology(topology),
++                   revision=topology['revision'])
++    policy = snapshot['policy']
++    reference = None
++    desired = copy.deepcopy(current_boot)
++    mode = 'preserve'
++    if policy is not None:
++        reference = {k: policy[k] for k in (
++            'token_id', 'generation', 'request_hash')}
++        boot_policy.policy_reference(reference)
++        pvs_contract.order(policy['order'])
++        consumed = anchor is not None and anchor['policy'] == reference
++        if consumed:
++            # A consumed policy is retained history. Its selected device may
++            # have been legitimately removed; never invent a current binding.
++            if policy['current_binding'] is not None:
++                common.conflict()
++        else:
++            selected = pvs_contract.boot_binding(
++                SimpleNamespace(**inputs['instance']),
++                [SimpleNamespace(**b) for b in inputs['bdms']],
++                [SimpleNamespace(**n) for n in inputs['nics']],
++                    policy['order'])
++            if policy['current_binding'] != selected:
++                common.conflict()
++            historical = copy.deepcopy(policy['binding'])
++            stable = copy.deepcopy(selected)
++            for values in (historical, stable):
++                for value in values:
++                    value['identity'].pop('attachment_id', None)
++            if historical != stable:
++                common.conflict()
++        if anchor is None and policy.get('boot_context') != dict(
++                version=1, topology=binding):
++            common.conflict()
++        if consumed:
++            mode = 'consumed'
++        else:
++            if anchor is not None and anchor['policy'] is not None and (
++                    reference['generation'] <= anchor['policy']['generation']):
++                common.conflict()
++            desired['devices'] = []
++            desired['bindings'] = {}
++            if policy['order']:
++                mode = 'replace'
++                desired['os']['boot'] = []
++                for index, selected_device in enumerate(policy['order'], 1):
++                    key = (selected_device['device_type'],
++                           selected_device['device_id'])
++                    if key not in mapping:
++                        common.conflict()
++                    item = mapping[key]
++                    desired['devices'].append(dict(
++                        identity=item['identity'], order=index))
++                    if key[0] != 'network' and key[1] != 'root':
++                        desired['bindings'][item['identity']] = _association(
++                            item['binding'])
++                desired['devices'].sort(key=lambda d: d['identity'])
++            else:
++                mode = 'clear'
++                desired['os']['boot'] = copy.deepcopy(
++                    generated_default_boot['os']['boot'])
++                desired['devices'] = copy.deepcopy(
++                    generated_default_boot['devices'])
++                desired['bindings'] = copy.deepcopy(
++                    generated_default_boot['bindings'])
++    elif snapshot['policy_rows']:
++        common.conflict()
++    validate(dict(schema_version=2, machine={'boot': desired}))
++    check_bindings(dict(schema_version=2, machine={'boot': desired}),
++                   inputs['bdms'])
++    return BootTransition(current_boot, desired, mode, reference, binding,
++                          frontend)
++
++
++def _promote_schema1(source, desired_boot, bindings, approved_xml, live,
++                     persistent, binding):
++    """Compare qualified post-native observations; return only a candidate.
++
++    d/e must obtain distinct live/config reads for the confirmed current run,
++    recheck the winning owner and publish atomically. The pure binding below
++    is comparison data, not a way to manufacture observation provenance.
++    No adoption, native call, resource allocation or publication occurs here.
++    """
++    import copy
++    from nova.compute import device_mutation_contract as common
++    from nova.virt.libvirt import lun_topology
++
++    common.exact(binding, ('token_id', 'owner_generation', 'topology_revision',
++                           'instance_uuid', 'live_id'))
++    common.uuid(binding['token_id'])
++    common.uuid(binding['instance_uuid'])
++    if (source['schema_version'] != 1 or
++            source['revision'] != binding['topology_revision'] or
++            source['instance_uuid'] != binding['instance_uuid'] or
++            type(binding['live_id']) is not int or binding['live_id'] < 0 or
++            type(binding['owner_generation']) is not int or
++            binding['owner_generation'] < 1 or
++            type(binding['topology_revision']) is not int):
++        common.conflict()
++    for observation, view in ((live, 'live'), (persistent, 'config')):
++        common.exact(observation, ('view', 'read_id', 'binding', 'xml'))
++        common.uuid(observation['read_id'])
++        if observation['view'] != view or observation['binding'] != binding:
++            common.conflict()
++    if live['read_id'] == persistent['read_id']:
++        common.conflict()
++    candidate = copy.deepcopy(source)
++    candidate['schema_version'] = 2
++    candidate['machine']['boot'] = copy.deepcopy(desired_boot)
++    validate(candidate)
++    check_bindings(candidate, bindings)
++    # Synthetic source is used only for finite frontend comparison; never
++    # returned as an executable definition or native/live evidence.
++    expected = lun_topology._snapshot(lun_topology.saved_frontend(
++        source, bindings))
++    for xml in (approved_xml, live['xml'], persistent['xml']):
++        machine, devices, pci, usb = lun_topology._snapshot(xml)
++        if (machine != expected[0] or
++                not lun_topology._same_devices(devices, expected[1]) or
++                not lun_topology._same_ports(pci, expected[2]) or
++                not lun_topology._same_ports(usb, expected[3]) or
++                capture(etree.fromstring(xml), bindings,
++                        desired_boot['origin']) != desired_boot):
++            common.conflict()
++    return candidate
+diff --git a/nova/virt/libvirt/lun_topology.py b/nova/virt/libvirt/lun_topology.py
+index c43b9ea..01c8060 100644
+--- a/nova/virt/libvirt/lun_topology.py
++++ b/nova/virt/libvirt/lun_topology.py
+@@ -690,21 +690,29 @@ def release_allocation(topology, volume_id):
+     This pure helper cannot authorize cleanup. The coordinator may persist its
+     result only after native disk absence and attachment cleanup are confirmed.
+     Ordinary disk/NIC mutation must likewise maintain preserved_devices under
+     the lifecycle guard; stale descriptors deliberately fail regeneration.
+     """
+     result = copy.deepcopy(topology)
+     allocation = result['allocations'].pop(volume_id, None)
+     if allocation is not None:
+         matches = [d['identity'] for d in result['preserved_devices']
+                    if allocation_matches(d, allocation)]
+-        for identity in matches:
++        # A schema1 promotion preserves descriptors exactly; its managed
++        # allocation may not yet have a preserved_devices entry. The accepted
++        # boot association supplies the same exact BDM/volume identity.
++        boot = lun_boot.saved(result)
++        if boot is not None:
++            matches.extend(identity for identity, binding in
++                boot['bindings'].items() if binding == dict(
++                    uuid=allocation['bdm_uuid'], volume_id=volume_id))
++        for identity in set(matches):
+             lun_boot.release(result, identity)
+         result['preserved_devices'] = [d for d in result['preserved_devices']
+             if not allocation_matches(d, allocation)]
+     return result
+ 
+ 
+ def saved_frontend(topology, bindings):
+     """Validate a saved layout without discovering a domain or any backend.
+ 
+     This is a compatibility probe only. Its synthetic sources must never be

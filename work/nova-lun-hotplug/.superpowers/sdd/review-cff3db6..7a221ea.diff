@@ -1,0 +1,181 @@
+# Review package: cff3db63025e95038c4ac1e1b4323099effa7d95..7a221ea899e2dd735d7b1734e198238c8319ece9
+
+## Commits
+7a221ea Mirror device admission counter into instance archive schema
+
+## Files changed
+ .../c7e5f3b0128d_add_device_mutation_receipts.py   |  8 +++--
+ nova/tests/unit/db/main/test_api.py                | 41 ++++++++++++++++++++++
+ nova/tests/unit/db/main/test_migrations.py         | 37 ++++++++++---------
+ 3 files changed, 67 insertions(+), 19 deletions(-)
+
+## Diff
+diff --git a/nova/db/main/migrations/versions/c7e5f3b0128d_add_device_mutation_receipts.py b/nova/db/main/migrations/versions/c7e5f3b0128d_add_device_mutation_receipts.py
+index 243de90..f3b2f4e 100644
+--- a/nova/db/main/migrations/versions/c7e5f3b0128d_add_device_mutation_receipts.py
++++ b/nova/db/main/migrations/versions/c7e5f3b0128d_add_device_mutation_receipts.py
+@@ -6,23 +6,25 @@
+ from alembic import op
+ import sqlalchemy as sa
+ 
+ revision = 'c7e5f3b0128d'
+ down_revision = 'b6d4e2a9017c'
+ branch_labels = None
+ depends_on = None
+ 
+ 
+ def upgrade():
+-    op.add_column('instances', sa.Column(
+-        'device_admission_generation', sa.BigInteger, nullable=False,
+-        server_default='0'))
++    # The instance archiver copies every live model column into its shadow.
++    for table_name in ('instances', 'shadow_instances'):
++        op.add_column(table_name, sa.Column(
++            'device_admission_generation', sa.BigInteger, nullable=False,
++            server_default='0'))
+     op.create_table(
+         'instance_device_mutations',
+         sa.Column('created_at', sa.DateTime),
+         sa.Column('updated_at', sa.DateTime),
+         sa.Column('id', sa.String(36), primary_key=True),
+         sa.Column('instance_uuid', sa.String(36), nullable=False),
+         sa.Column('project_id', sa.String(255), nullable=False),
+         sa.Column('kind', sa.String(64), nullable=False),
+         sa.Column('flow_version', sa.Integer, nullable=False),
+         sa.Column('request', sa.Text, nullable=False),
+diff --git a/nova/tests/unit/db/main/test_api.py b/nova/tests/unit/db/main/test_api.py
+index 0e65b17..1b37c33 100644
+--- a/nova/tests/unit/db/main/test_api.py
++++ b/nova/tests/unit/db/main/test_api.py
+@@ -6101,20 +6101,61 @@ class ArchiveTestCase(test.TestCase, ModelsObjectComparatorMixin):
+                     f'({type(column.type)}) and {shadow_table_name}.{column} '
+                     f'({shadow_column.type})')
+ 
+             for name, column in shadow_columns.items():
+                 self.assertIn(
+                     name, columns,
+                     f'Extra column {column} in table {shadow_table_name}')
+ 
+         self._assert_shadow_tables_empty_except()
+ 
++    def test_archive_instances_preserves_device_admission_counter(self):
++        # Database fixture applies the actual Alembic schema, including shadow
++        # tables. Use normal instance writes/deletion and the real archiver.
++        ctxt = context.get_admin_context()
++        deleted_uuid = uuidsentinel.archive_device_deleted
++        live_uuid = uuidsentinel.archive_device_live
++        legacy_uuid = uuidsentinel.archive_device_legacy
++        for instance_uuid in (deleted_uuid, live_uuid):
++            instance = db.instance_create(ctxt, dict(
++                uuid=instance_uuid, project_id='project', host='compute1',
++                vm_state='active', task_state=None))
++            self.assertEqual(0, instance.device_admission_generation)
++        for task_state in ('rebooting', None):
++            db.instance_update(ctxt, deleted_uuid, {'task_state': task_state})
++        db.instance_destroy(ctxt, deleted_uuid)
++        with self.engine.begin() as conn:
++            # A pre-counter deleted row has default0; it must also archive.
++            conn.execute(self.instances.insert().values(
++                uuid=legacy_uuid, project_id='project', deleted=1))
++            counter = conn.execute(sql.select(
++                self.instances.c.device_admission_generation).where(
++                    self.instances.c.uuid == deleted_uuid)).scalar_one()
++            self.assertEqual(3, counter)
++
++        counts, archived_uuids, unused = db.archive_deleted_rows(
++            context=ctxt, max_rows=100)
++        self.assertEqual(2, counts['instances'])
++        self.assertEqual({deleted_uuid, legacy_uuid}, set(archived_uuids))
++        with self.engine.connect() as conn:
++            archived = conn.execute(sql.select(
++                self.shadow_instances.c.uuid,
++                self.shadow_instances.c.device_admission_generation)).all()
++            self.assertEqual({deleted_uuid: 3, legacy_uuid: 0}, dict(archived))
++            remaining = conn.execute(sql.select(
++                self.instances.c.uuid,
++                self.instances.c.device_admission_generation)).all()
++            self.assertEqual({live_uuid: 0}, dict(remaining))
++        # A second maintenance pass must not duplicate or reset archived data.
++        self.assertEqual({}, db.archive_deleted_rows(
++            context=ctxt, max_rows=100)[0])
++
+     def test_archive_deleted_rows(self):
+         with self.engine.connect() as conn, conn.begin():
+             # Add 6 rows to table
+             for uuidstr in self.uuidstrs:
+                 ins_stmt = self.instance_id_mappings.insert().values(
+                     uuid=uuidstr,
+                 )
+                 conn.execute(ins_stmt)
+ 
+         # Set 4 to deleted
+diff --git a/nova/tests/unit/db/main/test_migrations.py b/nova/tests/unit/db/main/test_migrations.py
+index f798079..6de937c 100644
+--- a/nova/tests/unit/db/main/test_migrations.py
++++ b/nova/tests/unit/db/main/test_migrations.py
+@@ -472,44 +472,49 @@ class NovaMigrationsWalk(
+             observations='{}')
+         connection.execute(operation.insert().values(**values))
+         # A changed operation/volume cannot reuse the scoped idempotency key.
+         duplicate = dict(values, id='operation2', volume_id='volume2')
+         with connection.begin_nested():
+             self.assertRaises(db_exc.DBDuplicateEntry,
+                 connection.execute, operation.insert().values(**duplicate))
+         connection.execute(operation.delete())
+ 
+     def _pre_upgrade_c7e5f3b0128d(self, connection):
+-        instances = oslodbutils.get_table(connection, 'instances')
+-        connection.execute(instances.insert().values(
+-            uuid='device-migration-existing', project_id='project'))
++        for table_name in ('instances', 'shadow_instances'):
++            table = oslodbutils.get_table(connection, table_name)
++            connection.execute(table.insert().values(
++                uuid='device-migration-existing', project_id='project'))
+ 
+     def _check_c7e5f3b0128d(self, connection):
+         name = 'instance_device_mutations'
+         self.assertTableExists(connection, name)
+         self.assertForeignKeyNotExists(connection, name, 'instance_uuid')
+         for index in ('instance_device_mutations_instance_closed_idx',
+                       'instance_device_mutations_status_host_idx'):
+             self.assertIndexExists(connection, name, index)
+-        instances = oslodbutils.get_table(connection, 'instances')
+-        value = connection.execute(sa.select(
+-            instances.c.device_admission_generation).where(
+-                instances.c.uuid == 'device-migration-existing')).scalar_one()
+-        self.assertEqual(0, value)
+-        connection.execute(instances.insert().values(
+-            uuid='device-migration-new', project_id='project'))
+-        self.assertEqual(0, connection.execute(sa.select(
+-            instances.c.device_admission_generation).where(
+-                instances.c.uuid == 'device-migration-new')).scalar_one())
+-        self.assertFalse(instances.c.device_admission_generation.nullable)
+-        connection.execute(instances.delete().where(instances.c.uuid.in_(
+-            ['device-migration-existing', 'device-migration-new'])))
++        for table_name in ('instances', 'shadow_instances'):
++            self.assertColumnExists(connection, table_name,
++                                    'device_admission_generation')
++            table = oslodbutils.get_table(connection, table_name)
++            counter = table.c.device_admission_generation
++            self.assertIsInstance(counter.type, sa.BigInteger)
++            self.assertFalse(counter.nullable)
++            # Both live and already archived rows predate this migration.
++            value = connection.execute(sa.select(counter).where(
++                table.c.uuid == 'device-migration-existing')).scalar_one()
++            self.assertEqual(0, value)
++            connection.execute(table.insert().values(
++                uuid='device-migration-new', project_id='project'))
++            self.assertEqual(0, connection.execute(sa.select(counter).where(
++                table.c.uuid == 'device-migration-new')).scalar_one())
++            connection.execute(table.delete().where(table.c.uuid.in_(
++                ['device-migration-existing', 'device-migration-new'])))
+ 
+ 
+ class TestMigrationsWalkSQLite(
+     NovaMigrationsWalk,
+     test_fixtures.OpportunisticDBTestMixin,
+     test.NoDBTestCase,
+ ):
+     pass
+ 
+ 

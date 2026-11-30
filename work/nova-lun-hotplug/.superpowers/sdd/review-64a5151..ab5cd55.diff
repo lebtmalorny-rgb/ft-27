@@ -1,0 +1,1515 @@
+# Review package: 64a5151644bb31ba661baf81e8c8678c8d821d34..ab5cd55
+
+## Commits
+ab5cd55 Add packaged PVS LUN hotplug client with safe operation polling
+
+## Files changed
+ tools/lun-hotplug-client/LICENSE                   | 175 ++++++++++
+ tools/lun-hotplug-client/README.md                 | 171 ++++++++++
+ .../nova_lun_hotplug/__init__.py                   |   6 +
+ .../nova_lun_hotplug/__main__.py                   |   9 +
+ tools/lun-hotplug-client/nova_lun_hotplug/cli.py   | 159 +++++++++
+ .../lun-hotplug-client/nova_lun_hotplug/client.py  | 313 +++++++++++++++++
+ tools/lun-hotplug-client/pyproject.toml            |  22 ++
+ tools/lun-hotplug-client/tests/test_cli.py         | 211 ++++++++++++
+ tools/lun-hotplug-client/tests/test_client.py      | 377 +++++++++++++++++++++
+ 9 files changed, 1443 insertions(+)
+
+## Diff
+diff --git a/tools/lun-hotplug-client/LICENSE b/tools/lun-hotplug-client/LICENSE
+new file mode 100644
+index 0000000..67db858
+--- /dev/null
++++ b/tools/lun-hotplug-client/LICENSE
+@@ -0,0 +1,175 @@
++
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++   1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++   2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++   3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++   4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++   5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++   6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++   7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++   8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++   9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
+diff --git a/tools/lun-hotplug-client/README.md b/tools/lun-hotplug-client/README.md
+new file mode 100644
+index 0000000..44ddda2
+--- /dev/null
++++ b/tools/lun-hotplug-client/README.md
+@@ -0,0 +1,171 @@
++# PVS managed LUN hotplug client
++
++`nova-lun-hotplug` submits LUN attach/detach requests to the normal Nova
++compute endpoint and reads the saved asynchronous operation. It is a separate
++small Python package; importing the Nova server is unnecessary.
++
++**This requires the PVS fork's microversion 2.108 contract.** An upstream Nova
++version number alone does not establish compatibility. The client requires
++discovery to advertise 2.108, sends `OpenStack-API-Version: compute 2.108`, and
++requires the fork's operation headers. It never changes to another version or
++to disk attachment. The feature remains disabled by default on the server;
++client/unit success does not qualify real libvirt, SAN or HA behavior.
++
++## Install and authenticate
++
++Use Python 3.9 or newer in your usual OpenStack client environment:
++
++```sh
++python -m pip install ./tools/lun-hotplug-client
++nova-lun-hotplug --help
++# Equivalent module entry point:
++python -m nova_lun_hotplug --help
++```
++
++Runtime dependency: `keystoneauth1>=3.16.0`. Tests use standard-library unittest
++and `requests>=2.25.1` (the optional `test` extra). Installation is an operator
++step; development validation here installs no dependencies and accesses no cloud.
++The tested environment uses Python 3.11 and Keystone5.10.0; historical minimum
++combinations have not all been tested.
++
++Source your normal OpenStack RC file. Standard Keystone authentication plugins
++use `OS_AUTH_TYPE`/`--os-auth-type` (default `password`) and their own `OS_*`
++variables/options, including password, token and application credentials.
++For example, `OS_AUTH_TYPE=v3password` uses `OS_AUTH_URL`, `OS_USERNAME`,
++`OS_PASSWORD`, `OS_PROJECT_NAME`, `OS_USER_DOMAIN_NAME` and
++`OS_PROJECT_DOMAIN_NAME`. Prefer environment variables to secrets in command
++history. This standalone program does not load OSC `clouds.yaml` profiles.
++
++Compute is selected from the authenticated catalog using
++`OS_REGION_NAME`/`--os-region-name`, `OS_INTERFACE`/`--os-interface` (default
++`public`) and optional `OS_SERVICE_NAME`/`--os-service-name`. An explicit
++`OS_ENDPOINT_OVERRIDE`/`--os-endpoint-override` is also supported. Use the
++configured compute base URL, including any deployment prefix/project. A
++same-origin versioned URL from normal Keystone discovery is used for requests.
++For an existing token and known endpoint Keystone's `admin_token` plugin uses
++`OS_TOKEN` and `OS_ENDPOINT`; this does not fetch a catalog.
++
++TLS verification is enabled. `OS_CACERT`/`--os-cacert`,
++`OS_CERT`/`--os-cert`, `OS_KEY`/`--os-key` pass through Keystone's session loader;
++`--insecure` explicitly disables server certificate verification. Global
++options must precede the command. `--timeout` is the per-request socket timeout
++(default30 seconds). Authentication and discovery use that setting too.
++`OS_COMPUTE_API_VERSION`/`--os-compute-api-version` may only be `2.108`.
++No HTTP redirects are followed, including during Keystone authentication and
++discovery; configure the final auth and compute URLs directly.
++
++## Submit and inspect
++
++```sh
++nova-lun-hotplug add SERVER_UUID VOLUME_UUID --wait
++nova-lun-hotplug add SERVER_UUID VOLUME_UUID --device /dev/sdb \
++    --idempotency-key ACTION_UUID --wait
++nova-lun-hotplug remove SERVER_UUID VOLUME_UUID --wait
++nova-lun-hotplug operation show SERVER_UUID OPERATION_UUID
++nova-lun-hotplug --wait-timeout 600 --poll-interval 2 \
++    operation show SERVER_UUID OPERATION_UUID --wait
++```
++
++Server, volume, operation and action identifiers must be UUIDs. Add sends:
++
++```json
++{"volumeAttachment":{"volumeId":"VOLUME_UUID","device_type":"lun","disk_bus":"scsi","delete_on_termination":false}}
++```
++
++An optional device must match `/dev/sd[a-z]+`. The CLI does not expose other
++buses, types, tags or delete-on-termination flags. POST uses
++`/servers/{server}/os-volume_attachments`; remove uses DELETE
++`/servers/{server}/os-volume_attachments/{volume}` with **no body**.
++
++Before DELETE, remove reads the attachment at2.108 and refuses visible
++non-LUNs, missing type or mismatched server/volume identity. This is a
++conservative user check, **not an atomic identity or fencing guarantee**.
++The server's current durable routing/authorization is authoritative; the
++precheck cannot exclude every concurrent attachment-mode change. A404 permits
++DELETE replay only when you explicitly supplied `--idempotency-key`. The
++server decides whether an authorized matching historical operation exists.
++A newly generated key plus404 does not issue DELETE. The conservative precheck
++can refuse a historical replay when an ordinary attachment is currently
++visible, or attachment read is denied although historical replay would be
++permitted. Use `operation show` to read saved history in those cases; it never
++issues a mutation. Unadopted LUNs remain the server's rejection responsibility.
++
++One normalized UUID `Idempotency-Key` is printed and flushed to stderr before
++the first HTTP request of an action. Save it. `--attempts` bounds transport
++attempts per resource request (default3, range1..10); only transport failures
++are retried, with the **same key, method, URL and body**. HTTP errors, redirects,
++unsupported versions and malformed replies do not trigger a fallback/retry.
++Keystone's own resource retries and automatic reauthentication are disabled.
++
++After a lost/uncertain response, preserve the key **and the original command
++parameters**, including any device. Reissue that same action/key to request
++server replay, or inspect the known operation ID. Do not substitute a new key
++because a request timed out. Server replay returns the existing operation;
++it does not redispatch or recover native effects. A pending operation with a
++lost original dispatch may require explicit administrator handling.
++
++## Output and exit status
++
++POST200 and DELETE202 mean **durable acceptance**, not physical completion.
++The program verifies `OpenStack-Volume-Hotplug-Operation-ID`, `Location` and
++returned `Idempotency-Key`. It prints a JSON line with `status: "accepted"`,
++operation ID, canonical Location, key, server/volume IDs and kind. Save this
++line before waiting. Relative Location is supported; it must resolve to the
++same scheme/host/effective port and exact requested server/operation path.
++For catalogs ending in the authenticated project ID, the server's projectless
++`application_url` form is also accepted. This exception requires matching
++authenticated scope; a token with no project information cannot assume it.
++Operation GET uses the canonical catalog/discovered route including any
++project component, with the same server and operation IDs.
++Userinfo, query, fragments, cross-origin URLs and resource redirects are
++rejected before any authenticated operation GET.
++
++`--wait` reads only
++`GET /servers/{server}/os-volume_hotplug_operations/{operation}` and consumes
++`volumeHotplugOperation`. It does not poll Cinder or infer attachment state.
++A second JSON line reports the saved operation when terminal. Read-only
++`operation show` prints the same safe fields without making a new action.
++Only `succeeded` means successful completion. `pending`/`running` are still
++in progress; an ordinary show command may return them with exit0 because the
++read succeeded. A no-wait accepted command also exits0 for acceptance only.
++
++| Exit | Meaning |
++| --- | --- |
++| 0 | Accepted action, successful read, or observed succeeded with `--wait` |
++| 1 | HTTP/auth/configuration/protocol/read-transport error; no completion inferred |
++| 2 | Invalid command, identifier, plugin or local argument |
++| 3 | Saved operation failed |
++| 4 | Saved operation needs_reconciliation |
++| 5 | Wait deadline reached; native outcome is not inferred |
++| 6 | Mutation transport exhausted or accepted response identity invalid; unknown outcome |
++| 7 | Required version/discovery unavailable or refused; no fallback |
++| 130 | Interrupted; preserve key and any printed operation ID |
++
++`--wait-timeout` (default300 seconds) starts after initial auth/discovery and
++bounds polling/retry scheduling with a monotonic clock. Each polling request's
++socket timeout is capped by the remaining budget; `--poll-interval` defaults
++to2 seconds. These are finite positive values. Socket timeouts are not a hard
++process-kill deadline: DNS/OS scheduling and connect/read timeout accounting
++can exceed the nominal wall-clock budget. A timeout or interrupted client
++does not cancel native effects. Authentication, policy and cell availability
++errors remain explicit read errors. Admin-only deleted-server history follows
++the server's policy and does not gain permissions from this client.
++
++Output reprojects the safe operation fields only: `id`, `volume_id`, `kind`,
++`status`, `phase`, `reason_code`, `revision`, `created_at`, `updated_at`. Current
++phases/statuses and UUID identities are validated; unsupported reason codes
++become null. Invalid/mismatched replies fail closed. Errors use fixed messages
++and HTTP codes, never raw response bodies, credentials, connection information
++or protected journal data. There is no HTTP debug flag.
++
++## Local development checks
++
++From the Nova checkout with the existing environment:
++
++```sh
++PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools/lun-hotplug-client \
++    .venv/bin/python -m unittest discover -s tools/lun-hotplug-client/tests -v
++```
++
++The tests run real Keystone loaders, sessions, adapters and request construction
++against a local in-process HTTP transport double; they never contact a cloud.
+diff --git a/tools/lun-hotplug-client/nova_lun_hotplug/__init__.py b/tools/lun-hotplug-client/nova_lun_hotplug/__init__.py
+new file mode 100644
+index 0000000..ff4b517
+--- /dev/null
++++ b/tools/lun-hotplug-client/nova_lun_hotplug/__init__.py
+@@ -0,0 +1,6 @@
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++# http://www.apache.org/licenses/LICENSE-2.0
++
++"""PVS managed LUN hotplug client."""
+diff --git a/tools/lun-hotplug-client/nova_lun_hotplug/__main__.py b/tools/lun-hotplug-client/nova_lun_hotplug/__main__.py
+new file mode 100644
+index 0000000..ad616e0
+--- /dev/null
++++ b/tools/lun-hotplug-client/nova_lun_hotplug/__main__.py
+@@ -0,0 +1,9 @@
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++# http://www.apache.org/licenses/LICENSE-2.0
++
++from nova_lun_hotplug.cli import main
++
++
++raise SystemExit(main())
+diff --git a/tools/lun-hotplug-client/nova_lun_hotplug/cli.py b/tools/lun-hotplug-client/nova_lun_hotplug/cli.py
+new file mode 100644
+index 0000000..8c0f22f
+--- /dev/null
++++ b/tools/lun-hotplug-client/nova_lun_hotplug/cli.py
+@@ -0,0 +1,159 @@
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++# http://www.apache.org/licenses/LICENSE-2.0
++
++"""Keystone-authenticated command entry point, with safe JSON output."""
++
++import argparse
++import json
++import os
++import re
++import sys
++import uuid
++
++from keystoneauth1 import adapter
++from keystoneauth1 import exceptions as ks_exc
++from keystoneauth1 import loading
++
++from nova_lun_hotplug import client
++
++
++class Parser(argparse.ArgumentParser):
++    def error(self, message):
++        # Argparse's original message may contain a supplied secret argument.
++        raise client.ClientError('Invalid command arguments; use --help.', 2)
++
++
++def _parser(argv):
++    parser = Parser(description='PVS2.108 managed LUN hotplug. '
++                    'Acceptance is not physical completion.')
++    try:
++        loading.register_auth_argparse_arguments(parser, argv,
++                                                default='password')
++    except ks_exc.ClientException:
++        raise client.ClientError('Invalid authentication plugin.', 2) from None
++    loading.register_session_argparse_arguments(parser)
++    parser.set_defaults(timeout=30)
++    parser.add_argument('--os-region-name',
++                        default=os.getenv('OS_REGION_NAME'))
++    parser.add_argument('--os-interface',
++                        choices=('public', 'internal', 'admin'),
++                        default=os.getenv('OS_INTERFACE', 'public'))
++    parser.add_argument('--os-service-name',
++                        default=os.getenv('OS_SERVICE_NAME'))
++    parser.add_argument('--os-endpoint-override',
++                        default=os.getenv('OS_ENDPOINT_OVERRIDE'))
++    parser.add_argument('--os-compute-api-version', default=os.getenv(
++        'OS_COMPUTE_API_VERSION', client.VERSION),
++        help='Required fork version: 2.108; no fallback.')
++    parser.add_argument('--attempts', type=int, default=3,
++                        help='Transport attempts per request, 1..10 (3).')
++    parser.add_argument('--wait-timeout', type=client.positive, default=300,
++                        help='Polling budget after discovery, seconds (300).')
++    parser.add_argument('--poll-interval', type=client.positive, default=2,
++                        help='Polling interval in seconds (2).')
++    commands = parser.add_subparsers(dest='command', required=True)
++    for name in ('add', 'remove'):
++        command = commands.add_parser(name)
++        command.add_argument('server')
++        command.add_argument('volume')
++        command.add_argument('--idempotency-key')
++        command.add_argument('--wait', action='store_true')
++        if name == 'add':
++            command.add_argument('--device')
++    operation = commands.add_parser('operation')
++    actions = operation.add_subparsers(dest='operation_action', required=True)
++    show = actions.add_parser('show')
++    show.add_argument('server')
++    show.add_argument('operation_id')
++    show.add_argument('--wait', action='store_true')
++    return parser
++
++
++def _connect(options):
++    auth = loading.load_auth_from_argparse_arguments(options)
++    if auth is None:
++        raise client.ClientError('An authentication plugin is required.', 2)
++    session = loading.load_session_from_argparse_arguments(
++        options, auth=auth, redirect=False, connect_retries=0,
++        app_name='nova-lun-hotplug', app_version='0.1.0')
++    compute = adapter.Adapter(
++        session, service_type='compute', service_name=options.os_service_name,
++        region_name=options.os_region_name, interface=options.os_interface,
++        endpoint_override=options.os_endpoint_override,
++        default_microversion=client.VERSION, connect_retries=0,
++        status_code_retries=0, allow_version_hack=False)
++    return client.Client(compute, attempts=options.attempts)
++
++
++def _emit(value):
++    print(json.dumps(value, sort_keys=True), flush=True)
++
++
++def main(argv=None):
++    argv = list(sys.argv[1:] if argv is None else argv)
++    try:
++        options = _parser(argv).parse_args(argv)
++        options.server = client.identifier(options.server, 'server')
++        if options.os_compute_api_version != client.VERSION:
++            raise client.ClientError('PVS2.108 is required; '
++                                      'no version fallback.', 7)
++        client.positive(options.timeout)
++        client.positive(options.wait_timeout)
++        client.positive(options.poll_interval)
++        if not 1 <= options.attempts <= 10:
++            raise client.ClientError('Transport attempts must be 1..10.', 2)
++        if options.command != 'operation':
++            options.volume = client.identifier(options.volume, 'volume')
++            supplied = options.idempotency_key is not None
++            key = client.identifier(options.idempotency_key if supplied else
++                                    str(uuid.uuid4()), 'idempotency key')
++            if (options.command == 'add' and options.device is not None and
++                    not re.fullmatch(r'/dev/sd[a-z]+', options.device)):
++                raise client.ClientError('Device must match /dev/sd[a-z]+.', 2)
++            # Before auth/discovery/precheck/mutation: survives a lost reply.
++            print('Idempotency-Key: ' + key, file=sys.stderr, flush=True)
++        else:
++            options.operation_id = client.identifier(options.operation_id,
++                                                     'operation')
++        api = _connect(options)
++        if options.command == 'operation':
++            if options.wait:
++                result = api.wait(options.server, options.operation_id,
++                                  timeout=options.wait_timeout,
++                                  interval=options.poll_interval)
++            else:
++                result = api.show(options.server, options.operation_id)
++        else:
++            if options.command == 'add':
++                result = api.add(options.server, options.volume, key,
++                                 device=options.device)
++            else:
++                result = api.remove(options.server, options.volume, key,
++                                    supplied_key=supplied)
++            _emit(result)
++            if not options.wait:
++                return 0
++            result = api.wait(options.server, result['operation_id'],
++                              timeout=options.wait_timeout,
++                              interval=options.poll_interval,
++                              volume_id=options.volume, kind=result['kind'])
++        _emit(result)
++        exits = {'failed': 3, 'needs_reconciliation': 4}
++        return exits.get(result['status'], 0)
++    except client.ClientError as error:
++        if error.operation is not None:
++            _emit(error.operation)
++        print(str(error), file=sys.stderr)
++        return error.exit_code
++    except SystemExit as error:
++        return error.code
++    except KeyboardInterrupt:
++        print('Interrupted; no completion is inferred. Preserve the key and '
++              'inspect any saved operation.', file=sys.stderr)
++        return 130
++    except (ks_exc.ClientException, OSError, ValueError, TypeError):
++        print('Authentication, configuration or request failed; '
++              'no completion is inferred.', file=sys.stderr)
++        return 1
+diff --git a/tools/lun-hotplug-client/nova_lun_hotplug/client.py b/tools/lun-hotplug-client/nova_lun_hotplug/client.py
+new file mode 100644
+index 0000000..6579b32
+--- /dev/null
++++ b/tools/lun-hotplug-client/nova_lun_hotplug/client.py
+@@ -0,0 +1,313 @@
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++# http://www.apache.org/licenses/LICENSE-2.0
++
++"""Small PVS2.108 client; no Nova server imports or native effects."""
++
++import datetime
++import math
++import re
++import time
++from urllib import parse
++import uuid
++
++from keystoneauth1 import exceptions as ks_exc
++
++
++VERSION = '2.108'
++STATUSES = {'pending', 'running', 'succeeded', 'failed',
++            'needs_reconciliation'}
++PHASES = {'bdm_create', 'attachment_create', 'bdm_link', 'controller_live',
++          'controller_config', 'attachment_update', 'bdm_prepare', 'connect',
++          'bdm_connected', 'disk_live', 'disk_config', 'attachment_complete',
++          'disconnect', 'attachment_delete', 'bdm_destroy',
++          'allocation_release'}
++REASONS = {'attach_rejected', 'detach_rejected', 'attach_uncertain',
++           'detach_uncertain'}
++
++
++class ClientError(Exception):
++    """Only fixed safe messages and explicitly projected operation data."""
++
++    def __init__(self, message, exit_code=1, operation=None):
++        super().__init__(message)
++        self.exit_code = exit_code
++        self.operation = operation
++
++
++def identifier(value, label='identifier'):
++    try:
++        return str(uuid.UUID(value))
++    except (ValueError, TypeError, AttributeError):
++        raise ClientError('%s must be a UUID.' % label, 2) from None
++
++
++def positive(value):
++    try:
++        result = float(value)
++    except (ValueError, TypeError):
++        raise ClientError('Timeouts and intervals must be positive numbers.',
++                          2) from None
++    if not math.isfinite(result) or result <= 0:
++        raise ClientError('Timeouts and intervals must be finite '
++                          'and positive.', 2)
++    return result
++
++
++def _url(value):
++    try:
++        parsed = parse.urlsplit(value)
++        if (parsed.scheme not in ('https', 'http') or not parsed.hostname or
++                parsed.username is not None or parsed.password is not None or
++                parsed.query or parsed.fragment):
++            raise ValueError()
++        origin = (parsed.scheme.lower(), parsed.hostname.lower(),
++                  parsed.port or (443 if parsed.scheme == 'https' else 80))
++        return parsed, origin
++    except (ValueError, TypeError, AttributeError):
++        raise ClientError('Invalid compute resource URL.') from None
++
++
++class Client:
++    def __init__(self, adapter, attempts=3, sleep=time.sleep,
++                 clock=time.monotonic):
++        if type(attempts) is not int or not 1 <= attempts <= 10:
++            raise ClientError('Transport attempts must be '
++                              'between 1 and 10.', 2)
++        self.adapter = adapter
++        self.attempts = attempts
++        self.sleep = sleep
++        self.clock = clock
++        self.endpoint = None
++        self.projectless_endpoint = None
++        # This also covers auth/discovery requests made by Keystone itself.
++        self.adapter.session.redirect = False
++
++    def _prepare(self):
++        if self.endpoint is not None:
++            return
++        try:
++            endpoint = self.adapter.get_endpoint(skip_discovery=True)
++            _, origin = _url(endpoint)
++            data = self.adapter.get_endpoint_data()
++            if (data is None or data.min_microversion is None or
++                    data.max_microversion is None or
++                    tuple(data.min_microversion) > (2, 108) or
++                    tuple(data.max_microversion) < (2, 108)):
++                raise ClientError('Compute must advertise '
++                                  'PVS2.108 support.', 7)
++            discovered, discovered_origin = _url(data.url)
++            if discovered_origin != origin:
++                raise ClientError('Compute discovery changed endpoint origin.',
++                                  7)
++            endpoint = parse.urlunsplit(discovered).rstrip('/')
++            project = self.adapter.session.get_project_id(self.adapter.auth)
++            path = parse.urlsplit(endpoint).path
++            # Nova's application_url omits the optional URL project token.
++            # Permit that exact alternate only when authenticated scope proves
++            # the trailing catalog component really is this project.
++            if (isinstance(project, str) and
++                    path.rsplit('/', 1)[-1] == project):
++                self.projectless_endpoint = endpoint.rsplit('/', 1)[0]
++            self.endpoint = endpoint
++        except ks_exc.ClientException:
++            raise ClientError('Compute authentication or discovery failed.',
++                              7) from None
++
++    def _request(self, method, url, *, key=None, body=None, deadline=None,
++                 mutation=False):
++        kwargs = dict(raise_exc=False, redirect=False, allow_reauth=False,
++                      connect_retries=0, status_code_retries=0, log=False,
++                      microversion=VERSION)
++        if key is not None:
++            kwargs['headers'] = {'Idempotency-Key': key}
++        if body is not None:
++            kwargs['json'] = body
++        for attempt in range(self.attempts):
++            if deadline is not None:
++                remaining = deadline - self.clock()
++                if remaining <= 0:
++                    raise ClientError('Operation wait timed out; outcome is '
++                                      'not inferred.', 5)
++                configured = self.adapter.session.timeout
++                kwargs['timeout'] = min(configured or remaining, remaining)
++            try:
++                return self.adapter.request(url, method, **kwargs)
++            except ks_exc.ConnectionError:
++                if deadline is not None and self.clock() >= deadline:
++                    raise ClientError('Operation wait timed out; no native '
++                                      'outcome is inferred.', 5) from None
++                if attempt + 1 == self.attempts:
++                    if mutation:
++                        raise ClientError('Transport outcome is unknown; '
++                                          'preserve the same key and request '
++                                          'for replay or inspect the saved '
++                                          'operation.', 6) from None
++                    raise ClientError('Compute transport failed; no outcome '
++                                      'is inferred.') from None
++                delay = 0.2
++                if deadline is not None:
++                    delay = min(delay, max(0, deadline - self.clock()))
++                self.sleep(delay)
++            except ks_exc.ClientException:
++                raise ClientError('Compute authentication or request failed.',
++                                  6 if mutation else 1) from None
++
++    @staticmethod
++    def _expect(response, status):
++        if response.status_code != status:
++            if response.status_code == 406:
++                raise ClientError('Compute refused required PVS2.108; '
++                                  'no fallback is attempted.', 7)
++            raise ClientError('Compute returned HTTP %s; no completion '
++                              'is inferred.' % response.status_code)
++
++    @staticmethod
++    def _json(response):
++        try:
++            value = response.json()
++            if not isinstance(value, dict):
++                raise ValueError()
++            return value
++        except (ValueError, TypeError):
++            raise ClientError('Malformed compute response.') from None
++
++    def _attachment_url(self, server, volume=None):
++        url = self.endpoint + '/servers/' + server + '/os-volume_attachments'
++        return url + '/' + volume if volume is not None else url
++
++    def _operation_url(self, server, operation):
++        return self.endpoint + '/servers/' + server + (
++            '/os-volume_hotplug_operations/' + operation)
++
++    def _accepted(self, response, server, volume, key, kind):
++        try:
++            op = identifier(response.headers.get(
++                'OpenStack-Volume-Hotplug-Operation-ID'))
++            returned_key = identifier(response.headers.get('Idempotency-Key'))
++            location = response.headers.get('Location')
++            if returned_key != key or not location:
++                raise ClientError('Invalid operation identity.')
++            location = parse.urljoin(self.endpoint + '/', location)
++            parsed, origin = _url(location)
++            expected = self._operation_url(server, op)
++            candidates = [expected]
++            if self.projectless_endpoint is not None:
++                candidates.append(self.projectless_endpoint + '/servers/' +
++                                  server + '/os-volume_hotplug_operations/' +
++                                  op)
++            matches = [candidate for candidate in candidates if
++                       _url(candidate)[1] == origin and
++                       parse.urlsplit(candidate).path == parsed.path]
++            if not matches:
++                raise ClientError('Invalid operation Location.')
++            expected = matches[0]
++        except ClientError:
++            raise ClientError('Accepted response has invalid operation '
++                              'identity/Location; outcome is unknown. '
++                              'Preserve the same key and '
++                              'request.', 6) from None
++        return {'status': 'accepted', 'operation_id': op,
++                'location': expected, 'idempotency_key': key,
++                'server_id': server, 'volume_id': volume, 'kind': kind}
++
++    def add(self, server, volume, key, device=None):
++        server = identifier(server, 'server')
++        volume = identifier(volume, 'volume')
++        key = identifier(key, 'idempotency key')
++        if device is not None and (not isinstance(device, str) or
++                                   not re.fullmatch(r'/dev/sd[a-z]+', device)):
++            raise ClientError('Device must match /dev/sd[a-z]+.', 2)
++        item = {'volumeId': volume, 'device_type': 'lun', 'disk_bus': 'scsi',
++                'delete_on_termination': False}
++        if device is not None:
++            item['device'] = device
++        self._prepare()
++        response = self._request('POST', self._attachment_url(server), key=key,
++                                 body={'volumeAttachment': item},
++                                 mutation=True)
++        self._expect(response, 200)
++        return self._accepted(response, server, volume, key, 'attach')
++
++    def remove(self, server, volume, key, supplied_key=False):
++        server = identifier(server, 'server')
++        volume = identifier(volume, 'volume')
++        key = identifier(key, 'idempotency key')
++        self._prepare()
++        url = self._attachment_url(server, volume)
++        check = self._request('GET', url)
++        if not (check.status_code == 404 and supplied_key):
++            self._expect(check, 200)
++            item = self._json(check).get('volumeAttachment')
++            if (not isinstance(item, dict) or
++                    item.get('device_type') != 'lun' or
++                    item.get('serverId') != server or
++                    item.get('volumeId') != volume):
++                raise ClientError('Attachment is not the requested LUN; '
++                                  'DELETE was not issued.')
++        response = self._request('DELETE', url, key=key, mutation=True)
++        self._expect(response, 202)
++        return self._accepted(response, server, volume, key, 'detach')
++
++    def show(self, server, operation, *, volume_id=None, kind=None,
++             deadline=None):
++        server = identifier(server, 'server')
++        operation = identifier(operation, 'operation')
++        self._prepare()
++        response = self._request('GET', self._operation_url(server, operation),
++                                 deadline=deadline)
++        self._expect(response, 200)
++        item = self._json(response).get('volumeHotplugOperation')
++        fields = ('id', 'volume_id', 'kind', 'status', 'phase', 'reason_code',
++                  'revision', 'created_at', 'updated_at')
++        if not isinstance(item, dict) or not set(fields) <= set(item):
++            raise ClientError('Malformed operation response.')
++        result = {field: item[field] for field in fields}
++        try:
++            result['id'] = identifier(result['id'])
++            result['volume_id'] = identifier(result['volume_id'])
++            if (result['id'] != operation or
++                    (volume_id is not None and
++                     result['volume_id'] != volume_id) or
++                    result['kind'] not in ('attach', 'detach') or
++                    (kind is not None and result['kind'] != kind) or
++                    result['status'] not in STATUSES or
++                    (result['phase'] is not None and
++                     result['phase'] not in PHASES) or
++                    type(result['revision']) is not int or
++                    result['revision'] < 0):
++                raise ValueError()
++            for field in ('created_at', 'updated_at'):
++                if result[field] is not None:
++                    datetime.datetime.fromisoformat(
++                        result[field].replace('Z', '+00:00'))
++            reason = result['reason_code']
++            result['reason_code'] = reason if reason in REASONS else None
++        except (ValueError, TypeError, AttributeError, ClientError):
++            raise ClientError('Invalid operation identity '
++                              'or status.') from None
++        return result
++
++    def wait(self, server, operation, *, timeout=300, interval=2,
++             volume_id=None, kind=None):
++        timeout, interval = positive(timeout), positive(interval)
++        # Discover once before starting the polling budget, without mutations.
++        server = identifier(server, 'server')
++        operation = identifier(operation, 'operation')
++        self._prepare()
++        deadline = self.clock() + timeout
++        while True:
++            result = self.show(server, operation, volume_id=volume_id,
++                               kind=kind, deadline=deadline)
++            if result['status'] == 'succeeded':
++                return result
++            if result['status'] == 'failed':
++                raise ClientError('Operation failed.', 3, result)
++            if result['status'] == 'needs_reconciliation':
++                raise ClientError('Operation needs reconciliation.', 4, result)
++            remaining = deadline - self.clock()
++            if remaining <= 0:
++                raise ClientError('Operation wait timed out; no native '
++                                  'outcome is inferred.', 5, result)
++            self.sleep(min(interval, remaining))
+diff --git a/tools/lun-hotplug-client/pyproject.toml b/tools/lun-hotplug-client/pyproject.toml
+new file mode 100644
+index 0000000..3748b0c
+--- /dev/null
++++ b/tools/lun-hotplug-client/pyproject.toml
+@@ -0,0 +1,22 @@
++[build-system]
++requires = ["setuptools>=77"]
++build-backend = "setuptools.build_meta"
++
++[project]
++name = "nova-lun-hotplug-client"
++version = "0.1.0"
++description = "Keystone-authenticated client for PVS2.108 managed LUN hotplug"
++readme = "README.md"
++requires-python = ">=3.9"
++license = "Apache-2.0"
++license-files = ["LICENSE"]
++dependencies = ["keystoneauth1>=3.16.0"]
++
++[project.scripts]
++nova-lun-hotplug = "nova_lun_hotplug.cli:main"
++
++[tool.setuptools.packages.find]
++include = ["nova_lun_hotplug*"]
++
++[project.optional-dependencies]
++test = ["requests>=2.25.1"]
+diff --git a/tools/lun-hotplug-client/tests/test_cli.py b/tools/lun-hotplug-client/tests/test_cli.py
+new file mode 100644
+index 0000000..a247f75
+--- /dev/null
++++ b/tools/lun-hotplug-client/tests/test_cli.py
+@@ -0,0 +1,211 @@
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++# http://www.apache.org/licenses/LICENSE-2.0
++
++import contextlib
++import io
++import json
++import os
++import unittest
++from unittest import mock
++
++from nova_lun_hotplug import cli
++from test_client import accepted
++from test_client import ATTACH
++from test_client import BASE
++from test_client import HTTPDouble
++from test_client import KEY
++from test_client import LOCATION
++from test_client import OP
++from test_client import operation
++from test_client import SECRET
++from test_client import SERVER
++from test_client import VOLUME
++
++
++PROJECT = '55555555555545558555555555555555'
++V3_ENV = {'OS_AUTH_TYPE': 'v3password',
++          'OS_AUTH_URL': 'https://identity.example/v3',
++          'OS_USERNAME': 'reader', 'OS_PASSWORD': SECRET,
++          'OS_USER_DOMAIN_NAME': 'Default', 'OS_PROJECT_NAME': 'demo',
++          'OS_PROJECT_DOMAIN_NAME': 'Default',
++          'OS_REGION_NAME': 'RegionTwo', 'OS_INTERFACE': 'internal'}
++
++
++def v3_token(endpoint=BASE):
++    return {'token': {
++        'methods': ['password'], 'expires_at': '2099-01-01T00:00:00Z',
++        'issued_at': '2026-01-01T00:00:00Z',
++        'user': {'id': 'user', 'name': 'reader',
++                 'domain': {'id': 'default', 'name': 'Default'}},
++        'project': {'id': PROJECT, 'name': 'demo',
++                    'domain': {'id': 'default', 'name': 'Default'}},
++        'catalog': [{'type': 'compute', 'name': 'nova', 'id': 'svc',
++                     'endpoints': [
++                         {'id': 'wrong', 'interface': 'public',
++                          'region': 'Other',
++                          'url': 'https://wrong.example/v2.1'},
++                         {'id': 'selected', 'interface': 'internal',
++                          'region': 'RegionTwo', 'url': endpoint}]}]}}
++
++
++class CLITest(unittest.TestCase):
++    def invoke(self, args, transport=None, environment=None):
++        out, err = io.StringIO(), io.StringIO()
++        transport = transport or HTTPDouble()
++        env = {'OS_AUTH_TYPE': 'admin_token', 'OS_TOKEN': 'SECRET-TOKEN',
++               'OS_ENDPOINT': BASE}
++        env.update(environment or {})
++        with mock.patch.dict(os.environ, env, clear=True):
++            with mock.patch('requests.sessions.Session.send',
++                            side_effect=transport.send):
++                with contextlib.redirect_stdout(out):
++                    with contextlib.redirect_stderr(err):
++                        code = cli.main(args)
++        return code, out.getvalue(), err.getvalue(), transport
++
++    def test_key_is_generated_and_flushed_before_first_http(self):
++        observed = []
++        out, err = io.StringIO(), io.StringIO()
++        http = HTTPDouble([accepted()])
++
++        def send(req, **kwargs):
++            observed.append(err.getvalue())
++            return http.send(req, **kwargs)
++
++        env = {'OS_AUTH_TYPE': 'admin_token', 'OS_TOKEN': 'SECRET-TOKEN',
++               'OS_ENDPOINT': BASE}
++        with mock.patch.dict(os.environ, env, clear=True):
++            with mock.patch('requests.sessions.Session.send',
++                            side_effect=send):
++                with mock.patch('uuid.uuid4', return_value=KEY):
++                    with contextlib.redirect_stdout(out):
++                        with contextlib.redirect_stderr(err):
++                            code = cli.main(['add', SERVER, VOLUME])
++        self.assertEqual(0, code)
++        self.assertTrue(observed)
++        self.assertTrue(all(KEY in value for value in observed))
++        self.assertEqual(KEY, json.loads(out.getvalue())['idempotency_key'])
++        self.assertNotIn('SECRET-TOKEN', out.getvalue() + err.getvalue())
++
++    def test_supplied_key_wait_prints_acceptance_then_operation(self):
++        http = HTTPDouble([accepted(), (200, operation('succeeded'), {})])
++        code, out, err, http = self.invoke([
++            'add', SERVER, VOLUME, '--idempotency-key', KEY.upper(), '--wait'],
++            http)
++        self.assertEqual(0, code)
++        rows = [json.loads(line) for line in out.splitlines()]
++        self.assertEqual(['accepted', 'succeeded'],
++                         [r['status'] for r in rows])
++        self.assertEqual(LOCATION, rows[0]['location'])
++        self.assertEqual(KEY, rows[0]['idempotency_key'])
++        self.assertIn(KEY, err)
++        self.assertEqual(['POST', 'GET'],
++                         [r.method for r, _ in http.resources])
++
++    def test_show_is_read_only_with_terminal_exit_codes(self):
++        for status, expected in [('pending', 0), ('succeeded', 0),
++                                 ('failed', 3), ('needs_reconciliation', 4)]:
++            with self.subTest(status=status):
++                http = HTTPDouble([(200, operation(status), {})])
++                code, out, err, http = self.invoke(
++                    ['operation', 'show', SERVER, OP], http)
++                self.assertEqual(expected, code)
++                self.assertEqual(status, json.loads(out)['status'])
++                self.assertEqual(['GET'],
++                                 [r.method for r, _ in http.resources])
++                self.assertNotIn('Idempotency-Key:', err)
++
++    def test_wait_failure_projects_operation_without_extra_secrets(self):
++        http = HTTPDouble([accepted(), (200, operation(
++            'failed', native_intents={'secret': SECRET},
++            reason_code='attach_rejected'), {})])
++        code, out, err, http = self.invoke(
++            ['add', SERVER, VOLUME, '--idempotency-key', KEY, '--wait'], http)
++        self.assertEqual(3, code)
++        rows = [json.loads(line) for line in out.splitlines()]
++        self.assertEqual('failed', rows[-1]['status'])
++        self.assertNotIn(SECRET, out + err)
++
++    def test_cli_remove_preserves_explicit_404_replay(self):
++        http = HTTPDouble([(404, {}, {}), accepted(202)])
++        code, out, err, http = self.invoke(
++            ['remove', SERVER, VOLUME, '--idempotency-key', KEY], http)
++        self.assertEqual(0, code)
++        self.assertEqual('detach', json.loads(out)['kind'])
++        self.assertEqual(['GET', 'DELETE'],
++                         [r.method for r, _ in http.resources])
++
++    def test_invalid_arguments_auth_and_values_never_leak(self):
++        cases = [['add', 'bad', VOLUME],
++                 ['add', SERVER, VOLUME, '--device', SECRET],
++                 ['add', SERVER, VOLUME, '--idempotency-key', SECRET],
++                 ['--wait-timeout', 'nan', 'add', SERVER, VOLUME],
++                 ['--attempts', '0', 'add', SERVER, VOLUME],
++                 ['--os-auth-type', SECRET, 'add', SERVER, VOLUME],
++                 ['--unknown', SECRET]]
++        for args in cases:
++            with self.subTest(args=args):
++                code, out, err, http = self.invoke(args)
++                self.assertEqual(2, code)
++                self.assertEqual([], http.calls)
++                self.assertNotIn(SECRET, out + err)
++
++    def test_tls_connection_options_reach_real_transport(self):
++        http = HTTPDouble([accepted()])
++        code, out, err, http = self.invoke([
++            '--os-cacert', '/ca.pem', '--os-cert', '/client.pem',
++            '--os-key', '/client.key', '--timeout', '7',
++            'add', SERVER, VOLUME, '--idempotency-key', KEY], http)
++        self.assertEqual(0, code)
++        req, opts = http.resources[0]
++        self.assertEqual('/ca.pem', opts['verify'])
++        self.assertEqual(('/client.pem', '/client.key'), opts['cert'])
++        self.assertEqual(7, opts['timeout'])
++        self.assertFalse(opts['allow_redirects'])
++
++    def test_v3_auth_catalog_region_interface_use_real_loaders(self):
++        http = HTTPDouble([(201, v3_token(),
++                            {'X-Subject-Token': 'CATALOG-TOKEN'}), accepted()])
++        code, out, err, http = self.invoke(
++            ['add', SERVER, VOLUME, '--idempotency-key', KEY], http, V3_ENV)
++        self.assertEqual(0, code, err)
++        auth_request = http.calls[0][0]
++        self.assertEqual('https://identity.example/v3/auth/tokens',
++                         auth_request.url)
++        self.assertEqual(SECRET, json.loads(auth_request.body)[
++            'auth']['identity']['password']['user']['password'])
++        mutation = [r for r, _ in http.calls if r.url == ATTACH][0]
++        self.assertEqual('CATALOG-TOKEN', mutation.headers['X-Auth-Token'])
++        self.assertNotIn(SECRET, out + err)
++        self.assertTrue(all('wrong.example' not in r.url
++                            for r, _ in http.calls))
++
++    def test_project_catalog_accepts_4a_projectless_location(self):
++        http = HTTPDouble([
++            (201, v3_token(BASE + '/' + PROJECT),
++             {'X-Subject-Token': 'CATALOG-TOKEN'}), accepted(),
++            (200, operation('succeeded'), {})])
++        code, out, err, http = self.invoke([
++            'add', SERVER, VOLUME, '--idempotency-key', KEY, '--wait'],
++            http, V3_ENV)
++        self.assertEqual(0, code, err)
++        rows = [json.loads(line) for line in out.splitlines()]
++        self.assertEqual(LOCATION, rows[0]['location'])
++        resources = [r for r, _ in http.calls if '/servers/' in r.url]
++        self.assertEqual(BASE + '/' + PROJECT + '/servers/' + SERVER +
++                         '/os-volume_attachments', resources[0].url)
++        self.assertEqual(BASE + '/' + PROJECT + '/servers/' + SERVER +
++                         '/os-volume_hotplug_operations/' + OP,
++                         resources[1].url)
++
++    def test_help_works_without_credentials_or_requests(self):
++        code, out, err, http = self.invoke(['--help'])
++        self.assertEqual(0, code)
++        self.assertIn('operation', out)
++        self.assertEqual([], http.calls)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/tools/lun-hotplug-client/tests/test_client.py b/tools/lun-hotplug-client/tests/test_client.py
+new file mode 100644
+index 0000000..5194988
+--- /dev/null
++++ b/tools/lun-hotplug-client/tests/test_client.py
+@@ -0,0 +1,377 @@
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++# http://www.apache.org/licenses/LICENSE-2.0
++
++import json
++import unittest
++
++from keystoneauth1 import adapter
++from keystoneauth1 import session
++from keystoneauth1 import token_endpoint
++import requests
++
++from nova_lun_hotplug import client
++
++
++BASE = 'https://compute.example/v2.1'
++SERVER = '11111111-1111-4111-8111-111111111111'
++VOLUME = '22222222-2222-4222-8222-222222222222'
++KEY = '33333333-3333-4333-8333-333333333333'
++OP = '44444444-4444-4444-8444-444444444444'
++ATTACH = BASE + '/servers/' + SERVER + '/os-volume_attachments'
++LOCATION = BASE + '/servers/' + SERVER + '/os-volume_hotplug_operations/' + OP
++SECRET = 'DO-NOT-PRINT-private-journal'
++
++
++def operation(status='pending', **changes):
++    data = {'id': OP, 'volume_id': VOLUME, 'kind': 'attach',
++            'status': status, 'phase': None, 'reason_code': None,
++            'revision': 1, 'created_at': '2026-11-12T00:00:00',
++            'updated_at': None}
++    data.update(changes)
++    return {'volumeHotplugOperation': data}
++
++
++def accepted(status=200, **headers):
++    values = {'OpenStack-Volume-Hotplug-Operation-ID': OP,
++              'Location': LOCATION, 'Idempotency-Key': KEY}
++    values.update(headers)
++    return status, {}, values
++
++
++class HTTPDouble(requests.adapters.BaseAdapter):
++    """Only the external HTTP boundary is doubled; KSA stays real."""
++
++    def __init__(self, replies=(), maximum='2.108', minimum='2.1',
++                 endpoint=BASE, version_href=BASE + '/'):
++        self.replies = list(replies)
++        self.calls = []
++        self.maximum = maximum
++        self.minimum = minimum
++        self.endpoint = endpoint
++        self.version_href = version_href
++
++    def send(self, request, **kwargs):
++        self.calls.append((request, kwargs))
++        if request.url.rstrip('/') in (self.endpoint, BASE):
++            reply = (200, {'version': {
++                'id': 'v2.1', 'status': 'CURRENT',
++                'version': self.maximum, 'min_version': self.minimum,
++                'links': [{'rel': 'self', 'href': self.version_href}]}}, {})
++        else:
++            if not self.replies:
++                raise AssertionError('Unexpected HTTP request: ' + request.url)
++            reply = self.replies.pop(0)
++        if isinstance(reply, Exception):
++            raise reply
++        status, body, headers = reply
++        response = requests.Response()
++        response.status_code = status
++        response.headers.update(headers)
++        response._content = (body if isinstance(body, bytes)
++                             else json.dumps(body).encode())
++        response.url = request.url
++        response.request = request
++        return response
++
++    def close(self):
++        pass
++
++    @property
++    def resources(self):
++        return [(req, kw) for req, kw in self.calls
++                if req.url.rstrip('/') not in (self.endpoint, BASE)]
++
++
++def make_client(replies=(), **kwargs):
++    endpoint = kwargs.pop('endpoint', BASE)
++    transport = HTTPDouble(replies, kwargs.pop('maximum', '2.108'),
++                           kwargs.pop('minimum', '2.1'), endpoint=endpoint,
++                           version_href=kwargs.pop('version_href', BASE + '/'))
++    http = requests.Session()
++    http.trust_env = False
++    http.mount('https://', transport)
++    http.mount('http://', transport)
++    auth = token_endpoint.Token(endpoint, 'SECRET-TOKEN')
++    ks = session.Session(auth=auth, session=http, redirect=False, timeout=2)
++    compute = adapter.Adapter(ks, service_type='compute',
++                              default_microversion='2.108')
++    api = client.Client(compute, sleep=lambda value: None, **kwargs)
++    return api, transport
++
++
++class ClientTest(unittest.TestCase):
++    def test_add_sends_lun_contract_and_reports_acceptance(self):
++        api, http = make_client([accepted()])
++        result = api.add(SERVER, VOLUME, KEY, device='/dev/sdaa')
++        self.assertEqual('accepted', result['status'])
++        self.assertEqual(OP, result['operation_id'])
++        req, options = http.resources[0]
++        self.assertEqual('POST', req.method)
++        self.assertEqual(ATTACH, req.url)
++        self.assertEqual({'volumeAttachment': {
++            'volumeId': VOLUME, 'device_type': 'lun', 'disk_bus': 'scsi',
++            'delete_on_termination': False, 'device': '/dev/sdaa'}},
++            json.loads(req.body))
++        self.assertEqual('compute 2.108', req.headers['OpenStack-API-Version'])
++        self.assertEqual(KEY, req.headers['Idempotency-Key'])
++
++    def test_unversioned_catalog_uses_discovered_compute_base(self):
++        api, http = make_client([accepted()],
++                                endpoint='https://compute.example')
++        result = None
++        try:
++            result = api.add(SERVER, VOLUME, KEY)
++        except client.ClientError:
++            pass
++        self.assertEqual(ATTACH, http.resources[0][0].url)
++        self.assertEqual(LOCATION, result['location'])
++
++    def test_discovery_cannot_switch_credential_origin(self):
++        api, http = make_client([accepted()],
++                                endpoint='https://compute.example',
++                                version_href='https://evil.example/v2.1/')
++        api.add(SERVER, VOLUME, KEY)
++        self.assertEqual(ATTACH, http.resources[0][0].url)
++        self.assertTrue(all('evil.example' not in req.url
++                            for req, _ in http.calls))
++
++    def test_projectless_location_needs_authenticated_project_scope(self):
++        api, http = make_client([accepted()], endpoint=BASE + '/' + KEY)
++        with self.assertRaises(client.ClientError) as caught:
++            api.add(SERVER, VOLUME, KEY)
++        self.assertEqual(6, caught.exception.exit_code)
++        self.assertEqual(['POST'], [req.method for req, _ in http.resources])
++
++    def test_retry_reuses_exact_bytes_and_key_after_lost_response(self):
++        api, http = make_client([requests.ReadTimeout(SECRET), accepted()],
++                                attempts=2)
++        result = api.add(SERVER, VOLUME, KEY)
++        self.assertEqual(OP, result['operation_id'])
++        first, second = [r for r, _ in http.resources]
++        self.assertEqual(first.body, second.body)
++        self.assertEqual(KEY, first.headers['Idempotency-Key'])
++        self.assertEqual(KEY, second.headers['Idempotency-Key'])
++        self.assertEqual(2, len(http.resources))
++
++    def test_exhausted_transport_is_unknown_without_raw_error(self):
++        api, http = make_client([requests.ReadTimeout(SECRET)] * 2, attempts=2)
++        with self.assertRaises(client.ClientError) as caught:
++            api.add(SERVER, VOLUME, KEY)
++        self.assertEqual(6, caught.exception.exit_code)
++        self.assertNotIn(SECRET, str(caught.exception))
++        self.assertEqual(2, len(http.resources))
++
++    def test_unsupported_discovery_never_mutates_or_falls_back(self):
++        for maximum, minimum in [('2.107', '2.1'), ('', ''),
++                                  ('2.110', '2.109')]:
++            with self.subTest(maximum=maximum, minimum=minimum):
++                api, http = make_client(maximum=maximum, minimum=minimum)
++                with self.assertRaises(client.ClientError) as caught:
++                    api.add(SERVER, VOLUME, KEY)
++                self.assertEqual(7, caught.exception.exit_code)
++                self.assertEqual([], http.resources)
++
++    def test_http_errors_are_not_retried_or_printed(self):
++        for status in [401, 403, 404, 409, 500, 503, 406]:
++            with self.subTest(status=status):
++                api, http = make_client([(status, {'error': SECRET}, {})])
++                with self.assertRaises(client.ClientError) as caught:
++                    api.add(SERVER, VOLUME, KEY)
++                self.assertEqual(1, len(http.resources))
++                self.assertNotIn(SECRET, str(caught.exception))
++                self.assertEqual(7 if status == 406 else 1,
++                                 caught.exception.exit_code)
++
++    def test_invalid_local_input_sends_nothing(self):
++        for values in [('bad', VOLUME, KEY, None),
++                       (SERVER, 'bad', KEY, None),
++                       (SERVER, VOLUME, 'bad', None),
++                       (SERVER, VOLUME, KEY, '/dev/vdb')]:
++            with self.subTest(values=values):
++                api, http = make_client()
++                with self.assertRaises(client.ClientError):
++                    api.add(*values[:3], device=values[3])
++                self.assertEqual([], http.calls)
++
++    def test_missing_or_wrong_response_identity_is_unknown(self):
++        cases = [{}, {'Idempotency-Key': VOLUME},
++                 {'OpenStack-Volume-Hotplug-Operation-ID': 'bad'}]
++        for changes in cases:
++            with self.subTest(changes=changes):
++                reply = accepted()
++                if not changes:
++                    reply[2].pop('Location')
++                else:
++                    reply[2].update(changes)
++                api, http = make_client([reply])
++                with self.assertRaises(client.ClientError) as caught:
++                    api.add(SERVER, VOLUME, KEY)
++                self.assertEqual(6, caught.exception.exit_code)
++                self.assertEqual(1, len(http.resources))
++
++    def test_hostile_location_never_receives_authenticated_get(self):
++        for url in ['https://evil.example/secret',
++                    '//evil.example/secret',
++                    LOCATION.replace('https:', 'http:'),
++                    LOCATION.replace(OP, VOLUME),
++                    LOCATION.replace(SERVER, KEY),
++                    LOCATION.replace('/v2.1', '/other/v2.1'),
++                    LOCATION + '?secret=' + SECRET,
++                    LOCATION + '#fragment',
++                    LOCATION.replace('compute.example',
++                                     'user:pass@compute.example')]:
++            with self.subTest(url=url):
++                api, http = make_client([accepted(Location=url)])
++                with self.assertRaises(client.ClientError) as caught:
++                    api.add(SERVER, VOLUME, KEY)
++                self.assertEqual(6, caught.exception.exit_code)
++                self.assertEqual(1, len(http.resources))
++                self.assertNotIn(SECRET, str(caught.exception))
++
++    def test_relative_location_is_resolved_and_bound(self):
++        location = '/v2.1/servers/' + SERVER + (
++            '/os-volume_hotplug_operations/' + OP)
++        api, http = make_client([accepted(Location=location)])
++        self.assertEqual(LOCATION, api.add(SERVER, VOLUME, KEY)['location'])
++
++    def test_redirect_is_never_followed_even_with_token(self):
++        api, http = make_client([(307, {},
++                                 {'Location': 'https://evil.example/secret'})])
++        with self.assertRaises(client.ClientError):
++            api.add(SERVER, VOLUME, KEY)
++        self.assertEqual(1, len(http.resources))
++
++    def test_remove_checks_lun_and_sends_empty_delete(self):
++        body = {'volumeAttachment': {'volumeId': VOLUME, 'serverId': SERVER,
++                                    'device_type': 'lun', 'disk_bus': 'scsi'}}
++        api, http = make_client([(200, body, {}), accepted(202)])
++        self.assertEqual('accepted', api.remove(SERVER, VOLUME, KEY)['status'])
++        read, delete = [r for r, _ in http.resources]
++        self.assertEqual('GET', read.method)
++        self.assertEqual(ATTACH + '/' + VOLUME, read.url)
++        self.assertEqual('DELETE', delete.method)
++        self.assertIn(delete.body, (None, b''))
++        self.assertEqual(KEY, delete.headers['Idempotency-Key'])
++
++    def test_remove_refuses_disk_missing_type_and_wrong_identity(self):
++        for changes in [{'device_type': 'disk'}, {'device_type': None},
++                        {'serverId': KEY}, {'volumeId': KEY}]:
++            with self.subTest(changes=changes):
++                item = {'volumeId': VOLUME, 'serverId': SERVER,
++                        'device_type': 'lun'}
++                item.update(changes)
++                api, http = make_client([
++                    (200, {'volumeAttachment': item}, {})])
++                with self.assertRaises(client.ClientError):
++                    api.remove(SERVER, VOLUME, KEY, supplied_key=True)
++                self.assertEqual(1, len(http.resources))
++
++    def test_remove_404_replay_requires_explicit_key(self):
++        for supplied in [False, True]:
++            with self.subTest(supplied=supplied):
++                api, http = make_client([(404, {}, {}), accepted(202)])
++                if supplied:
++                    result = api.remove(SERVER, VOLUME, KEY, supplied_key=True)
++                    self.assertEqual(OP, result['operation_id'])
++                    self.assertEqual(2, len(http.resources))
++                else:
++                    with self.assertRaises(client.ClientError):
++                        api.remove(SERVER, VOLUME, KEY)
++                    self.assertEqual(1, len(http.resources))
++
++    def test_show_is_read_only_and_reprojects_safe_fields(self):
++        body = operation('succeeded', native_intents={'password': SECRET},
++                         connection_info=SECRET)
++        api, http = make_client([(200, body, {})])
++        result = api.show(SERVER, OP)
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual(OP, result['id'])
++        self.assertNotIn(SECRET, json.dumps(result))
++        self.assertEqual(['GET'], [r.method for r, _ in http.resources])
++        self.assertEqual(LOCATION, http.resources[0][0].url)
++
++    def test_operation_validation_rejects_malformed_or_unbound_peers(self):
++        for body in [{}, operation(id=KEY), operation(status='strange'),
++                     operation(volume_id='bad'), operation(revision=True),
++                     operation(phase=SECRET),
++                     {'volumeHotplugOperation': []}]:
++            with self.subTest(body=body):
++                api, http = make_client([(200, body, {})])
++                with self.assertRaises(client.ClientError) as caught:
++                    api.show(SERVER, OP)
++                self.assertNotIn(SECRET, str(caught.exception))
++
++    def test_wait_polls_saved_operation_until_success(self):
++        api, http = make_client([(200, operation(), {}),
++                                (200, operation('running'), {}),
++                                (200, operation('succeeded'), {})])
++        result = api.wait(SERVER, OP, timeout=10, interval=0.01,
++                          volume_id=VOLUME, kind='attach')
++        self.assertEqual('succeeded', result['status'])
++        self.assertEqual([LOCATION] * 3, [r.url for r, _ in http.resources])
++        self.assertEqual(['GET'] * 3, [r.method for r, _ in http.resources])
++
++    def test_wait_failure_reconciliation_and_identity_are_non_success(self):
++        for status, code in [('failed', 3), ('needs_reconciliation', 4)]:
++            with self.subTest(status=status):
++                api, http = make_client([(200, operation(status), {})])
++                with self.assertRaises(client.ClientError) as caught:
++                    api.wait(SERVER, OP, timeout=10, interval=1)
++                self.assertEqual(code, caught.exception.exit_code)
++                self.assertEqual(status, caught.exception.operation['status'])
++        api, http = make_client([(200, operation('succeeded'), {})])
++        with self.assertRaises(client.ClientError):
++            api.wait(SERVER, OP, timeout=10, interval=1,
++                     volume_id=KEY, kind='detach')
++
++    def test_wait_deadline_bounds_transport_calls_and_sleep(self):
++        now = [0.0]
++
++        def advance(seconds):
++            now[0] += seconds
++
++        api, http = make_client([(200, operation('running'), {})] * 4,
++                                clock=lambda: now[0])
++        api.sleep = advance
++        with self.assertRaises(client.ClientError) as caught:
++            api.wait(SERVER, OP, timeout=2.5, interval=1)
++        self.assertEqual(5, caught.exception.exit_code)
++        self.assertEqual(3, len(http.resources))
++        self.assertEqual(2.5, now[0])
++        self.assertLessEqual(http.resources[-1][1]['timeout'], 0.5)
++
++    def test_wait_rejects_nonfinite_or_zero_bounds_before_network(self):
++        for timeout, interval in [(0, 1), (1, 0), (float('inf'), 1),
++                                  (1, float('nan'))]:
++            api, http = make_client()
++            with self.assertRaises(client.ClientError):
++                api.wait(SERVER, OP, timeout=timeout, interval=interval)
++            self.assertEqual([], http.calls)
++
++    def test_wait_transport_at_deadline_is_timeout_not_failed_operation(self):
++        now = [0.0]
++        api, http = make_client([requests.ReadTimeout(SECRET)] * 3,
++                                clock=lambda: now[0], attempts=3)
++        original = http.send
++
++        def send(request, **kwargs):
++            if request.url.rstrip('/') != BASE:
++                now[0] += min(0.8, kwargs['timeout'])
++            return original(request, **kwargs)
++
++        def advance(seconds):
++            now[0] += seconds
++
++        http.send = send
++        api.sleep = advance
++        with self.assertRaises(client.ClientError) as caught:
++            api.wait(SERVER, OP, timeout=2.5, interval=1)
++        self.assertEqual(5, caught.exception.exit_code)
++        self.assertEqual(3, len(http.resources))
++        self.assertEqual(2.5, now[0])
++
++
++if __name__ == '__main__':
++    unittest.main()

@@ -1,0 +1,550 @@
+# Review package: 25c30c067d357f47ed960b403d3efc7199de81d8..686b8a4281557f9bbc688ac6223a2b4dcfa9f232
+
+## Commits
+686b8a4 Use read-only selected connector observation for LUN admission
+
+## Files changed
+ nova/compute/lun_startup.py                        |   4 +-
+ nova/compute/lun_target.py                         |   2 +-
+ nova/tests/unit/compute/test_lun_startup.py        |  22 +++-
+ nova/tests/unit/compute/test_lun_target.py         |  19 +++-
+ nova/tests/unit/virt/libvirt/test_driver.py        |   2 +-
+ nova/tests/unit/virt/libvirt/test_lun_connector.py | 118 +++++++++++++++++++++
+ nova/virt/libvirt/driver.py                        |   6 ++
+ nova/virt/libvirt/storage_adapters.py              |  27 +++++
+ 8 files changed, 189 insertions(+), 11 deletions(-)
+
+## Diff
+diff --git a/nova/compute/lun_startup.py b/nova/compute/lun_startup.py
+index df8e433..5584534 100644
+--- a/nova/compute/lun_startup.py
++++ b/nova/compute/lun_startup.py
+@@ -354,21 +354,21 @@ def validate_attachment(driver, instance, session, binding):
+             attachment['status'] not in ('attached', 'attaching') or
+             mapping(attachment['connection_info']) !=
+             mapping(binding['connection_info'])):
+         raise exception.LunHotplugConflict()
+     for source in (attachment['connection_info'],
+                    attachment['connection_info'].get('data', {})):
+         for key in ('serial', 'volume_id'):
+             if source.get(key) not in (None, binding['volume_id']):
+                 raise exception.LunHotplugConflict()
+     local = storage_contract.connector_evidence(
+-        driver.get_volume_connector(instance), session.owner['host'])
++        driver.get_lun_connector(instance), session.owner['host'])
+     identity = storage_contract.connector_identity(
+         binding, local, session.owner['host'])
+     connectors = [source['connector'] for source in (
+         raw_attachment, attachment['connection_info'])
+         if 'connector' in source]
+     if not connectors:
+         raise exception.DeviceMutationConflict()
+     for connector in connectors:
+         observed = storage_contract.connector_evidence(
+             connector, session.owner['host'])
+@@ -445,21 +445,21 @@ def connect_volume(driver, instance, session, binding, configure=None):
+                                   encryption=intent['encryption'])
+             result = dict(connection_info=ci)
+         if configure is not None:
+             owned = storage_adapters.driver_for_attach(driver, scope)
+             configure(owned, ci)
+         return result
+ 
+     # Re-observe local identity after metadata/receipt work, immediately before
+     # obtaining a native dispatch grant. No mismatch has native effects.
+     current = storage_contract.connector_evidence(
+-        driver.get_volume_connector(instance), session.owner['host'])
++        driver.get_lun_connector(instance), session.owner['host'])
+     if (storage_contract.connector_identity(
+             binding, current, session.owner['host']) !=
+             provenance['connector']):
+         raise exception.DeviceMutationConflict()
+     result = session.native(
+         'connect:' + binding['uuid'], intent, connect, instance)
+     return result['connection_info']
+ 
+ 
+ def restore_connections(driver, instance, session):
+diff --git a/nova/compute/lun_target.py b/nova/compute/lun_target.py
+index e9ad0d0..e4da88f 100644
+--- a/nova/compute/lun_target.py
++++ b/nova/compute/lun_target.py
+@@ -208,21 +208,21 @@ def receive_preflight(compute, context, instance_uuid, authority, target,
+     target_identity(context, cell, target, compute.reportclient)
+     if compute.driver.supports_lun_target() is not True:
+         raise exception.LunHotplugUnsupported()
+     from nova.virt.libvirt import lun_hotplug
+     adapter = lun_hotplug.NativeAdapter(compute.driver, instance)
+     result = adapter.target_preflight(
+         record['request']['topology'], record['request']['bindings'],
+         image or instance.image_meta, flavor)
+     source(context, instance_uuid, authority)
+     connector = storage_contract.connector_evidence(
+-        compute.driver.get_volume_connector(instance), compute.host)
++        compute.driver.get_lun_connector(instance), compute.host)
+     return dict(result, connector=connector, target=copy.deepcopy(target),
+                 topology_revision=record['request']['topology']['revision'])
+ 
+ 
+ class TargetInvocation(lun_startup.Invocation):
+     """A winning destination grant, never a reconstructed startup dispatch."""
+ 
+ 
+ class TargetSession(lun_startup.Session):
+     invocation_class = TargetInvocation
+diff --git a/nova/tests/unit/compute/test_lun_startup.py b/nova/tests/unit/compute/test_lun_startup.py
+index ad2042b..b8f4199 100644
+--- a/nova/tests/unit/compute/test_lun_startup.py
++++ b/nova/tests/unit/compute/test_lun_startup.py
+@@ -740,21 +740,21 @@ class ManagedStartupTest(core.LunExecutorFixture, test.TestCase):
+         from nova.db.main import api as db
+ 
+         db.instance_update(self.context, core.UUID, {'power_state': 1})
+         real = object.__new__(libvirt_driver.LibvirtDriver)
+         real._host = self.driver._host
+         self.manager.driver = real
+         self.local_connector = dict(
+             host='compute1', ip='192.0.2.1',
+             initiator='iqn.2026-01.test:source',
+             wwpns=['1000000000000001'], wwnns=['2000000000000001'])
+-        real.get_volume_connector = mock.Mock(
++        real.get_lun_connector = mock.Mock(
+             return_value=copy.deepcopy(self.local_connector))
+         self.volume_api.records[uuids.attachment]['connector'] = copy.deepcopy(
+             self.local_connector)
+         real.plug_vifs = lambda *a: self.events.append('vifs')
+         self.manager._get_power_state = lambda instance: 4
+         self.manager._get_share_info = lambda *a: []
+         real._hard_reboot = lambda *a, **kw: self.events.append(
+             'legacy_reboot'
+         )
+         self.domain.running = False
+@@ -773,21 +773,21 @@ class ManagedStartupTest(core.LunExecutorFixture, test.TestCase):
+ 
+         self.domain.createWithFlags = start
+         return real
+ 
+     def _connector_control(self, change=None, protocol=None):
+         from nova.compute import lun_startup
+         real = self.completed()
+         connector = dict(host='compute1', ip='192.0.2.1',
+                          wwpns=['1000000000000001', '1000000000000002'],
+                          wwnns=['2000000000000001'])
+-        real.get_volume_connector = mock.Mock(return_value=connector)
++        real.get_lun_connector = mock.Mock(return_value=connector)
+         if protocol == 'iscsi':
+             from oslo_serialization import jsonutils
+             connector['initiator'] = 'iqn.2026-01.test:source'
+             ci = dict(driver_volume_type='iscsi', serial=core.VOLUME,
+                       data=dict(target_portal='192.0.2.10:3260',
+                                 target_iqn='iqn.2026-01.test:volume',
+                                 target_lun=7))
+             bdm = self.bdm()
+             bdm.connection_info = jsonutils.dumps(ci)
+             bdm.save()
+@@ -799,21 +799,21 @@ class ManagedStartupTest(core.LunExecutorFixture, test.TestCase):
+             attached['host'] = 'another-compute'
+         elif change == 'initiator':
+             attached['wwpns'] = ['1000000000000099']
+         elif change == 'iscsi':
+             attached['initiator'] = 'iqn.2026-01.test:another-host'
+         elif change == 'missing':
+             attached = None
+         elif change == 'order':
+             attached['wwpns'].reverse()
+         if change == 'local':
+-            real.get_volume_connector.side_effect = [
++            real.get_lun_connector.side_effect = [
+                 connector, dict(connector, wwpns=['1000000000000099'])]
+         self.volume_api.records[uuids.attachment]['connector'] = attached
+         if change == 'ambiguous':
+             original_get = self.volume_api.attachment_get
+ 
+             def ambiguous(*args):
+                 record = original_get(*args)
+                 record['connector'] = dict(connector, host='another-host')
+                 return record
+             self.volume_api.attachment_get = ambiguous
+@@ -868,20 +868,36 @@ class ManagedStartupTest(core.LunExecutorFixture, test.TestCase):
+                                               protocol='iscsi'))):
+             wrong = dict(provenance, **{key: value})
+             self.assertRaises(exception.DeviceMutationConflict,
+                               session.action, 'connection', binding['uuid'],
+                               wrong)
+         self.assertEqual([], self.events)
+         self.assertEqual({}, session.action('check')['phases'])
+         lun_startup.connect_volume(real, self.instance, session, binding)
+         self.assertEqual(['connect'], self.events)
+ 
++    def test_startup_uses_actual_readonly_selected_connector(self):
++        from nova.compute import lun_startup
++        from nova.tests.unit.virt.libvirt import test_lun_connector
++        real = self.completed()
++        real.__dict__.pop('get_volume_connector', None)
++        real.__dict__.pop('get_lun_connector', None)
++        session = lun_startup.Session(
++            self.context, self.instance, 'compute1', 'resume')
++        with test_lun_connector.read_peers(self, self.local_connector):
++            lun_startup.connect_volume(real, self.instance, session,
++                                       session.bindings[0])
++        self.assertEqual(['connect'], self.events)
++        provenance = session.record['action_receipts']['connections'][
++            session.bindings[0]['uuid']]
++        self.assertEqual('compute1', provenance['connector']['host'])
++
+     def test_direct_managed_metadata_preserves_and_fills_saved_machine(self):
+         from nova.db.main import api as db
+         from nova.db.main import lun_hotplug
+ 
+         driver = self.completed()
+         self.flags(hw_machine_type=['x86_64=pc-q35-todays-default'],
+                    group='libvirt')
+         saved = lun_hotplug.get_topology(self.context, core.UUID)
+         before_xml = copy.deepcopy(self.domain.xml)
+         canonical = {'image_hw_machine_type': 'pc',
+diff --git a/nova/tests/unit/compute/test_lun_target.py b/nova/tests/unit/compute/test_lun_target.py
+index 5502f13..a8030db 100644
+--- a/nova/tests/unit/compute/test_lun_target.py
++++ b/nova/tests/unit/compute/test_lun_target.py
+@@ -322,21 +322,21 @@ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+     def test_receiving_preflight_keeps_source_host_and_requires_exact_target(
+         self):
+         session = self.admitted()
+         from nova.compute import lun_target
+         from nova.virt.libvirt import lun_hotplug as native
+         spec = objects.RequestSpec(instance_uuid=core.UUID,
+                                    flavor=objects.Flavor(extra_specs={}))
+         authority = lun_target.reference(session, spec)
+         target, report = self.target()
+         self.manager.host = 'target'
+-        self.manager.driver.get_volume_connector.return_value = dict(
++        self.manager.driver.get_lun_connector.return_value = dict(
+             host='target', ip='192.0.2.2', initiator='iqn.2026-01.test:target',
+             wwpns=['1000000000000002'], wwnns=['2000000000000002'])
+         self.manager.reportclient = report
+         with mock.patch.object(self.manager.driver, 'supports_lun_target',
+                                return_value=True), mock.patch.object(
+                 native.NativeAdapter, 'target_preflight',
+                 return_value={'version': 1}) as preflight:
+             result = self.manager.check_lun_target(
+                 self.context, core.UUID, authority, target, None, spec.flavor)
+         self.assertEqual(1, result['version'])
+@@ -390,30 +390,38 @@ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+     def test_pre_live_later_frontend_drift_precedes_all_connections(self):
+         self._destination_connection(pre_live=True, extra=True,
+                                      frontend_drift={'boot_index': 9})
+ 
+     def test_pre_live_lun_and_ordinary_boot_cdrom_frontend(self):
+         self._destination_connection(pre_live=True, extra=True)
+ 
+     def test_target_local_connector_drift_before_dispatch_refuses(self):
+         self._destination_connection(connector_drift='local')
+ 
++    def test_target_uses_actual_readonly_selected_connector(self):
++        from nova.tests.unit.virt.libvirt import test_lun_connector
++        connector = dict(
++            host='target', ip='192.0.2.2', initiator='iqn.2026-01.test:target',
++            wwpns=['1000000000000002'], wwnns=['2000000000000002'])
++        with test_lun_connector.read_peers(self, connector):
++            self._destination_connection(actual_collector=True)
++
+     def test_target_wrong_wwid_retains_without_rewriting_source(self):
+         self._destination_connection(wrong_wwid=True)
+ 
+     def test_target_connect_unknown_retains_without_rewriting_source(self):
+         self._destination_connection(lost=True)
+ 
+     def _destination_connection(self, pre_live=False, wrong_wwid=False,
+                                 lost=False, missing=False, offloaded=False,
+                                 frontend_drift=None, connector_drift=None,
+-                                extra=False):
++                                extra=False, actual_collector=False):
+         if offloaded:
+             from nova.compute import lun_target
+             self.offloaded()
+             bdm = self.bdm()
+             bdm.attachment_id = None
+             bdm.save()
+             session = lun_target.offloaded_unshelve(
+                 self.context, core.UUID, 'conductor1')
+         else:
+             session = self.admitted('live_migrate', extra=extra)
+@@ -452,39 +460,42 @@ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+         self.volume_api.records[uuids.destination_attachment] = attachment
+         if extra:
+             extra_attachment = copy.deepcopy(attachment)
+             extra_attachment.update(id=uuids.extra_target_attachment,
+                                     volume_id=uuids.extra_volume)
+             self.volume_api.records[uuids.extra_target_attachment] = (
+                 extra_attachment)
+             self.volume_api.get_volume_encryption_metadata = lambda *args: {}
+             self.manager.driver._volume_api = self.volume_api
+         self.manager.host = 'target'
+-        self.manager.driver.get_volume_connector.return_value = dict(
++        self.manager.driver.get_lun_connector.return_value = dict(
+             host='target', ip='192.0.2.2', initiator='iqn.2026-01.test:target',
+             wwpns=['1000000000000002'], wwnns=['2000000000000002'])
+         self.manager.reportclient = report
+         self.flags(host='target')
++        if actual_collector:
++            self.manager.driver.__dict__.pop('get_volume_connector', None)
++            self.manager.driver.__dict__.pop('get_lun_connector', None)
+         with mock.patch.object(self.manager.driver, 'supports_lun_target',
+                                return_value=True), mock.patch.object(
+                 native.NativeAdapter, 'target_preflight', return_value={
+                     'version': 1}), mock.patch.object(cinder, 'API',
+                 return_value=self.volume_api):
+             receiving = lun_target.TargetSession(
+                 self.manager, self.context, core.UUID, authority, target)
+             if connector_drift:
+                 connector = attachment['connector']
+                 if connector_drift == 'host':
+                     connector['host'] = 'compute1'
+                 elif connector_drift == 'local':
+                     wrong = dict(target_connector, wwpns=['1000000000000099'])
+-                    self.manager.driver.get_volume_connector.side_effect = [
++                    self.manager.driver.get_lun_connector.side_effect = [
+                         target_connector, target_connector, wrong]
+                 elif connector_drift == 'wwpns':
+                     connector['wwpns'] = ['1000000000000001']
+                 else:
+                     attachment.pop('connector')
+                 self.assertRaises(exception.DeviceMutationConflict,
+                     lun_startup.connect_volume, self.manager.driver,
+                     self.instance, receiving, destination)
+                 self.assertEqual([], self.events)
+                 self.assertEqual({}, receiving.action('check')['phases'])
+diff --git a/nova/tests/unit/virt/libvirt/test_driver.py b/nova/tests/unit/virt/libvirt/test_driver.py
+index 975c419..a6fa7c0 100644
+--- a/nova/tests/unit/virt/libvirt/test_driver.py
++++ b/nova/tests/unit/virt/libvirt/test_driver.py
+@@ -3028,21 +3028,21 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+                 device_name='/dev/sdb', device_type='lun', disk_bus='scsi',
+                 source_type='volume', destination_type='volume',
+                 delete_on_termination=False, boot_index=-1,
+                 connection_info=jsonutils.dumps(ci)), legacy=False)
+             session = lun_startup.Session(
+                 self.context, instance, instance.host, 'resume')
+             owned_args['lun_session'] = session
+             local_connector = dict(host='compute1', ip='192.0.2.1',
+                                    wwpns=['1000000000000001'],
+                                    wwnns=['2000000000000001'])
+-            drvr.get_volume_connector = mock.Mock(return_value=local_connector)
++            drvr.get_lun_connector = mock.Mock(return_value=local_connector)
+             self.stub_out('nova.volume.cinder.API', lambda: mock.Mock(
+                 attachment_get=lambda *args: dict(
+                     id=uuids.attachment, volume_id=vol['volume_id'],
+                     instance=instance.uuid, status='attached',
+                     connection_info=dict(ci, connector=local_connector))))
+ 
+             def connected(connection, instance):
+                 connection['data']['device_path'] = '/dev/test-lun'
+             connector = mock.Mock(connect_volume=mock.Mock(
+                 side_effect=connected))
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_connector.py b/nova/tests/unit/virt/libvirt/test_lun_connector.py
+new file mode 100644
+index 0000000..cba0518
+--- /dev/null
++++ b/nova/tests/unit/virt/libvirt/test_lun_connector.py
+@@ -0,0 +1,118 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Selected connector observation with only native read peers replaced."""
++import contextlib
++import copy
++import io
++from types import SimpleNamespace
++from unittest import mock
++
++from os_brick.initiator import connector
++from os_brick.initiator import linuxfc
++from os_brick.initiator.connectors import nvmeof
++
++from nova.compute import storage_contract
++from nova import exception
++from nova import test
++from nova.virt.libvirt import storage_adapters
++
++
++@contextlib.contextmanager
++def read_peers(case, local, missing=False):
++    case.flags(my_block_storage_ip=local['ip'])
++    hostpath = '/sys/class/fc_host/host7'
++    attributes = dict(port_name='0x' + local['wwpns'][0],
++                      node_name='0x' + local['wwnns'][0], port_state='Online')
++    reads = []
++
++    def read_attribute(path, mode):
++        case.assertEqual('rt', mode)
++        case.assertTrue(path.startswith(hostpath + '/'))
++        reads.append(path)
++        return io.StringIO(attributes[path.rsplit('/', 1)[1]])
++
++    def read_command(*args, **kwargs):
++        case.assertEqual(('cat', '/etc/iscsi/initiatorname.iscsi'), args)
++        case.assertEqual({'run_as_root': True,
++                          'root_helper':
++                              storage_adapters.utils.get_root_helper()},
++                         kwargs)
++        return ('' if missing else
++                'InitiatorName=' + local['initiator'] + '\n'), ''
++
++    with mock.patch.object(connector, 'get_connector_properties',
++                           return_value=copy.deepcopy(local)) as generic, \
++            mock.patch.object(nvmeof.NVMeOFConnector,
++                              'get_connector_properties') as nvme, \
++            mock.patch.object(linuxfc.glob, 'glob',
++                              return_value=[] if missing else
++                              [hostpath]) as glob, \
++            mock.patch.object(linuxfc, 'open', side_effect=read_attribute,
++                              create=True), \
++            mock.patch.object(storage_adapters.rootwrap, 'execute',
++                              side_effect=read_command) as execute:
++        yield SimpleNamespace(generic=generic, nvme=nvme, execute=execute,
++                              glob=glob, reads=reads)
++        generic.assert_not_called()
++        nvme.assert_not_called()
++        if not missing:
++            case.assertTrue(reads)
++        case.assertTrue(execute.called)
++        for call in glob.call_args_list:
++            case.assertEqual(('/sys/class/fc_host/*',), call.args)
++
++
++class ReadonlyConnectorTest(test.NoDBTestCase):
++    def local(self):
++        self.flags(host='compute1')
++        return dict(host='compute1', ip='192.0.2.1',
++                    initiator='iqn.2026-01.test:source',
++                    wwpns=['1000000000000001'], wwnns=['2000000000000001'])
++
++    def test_actual_selected_getters_return_local_evidence(self):
++        local = self.local()
++        with read_peers(self, local) as peers:
++            result = storage_adapters.readonly_connector_properties()
++        self.assertEqual(local, result)
++        self.assertEqual(6, len(peers.reads))
++        self.assertEqual(1, peers.execute.call_count)
++        evidence = storage_contract.connector_evidence(result, 'compute1')
++        self.assertEqual({'initiator': local['initiator']}, evidence['iscsi'])
++        self.assertEqual(local['wwpns'], evidence['fibre_channel']['wwpns'])
++
++    def test_missing_selected_identity_refuses_without_setup(self):
++        with read_peers(self, self.local(), missing=True):
++            raw = storage_adapters.readonly_connector_properties()
++            self.assertRaises(exception.DeviceMutationConflict,
++                              storage_contract.connector_evidence,
++                              raw, 'compute1')
++
++    def test_invalid_selected_identity_refuses_without_setup(self):
++        local = self.local()
++        local['wwpns'] = ['invalid']
++        with read_peers(self, local):
++            raw = storage_adapters.readonly_connector_properties()
++            self.assertRaises(exception.DeviceMutationConflict,
++                              storage_contract.connector_evidence,
++                              raw, 'compute1')
++
++    def test_read_executor_denies_other_commands_paths_or_options(self):
++        allowed = dict(run_as_root=True,
++                       root_helper=storage_adapters.utils.get_root_helper())
++        read = ('cat', '/etc/iscsi/initiatorname.iscsi')
++        cases = [
++            (('tee', '/etc/iscsi/initiatorname.iscsi'), allowed),
++            (('cat', '/etc/nvme/hostnqn'), allowed),
++            (read, dict(allowed, process_input='write')),
++            (read, dict(allowed, run_as_root=1)),
++            (read, dict(allowed, root_helper='different-helper')),
++        ]
++        with mock.patch.object(
++                storage_adapters.rootwrap, 'execute') as execute:
++            for args, kwargs in cases:
++                self.assertRaises(exception.DeviceMutationUnsupported,
++                                  storage_adapters._readonly_connector_execute,
++                                  *args, **kwargs)
++        execute.assert_not_called()
+diff --git a/nova/virt/libvirt/driver.py b/nova/virt/libvirt/driver.py
+index a60c71d..d147368 100644
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -2010,20 +2010,26 @@ class LibvirtDriver(driver.ComputeDriver):
+                 {'disk', 'lun'} <= cap.devices.disk.device_types
+                 for cap in caps.values())
+         except Exception:
+             return False
+ 
+     def get_lun_hotplug_adapter(self, instance):
+         if not self.capabilities.get('supports_lun_hotplug', False):
+             raise exception.LunHotplugUnsupported()
+         return lun_hotplug.NativeAdapter(self, instance)
+ 
++    def get_lun_connector(self, instance):
++        """Read current selected connector identity without discovery/setup."""
++        from nova.virt.libvirt import storage_adapters
++
++        return storage_adapters.readonly_connector_properties()
++
+     def get_volume_connector(self, instance):
+         scope = getattr(self, '_storage_mutation_scope', None)
+         if scope is not None:
+             from nova.virt.libvirt import storage_adapters
+             return storage_adapters.connector_properties(scope)
+         root_helper = utils.get_root_helper()
+         return connector.get_connector_properties(
+             root_helper, CONF.my_block_storage_ip,
+             CONF.libvirt.volume_use_multipath,
+             enforce_multipath=True,
+diff --git a/nova/virt/libvirt/storage_adapters.py b/nova/virt/libvirt/storage_adapters.py
+index 98fa368..c7c27ab 100644
+--- a/nova/virt/libvirt/storage_adapters.py
++++ b/nova/virt/libvirt/storage_adapters.py
+@@ -602,20 +602,47 @@ def qualify_fc():
+ 
+ 
+ def fc_connector(scope, root_helper, *, execute, use_multipath,
+                  device_scan_attempts, enforce_multipath=False):
+     qualify_fc()
+     return _FCConnector(scope, root_helper, execute=_Executor(scope, execute),
+         use_multipath=use_multipath, device_scan_attempts=device_scan_attempts,
+         enforce_multipath=enforce_multipath)
+ 
+ 
++def _readonly_connector_execute(*args, **kwargs):
++    """Only the installed iSCSI identity-file read is permitted here."""
++    if (args != ('cat', '/etc/iscsi/initiatorname.iscsi') or
++            set(kwargs) != {'run_as_root', 'root_helper'} or
++            kwargs['run_as_root'] is not True or
++            kwargs['root_helper'] != utils.get_root_helper()):
++        raise exception.DeviceMutationUnsupported()
++    return rootwrap.execute(*args, **kwargs)
++
++
++def readonly_connector_properties():
++    """Read selected FC/iSCSI identity; never initialize any host identity.
++
++    The qualified FC getter reads sysfs attributes using open(..., 'rt').
++    Default-transport iSCSI construction has no setup; its initiator getter
++    issues only the allowlisted cat. The generic all-protocol collector also
++    invokes mutation-capable NVMe getters and must not be called here.
++    """
++    qualify_selected()
++    conf = nova.conf.CONF
++    result = dict(host=conf.host, ip=conf.my_block_storage_ip)
++    for cls in (iscsi.ISCSIConnector, fibre_channel.FibreChannelConnector):
++        result.update(cls.get_connector_properties(
++            utils.get_root_helper(), execute=_readonly_connector_execute))
++    return result
++
++
+ def connector_properties(scope):
+     """Collect the installed getters for this qualified FC/iSCSI subset."""
+     qualify_iscsi()
+     qualify_fc()
+     conf = nova.conf.CONF
+     result = dict(platform=platform.machine(), os_type=sys.platform,
+                   host=conf.host, ip=conf.my_block_storage_ip)
+     for cls in (base.BaseLinuxConnector, iscsi.ISCSIConnector,
+                 fibre_channel.FibreChannelConnector):
+         result.update(scope.native_call(cls.get_connector_properties,

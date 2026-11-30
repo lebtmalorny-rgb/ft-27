@@ -1,0 +1,78 @@
+# Review package: ab5cd55..8a95a09
+
+## Commits
+8a95a09 Classify malformed accepted LUN operation URLs as unknown
+
+## Files changed
+ tools/lun-hotplug-client/nova_lun_hotplug/client.py |  2 +-
+ tools/lun-hotplug-client/tests/test_cli.py          | 15 +++++++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+## Diff
+diff --git a/tools/lun-hotplug-client/nova_lun_hotplug/client.py b/tools/lun-hotplug-client/nova_lun_hotplug/client.py
+index 6579b32..2681d58 100644
+--- a/tools/lun-hotplug-client/nova_lun_hotplug/client.py
++++ b/tools/lun-hotplug-client/nova_lun_hotplug/client.py
+@@ -196,21 +196,21 @@ class Client:
+             if self.projectless_endpoint is not None:
+                 candidates.append(self.projectless_endpoint + '/servers/' +
+                                   server + '/os-volume_hotplug_operations/' +
+                                   op)
+             matches = [candidate for candidate in candidates if
+                        _url(candidate)[1] == origin and
+                        parse.urlsplit(candidate).path == parsed.path]
+             if not matches:
+                 raise ClientError('Invalid operation Location.')
+             expected = matches[0]
+-        except ClientError:
++        except (ClientError, ValueError):
+             raise ClientError('Accepted response has invalid operation '
+                               'identity/Location; outcome is unknown. '
+                               'Preserve the same key and '
+                               'request.', 6) from None
+         return {'status': 'accepted', 'operation_id': op,
+                 'location': expected, 'idempotency_key': key,
+                 'server_id': server, 'volume_id': volume, 'kind': kind}
+ 
+     def add(self, server, volume, key, device=None):
+         server = identifier(server, 'server')
+diff --git a/tools/lun-hotplug-client/tests/test_cli.py b/tools/lun-hotplug-client/tests/test_cli.py
+index a247f75..b728a58 100644
+--- a/tools/lun-hotplug-client/tests/test_cli.py
++++ b/tools/lun-hotplug-client/tests/test_cli.py
+@@ -97,20 +97,35 @@ class CLITest(unittest.TestCase):
+         self.assertEqual(0, code)
+         rows = [json.loads(line) for line in out.splitlines()]
+         self.assertEqual(['accepted', 'succeeded'],
+                          [r['status'] for r in rows])
+         self.assertEqual(LOCATION, rows[0]['location'])
+         self.assertEqual(KEY, rows[0]['idempotency_key'])
+         self.assertIn(KEY, err)
+         self.assertEqual(['POST', 'GET'],
+                          [r.method for r, _ in http.resources])
+ 
++    def test_malformed_accepted_location_is_unknown_without_polling(self):
++        http = HTTPDouble([accepted(Location='https://[invalid/' + SECRET)])
++        code, out, err, http = self.invoke([
++            'add', SERVER, VOLUME, '--idempotency-key', KEY, '--wait'], http)
++        self.assertEqual(6, code)
++        self.assertEqual(['POST'], [r.method for r, _ in http.resources])
++        self.assertEqual(KEY, http.resources[0][0].headers['Idempotency-Key'])
++        self.assertEqual(1, err.count('Idempotency-Key: ' + KEY))
++        self.assertIn('outcome is unknown', err)
++        self.assertIn('Preserve the same key and request.', err)
++        self.assertEqual('', out)
++        self.assertNotIn(SECRET, out + err)
++        self.assertNotIn('SECRET-TOKEN', out + err)
++        self.assertNotIn('Invalid IPv6 URL', out + err)
++
+     def test_show_is_read_only_with_terminal_exit_codes(self):
+         for status, expected in [('pending', 0), ('succeeded', 0),
+                                  ('failed', 3), ('needs_reconciliation', 4)]:
+             with self.subTest(status=status):
+                 http = HTTPDouble([(200, operation(status), {})])
+                 code, out, err, http = self.invoke(
+                     ['operation', 'show', SERVER, OP], http)
+                 self.assertEqual(expected, code)
+                 self.assertEqual(status, json.loads(out)['status'])
+                 self.assertEqual(['GET'],

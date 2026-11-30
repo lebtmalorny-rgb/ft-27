@@ -1,0 +1,851 @@
+# Review package: 7bee4da..f40aa498a9a772801fd76b8524e7c3ab67a8c9a4
+
+## Commits
+f40aa49 Reject same-domain LUN backing overlap before hotplug cleanup
+
+## Files changed
+ nova/compute/lun_hotplug.py                      |  20 +++-
+ nova/privsep/lun_hotplug.py                      |  99 ++++++++++++++++++
+ nova/tests/unit/compute/test_lun_hotplug.py      |  97 ++++++++++++++++++
+ nova/tests/unit/privsep/test_lun_hotplug.py      |  98 ++++++++++++++++++
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py | 125 ++++++++++++++++++++++-
+ nova/virt/libvirt/lun_hotplug.py                 |  80 ++++++++++++++-
+ 6 files changed, 516 insertions(+), 3 deletions(-)
+
+## Diff
+diff --git a/nova/compute/lun_hotplug.py b/nova/compute/lun_hotplug.py
+index 22c4e85..f013083 100644
+--- a/nova/compute/lun_hotplug.py
++++ b/nova/compute/lun_hotplug.py
+@@ -228,20 +228,31 @@ class _Execution:
+             raise exception.LunHotplugConflict()
+         if self._dispatch is not None:
+             phase, revision = self._dispatch
+             if (op['revision'] != revision or op['phase'] != phase or
+                     op['phases'].get(phase) != 'DISPATCHED'):
+                 raise exception.LunHotplugConflict()
+         self.instance = current
+         if claimed and op['kind'] == 'attach' and (
+                 'bdm_create' in op['native_intents']):
+             self.check_plan()
++            if (self._dispatch is not None and
++                    self._dispatch[0] in ('disk_live', 'disk_config')):
++                reference = self.sealed(self._dispatch[0])['intent'][
++                    'identity']['connection_ref']
++                bdm = self.bdm()
++                if (bdm.attachment_id != op['attachment_id'] or
++                        reference['bdm_uuid'] != bdm.uuid or
++                        reference['volume_id'] != bdm.volume_id or
++                        reference['connection_sha256'] != digest(
++                            jsonutils.loads(bdm.connection_info))):
++                    raise exception.LunHotplugConflict()
+         if claimed and op['kind'] == 'detach' and (
+                 'disk_live' in op['native_intents']):
+             self.detach_plan()
+             if op['phase'] not in ('bdm_destroy', 'allocation_release'):
+                 self.detach_bdm()
+         return op
+ 
+     def check_plan(self):
+         """Never reinterpret a reserved address/name from mutable DB state."""
+         plan = self.sealed('bdm_create')['plan']
+@@ -426,34 +437,41 @@ class _Execution:
+                 observed['identity'][key] != initial[key] for key in (
+                     'wwid', 'connection_ref', 'protocol',
+                     'authorized_paths'))):
+             raise exception.LunHotplugConflict()
+         return observed['identity']
+ 
+     def device_phase(self, phase, config, identity=None):
+         scope = phase.rsplit('_', 1)[1]
+         intent = self.adapter.device_intent('attach', scope, config, identity)
+ 
++        def before_send():
++            # Backing observations may block. Refresh exact storage binding
++            # and Cinder authorization, then the committed dispatch guard.
++            if identity is not None:
++                self.connection()
++            self.check_guard()
++
+         def send(saved):
+             self.require_attachment(('reserved', 'attaching', 'attached'))
+             if self.adapter.observe_device(saved['intent']) != {
+                     'state': 'ABSENT'}:
+                 raise exception.LunHotplugConflict()
+             if saved['intent'].get('identity') is not None:
+                 actual = self.connected()
+                 if (actual['connection_ref'] != saved['intent']['identity'][
+                         'connection_ref'] or actual['wwid'] !=
+                         saved['intent']['identity']['wwid']):
+                     raise exception.LunHotplugConflict()
+             self.adapter.execute_device(
+                 saved['intent'], XMLSnapshot(saved['xml']),
+-                before_send=self.check_guard)
++                before_send=before_send)
+ 
+         def observe(saved, result):
+             if self.adapter.observe_device(saved['intent']) != {
+                     'state': 'MATCH'}:
+                 raise exception.LunHotplugConflict()
+ 
+         self.run_phase(phase, dict(intent=intent, xml=config.to_xml()),
+                        send, observe)
+ 
+     def available_volume(self):
+diff --git a/nova/privsep/lun_hotplug.py b/nova/privsep/lun_hotplug.py
+index d43ad2b..6ba073a 100644
+--- a/nova/privsep/lun_hotplug.py
++++ b/nova/privsep/lun_hotplug.py
+@@ -384,10 +384,109 @@ def _observe_connection(expected, saved_wwid, root):
+ @nova.privsep.sys_admin_pctxt.entrypoint
+ def observe_connection(expected, saved_wwid):
+     """Read-only bounded two-snapshot FC/iSCSI and multipath inventory.
+ 
+     Returns CONNECTED, ABSENT, MISMATCH or UNKNOWN. CONNECTED only means
+     matching resources remain; it does not authorize disk attachment. ABSENT
+     requires two complete equal inventories. This is observation at a point
+     in time, not exclusion of outstanding native or remote mutations.
+     """
+     return _observe_connection(expected, saved_wwid, Path('/sys'))
++
++
++# Bound the dependency closure of one same-domain source, not host inventory.
++_BACKING_LIMIT = 64
++
++
++def _backing_snapshot(device_path, kind, root):
++    source = os.stat(device_path)
++    if kind == 'block' and stat.S_ISBLK(source.st_mode):
++        dev = source.st_rdev
++        source_key = (source.st_mode, dev)
++    elif kind == 'file' and stat.S_ISREG(source.st_mode):
++        dev = source.st_dev
++        source_key = (source.st_mode, dev, source.st_ino)
++    else:
++        raise exception.LunHotplugUnsupported()
++    evidence, wwids, visited = [], set(), set()
++
++    def walk(number, ancestors):
++        if number in ancestors or len(evidence) >= _BACKING_LIMIT:
++            raise exception.LunHotplugUnsupported()
++        if number in visited:
++            return
++        node = (root / 'dev/block' / ('%s:%s' % number)).resolve(strict=True)
++        entries = _inventory_names(node)
++        if _number(node / 'dev') != number:
++            raise exception.LunHotplugUnsupported()
++        ancestors = ancestors | {number}
++        visited.add(number)
++        evidence.append((number, str(node), entries))
++        if 'partition' in entries:
++            evidence.append(('partition', _read(node / 'partition')))
++            walk(_number(node.parent / 'dev'), ancestors)
++            return
++        slaves = _inventory_names(node / 'slaves')
++        evidence.append(('slaves', slaves))
++        dm_wwid = None
++        if 'dm' in entries:
++            dm_uuid = _read(node / 'dm/uuid')
++            evidence.append(('dm', dm_uuid))
++            if dm_uuid.startswith('mpath-'):
++                _multipath_target(dm_uuid, number)
++                dm_wwid = normalize_wwid(dm_uuid)
++                wwids.add(dm_wwid)
++            if not slaves:
++                raise exception.LunHotplugUnsupported()
++        elif 'md' in entries:
++            if not slaves:
++                raise exception.LunHotplugUnsupported()
++        elif slaves:
++            raise exception.LunHotplugUnsupported()
++        if slaves:
++            for name in slaves:
++                slave = (node / 'slaves' / name).resolve(strict=True)
++                if dm_wwid is not None:
++                    actual = normalize_wwid(_read(slave / 'device/wwid'))
++                    if actual != dm_wwid:
++                        raise exception.LunHotplugUnsupported()
++                walk(_number(slave / 'dev'), ancestors)
++            return
++        device = (node / 'device').resolve(strict=True)
++        subsystem = (device / 'subsystem').resolve(strict=True)
++        # A missing WWID on an apparently unrelated disk is still unknown.
++        # No transport expectation from the departing LUN is imposed here.
++        if subsystem != root / 'bus/scsi' or _read(device / 'type') != '0':
++            raise exception.LunHotplugUnsupported()
++        wwid = normalize_wwid(_read(device / 'wwid'))
++        evidence.append(('scsi', str(device), wwid))
++        wwids.add(wwid)
++
++    walk((os.major(dev), os.minor(dev)), set())
++    return source_key, evidence, sorted(wwids)
++
++
++def _inspect_backing(device_path, kind, root):
++    try:
++        root = Path(root)
++        first = _backing_snapshot(device_path, kind, root)
++        second = _backing_snapshot(device_path, kind, root)
++        if first != second:
++            raise exception.LunHotplugUnsupported()
++        return {'wwids': first[2]}
++    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
++        raise exception.LunHotplugUnsupported() from None
++
++
++@nova.privsep.sys_admin_pctxt.entrypoint
++def inspect_backing(device_path, kind):
++    """Identify one explicit XML source's primary block dependency closure.
++
++    File identity starts at stat.st_dev, never at pathname inequality. Follow
++    partitions and DM/MD slaves to SCSI disk WWIDs in two equal observations.
++    Missing metadata, non-SCSI leaves, non-block filesystems, empty maps,
++    cycles and excessive depth are unsupported, never disjoint evidence.
++    This does not discover hidden filesystem devices or host mount/journal
++    use. Dedicated LUNs must not be used by the host. No mount discovery,
++    host inventory, block reads or writes are performed.
++    """
++    return _inspect_backing(device_path, kind, Path('/sys'))
+diff --git a/nova/tests/unit/compute/test_lun_hotplug.py b/nova/tests/unit/compute/test_lun_hotplug.py
+index 58a80b9..a798068 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -171,20 +171,32 @@ class LunExecutorTest(test.TestCase):
+         self.driver._get_volume_config.side_effect = (
+             lambda instance, ci, di, image_meta=None:
+                 backend.get_config(ci, di))
+         self.driver._get_volume_driver.return_value = SimpleNamespace(
+             connect_volume=self.connect, disconnect_volume=self.disconnect)
+         self.stub_out('nova.virt.libvirt.lun_hotplug.identity.inspect_device',
+                       self.inspect)
+         self.stub_out('nova.virt.libvirt.lun_hotplug.identity.'
+                       'observe_connection', self.inventory)
+ 
++        backing = mock.patch.object(native.identity, 'inspect_backing',
++                                    side_effect=self.inspect_backing)
++        backing.start()
++        self.addCleanup(backing.stop)
++
++    def inspect_backing(self, path, kind):
++        if path == '/var/lib/nova/root.raw' and kind == 'file':
++            return {'wwids': ['3' + '1' * 32]}
++        if path == '/dev/mapper/test-lun' and kind == 'block':
++            return {'wwids': [native_test.WWID]}
++        raise exception.LunHotplugUnsupported()
++
+     def connect(self, ci, instance):
+         self.events.append('connect')
+         self.connected = True
+         ci['data']['device_path'] = '/dev/mapper/test-lun'
+ 
+     def disconnect(self, ci, instance, force=False):
+         self.assertFalse(force)
+         self.events.append('disconnect')
+         self.connected = False
+ 
+@@ -1645,10 +1657,95 @@ def attach_layout_test(change):
+         topology = repository.get_topology(self.context, UUID)
+         self.assertEqual({}, topology['allocations'])
+         self.assertEqual([], topology['controllers'])
+     return test_layout
+ 
+ 
+ LunExecutorTest.test_attach_rejects_undetachable_unaddressed_hardware = (
+     attach_layout_test('hardware'))
+ LunExecutorTest.test_attach_rejects_undetachable_backend_disagreement = (
+     attach_layout_test('backend'))
++
++
++LunExecutorTest.test_detach_known_source_overlap_at_entry = (
++    detach_topology_test('source', at_entry=True))
++
++
++def backing_overlap_test(mode, attach=False):
++    def test_overlap(self):
++        if attach:
++            op = self.admit()
++        else:
++            op, original = self.attached_detach()
++        observer = native.identity.inspect_backing
++        changed = [False]
++
++        def inspect(path, kind):
++            if path == '/var/lib/nova/root.raw':
++                current = self.operation(op)
++                trigger = (attach and self.connected or
++                           not attach and (mode != 'late_unknown' or
++                           current['phases'].get('disconnect') ==
++                           'DISPATCHED'))
++                if trigger:
++                    changed[0] = True
++                    if 'unknown' in mode:
++                        raise exception.LunHotplugUnsupported()
++                    return {'wwids': [native_test.WWID]}
++            return observer(path, kind)
++
++        with mock.patch.object(native.identity, 'inspect_backing', inspect):
++            self.execute(op)
++        self.assertTrue(changed[0])
++        self.assertNotIn('disconnect', self.events)
++        self.assertNotIn('attachment_delete', self.events)
++        if attach:
++            self.assertNotIn('disk_live', self.events)
++            self.assertNotIn('disk_config', self.events)
++        if attach or mode == 'late_unknown':
++            self.assert_retained(op)
++        else:
++            self.assertEqual([], self.events)
++        self.assertTrue(self.connected)
++        self.assertIsNotNone(self.bdm())
++        self.assertTrue(self.volume_api.records)
++    return test_overlap
++
++
++for _case in ('overlap', 'unknown', 'late_unknown'):
++    setattr(LunExecutorTest, 'test_detach_backing_' + _case,
++            backing_overlap_test(_case))
++for _case in ('overlap', 'unknown'):
++    setattr(LunExecutorTest, 'test_attach_candidate_backing_' + _case,
++            backing_overlap_test(_case, attach=True))
++
++
++def backing_last_guard_test(detach):
++    def test_guard(self):
++        op = self.attached_detach()[0] if detach else self.admit()
++        observer = native.identity.inspect_backing
++        changed = [False]
++
++        def inspect(path, kind):
++            result = observer(path, kind)
++            operation = self.operation(op)
++            phase = 'disconnect' if detach else 'disk_live'
++            if (not changed[0] and operation['phase'] == phase and
++                    operation['phases'].get(phase) == 'DISPATCHED'):
++                changed[0] = True
++                bdm = self.bdm()
++                bdm.attachment_id = uuids.rebound_attachment
++                bdm.save()
++            return result
++
++        with mock.patch.object(native.identity, 'inspect_backing', inspect):
++            self.execute(op)
++        self.assertTrue(changed[0])
++        self.assertNotIn('disconnect' if detach else 'disk_live', self.events)
++        self.assert_retained(op)
++    return test_guard
++
++
++LunExecutorTest.test_attach_guard_after_backing_read = backing_last_guard_test(
++    False)
++LunExecutorTest.test_detach_guard_after_backing_read = backing_last_guard_test(
++    True)
+diff --git a/nova/tests/unit/privsep/test_lun_hotplug.py b/nova/tests/unit/privsep/test_lun_hotplug.py
+index b9988ff..0c842fc 100644
+--- a/nova/tests/unit/privsep/test_lun_hotplug.py
++++ b/nova/tests/unit/privsep/test_lun_hotplug.py
+@@ -26,20 +26,21 @@ WWID = '6006016094602800a4ba5c89b8c3e011'
+ WWPN = '5006016843e00abc'
+ IQN = 'iqn.2000-01.com.example:array'
+ 
+ 
+ class IdentityTest(test.NoDBTestCase):
+     def setUp(self):
+         super().setUp()
+         self.temp = tempfile.TemporaryDirectory()
+         self.addCleanup(self.temp.cleanup)
+         self.root = Path(self.temp.name).resolve()
++        (self.root / 'bus/scsi').mkdir(parents=True)
+         self.devices = {}
+         original = os.stat
+ 
+         def block_stat(path, *args, **kwargs):
+             if str(path) in self.devices:
+                 return self.devices[str(path)]
+             return original(path, *args, **kwargs)
+         patcher = mock.patch('nova.privsep.lun_hotplug.os.stat', block_stat)
+         patcher.start()
+         self.addCleanup(patcher.stop)
+@@ -79,20 +80,117 @@ class IdentityTest(test.NoDBTestCase):
+             self.write(self.root / ('class/fc_transport/target%s:0:2/'
+                                     'port_name' % host), '0x' + target)
+         path = '/dev/' + name
+         self.devices[path] = SimpleNamespace(st_mode=stat.S_IFBLK,
+                                             st_rdev=os.makedev(8, minor))
+         return path, block
+ 
+     def inspect(self, path, saved=None):
+         return lun_hotplug._inspect(path, self.expected, saved, self.root)
+ 
++    def backing(self, path, kind='block'):
++        return lun_hotplug._inspect_backing(path, kind, self.root)
++
++    def test_backing_alias_and_multipath_slave_have_same_identity(self):
++        self.multipath()
++        self.devices['/dev/by-id/alias'] = self.devices['/dev/sda']
++        for path in ('/dev/dm-0', '/dev/sda', '/dev/by-id/alias'):
++            self.assertEqual({'wwids': ['3' + WWID]}, self.backing(path))
++
++    def test_backing_partition_and_filesystem_are_not_independent(self):
++        _, whole = self.scsi()
++        partition = whole / 'sda1'
++        self.write(partition / 'dev', '8:1')
++        self.write(partition / 'partition', '1')
++        self.link(self.root / 'dev/block/8:1', partition)
++        self.devices['/dev/sda1'] = SimpleNamespace(
++            st_mode=stat.S_IFBLK, st_rdev=os.makedev(8, 1))
++        self.devices['/root.raw'] = SimpleNamespace(
++            st_mode=stat.S_IFREG, st_dev=os.makedev(8, 1), st_ino=5)
++        self.assertEqual({'wwids': ['3' + WWID]},
++                         self.backing('/dev/sda1'))
++        self.assertEqual({'wwids': ['3' + WWID]},
++                         self.backing('/root.raw', 'file'))
++
++    def test_backing_unrelated_scsi_and_raw_file_are_identified(self):
++        self.scsi(wwid='1' * len(WWID))
++        self.devices['/root.raw'] = SimpleNamespace(
++            st_mode=stat.S_IFREG, st_dev=os.makedev(8, 0), st_ino=5)
++        for path, kind in (('/dev/sda', 'block'), ('/root.raw', 'file')):
++            self.assertEqual({'wwids': ['3' + '1' * len(WWID)]},
++                             self.backing(path, kind))
++
++    def test_backing_unknown_or_unreadable_is_not_disjoint(self):
++        path, node = self.scsi()
++        (node / 'device/wwid').unlink()
++        for source, kind in ((path, 'block'), ('/missing', 'file')):
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.backing, source, kind)
++
++    def test_backing_dependency_cycle_and_orphan_map_rejected(self):
++        dm, _ = self.multipath()
++        for child in (dm / 'slaves').iterdir():
++            child.unlink()
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.backing, '/dev/dm-0')
++        self.link(dm / 'slaves/dm-0', dm)
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.backing, '/dev/dm-0')
++
++    def test_backing_changed_between_snapshots_is_unknown(self):
++        self.scsi()
++        original = lun_hotplug._backing_snapshot
++        calls = [0]
++
++        def snapshot(*args):
++            result = original(*args)
++            calls[0] += 1
++            if calls[0] == 1:
++                self.write((self.root / 'dev/block/8:0').resolve() /
++                           'device/wwid', 'naa.' + '1' * len(WWID))
++            return result
++
++        with mock.patch.object(lun_hotplug, '_backing_snapshot', snapshot):
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.backing, '/dev/sda')
++
++    def test_backing_dm_and_md_follow_all_dependencies(self):
++        _, first = self.scsi()
++        _, second = self.scsi(name='sdb', minor=16, host=4,
++                              wwid='1' * len(WWID))
++        for name, major, metadata in (('dm-5', 253, 'dm'), ('md0', 9, 'md')):
++            node = self.root / 'devices/virtual/block' / name
++            self.write(node / 'dev', '%s:5' % major)
++            (node / metadata).mkdir()
++            if metadata == 'dm':
++                self.write(node / 'dm/uuid', 'LVM-example')
++            self.link(node / 'slaves/sda', first)
++            self.link(node / 'slaves/sdb', second)
++            self.link(self.root / ('dev/block/%s:5' % major), node)
++            self.devices['/dev/' + name] = SimpleNamespace(
++                st_mode=stat.S_IFBLK,
++                st_rdev=os.makedev(major, 5) & 0xffffffff)
++            self.assertEqual({'wwids': sorted(
++                ['3' + WWID, '3' + '1' * len(WWID)])},
++                self.backing('/dev/' + name))
++
++    def test_backing_no_fallback_for_non_scsi_or_excessive_graph(self):
++        path, node = self.scsi()
++        with mock.patch.object(lun_hotplug, '_BACKING_LIMIT', 0):
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.backing, path)
++        (node / 'device/subsystem').unlink()
++        (self.root / 'bus/unknown').mkdir()
++        (node / 'device/subsystem').symlink_to(self.root / 'bus/unknown')
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.backing, path)
++
+     def inventory_layout(self):
+         (self.root / 'bus/scsi').mkdir(parents=True, exist_ok=True)
+         for name in ('scsi_device', 'block', 'fc_transport', 'iscsi_session'):
+             (self.root / 'class' / name).mkdir(parents=True, exist_ok=True)
+ 
+     def expose_scsi(self, block):
+         device = (block / 'device').resolve()
+         self.link(self.root / 'class/scsi_device' / device.name / 'device',
+                   device)
+ 
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+index ff709d8..d0fa0a1 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -22,21 +22,24 @@ from nova import test
+ from nova.tests import fixtures as nova_fixtures
+ from nova.tests.fixtures import libvirt as fakelibvirt
+ from nova.tests.unit.virt.libvirt import test_lun_topology as topology_test
+ from nova.virt.libvirt import guest
+ from nova.virt.libvirt import lun_hotplug
+ from nova.virt.libvirt.volume import fibrechannel
+ 
+ UUID = topology_test.UUID
+ VOLUME = topology_test.VOLUME
+ BDM = topology_test.BDM
+-XML = topology_test.XML
++XML = topology_test.XML.replace(
++    '<target dev="sda"',
++    '<driver name="qemu" type="raw"/>'
++    '<source file="/var/lib/nova/root.raw"/><target dev="sda"')
+ WWID = '36006016094602800a4ba5c89b8c3e011'
+ WWPN = '5006016843e00abc'
+ 
+ 
+ class NativeAdapterTest(test.NoDBTestCase):
+     def setUp(self):
+         super().setUp()
+         self.useFixture(nova_fixtures.LibvirtFixture())
+         self.domain = mock.Mock(spec=fakelibvirt.virDomain)
+         self.domain.UUIDString.return_value = UUID
+@@ -61,20 +64,140 @@ class NativeAdapterTest(test.NoDBTestCase):
+         self.backend.host = mock.Mock()
+         self.backend.host.find_secret.return_value = None
+         self.driver._get_volume_config.side_effect = (
+             lambda instance, ci, di, image_meta=None:
+                 self.backend.get_config(ci, di))
+         patcher = mock.patch.object(lun_hotplug.identity, 'inspect_device',
+                                     return_value=self.identity)
+         self.inspect = patcher.start()
+         self.addCleanup(patcher.stop)
+ 
++        backing = mock.patch.object(lun_hotplug.identity, 'inspect_backing',
++                                    return_value={'wwids': ['3' + '1' * 32]})
++        self.backing = backing.start()
++        self.addCleanup(backing.stop)
++
++    def test_backing_overlap_in_either_scope_rejects_detach_entry(self):
++        topology, allocation, config = self.installed_disk()
++        unrelated = {'wwids': ['3' + '1' * 32]}
++        overlap = {'wwids': [WWID]}
++        for scopes in ((overlap, unrelated), (unrelated, overlap)):
++            self.backing.side_effect = scopes
++            self.assertRaises(exception.LunHotplugConflict,
++                              self.adapter.detach_topology_intent,
++                              topology, VOLUME)
++        self.backing.side_effect = None
++
++    def test_backing_unknown_is_not_disjoint_at_detach_entry(self):
++        topology, allocation, config = self.installed_disk()
++        self.backing.side_effect = exception.LunHotplugUnsupported
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.adapter.detach_topology_intent,
++                          topology, VOLUME)
++
++    def test_backing_alias_rebound_after_snapshot_preserves_unknown(self):
++        topology, allocation, config = self.installed_disk()
++        intent = self.adapter.detach_topology_intent(topology, VOLUME)
++        self.backing.side_effect = exception.LunHotplugUnsupported
++        self.assertEqual({'state': 'UNKNOWN'},
++                         self.adapter.observe_detach_topology(
++                             intent, {'live': False, 'config': False}))
++
++    def test_backing_rbd_raw_and_empty_cdrom_support_attach_detach(self):
++        for backend in (
++                '<disk type="network" device="disk"><driver type="raw"/>'
++                '<source protocol="rbd" name="pool/image">'
++                '<host name="ceph" port="6789"/></source>',
++                '<disk type="file" device="cdrom">'):
++            root = etree.fromstring(XML.encode())
++            disk = root.find('devices/disk')
++            replacement = etree.fromstring((backend + '</disk>').encode())
++            replacement.append(copy.deepcopy(disk.find('target')))
++            replacement.append(copy.deepcopy(disk.find('address')))
++            root.find('devices').replace(disk, replacement)
++            self.domain.XMLDesc.return_value = etree.tostring(
++                root, encoding='unicode')
++            topology, allocation, meta = self.plan()
++            self.assertIn(VOLUME, topology['allocations'])
++
++    def test_backing_complete_qcow2_chain_identifies_every_source(self):
++        root = etree.fromstring(XML.encode())
++        disk = root.find('devices/disk')
++        disk.find('driver').set('type', 'qcow2')
++        backing = etree.SubElement(
++            disk, 'backingStore', type='file', index='1')
++        etree.SubElement(backing, 'format', type='qcow2')
++        etree.SubElement(backing, 'source', file='/base.qcow2')
++        terminal = etree.SubElement(backing, 'backingStore',
++                                    type='block', index='2')
++        etree.SubElement(terminal, 'format', type='raw')
++        etree.SubElement(terminal, 'source', dev='/dev/base')
++        etree.SubElement(terminal, 'backingStore')
++        xml = etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc.return_value = xml
++        self.plan()
++        paths = [call.args for call in self.backing.call_args_list]
++        self.assertIn(('/base.qcow2', 'file'), paths)
++        self.assertIn(('/dev/base', 'block'), paths)
++        self.backing.side_effect = lambda path, kind: {
++            'wwids': [WWID] if path == '/dev/base' else ['3' + '1' * 32]}
++        self.assertRaises(exception.LunHotplugConflict,
++                          lun_hotplug._independent_backing, xml, WWID)
++
++    def test_backing_qcow2_explicit_empty_chain_is_supported(self):
++        root = etree.fromstring(XML.encode())
++        disk = root.find('devices/disk')
++        disk.find('driver').set('type', 'qcow2')
++        etree.SubElement(disk, 'backingStore')
++        self.domain.XMLDesc.return_value = etree.tostring(
++            root, encoding='unicode')
++        self.plan()
++
++    def test_backing_chain_unknown_leaf_and_depth_fail_closed(self):
++        root = etree.fromstring(XML.encode())
++        disk = root.find('devices/disk')
++        disk.find('driver').set('type', 'qcow2')
++        store = disk
++        for index in range(40):
++            store = etree.SubElement(store, 'backingStore', type='file')
++            etree.SubElement(store, 'format', type='qcow2')
++            etree.SubElement(store, 'source', file='/image-%s' % index)
++        etree.SubElement(store, 'backingStore')
++        self.domain.XMLDesc.return_value = etree.tostring(
++            root, encoding='unicode')
++        self.assertRaises(exception.LunHotplugUnsupported, self.plan)
++        self.domain.XMLDesc.return_value = XML
++        self.backing.side_effect = exception.LunHotplugUnsupported
++        self.assertRaises(exception.LunHotplugUnsupported, self.plan)
++
++    def test_backing_opaque_layout_rejected_before_attach_effects(self):
++        for change in ('qcow2', 'iscsi', 'backing', 'data', 'unknown'):
++            root = etree.fromstring(XML.encode())
++            disk = root.find('devices/disk')
++            if change == 'qcow2':
++                disk.find('driver').set('type', 'qcow2')
++            elif change == 'iscsi':
++                disk.set('type', 'network')
++                disk.find('source').attrib.clear()
++                disk.find('source').set('protocol', 'iscsi')
++                disk.find('source').set('name', 'iqn.example/7')
++            elif change in ('backing', 'data'):
++                store = etree.SubElement(disk, change + 'Store', type='block')
++                etree.SubElement(store, 'source', dev='/dev/sdz')
++            else:
++                disk.set('type', 'volume')
++            self.domain.XMLDesc.return_value = etree.tostring(
++                root, encoding='unicode')
++            self.assertRaises(exception.LunHotplugUnsupported, self.plan)
++        self.domain.attachDeviceFlags.assert_not_called()
++        self.driver._get_volume_driver.assert_not_called()
++
+     def plan(self):
+         return self.adapter.preflight(topology_test.empty(), VOLUME, BDM)
+ 
+     def disk(self):
+         topology, allocation, meta = self.plan()
+         config, identity = self.adapter.disk_config(
+             self.connection, allocation, 'sdb', meta)
+         return config, identity
+ 
+     def test_readiness_is_strict_and_has_no_effects(self):
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+index 4d00a7a..f81f145 100644
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -177,20 +177,86 @@ def _validate_detach_layout(xmls):
+                 raise exception.LunHotplugUnsupported()
+         disk_backends[scope] = sorted(
+             _hash(_normalized_device(node)) for node in nodes
+             if node.tag == 'disk')
+     # Storage backends must agree. Other service XML can have scope-specific
+     # generated details (e.g. VNC port), frozen in its own per-scope hash.
+     if disk_backends['live'] != disk_backends['config']:
+         raise exception.LunHotplugConflict()
+ 
+ 
++def _backing_sources(disk):
++    """Read only explicit, bounded raw/qcow2 chains in libvirt XML.
++
++    A qcow2 node needs an explicit backingStore, including an empty terminal
++    marker when it has no backing. An omitted inactive chain is unknown.
++    """
++    if (disk.find('.//dataStore') is not None or
++            disk.find('mirror') is not None):
++        raise exception.LunHotplugUnsupported()
++    if not disk.findall('source') and disk.get('device') == 'cdrom':
++        return []
++    result, seen, node = [], set(), disk
++    for depth in range(32):
++        sources = node.findall('source')
++        format_node = node.find('driver' if depth == 0 else 'format')
++        if (len(sources) != 1 or format_node is None or
++                format_node.get('type') not in ('raw', 'qcow2')):
++            raise exception.LunHotplugUnsupported()
++        kind, source = node.get('type'), sources[0]
++        key = (kind, _hash(_normalized_device(source)))
++        if key in seen:
++            raise exception.LunHotplugUnsupported()
++        seen.add(key)
++        result.append((kind, source))
++        stores = node.findall('backingStore')
++        if not stores and format_node.get('type') == 'raw':
++            return result
++        if len(stores) != 1:
++            raise exception.LunHotplugUnsupported()
++        node = stores[0]
++        if not len(node) and not node.attrib:
++            return result
++        if format_node.get('type') == 'raw':
++            raise exception.LunHotplugUnsupported()
++    raise exception.LunHotplugUnsupported()
++
++
++def _independent_backing(xml, wwid=None, departing_alias=None):
++    """Prove supported same-domain disks and optionally exclude one LUN.
++
++    Every explicit file/block source and image backing source must resolve.
++    RBD objects are independent of the host's FC/iSCSI block namespace.
++    This read-only gate is shared by attach admission and detach observation.
++    """
++    devices = _parse(xml).find('devices')
++    if devices is None:
++        raise exception.LunHotplugUnsupported()
++    for disk in devices.findall('disk'):
++        alias = disk.find('alias')
++        if (departing_alias is not None and alias is not None and
++                alias.get('name') == departing_alias):
++            continue
++        for kind, source in _backing_sources(disk):
++            if kind == 'network':
++                if (source.get('protocol') != 'rbd' or
++                        not source.get('name')):
++                    raise exception.LunHotplugUnsupported()
++                continue
++            attribute = {'file': 'file', 'block': 'dev'}.get(kind)
++            if attribute is None or not source.get(attribute):
++                raise exception.LunHotplugUnsupported()
++            proof = identity.inspect_backing(source.get(attribute), kind)
++            if wwid is not None and wwid in proof['wwids']:
++                raise exception.LunHotplugConflict()
++
++
+ def _devices_digest(xml, departing_alias=None):
+     machine, devices, pci, usb = lun_topology._snapshot(xml)
+     root = _parse(xml)
+     native = root.find('devices')
+     if departing_alias is not None:
+         matches = [node for node in native
+                    if node.tag == 'disk' and node.find('alias') is not None and
+                    node.find('alias').get('name') == departing_alias]
+         if len(matches) != 1:
+             raise exception.LunHotplugConflict()
+@@ -419,48 +485,53 @@ class NativeAdapter:
+         are already protected by saved machine descriptors. This does not
+         change attach readiness. Hashes are internal, not a public projection.
+         """
+         xmls, machine = self._ready_snapshots(topology)
+         known = {d['identity'] for d in topology['preserved_devices']}
+         managed = {c['alias'] for c in topology['controllers']}
+         managed.update(a['alias'] for a in topology['allocations'].values())
+         alias = topology['allocations'][volume_id]['alias']
+         _validate_detach_layout(xmls)
+         scopes = {}
++        wwid = identity.normalize_wwid(
++            topology['allocations'][volume_id]['wwid'])
+         for scope, xml in xmls.items():
++            _independent_backing(xml, wwid, alias)
+             _, devices, _, _ = lun_topology._snapshot(xml)
+             if any(key not in known and value['alias'] not in managed
+                    for key, value in devices.items()):
+                 raise exception.LunHotplugConflict()
+             scopes[scope] = {'present': _devices_digest(xml),
+                              'absent': _devices_digest(xml, alias)}
+         return {'version': 1, 'instance_uuid': self.instance.uuid,
+-                'scopes': scopes}
++                'scopes': scopes, 'wwid': wwid, 'departing_alias': alias}
+ 
+     def observe_detach_topology(self, intent, detached):
+         """Pure full per-scope snapshot observation; never effect settlement.
+ 
+         detached maps live/config to booleans: each scope must equal its
+         original validated snapshot, optionally minus exactly the saved disk.
+         Sources, driver options and backend identity of all other disks remain
+         in the protected hash, not just alias/address/frontend topology.
+         """
+         try:
+             if (type(intent.get('version')) is not int or
+                     intent['version'] != 1 or
+                     intent['instance_uuid'] != self.instance.uuid or
+                     set(detached) != {'live', 'config'} or
+                     any(type(v) is not bool for v in detached.values())):
+                 return {'state': 'MISMATCH'}
+             guest = self._guest()
+             for scope in ('live', 'config'):
+                 xml = guest.get_xml_desc(dump_inactive=scope == 'config')
++                _independent_backing(xml, intent['wwid'],
++                                     intent['departing_alias'])
+                 key = 'absent' if detached[scope] else 'present'
+                 if _devices_digest(xml) != intent['scopes'][scope][key]:
+                     return {'state': 'MISMATCH'}
+             return {'state': 'MATCH'}
+         except Exception:
+             return {'state': 'UNKNOWN'}
+ 
+     def observe_connection(self, intent, saved_wwid):
+         """Inventory using the original sealed transport authorization.
+ 
+@@ -523,20 +594,22 @@ class NativeAdapter:
+ 
+         Read existing domain XML once per scope, before any storage connect.
+         This never rebuilds a running VM or allocates console resources.
+         """
+         guest = self._guest()
+         live = guest.get_xml_desc()
+         inactive = guest.get_xml_desc(dump_inactive=True)
+         planned, allocation = lun_topology.plan(
+             live, inactive, topology, volume_id, bdm_uuid)
+         _validate_detach_layout({'live': live, 'config': inactive})
++        for xml in (live, inactive):
++            _independent_backing(xml)
+         meta = lun_topology.pin_image_meta(self.instance.image_meta, planned)
+         self.driver._host._check_machine_type(
+             self.driver._host.get_capabilities(),
+             planned['machine']['type'])
+         return planned, allocation, meta
+ 
+     def controller_config(self, controller):
+         """Build exactly the durable controller alias/index/PCI address."""
+         devices = []
+         lun_topology.apply_config(devices, {'controllers': [controller],
+@@ -622,20 +695,25 @@ class NativeAdapter:
+             intent['action'], intent['scope'], xml, intent.get('identity'))
+         if candidate != intent:
+             raise exception.LunHotplugConflict()
+         guest = self._guest()
+         if intent['device']['kind'] == 'disk':
+             expected = intent['identity']
+             source_path = _parse(xml).find('source').get('dev')
+             identity.inspect_device(source_path, {
+                 'protocol': expected['protocol'],
+                 'paths': expected['authorized_paths']}, expected['wwid'])
++            if intent['action'] == 'attach':
++                for inactive in (False, True):
++                    _independent_backing(
++                        guest.get_xml_desc(dump_inactive=inactive),
++                        expected['wwid'], intent['device']['alias'])
+         flags = (libvirt_guest.libvirt.VIR_DOMAIN_AFFECT_LIVE
+                  if intent['scope'] == 'live' else
+                  libvirt_guest.libvirt.VIR_DOMAIN_AFFECT_CONFIG)
+         method = (guest._domain.attachDeviceFlags
+                   if intent['action'] == 'attach' else
+                   guest._domain.detachDeviceFlags)
+         # Internal coordinator hook, never API-supplied authority. Physical
+         # inspection above may block; refresh the durable guard after it.
+         if before_send is not None:
+             before_send()

@@ -1,0 +1,372 @@
+# Review package: 7d5e9099a8019b0e2effe20a0fc4a7badbd2b672..4302e7a7ed7472605ede0d3691e01fa6c0ae3fc1
+
+## Commits
+4302e7a Normalize supported saved bridge filter rule spellings
+
+## Files changed
+ nova/privsep/network_mutation.py                 |  15 ++-
+ nova/tests/unit/privsep/test_network_mutation.py | 130 ++++++++++++++++++++++-
+ 2 files changed, 138 insertions(+), 7 deletions(-)
+
+## Diff
+diff --git a/nova/privsep/network_mutation.py b/nova/privsep/network_mutation.py
+index 1764b48..4855062 100644
+--- a/nova/privsep/network_mutation.py
++++ b/nova/privsep/network_mutation.py
+@@ -283,20 +283,29 @@ def _filter_manager(config):
+     return Manager(use_ipv6=config['use_ipv6'],
+                    iptables_drop_action=config['drop_action'],
+                    forward_bridge_interface=config[
+                        'forward_interfaces']), namespace
+ 
+ 
+ def _rule_text(line):
+     return re.sub(r'^\[\d+:\d+\]\s*', '', line).strip()
+ 
+ 
++def _ipv4_rule_comparison(text):
++    # Only spelling aliases for the finite group candidates below. Exact group
++    # equality rejects additional options, matches or non-default targets.
++    text = text.replace(' --in-interface ', ' -i ')
++    text = text.replace(' --out-interface ', ' -o ')
++    return re.sub(r' -j REJECT --reject-with icmp-port-unreachable$',
++                  ' -j REJECT', text)
++
++
+ def _filter_config(config):
+     if (type(config) is not dict or set(config) != {
+             'binary_name', 'use_ipv6', 'drop_action', 'top_regex',
+             'bottom_regex', 'forward_interfaces'} or
+             type(config['use_ipv6']) is not bool or
+             not isinstance(config['binary_name'], str) or
+             not re.fullmatch(r'[A-Za-z0-9_.-]{1,16}', config['binary_name']) or
+             config['drop_action'] not in ('DROP', 'REJECT') or
+             config['top_regex'] is not None or
+             config['bottom_regex'] is not None or
+@@ -346,34 +355,36 @@ def _bridge_filter(config, bridge, gateway):
+         current = []
+         for line in current_lines:
+             if config['binary_name'] not in line:
+                 continue
+             text = _rule_text(line)
+             normalized = re.sub(r'\[\d+:\d+\]$', '[0:0]', text)
+             if normalized in known:
+                 continue
+             if version != 4 or table_name != 'filter':
+                 raise exception.DeviceMutationUnsupported()
+-            current.append(text)
++            current.append(_ipv4_rule_comparison(text))
+         wanted = list(table.rules[len(base.rules):])
+         table.rules = list(table.rules[:len(base.rules)])
+         replaced, seen = False, set()
+         while current:
+             match = first_rule.fullmatch(current[0])
+             if match is None or match[1] in seen:
+                 raise exception.DeviceMutationUnsupported()
+             other = match[1]
+             candidates = [group_rules(other, mode, action)
+                           for mode in (False, True)
+                           for action in ('DROP', 'REJECT')]
+             group = next((rules for rules in candidates
+-                          if current[:len(rules)] == rules), None)
++                          if current[:len(rules)] == [
++                              _ipv4_rule_comparison(rule)
++                              for rule in rules]), None)
+             if group is None:
+                 # Never drop an unrecognized line from the owned namespace.
+                 raise exception.DeviceMutationUnsupported()
+             if other == bridge:
+                 table.rules.extend(wanted)
+                 replaced = True
+             else:
+                 for text in group:
+                     table.add_rule('FORWARD', text.split(' ', 2)[2])
+             seen.add(other)
+diff --git a/nova/tests/unit/privsep/test_network_mutation.py b/nova/tests/unit/privsep/test_network_mutation.py
+index 5799509..86bad3b 100644
+--- a/nova/tests/unit/privsep/test_network_mutation.py
++++ b/nova/tests/unit/privsep/test_network_mutation.py
+@@ -1,27 +1,40 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ 
++import re
+ from unittest import mock
+ 
+ import fixtures
+ 
+ from pyroute2.netlink import exceptions as netlink
+ from vif_plug_ovs import linux_net as ovs_linux_net  # noqa: F401
+ from os_vif.internal.ip.linux import impl_pyroute2
+ from oslo_concurrency import processutils
+ 
+ from nova import test
+ from nova import exception
+ 
+ 
++def saved_filter(payload, short_interfaces=True, explicit_reject=True):
++    """Model the selected iptables-save spelling, not restore input echo."""
++    if short_interfaces:
++        payload = payload.replace('--in-interface ', '-i ')
++        payload = payload.replace('--out-interface ', '-o ')
++    if explicit_reject:
++        payload = re.sub(r'-j REJECT(?=\n|$)',
++                         '-j REJECT --reject-with icmp-port-unreachable',
++                         payload)
++    return payload
++
++
+ class StrictNetworkHelperTest(test.NoDBTestCase):
+     def test_installed_pyroute_body_rejects_suppressed_error_and_false_absence(
+             self):
+         from nova.privsep import network_mutation as subject
+         peer = mock.Mock()
+         peer.__enter__ = mock.Mock(return_value=peer)
+         peer.__exit__ = mock.Mock(return_value=False)
+         peer.link_lookup.return_value = [7]
+         peer.link.side_effect = netlink.NetlinkError(2)
+         owned = subject.StrictIP()
+@@ -137,21 +150,21 @@ class StrictNetworkHelperTest(test.NoDBTestCase):
+                    group='oslo_concurrency')
+         manager = subject.iptables.IptablesManager()
+         with mock.patch.object(subject.bridge_net, '_IPTABLES_MANAGER',
+             manager):
+             first = subject.helper_module('bridge', privileged=True)
+             second = subject.helper_module('bridge', privileged=True)
+         kernel = ['']
+ 
+         def io(command, *args, **kwargs):
+             if command == 'iptables-save':
+-                return kernel[0], ''
++                return saved_filter(kernel[0]), ''
+             kernel[0] = kwargs['process_input']
+             return '', ''
+         with mock.patch.object(processutils, 'execute', side_effect=io):
+             first._ensure_bridge_filtering('br-first', False)
+             second._ensure_bridge_filtering('br-second', False)
+         for bridge in ('br-first', 'br-second'):
+             self.assertIn('--in-interface ' + bridge, kernel[0])
+             self.assertIn('--out-interface ' + bridge, kernel[0])
+ 
+     def test_concurrent_unscoped_helper_keeps_installed_error_policy(self):
+@@ -234,21 +247,21 @@ class StrictNetworkHelperTest(test.NoDBTestCase):
+                       forward_interfaces=['all'])
+         boundary = subject.bridge_filter.args[0]
+         kernel = {'iptables': '', 'ip6tables': ''}
+         sends = []
+ 
+         def io(command, *args, **kwargs):
+             family, operation = command.split('-')
+             sends.append(command)
+             self.assertEqual(1, kwargs['attempts'])
+             if operation == 'save':
+-                return kernel[family], ''
++                return saved_filter(kernel[family]), ''
+             kernel[family] = kwargs['process_input']
+             return '', ''
+         with mock.patch.object(processutils, 'execute', side_effect=io):
+             boundary(config, 'br-first', False)
+             kernel['iptables'] = kernel['iptables'].replace(
+                 '*filter', '*filter\n:unrelated - [0:0]\n'
+                 '[3:7] -A unrelated -j ACCEPT')
+             boundary(config, 'br-second', False)
+             boundary(dict(config, drop_action='REJECT'), 'br-first', False)
+         self.assertEqual(['iptables-save', 'ip6tables-save',
+@@ -290,21 +303,21 @@ class StrictNetworkHelperTest(test.NoDBTestCase):
+             manager):
+             first = subject.helper_module('bridge')
+             second = subject.helper_module('bridge')
+         entered, release, started = event.Event(), event.Event(), event.Event()
+         kernel, calls, workers = [''], [], []
+         boundary = subject.bridge_filter.args[0]
+ 
+         def io(command, *args, **kwargs):
+             calls.append(command)
+             if command == 'iptables-save':
+-                return kernel[0], ''
++                return saved_filter(kernel[0]), ''
+             if len(calls) == 2:
+                 entered.send()
+                 release.wait()
+             kernel[0] = kwargs['process_input']
+             return '', ''
+ 
+         def remote(config, bridge, gateway):
+             worker = eventlet.spawn(boundary, config, bridge, gateway)
+             workers.append(worker)
+             if len(workers) == 1:
+@@ -361,21 +374,21 @@ class StrictNetworkHelperTest(test.NoDBTestCase):
+ 
+         def add(bridge, *args, **kwargs):
+             calls.append(('bridge', bridge))
+             if bridge == 'br-first':
+                 entered.send()
+                 release.wait()
+ 
+         def io(command, *args, **kwargs):
+             calls.append((command,))
+             if command == 'iptables-save':
+-                return kernel[0], ''
++                return saved_filter(kernel[0]), ''
+             kernel[0] = kwargs['process_input']
+             return '', ''
+ 
+         def remote(*args, **kwargs):
+             body = old if args[0] == 'bridge' else new
+             worker = eventlet.spawn(body, *args, **kwargs)
+             workers.append(worker)
+             if len(workers) == 1:
+                 entered.wait()
+                 raise TimeoutError('caller lost remote bridge reply')
+@@ -423,21 +436,21 @@ class StrictNetworkHelperTest(test.NoDBTestCase):
+                    group='oslo_concurrency')
+         config = dict(binary_name='nova-compute', use_ipv6=True,
+                       drop_action='DROP', top_regex=None, bottom_regex=None,
+                       forward_interfaces=['eth0', 'eth1'])
+         boundary = subject.bridge_filter.args[0]
+         kernel = {'iptables': '', 'ip6tables': ''}
+ 
+         def io(command, *args, **kwargs):
+             family, operation = command.split('-')
+             if operation == 'save':
+-                return kernel[family], ''
++                return saved_filter(kernel[family]), ''
+             kernel[family] = kwargs['process_input']
+             return '', ''
+         with mock.patch.object(processutils, 'execute', side_effect=io):
+             boundary(config, 'br-first', True)
+             expected = list(subject.iptables.IptablesManager(
+                 forward_bridge_interface=['eth0', 'eth1']).get_gateway_rules(
+                     'br-first'))
+             for chain, rule in expected:
+                 self.assertIn(rule, kernel['iptables'])
+             first = kernel['iptables']
+@@ -457,20 +470,127 @@ class StrictNetworkHelperTest(test.NoDBTestCase):
+                             kernel['iptables'].index(
+                                 '--in-interface br-second'))
+             self.assertNotEqual(first, kernel['iptables'])
+             saved = dict(kernel)
+             kernel['ip6tables'] = kernel['ip6tables'].replace(
+                 'COMMIT', '[0:0] -A nova-compute-FORWARD -j CUSTOM\nCOMMIT')
+             self.assertRaises(exception.DeviceMutationUnsupported, boundary,
+                               config, 'br-third', True)
+             self.assertEqual(saved['iptables'], kernel['iptables'])
+ 
++    def _saved_rule_roundtrip(self, short_interfaces, explicit_reject):
++        from nova.privsep import network_mutation as subject
++        self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
++                   group='oslo_concurrency')
++        boundary = subject.bridge_filter.args[0]
++        for gateway in (False, True):
++            for action in ('DROP', 'REJECT'):
++                with self.subTest(gateway=gateway, action=action):
++                    config = dict(binary_name='nova-compute', use_ipv6=True,
++                                  drop_action=action, top_regex=None,
++                                  bottom_regex=None,
++                                  forward_interfaces=['eth0', 'eth1'])
++                    kernel = {'iptables': '', 'ip6tables': ''}
++                    calls = []
++
++                    def io(command, *args, **kwargs):
++                        calls.append(command)
++                        family, operation = command.split('-')
++                        if operation == 'save':
++                            return saved_filter(kernel[family],
++                                short_interfaces, explicit_reject), ''
++                        kernel[family] = kwargs['process_input']
++                        return '', ''
++
++                    def target_rules(bridge):
++                        return [
++                            line for line in kernel['iptables'].splitlines()
++                            if bridge in line]
++
++                    with mock.patch.object(processutils, 'execute',
++                                           side_effect=io):
++                        boundary(config, 'br-first', gateway)
++                        first = target_rules('br-first')
++                        boundary(config, 'br-second', not gateway)
++                        self.assertEqual(first, target_rules('br-first'))
++                        second = target_rules('br-second')
++                        boundary(dict(config, drop_action=(
++                            'REJECT' if action == 'DROP' else 'DROP')),
++                            'br-first', not gateway)
++                        self.assertEqual(second, target_rules('br-second'))
++                        self.assertNotEqual(first, target_rules('br-first'))
++                        replaced = list(target_rules('br-first'))
++                        boundary(dict(config, drop_action=(
++                            'REJECT' if action == 'DROP' else 'DROP')),
++                            'br-first', not gateway)
++                        self.assertEqual(replaced, target_rules('br-first'))
++                        self.assertEqual(second, target_rules('br-second'))
++                    self.assertEqual(['iptables-save', 'ip6tables-save',
++                        'iptables-restore', 'ip6tables-restore'] * 4, calls)
++                    self.assertNotIn('br-first', kernel['ip6tables'])
++                    self.assertNotIn('br-second', kernel['ip6tables'])
++
++    def test_saved_short_interfaces_roundtrip(self):
++        self._saved_rule_roundtrip(True, False)
++
++    def test_saved_explicit_default_reject_roundtrip(self):
++        self._saved_rule_roundtrip(False, True)
++
++    def test_saved_short_interfaces_and_default_reject_roundtrip(self):
++        self._saved_rule_roundtrip(True, True)
++
++    def test_saved_unknown_rules_refuse_before_either_restore(self):
++        from nova.privsep import network_mutation as subject
++        self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
++                   group='oslo_concurrency')
++        config = dict(binary_name='nova-compute', use_ipv6=True,
++                      drop_action='REJECT', top_regex=None, bottom_regex=None,
++                      forward_interfaces=['eth0', 'eth1'])
++        boundary = subject.bridge_filter.args[0]
++        kernel = {'iptables': '', 'ip6tables': ''}
++
++        def io(command, *args, **kwargs):
++            family, operation = command.split('-')
++            if operation == 'save':
++                return saved_filter(kernel[family]), ''
++            kernel[family] = kwargs['process_input']
++            return '', ''
++
++        with mock.patch.object(processutils, 'execute', side_effect=io):
++            boundary(config, 'br-first', False)
++        saved = {family: saved_filter(payload)
++                 for family, payload in kernel.items()}
++        cases = [
++            ('iptables', saved['iptables'].replace(
++                'icmp-port-unreachable', 'icmp-host-prohibited')),
++            ('iptables', saved['iptables'].replace(
++                '-i br-first -j', '-i br-first -m comment --comment x -j')),
++            ('iptables', saved['iptables'].replace(
++                '-o br-first -j', '-o br-other -j')),
++            ('iptables', saved['iptables'].replace(
++                '-j REJECT', '-j DROP')),
++            ('ip6tables', saved['ip6tables'].replace('COMMIT',
++                '[0:0] -A nova-compute-FORWARD -i br-first -j REJECT '
++                '--reject-with icmp6-port-unreachable\nCOMMIT', 1)),
++        ]
++        for family, payload in cases:
++            with self.subTest(family=family, payload=payload):
++                kernel = dict(saved, **{family: payload})
++                before = dict(kernel)
++                with mock.patch.object(processutils, 'execute',
++                                       side_effect=io) as execute:
++                    self.assertRaises(exception.DeviceMutationUnsupported,
++                                      boundary, config, 'br-second', True)
++                self.assertEqual(['iptables-save', 'ip6tables-save'],
++                                 [c.args[0] for c in execute.call_args_list])
++                self.assertEqual(before, kernel)
++
+     def test_fixed_vlan_bridge_keeps_lock_order_and_caller_configuration(self):
+         from contextlib import contextmanager
+         from nova.privsep import network_mutation as subject
+         self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
+                    group='oslo_concurrency')
+         config = dict(binary_name='nova-compute', use_ipv6=False,
+                       drop_action='REJECT', top_regex=None, bottom_regex=None,
+                       forward_interfaces=['all'])
+         real_lock = subject.lockutils.lock
+         active, calls = [], []

@@ -1,0 +1,1407 @@
+# Review package: 4a84762d9a5df8c4991f04786edd46fe9ae3e779..2ba5d9b7d242eaa7f07938972c6c96e9e0a96678
+
+## Commits
+2ba5d9b Fix adopted boot release and complete BDM consumers
+
+## Files changed
+ nova/compute/lun_startup.py                      |   4 +
+ nova/compute/lun_target.py                       |  55 +++++-
+ nova/db/main/lun_hotplug.py                      |  14 +-
+ nova/db/main/lun_target.py                       |  94 ++++++++--
+ nova/db/main/startup.py                          |  10 +-
+ nova/tests/unit/compute/test_lun_adoption.py     | 195 +++++++++++++++++++++
+ nova/tests/unit/compute/test_lun_target.py       | 212 ++++++++++++++++++++++-
+ nova/tests/unit/virt/libvirt/test_driver.py      |  48 ++++-
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py |  10 ++
+ nova/virt/libvirt/driver.py                      |   3 +
+ nova/virt/libvirt/lun_boot.py                    |  55 ++++--
+ nova/virt/libvirt/lun_hotplug.py                 |  17 +-
+ 12 files changed, 667 insertions(+), 50 deletions(-)
+
+## Diff
+diff --git a/nova/compute/lun_startup.py b/nova/compute/lun_startup.py
+index 3ebcb80..b52a84d 100644
+--- a/nova/compute/lun_startup.py
++++ b/nova/compute/lun_startup.py
+@@ -258,20 +258,23 @@ def initialize(compute, context, instance):
+             _resume(compute, context, owned, network_info, session)
+         session.finish()
+         return True
+ 
+ 
+ def validate_existing(driver, instance, session):
+     """Canonical frontend is necessary, but never sufficient storage proof."""
+     topology = session.record['request']['topology']
+     if topology is None:
+         return None
++    from nova.virt.libvirt import lun_boot
++    lun_boot.current_bindings(topology,
++        getattr(session, 'context', None) or instance._context, instance.uuid)
+     try:
+         guest = driver._host.get_guest(instance)
+     except exception.InstanceNotFound:
+         return None
+     if guest.uuid != instance.uuid:
+         raise exception.LunHotplugConflict()
+     from nova.virt.libvirt import lun_hotplug as native
+ 
+     adapter = native.NativeAdapter(driver, instance)
+     snapshots = []
+@@ -386,20 +389,21 @@ def validate_attachment(driver, instance, session, binding):
+ def connect_volume(driver, instance, session, binding, configure=None):
+     """Connect once using the real startup grant and its atomic CI writer."""
+     from nova.virt.libvirt import lun_hotplug as native
+ 
+     if not isinstance(session, Session):
+         raise exception.DeviceMutationConflict()
+     session.action('check')
+     session.check_binding(instance, binding)
+     topology = session.record['request']['topology']
+     from nova.virt.libvirt import lun_boot
++    lun_boot.current_bindings(topology, session.context, instance.uuid)
+     lun_boot.require_local_resources(topology, instance, CONF.host)
+     allocation = topology['allocations'].get(binding['volume_id'])
+     if allocation:
+         if (not allocation.get('wwid') or
+                 allocation['bdm_uuid'] != binding['uuid'] or
+                 binding['device_type'] != 'lun' or
+                 binding['disk_bus'] != 'scsi' or
+                 binding['delete_on_termination']):
+             raise exception.LunHotplugConflict()
+     elif binding['device_type'] not in (None, 'disk', 'cdrom'):
+diff --git a/nova/compute/lun_target.py b/nova/compute/lun_target.py
+index 64c8a64..4833501 100644
+--- a/nova/compute/lun_target.py
++++ b/nova/compute/lun_target.py
+@@ -58,24 +58,60 @@ def offloaded_unshelve(context, instance_uuid, conductor_host):
+         session.record = objects.InstanceDeviceMutation.unshelve_admit(
+             cctxt, uuidutils.generate_uuid(), instance_uuid,
+             instance.project_id,
+             conductor_host, lun_startup.EXECUTOR, cell.uuid,
+             nova.conf.CONF.compute.device_mutation_enabled)
+         session.owner = (device_mutation.owner(session.record)
+                          if session.record else None)
+         return session
+ 
+ 
++def canonical_proposal(value):
++    """Normalize only the fixed Flavor/ImageMeta transport envelope.
++
++    NovaObjectSerializer reconstructs embedded primitives in both directions.
++    Durable proposal equality remains over complete, versioned primitives.
++    """
++    if not isinstance(value, dict) or set(value) != {'flavor', 'image'}:
++        raise exception.DeviceMutationConflict()
++    result = {}
++    for key, cls in (('flavor', objects.Flavor), ('image', objects.ImageMeta)):
++        item = value[key]
++        if item is None and key == 'image':
++            result[key] = None
++            continue
++        if type(item) is cls:
++            item = item.obj_to_primitive()
++        if (not isinstance(item, dict) or
++                set(item) - {'nova_object.name', 'nova_object.namespace',
++                    'nova_object.version', 'nova_object.data',
++                    'nova_object.changes'} or
++                item.get('nova_object.name') != cls.obj_name() or
++                item.get('nova_object.namespace') != 'nova' or
++                item.get('nova_object.version') != cls.VERSION or
++                not isinstance(item.get('nova_object.data'), dict) or
++                set(item['nova_object.data']) - set(cls.fields)):
++            raise exception.DeviceMutationConflict()
++        changes = item.get('nova_object.changes')
++        if changes is not None and (not isinstance(changes, list) or any(
++                not isinstance(c,
++                    str) or c not in cls.fields for c in changes)):
++            raise exception.DeviceMutationConflict()
++        result[key] = copy.deepcopy(item)
++        if changes is not None:
++            result[key]['nova_object.changes'] = sorted(set(changes))
++    return result
++
++
+ def proposal(spec):
+-    return dict(flavor=spec.flavor.obj_to_primitive(),
+-                image=(spec.image.obj_to_primitive() if
+-                       spec.obj_attr_is_set('image') and spec.image else None))
++    return canonical_proposal(dict(flavor=spec.flavor,
++        image=spec.image if spec.obj_attr_is_set('image') else None))
+ 
+ 
+ def reference(session, spec):
+     if session.record['request']['action'] not in ACTIONS:
+         raise exception.DeviceMutationConflict()
+     if spec.instance_uuid != session.record['instance_uuid']:
+         raise exception.DeviceMutationConflict()
+     session.record = objects.InstanceDeviceMutation.target_request(
+         session.context, session.record['id'], session.record['revision'],
+         session.owner, proposal(spec))
+@@ -104,20 +140,23 @@ def source(context, instance_uuid, authority):
+             authority['owner'])
+         instance = objects.Instance.get_by_uuid(
+             cctxt, instance_uuid, expected_attrs=['system_metadata'])
+         if (record['instance_uuid'] != instance_uuid or
+                 record['project_id'] != instance.project_id or
+                 record['request']['action'] not in ACTIONS or
+                 not record['request']['topology'] or
+                 record['request'].get('source_cell_uuid', cell.uuid) !=
+                 cell.uuid):
+             raise exception.DeviceMutationConflict()
++    if 'target_request' in record['action_receipts']:
++        record['action_receipts']['target_request'] = canonical_proposal(
++            record['action_receipts']['target_request'])
+     return record, instance, cell
+ 
+ 
+ def require_request(context, spec, authority):
+     record, instance, cell = source(context, spec.instance_uuid, authority)
+     if record['action_receipts'].get('target_request') != proposal(spec):
+         raise exception.DeviceMutationConflict()
+     spec.root_required.add(TRAIT)
+     destination = (spec.requested_destination
+                    if spec.obj_attr_is_set('requested_destination') else None)
+@@ -203,23 +242,28 @@ def receive_preflight(compute, context, instance_uuid, authority, target,
+     record, instance, cell = source(context, instance_uuid, authority)
+     spec = objects.RequestSpec(instance_uuid=instance_uuid, image=image,
+                                flavor=flavor)
+     if record['action_receipts'].get('target_request') != proposal(spec):
+         raise exception.DeviceMutationConflict()
+     target_identity(context, cell, target, compute.reportclient)
+     if compute.driver.supports_lun_target() is not True:
+         raise exception.LunHotplugUnsupported()
+     from nova.virt.libvirt import lun_hotplug
+     adapter = lun_hotplug.NativeAdapter(compute.driver, instance)
++    from nova.virt.libvirt import lun_boot
++    with nova_context.target_cell(context, cell) as cctxt:
++        boot_bindings = lun_boot.current_bindings(
++            record['request']['topology'], cctxt, instance_uuid)
+     result = adapter.target_preflight(
+         record['request']['topology'], record['request']['bindings'],
+-        image or instance.image_meta, flavor)
++        image or instance.image_meta, flavor,
++        boot_bindings=boot_bindings or record['request']['bindings'])
+     source(context, instance_uuid, authority)
+     connector = storage_contract.connector_evidence(
+         compute.driver.get_lun_connector(instance), compute.host)
+     return dict(result, connector=connector, target=copy.deepcopy(target),
+                 topology_revision=record['request']['topology']['revision'])
+ 
+ 
+ class TargetInvocation(lun_startup.Invocation):
+     """A winning destination grant, never a reconstructed startup dispatch."""
+ 
+@@ -257,21 +301,22 @@ class TargetSession(lun_startup.Session):
+         if (self.record['instance_uuid'] != instance.uuid or
+                 destination['target']['host'] != nova.conf.CONF.host or
+                 self.owner['host'] != nova.conf.CONF.host or
+                 instance.host != self.record['request']['binding']['host'] or
+                 instance.node != self.record['request']['binding']['node'] or
+                 binding not in self.bindings):
+             raise exception.DeviceMutationConflict()
+ 
+     def preflight(self):
+         destination = self.record['action_receipts']['destination']['target']
+-        proposed = self.record['action_receipts']['target_request']
++        proposed = canonical_proposal(
++            self.record['action_receipts']['target_request'])
+         image = (objects.ImageMeta.obj_from_primitive(
+             proposed['image'], self.context) if proposed['image'] else None)
+         flavor = objects.Flavor.obj_from_primitive(
+             proposed['flavor'], self.context)
+         authority = dict(token_id=self.record['id'],
+                          revision=self.record['revision'],
+                          owner=device_mutation.owner(self.record))
+         checked = receive_preflight(
+             self.compute, self.context, self.record['instance_uuid'],
+             authority, destination, image, flavor)
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index 840ebb9..de30d9c 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -872,27 +872,23 @@ def write_detach(context, operation_id, expected_revision, phase, owner):
+     elif phase == 'allocation_release':
+         before, after = args['before'], args['after']
+         current = _dict(topology)
+         if (existing or phases.get('bdm_destroy') != 'CONFIRMED' or any(
+                 current[k] != v for k, v in before.items())):
+             _conflict()
+         _validate_topology(after)
+         # The sealed transition can only remove this allocation/descriptor;
+         # every controller, other device and address remains byte-for-byte.
+         allocation = before['allocations'][row.volume_id]
+-        remaining = dict(before['allocations'])
+-        del remaining[row.volume_id]
+         from nova.virt.libvirt import lun_topology
+-        preserved = lun_topology.release_allocation(
+-            before, row.volume_id)['preserved_devices']
+-        if (allocation['bdm_uuid'] != row.bdm_uuid or
+-                after != dict(before, allocations=remaining,
+-                              preserved_devices=preserved)):
++        expected = lun_topology.release_allocation(before, row.volume_id)
++        if (allocation['bdm_uuid'] != row.bdm_uuid or after != expected):
+             _conflict()
+-        _cas(context, topology, {'allocations': _json(remaining),
+-                                'preserved_devices': _json(preserved)})
++        _cas(context, topology, {key: _json(expected[key]) for key in
++                                ('allocations', 'preserved_devices',
++                                    'machine')})
+     else:
+         _conflict()
+ 
+     # Allocation/descriptor or exact BDM deletion and the revision receipt
+     # commit together. An uncertain RPC reply never authorizes a second write.
+     return _cas(context, row, {})
+diff --git a/nova/db/main/lun_target.py b/nova/db/main/lun_target.py
+index f2bbee6..245af3a 100644
+--- a/nova/db/main/lun_target.py
++++ b/nova/db/main/lun_target.py
+@@ -1,41 +1,114 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Destination connection receipts; never writes the source BDM."""
+ 
++import functools
++
+ from oslo_utils import uuidutils
+ 
+ from nova.compute import device_mutation as owners
+ from nova.compute import device_mutation_contract as contract
+ from nova.compute import lun_target
+ from nova.compute import storage_contract
++from nova import context as nova_context
+ from nova.db.main import api as db
+ from nova.db.main import device_mutation as journal
+ from nova.db.main import startup
++from nova import exception
++from nova import objects
++
++
++@db.pick_context_manager_reader
++def _cell_record(context, token_id):
++    return journal._dict(journal._row(context, token_id))
+ 
+ 
+-@db.pick_context_manager_writer
++def _serving_cell(context, token_id, target):
++    """Bind API identity to the actual serving DB, never a caller cell flag.
++
++    API reads finish before the writer transaction. URLs stay internal.
++    Distinct SQLite engines cannot prove identity through their common URL.
++    """
++    db._check_db_access()
++    manager = db.get_context_manager(context)
++    engine = db.get_engine(context=context)
++    record = _cell_record(context, token_id)
++    if record['request'].get('action') not in lun_target.ACTIONS:
++        contract.conflict()
++    if target is None:
++        target = record['action_receipts'].get('destination', {}).get('target')
++    contract.exact(target, ('host', 'node', 'cell_uuid', 'root_provider_uuid'))
++    try:
++        cell = objects.InstanceMapping.get_by_instance_uuid(
++            context, record['instance_uuid']).cell_mapping
++        target_cell = objects.HostMapping.get_by_host(
++            context, target['host']).cell_mapping
++        source_host = record['request']['binding']['host']
++        source_cell = (objects.HostMapping.get_by_host(
++            context, source_host).cell_mapping if source_host else cell)
++    except (exception.NotFound, exception.HostMappingNotFound):
++        contract.conflict()
++    if (cell is None or target_cell is None or source_cell is None or
++            not isinstance(cell.database_connection, str) or
++            not cell.database_connection.strip() or
++            cell.uuid == objects.CellMapping.CELL0_UUID or
++            cell.uuid != target_cell.uuid or cell.uuid != source_cell.uuid or
++            cell.uuid != target['cell_uuid'] or
++            record['request'].get('source_cell_uuid', cell.uuid) != cell.uuid):
++        contract.conflict()
++    verified = nova_context.RequestContext.from_dict(context.to_dict())
++    nova_context.set_target_cell(verified, cell)
++    expected = db.get_engine(context=verified)
++    if engine is not expected and (
++            engine.url.drivername.startswith('sqlite') or
++            engine.url != expected.url):
++        contract.conflict()
++    # Preserve the serving manager rather than redirecting to the mapping DB.
++    verified.db_connection = manager
++    return verified, engine
++
++
++def _cell_writer(target_arg=None):
++    def decorate(function):
++        @db.pick_context_manager_writer
++        def write(context, engine, *args, **kwargs):
++            if context.session.get_bind() is not engine:
++                contract.conflict()
++            return function(context, *args, **kwargs)
++
++        @functools.wraps(function)
++        def checked(context, token_id, revision, *args, **kwargs):
++            target = (kwargs.get('target', args[target_arg]
++                       if len(args) > target_arg else None)
++                      if target_arg is not None else None)
++            verified, engine = _serving_cell(context, token_id, target)
++            return write(verified, engine, token_id, revision, *args, **kwargs)
++        return checked
++    return decorate
++
++
++@_cell_writer(target_arg=1)
+ def delegate(context, token_id, revision, owner, target, bindings, connector):
+     row, record, instance = startup._locked(context, token_id, revision, owner)
+     if (record['request']['action'] not in lun_target.ACTIONS or
+             'target_request' not in record['action_receipts'] or
+             'destination' in record['action_receipts'] or record['phases']):
+         contract.conflict()
+     contract.exact(target, ('host', 'node', 'cell_uuid', 'root_provider_uuid'))
+     for key in ('host', 'node'):
+         contract.identity(target[key])
+     for key in ('cell_uuid', 'root_provider_uuid'):
+         contract.uuid(target[key])
+-    if (getattr(context, 'cell_uuid', None) != target['cell_uuid'] or
+-            target['host'] == instance.host or not isinstance(bindings, list)):
++    if target['host'] == instance.host or not isinstance(bindings, list):
+         contract.conflict()
+     storage_contract.validate_connector_evidence(connector, target['host'])
+     originals = {b['uuid']: b for b in record['request']['bindings']}
+     if len(bindings) != len(originals) or {b['uuid'] for b in bindings} != set(
+             originals):
+         contract.conflict()
+     for binding in bindings:
+         storage_contract.validate_binding(binding, allow_lun=True)
+         storage_contract.connector_identity(binding, connector, target['host'])
+         original = originals[binding['uuid']]
+@@ -55,52 +128,51 @@ def _source_locked(context, token_id, revision):
+     initial = journal._dict(journal._row(context, token_id))
+     row, record, instance = startup._locked(
+         context, token_id, revision, owners.owner(initial))
+     destination = record['action_receipts'].get('destination')
+     if (record['request']['action'] not in lun_target.ACTIONS or
+             destination is None):
+         contract.conflict()
+     return row, record, instance, destination
+ 
+ 
+-@db.pick_context_manager_writer
++@_cell_writer(target_arg=0)
+ def claim(context, token_id, revision, target, executor, connector):
+     row, record, unused, destination = _source_locked(
+         context, token_id, revision)
+     contract.identity(executor)
+     storage_contract.validate_connector_evidence(connector, target['host'])
+     if (destination['target'] != target or destination['owner'] is not None or
+-            destination['connector'] != connector or
+-            getattr(context, 'cell_uuid', None) != target['cell_uuid']):
++            destination['connector'] != connector):
+         contract.conflict()
+     destination['owner'] = dict(executor=executor, host=target['host'],
+                                 node=target['node'], generation=1)
+     return journal._cas(
+         context, row, {'action_receipts': record['action_receipts']})
+ 
+ 
+ def _locked(context, token_id, revision, owner):
+     row, record, instance, destination = _source_locked(
+         context, token_id, revision)
+     if owner is None or destination['owner'] != owner:
+         contract.conflict()
+     return row, record, instance, destination
+ 
+ 
+-@db.pick_context_manager_writer
++@_cell_writer()
+ def check(context, token_id, revision, owner):
+     unused, record, unused_instance, unused_target = _locked(
+         context, token_id, revision, owner)
+     return record
+ 
+ 
+-@db.pick_context_manager_writer
++@_cell_writer()
+ def connection(context, token_id, revision, owner, bdm_uuid, provenance):
+     row, record, unused, destination = _locked(
+         context, token_id, revision, owner)
+     binding = next((b for b in destination['bindings']
+                     if b['uuid'] == bdm_uuid), None)
+     if binding is None or 'target_connect:' + bdm_uuid in record['phases']:
+         contract.conflict()
+     host = destination['target']['host']
+     storage_contract.validate_provenance(binding, owner, host, provenance)
+     if provenance['connector'] != storage_contract.connector_identity(
+@@ -109,21 +181,21 @@ def connection(context, token_id, revision, owner, bdm_uuid, provenance):
+     previous = destination['connections'].get(bdm_uuid)
+     if previous is not None:
+         if previous != provenance:
+             contract.conflict()
+         return record
+     destination['connections'][bdm_uuid] = provenance
+     return journal._cas(
+         context, row, {'action_receipts': record['action_receipts']})
+ 
+ 
+-@db.pick_context_manager_writer
++@_cell_writer()
+ def dispatch(context, token_id, revision, owner, phase, intent):
+     row, record, instance, destination = _locked(
+         context, token_id, revision, owner)
+     binding = next((b for b in destination['bindings']
+                     if phase == 'connect:' + b['uuid']), None)
+     phase = 'target_' + phase
+     if (binding is None or phase in record['phases'] or
+             any(p['state'] != 'CONFIRMED' for p in record['phases'].values())):
+         contract.conflict()
+     storage_contract.regeneration_intent(
+@@ -138,39 +210,39 @@ def dispatch(context, token_id, revision, owner, phase, intent):
+     target=destination['target'],
+      owner=owner)
+     grant = dict(id=uuidutils.generate_uuid(), token_id=token_id, phase=phase,
+                  seal_hash=contract.digest(envelope), revision=revision + 1,
+                  owner_generation=record['owner_generation'])
+     record['phases'][phase] = dict(state='DISPATCHED', intent=envelope,
+                                   hash=grant['seal_hash'], grant=grant)
+     return journal._cas(context, row, {'phases': record['phases']}), grant
+ 
+ 
+-@db.pick_context_manager_writer
++@_cell_writer()
+ def confirm(context, token_id, revision, owner, grant, result):
+     row, record, unused, destination = _locked(
+         context, token_id, revision, owner)
+     phase, state = journal._grant(record, grant)
+     if not phase.startswith('target_connect:'):
+         contract.conflict()
+     binding = next(b for b in destination['bindings']
+                    if phase == 'target_connect:' + b['uuid'])
+     storage_contract.regeneration_result(
+         record['request']['topology'], binding,
+         state['intent']['arguments'], result)
+     # The only write is this protected destination receipt. Source BDM/CI and
+     # instance ownership remain untouched until the actual lifecycle transfer.
+     return journal._cas(context, row, journal._result(
+         record, phase, result, grant))
+ 
+ 
+-@db.pick_context_manager_writer
++@_cell_writer()
+ def unknown(context, token_id, revision, owner, grant):
+     row, record, unused, unused_destination = _locked(
+         context, token_id, revision, owner)
+     phase, state = journal._grant(record, grant)
+     if not phase.startswith('target_connect:'):
+         contract.conflict()
+     state['state'] = 'UNKNOWN'
+     return journal._cas(context, row, dict(
+         phases=record['phases'], status='needs_reconciliation',
+         reason_code='target_connection_unknown'))
+diff --git a/nova/db/main/startup.py b/nova/db/main/startup.py
+index dc5efb2..816f046 100644
+--- a/nova/db/main/startup.py
++++ b/nova/db/main/startup.py
+@@ -228,30 +228,24 @@ def check(context, token_id, revision, owner):
+     return record
+ 
+ 
+ @db.pick_context_manager_writer
+ def target_request(context, token_id, revision, owner, proposal):
+     from nova.compute import lun_target
+ 
+     row, record, unused = _locked(context, token_id, revision, owner)
+     if record['request']['action'] not in lun_target.ACTIONS:
+         contract.conflict()
+-    contract.exact(proposal, ('flavor', 'image'))
+-    if (not isinstance(proposal['flavor'], dict) or
+-            proposal['flavor'].get('nova_object.name') != 'Flavor' or
+-            (proposal['image'] is not None and (
+-                not isinstance(proposal['image'], dict) or
+-                proposal['image'].get('nova_object.name') != 'ImageMeta'))):
+-        contract.conflict()
++    proposal = lun_target.canonical_proposal(proposal)
+     previous = record['action_receipts'].get('target_request')
+     if previous is not None:
+-        if previous != proposal:
++        if lun_target.canonical_proposal(previous) != proposal:
+             contract.conflict()
+         return record
+     if record['phases']:
+         contract.conflict()
+     receipts = dict(record['action_receipts'], target_request=proposal)
+     return journal._cas(context, row, {'action_receipts': receipts})
+ 
+ 
+ @db.pick_context_manager_writer
+ def connection(context, token_id, revision, owner, bdm_uuid, provenance):
+diff --git a/nova/tests/unit/compute/test_lun_adoption.py b/nova/tests/unit/compute/test_lun_adoption.py
+index 25797d9..eb80267 100644
+--- a/nova/tests/unit/compute/test_lun_adoption.py
++++ b/nova/tests/unit/compute/test_lun_adoption.py
+@@ -483,20 +483,215 @@ class LunAdoptionIntegrationTest(local.LunExecutorFixture, test.TestCase):
+                                        self.instance)
+         self.assertEqual(contract.digest(first), contract.digest(second))
+         for scope in (0, 2):
+             self.domain.xml[scope] = self.domain.xml[scope].replace(
+                 'order="02"', 'order="3"')
+         third = lun_adoption.inventory(self.manager, self.context,
+                                        self.instance)
+         self.assertNotEqual(contract.digest(first), contract.digest(third))
+         self.assertEqual([], self.events)
+ 
++    def test_boot_ordered_detach_atomically_preserves_remaining_boot(self):
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '<target dev="sdb"', '<boot order="2"/><target dev="sdb"'
++            ).replace('<target dev="sda"',
++                '<boot order="1"/><target dev="sda"').replace(
++                '<mac address=', '<boot order="3"/><mac address=')
++        candidate = lun_adoption.inventory(self.manager, self.context,
++                                           self.instance)
++        before = copy.deepcopy(candidate['topology']['machine'])
++        self.test_http_adopt_receipt_and_first_normal_detach()
++        topology = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, local.UUID)
++        before['boot']['devices'] = [d for d in before['boot']['devices']
++                                     if d['identity'] != 'disk:sdb']
++        del before['boot']['bindings']['disk:sdb']
++        self.assertEqual(before, topology.machine)
++        self.assertEqual({}, topology.allocations)
++        self.assertEqual(candidate['topology']['controllers'],
++                         topology.controllers)
++        result = objects.VolumeHotplugOperation.get_replay(
++            self.context, local.UUID, 'project', local.VOLUME, 'detach',
++            {'version': 1}, uuids.detach)
++        self.assertEqual('CONFIRMED', result.phases['allocation_release'])
++        self.assertIsNone(topology.active_operation_id)
++
++    def local_boot_root(self):
++        root = objects.BlockDeviceMapping(self.context,
++            uuid=uuids.root_bdm, instance_uuid=local.UUID,
++            image_id=uuids.root_image, volume_id=None, attachment_id=None,
++            device_name='/dev/sda', device_type='disk', disk_bus='scsi',
++            source_type='image', destination_type='local', boot_index=0,
++            delete_on_termination=True, connection_info=None)
++        root.create()
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '<target dev="sda"', '<boot order="1"/><target dev="sda"')
++        return root
++
++    def test_local_image_root_boot_publishes_and_restores(self):
++        from nova.virt.libvirt import lun_topology
++        root_bdm = self.local_boot_root()
++        preview = self.http().json['lunAdoptionPreview']
++        self.assertTrue(preview['eligible'])
++        body = {'lunAdoption': {k: preview[k] for k in
++            ('version', 'inventory_digest', 'expected_revision')}}
++        self.assertEqual(202, self.http('POST', '', body).status_int)
++        self.assertEqual('succeeded', self.http(suffix='/' + uuids.adopt).json[
++            'lunAdoption']['status'])
++        saved = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, local.UUID)
++        saved = objects.InstanceLunTopology.obj_from_primitive(
++            saved.obj_to_primitive(), self.context)
++        association = saved.machine['boot']['bindings']['disk:sda']
++        self.assertEqual(root_bdm.uuid, association['uuid'])
++        self.assertIsNone(association['volume_id'])
++        self.assertEqual('image', association['source_type'])
++        self.assertEqual('local', association['destination_type'])
++        from nova.compute import lun_startup
++        from nova.compute import storage_contract
++        all_bdms = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, local.UUID)
++        synthetic = lun_topology.saved_frontend(dict(saved),
++            [storage_contract.bdm_binding(b) for b in all_bdms])
++        self.assertIn('order="1"', synthetic)
++        session = lun_startup.Session(self.context, self.instance,
++                                      'compute1', 'startup')
++        owned = session.instance()
++        self.assertIsNotNone(lun_startup.validate_existing(
++            self.driver, owned, session))
++        restored = lun_topology.restore_xml(self.domain.xml[2], dict(saved))
++        self.assertEqual('1', etree.fromstring(restored.encode()).find(
++            './devices/disk/target[@dev="sda"]/../boot').get('order'))
++        self.assertEqual([], self.events)
++
++    def test_supported_nvram_and_timeout_spellings_have_same_digest(self):
++        firmware = ('<loader readonly="yes" type="pflash">/fw/OVMF</loader>'
++                    '<nvram template="/fw/VARS">/instance/vars</nvram>'
++                    '<bios rebootTimeout="12"/><bootmenu enable="yes" '
++                    'timeout="3"/>')
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '</os>', firmware + '</os>')
++        first = self.http().json['lunAdoptionPreview']['inventory_digest']
++        self.assertIsNotNone(first)
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '<nvram ', '<nvram type="file" ').replace(
++                'rebootTimeout="12"', 'rebootTimeout="012"').replace(
++                'timeout="3"', 'timeout="03"')
++        second = self.http().json['lunAdoptionPreview']['inventory_digest']
++        self.assertEqual(first, second)
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                'timeout="03"', 'timeout="4"')
++        third = self.http().json['lunAdoptionPreview']['inventory_digest']
++        self.assertNotEqual(second, third)
++        self.assertIsNotNone(third)
++        self.assertEqual([], self.events)
++
++    def test_sealed_release_cannot_edit_remaining_boot_order(self):
++        self.reject_release_edit('order')
++
++    def test_sealed_release_cannot_edit_firmware(self):
++        self.reject_release_edit('firmware')
++
++    def reject_release_edit(self, change):
++        from nova.compute import lun_hotplug_repository as repository
++        from nova import exception
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '<target dev="sdb"', '<boot order="2"/><target dev="sdb"'
++            ).replace('<target dev="sda"',
++                      '<boot order="1"/><target dev="sda"')
++        preview = self.http().json['lunAdoptionPreview']
++        self.http('POST', '', {'lunAdoption': {k: preview[k] for k in
++            ('version', 'inventory_digest', 'expected_revision')}})
++        operation, unused = objects.VolumeHotplugOperation.admit(self.context,
++            local.UUID, 'project', local.VOLUME, 'detach', {'version': 1},
++            uuids.detach, 'compute1', 'volume_hotplug')
++        seal, write = repository.seal_native_intent, repository.write_detach
++        rejected = []
++
++        def altered(context, operation_id, revision, phase, payload, owner):
++            if phase == 'allocation_release':
++                payload = copy.deepcopy(payload)
++                boot = payload['arguments']['after']['machine']['boot']
++                if change == 'order':
++                    boot['devices'][0]['order'] = 4
++                else:
++                    boot['os']['bios'] = {'useserial': 'yes'}
++            return seal(context, operation_id, revision, phase, payload, owner)
++
++        def guarded(context, operation_id, revision, phase, owner):
++            if phase != 'allocation_release':
++                return write(context, operation_id, revision, phase, owner)
++            before = repository.get_topology(context, local.UUID)
++            self.assertRaises(exception.LunHotplugConflict, write, context,
++                operation_id, revision, phase, owner)
++            self.assertEqual(before, repository.get_topology(context,
++                                                             local.UUID))
++            self.assertEqual(revision,
++                repository.get_operation(context, operation_id)['revision'])
++            rejected.append(phase)
++            raise exception.LunHotplugConflict()
++        with mock.patch.object(repository, 'seal_native_intent', altered), \
++                mock.patch.object(repository, 'write_detach', guarded):
++            lun_hotplug.Executor(self.manager).execute(self.context,
++                operation.id, self.instance)
++        self.assertEqual(['allocation_release'], rejected)
++        result = objects.VolumeHotplugOperation.get_by_id(self.context,
++                                                          operation.id)
++        self.assertEqual('needs_reconciliation', result.status)
++        self.assertEqual('CONFIRMED', result.phases['bdm_destroy'])
++        topology = objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, local.UUID)
++        self.assertIn(local.VOLUME, topology.allocations)
++        self.assertEqual([1, 2], [d['order'] for d in
++                                 topology.machine['boot']['devices']])
++        self.assertIsNone(topology.machine['boot']['os']['bios'])
++
++    def test_local_boot_association_refuses_ambiguity_and_missing_volume_id(
++            self):
++        root = self.local_boot_root()
++        root.source_type = 'volume'
++        root.save()
++        self.assertFalse(self.http().json['lunAdoptionPreview']['eligible'])
++        root.source_type = 'image'
++        root.save()
++        duplicate = objects.BlockDeviceMapping(self.context,
++            uuid=uuids.duplicate_root, instance_uuid=local.UUID,
++            device_name='/dev/sda', device_type='disk', disk_bus='scsi',
++            source_type='blank', destination_type='local', boot_index=-1,
++            delete_on_termination=True, volume_id=None, connection_info=None)
++        duplicate.create()
++        self.assertFalse(self.http().json['lunAdoptionPreview']['eligible'])
++        self.assertEqual([], self.events)
++
++    def test_local_boot_rebound_after_preview_refuses_publication(self):
++        from nova import exception
++        root = self.local_boot_root()
++        preview = self.http().json['lunAdoptionPreview']
++        self.assertTrue(preview['eligible'])
++        root.uuid = uuids.rebound_root
++        root.save()
++        result = self.http('POST', '', {'lunAdoption': {k: preview[k] for k in
++            ('version', 'inventory_digest', 'expected_revision')}})
++        self.assertEqual(202, result.status_int)
++        self.assertEqual('cancelled', self.http(suffix='/' + uuids.adopt).json[
++            'lunAdoption']['status'])
++        self.assertRaises(exception.LunHotplugNotFound,
++            objects.InstanceLunTopology.get_by_instance_uuid,
++            self.context, local.UUID)
++        self.assertEqual([], self.events)
++
+ 
+ class LunAdoptionConductorTest(LunAdoptionIntegrationTest):
+     def setUp(self):
+         super().setUp()
+         from nova.conductor import rpcapi as conductor_rpcapi
+         self.wire = remote.ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=self.wire):
+             self.indirection = conductor_rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+             self.indirection)
+diff --git a/nova/tests/unit/compute/test_lun_target.py b/nova/tests/unit/compute/test_lun_target.py
+index d3b4008..0f17a30 100644
+--- a/nova/tests/unit/compute/test_lun_target.py
++++ b/nova/tests/unit/compute/test_lun_target.py
+@@ -15,22 +15,24 @@ from nova.tests.unit.compute import test_lun_startup as startup_test
+ 
+ 
+ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+     NUMBER_OF_CELLS = 2
+     admit = core.LunExecutorTest.admit
+     execute = core.LunExecutorTest.execute
+     executor = core.LunExecutorTest.executor
+     bdm = core.LunExecutorTest.bdm
+     completed = startup_test.ManagedStartupTest.completed
+ 
+-    def admitted(self, action='cold_migrate', extra=False):
++    def admitted(self, action='cold_migrate', extra=False, boot_root=False):
+         self.completed()
++        if boot_root:
++            self.adopt_local_boot_root()
+         if extra:
+             from nova.compute import storage_contract
+             from nova.db.main import api as db
+             from oslo_serialization import jsonutils
+             from oslo_utils.fixture import uuidsentinel as uuids
+             binding = storage_contract.bdm_binding(self.bdm())
+             binding.update(uuid=uuids.extra_bdm, volume_id=uuids.extra_volume,
+                            attachment_id=uuids.extra_attachment,
+                            device_type='cdrom', device_name='/dev/sdc',
+                            boot_index=0)
+@@ -38,23 +40,231 @@ class TargetContractTest(core.LunExecutorFixture, test.TestCase):
+                 serial=uuids.extra_volume, volume_id=uuids.extra_volume)
+             binding['connection_info'] = jsonutils.dumps(
+                 binding['connection_info'])
+             db.block_device_mapping_create(self.context, binding, legacy=False)
+ 
+         context.set_target_cell(self.context, self.cell_mappings['cell2'])
+         mapping = objects.InstanceMapping(
+             self.context, instance_uuid=core.UUID, project_id='project',
+             cell_mapping=self.cell_mappings['cell2'])
+         mapping.create()
++        objects.HostMapping(self.context, host='compute1',
++                            cell_mapping=self.cell_mappings['cell2']).create()
+         return lun_startup.Session(
+             self.context, self.instance, 'compute1', action)
+ 
++    def adopt_local_boot_root(self):
++        from nova.compute import lun_adoption
++        from nova.compute import lun_adoption_contract
++        from oslo_utils.fixture import uuidsentinel as uuids
++        root = objects.BlockDeviceMapping(self.context, uuid=uuids.root_bdm,
++            instance_uuid=core.UUID, source_type='image',
++            destination_type='local', image_id=uuids.root_image,
++            volume_id=None, device_name='/dev/sda', device_type='disk',
++            disk_bus='scsi', boot_index=0, delete_on_termination=True,
++            connection_info=None)
++        root.create()
++        self.domain.running = True
++        self.manager.driver.capabilities = {'supports_lun_hotplug': True}
++        service = objects.Service.get_by_host_and_binary(
++            self.context, 'compute1', 'nova-compute')
++        service.version = 74
++        service.save()
++        self.volume_api.volume['attachments'][0]['server_id'] = core.UUID
++        for scope in (0, 2):
++            self.domain.xml[scope] = self.domain.xml[scope].replace(
++                '<target dev="sda"', '<boot order="1"/><target dev="sda"')
++        candidate = lun_adoption.inventory(self.manager, self.context,
++                                           self.instance)
++        preview = lun_adoption_contract.preview(candidate)
++        row, unused = objects.InstanceDeviceMutation.begin(self.context,
++            uuids.adopt_root, instance_uuid=core.UUID, project_id='project',
++            kind='lun_adopt', request={k: preview[k] for k in
++                ('version', 'inventory_digest', 'expected_revision')},
++            admitted_host='compute1', initial_owner=dict(
++                role='api', id='test-api', generation=0, host='api'))
++        lun_adoption.execute(self.manager, self.context, row.id, self.instance)
++        self.assertEqual('succeeded', objects.InstanceDeviceMutation.get(
++            self.context, row.id, instance_uuid=core.UUID,
++            project_id='project').status)
++
++    def test_target_boot_bindings_are_read_from_source_cell_through_conductor(
++            self):
++        from nova.compute import lun_target
++        from nova.conductor import rpcapi as conductor_rpcapi
++        from nova.db.main import api as db
++        from nova.tests.unit.compute import (
++            test_lun_hotplug_conductor as remote)
++        from nova.virt.libvirt import lun_hotplug as native
++        from nova.virt.libvirt import lun_topology
++        from oslo_utils.fixture import uuidsentinel as uuids
++        session = self.admitted(boot_root=True)
++        self.assertEqual(1,
++            len(session.bindings))  # Connection list is volume-only.
++        spec = objects.RequestSpec(instance_uuid=core.UUID,
++            flavor=objects.Flavor(extra_specs={}), image=objects.ImageMeta(
++                properties=objects.ImageMetaProps(hw_machine_type='pc')))
++        target, report = self.target()
++        self.manager.host = 'target'
++        self.manager.reportclient = report
++        self.manager.driver.get_lun_connector.return_value = dict(
++            host='target', ip='192.0.2.2', initiator='iqn.2026-01.test:target',
++            wwpns=['1000000000000002'], wwnns=['2000000000000002'])
++        wire = remote.ConductorWire(self)
++        transport = wire.call
++
++        def routed(cctxt, method, **kwargs):
++            if (kwargs.get('objname') == 'BlockDeviceMappingList' and
++                    kwargs.get('objmethod') == 'get_by_instance_uuid'):
++                self.assertEqual(self.cell_mappings['cell2'].uuid,
++                                 cctxt.cell_uuid)
++                self.assertEqual(core.UUID, kwargs['args'][0])
++            return transport(cctxt, method, **kwargs)
++        wire.call = routed
++        from oslo_db import exception as db_exception
++        mapped = objects.HostMapping.get_by_host
++
++        def outside_cell_transaction(cls, cctxt, *args, **kwargs):
++            self.assertRaises(db_exception.NoEngineContextEstablished,
++                              lambda: cctxt.session)
++            return mapped(cctxt, *args, **kwargs)
++        self.stub_out('nova.objects.HostMapping.get_by_host',
++                      outside_cell_transaction)
++        with mock.patch('nova.rpc.get_client', return_value=wire):
++            indirection = conductor_rpcapi.ConductorAPI()
++        self.stub_out('nova.objects.base.NovaObject.indirection_api',
++            indirection)
++        self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
++        authority = lun_target.reference(session, spec)
++        lun_target.require_request(self.context, spec, authority)
++        changed = copy.deepcopy(spec)
++        changed.flavor.extra_specs = {'hw:cpu_policy': 'dedicated'}
++        self.assertRaises(exception.DeviceMutationConflict,
++            lun_target.require_request, self.context, changed, authority)
++        self.assertRaises(exception.DeviceMutationConflict,
++            objects.InstanceDeviceMutation.target_request, self.context,
++            session.record['id'], session.record['revision'], session.owner,
++            {'flavor': objects.ImageMeta(), 'image': None})
++        wrong_cell = context.get_admin_context()
++        context.set_target_cell(wrong_cell, self.cell_mappings['cell1'])
++
++        def frontend(topology, bindings, image, flavor, boot_bindings=None):
++            self.assertTrue(db.DISABLE_DB_ACCESS)
++            self.assertFalse(wire.active)
++            roots = [b for b in boot_bindings if b['uuid'] == uuids.root_bdm]
++            self.assertEqual(1, len(roots))
++            self.assertIsNone(roots[0]['volume_id'])
++            self.assertEqual('local', roots[0]['destination_type'])
++            xml = lun_topology.saved_frontend(topology, boot_bindings)
++            self.assertIn('order="1"', xml)
++            return {'version': 1}
++        current, unused, cell = lun_target.source(wrong_cell, core.UUID,
++            authority)
++        self.assertEqual(current['action_receipts']['target_request'],
++            lun_target.proposal(objects.RequestSpec(instance_uuid=core.UUID,
++                image=spec.image, flavor=spec.flavor)))
++        with mock.patch.object(self.manager.driver, 'supports_lun_target',
++                               return_value=True), mock.patch.object(
++                native.NativeAdapter, 'target_preflight',
++                    side_effect=frontend):
++            result = self.manager.check_lun_target(wrong_cell, core.UUID,
++                authority, target, spec.image, spec.flavor)
++            session.record = objects.InstanceDeviceMutation.target_delegate(
++                self.context, session.record['id'], session.record['revision'],
++                session.owner, target, session.bindings, result['connector'])
++            authority = dict(token_id=session.record['id'],
++                revision=session.record['revision'], owner=session.owner)
++            receiving = lun_target.TargetSession(
++                self.manager, wrong_cell, core.UUID, authority, target)
++            receiving.preflight()
++        self.assertEqual(1, result['version'])
++        self.assertTrue(wire.contexts)
++        self.assertTrue(all(c.cell_uuid is None for c in wire.contexts))
++        self.assertEqual([], self.events)
++
++    def _reject_cell_binding(self, drift):
++        from nova.compute import lun_target
++        from nova.conductor import rpcapi as conductor_rpcapi
++        from nova.tests.unit.compute import (
++            test_lun_hotplug_conductor as remote)
++        session = self.admitted()
++        spec = objects.RequestSpec(instance_uuid=core.UUID,
++                                   flavor=objects.Flavor(extra_specs={}))
++        lun_target.reference(session, spec)
++        target, unused_report = self.target()
++        other = self.cell_mappings['cell1']
++        if drift in ('source', 'serving'):
++            mapping = objects.InstanceMapping.get_by_instance_uuid(
++                self.context, core.UUID)
++            mapping.cell_mapping = other
++            mapping.save()
++        hosts = ('target', 'compute1') if drift == 'serving' else (drift,)
++        for host in hosts:
++            if host in ('target', 'compute1'):
++                mapping = objects.HostMapping.get_by_host(self.context, host)
++                mapping.cell_mapping = other
++                mapping.save()
++        if drift == 'missing':
++            objects.HostMapping.get_by_host(
++                self.context, 'target').destroy()
++        if drift == 'serving':
++            target['cell_uuid'] = other.uuid
++        connector = dict(host='target', ip='192.0.2.2',
++            initiator='iqn.2026-01.test:target',
++            wwpns=['1000000000000002'], wwnns=['2000000000000002'])
++        wire = remote.ConductorWire(self)
++        with mock.patch('nova.rpc.get_client', return_value=wire):
++            indirection = conductor_rpcapi.ConductorAPI()
++        self.stub_out('nova.objects.base.NovaObject.indirection_api',
++                      indirection)
++        self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
++        self.assertRaises(exception.DeviceMutationConflict,
++            objects.InstanceDeviceMutation.target_delegate, self.context,
++            session.record['id'], session.record['revision'], session.owner,
++            target, session.bindings, connector)
++        self.assertIsNone(wire.contexts[-1].cell_uuid)
++        current = session.action('check')
++        self.assertEqual(session.record['revision'], current['revision'])
++        self.assertNotIn('destination', current['action_receipts'])
++        self.assertEqual([], self.events)
++
++    def test_target_conductor_rejects_missing_host_mapping(self):
++        self._reject_cell_binding('missing')
++
++    def test_target_conductor_rejects_wrong_serving_database(self):
++        self._reject_cell_binding('serving')
++
++    def test_target_conductor_rejects_changed_instance_cell(self):
++        self._reject_cell_binding('source')
++
++    def test_target_conductor_rejects_changed_target_host_cell(self):
++        self._reject_cell_binding('target')
++
++    def test_target_conductor_rejects_changed_source_host_cell(self):
++        self._reject_cell_binding('compute1')
++
++    def test_target_proposal_rejects_wrong_version_without_receipt(self):
++        from nova.compute import lun_target
++        session = self.admitted()
++        spec = objects.RequestSpec(instance_uuid=core.UUID,
++                                   flavor=objects.Flavor(extra_specs={}))
++        proposal = lun_target.proposal(spec)
++        proposal['flavor']['nova_object.version'] = '999.0'
++        revision = session.record['revision']
++        self.assertRaises(exception.DeviceMutationConflict,
++            objects.InstanceDeviceMutation.target_request, self.context,
++            session.record['id'], revision, session.owner, proposal)
++        current = session.action('check')
++        self.assertEqual(revision, current['revision'])
++        self.assertNotIn('target_request', current['action_receipts'])
++        self.assertEqual([], self.events)
++
+     def offloaded(self):
+         from nova.db.main import api as db
+         from nova.compute import lun_target
+         self.completed()
+         context.set_target_cell(self.context, self.cell_mappings['cell2'])
+         objects.InstanceMapping(
+             self.context, instance_uuid=core.UUID, project_id='project',
+             cell_mapping=self.cell_mappings['cell2']).create()
+         db.service_create(self.context, dict(
+             host='conductor1', binary='nova-conductor', topic='conductor',
+diff --git a/nova/tests/unit/virt/libvirt/test_driver.py b/nova/tests/unit/virt/libvirt/test_driver.py
+index 88ec661..71c5e54 100644
+--- a/nova/tests/unit/virt/libvirt/test_driver.py
++++ b/nova/tests/unit/virt/libvirt/test_driver.py
+@@ -2908,42 +2908,70 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+     def test_managed_guest_adopted_uefi_changed_path_refuses_before_use(self):
+         self._check_adopted_boot(uefi=True, drift=True)
+ 
+     def test_managed_guest_adopted_future_policy_needs_explicit_transition(
+             self):
+         self._check_adopted_boot(policy=True)
+ 
+     def test_managed_guest_adopted_target_resources_need_provenance(self):
+         self._check_adopted_boot(uefi=True, target=True)
+ 
++    def test_managed_guest_owned_local_boot_bdm_restores_and_rejects_rebind(
++            self):
++        self._check_adopted_boot(local_root=True)
++
+     def _check_adopted_boot(self, uefi=False, drift=False, policy=False,
+-                            target=False):
++                            target=False, local_root=False):
+         from nova.virt.libvirt import lun_boot
+         from nova.virt.libvirt import lun_topology
+         drvr, instance, image, disk_info, topology = (
+             self._managed_guest_fixture())
+         instance.kernel_id = None
+         instance.ramdisk_id = None
+         instance.host = 'compute1'
+         instance.node = 'node1'
+         self.flags(host='target' if target else 'compute1')
+         xml = lun_topology.saved_frontend(topology, [])
+         root = etree.fromstring(xml.encode())
+         etree.SubElement(root.find('os'), 'boot', dev='network')
+         etree.SubElement(root.find('os'), 'boot', dev='hd')
+         if uefi:
+             etree.SubElement(root.find('os'), 'loader', type='pflash',
+                 readonly='yes').text = '/firmware/OVMF.fd'
+             etree.SubElement(root.find('os'), 'nvram',
+                 template='/firmware/VARS.fd').text = '/instances/vars.fd'
+         topology['schema_version'] = 2
+-        topology['machine']['boot'] = lun_boot.capture(root, [])
++        bindings = []
++        if local_root:
++            from nova.compute import storage_contract
++            from nova.db.main import api as db
++            for boot in root.findall('os/boot'):
++                root.find('os').remove(boot)
++            name = disk_info['mapping']['root']['dev']
++            node = root.find('./devices/disk/target[@dev="' + name + '"]/..')
++            etree.SubElement(node, 'boot', order='1')
++            db.service_create(self.context, dict(host='compute1',
++                binary='nova-compute', topic='compute'))
++            db.instance_create(self.context, dict(uuid=instance.uuid,
++                project_id=instance.project_id, user_id='user',
++                    host='compute1',
++                node='node1', vm_state='active', task_state=None))
++            bdm = objects.BlockDeviceMapping(self.context,
++                uuid=uuids.local_root, instance_uuid=instance.uuid,
++                source_type='image', destination_type='local',
++                image_id=uuids.image, volume_id=None, connection_info=None,
++                device_name='/dev/' + name, boot_index=0,
++                delete_on_termination=True, device_type='disk',
++                    disk_bus='virtio')
++            bdm.create()
++            bindings = [storage_contract.bdm_binding(bdm)]
++        topology['machine']['boot'] = lun_boot.capture(root, bindings)
+         topology['machine']['boot']['origin'] = dict(
+             host='compute1', node='node1', instance_uuid=instance.uuid)
+         self.flags(enable_lun_hotplug=False, group='compute')
+         original = drvr._configure_guest_by_virt_type
+ 
+         def firmware(guest, *args):
+             original(guest, *args)
+             if uefi:
+                 guest.os_loader = ('/wrong/OVMF.fd' if drift else
+                                    '/firmware/OVMF.fd')
+@@ -2959,24 +2987,36 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+                 mock.patch.object(drvr, '_connect_volume') as connect:
+             if drift or policy or target:
+                 expected = (lun_boot.ResourceUnavailable if target else
+                             exception.LunHotplugConflict)
+                 self.assertRaises(expected,
+                     drvr._get_guest_config, instance, _fake_network_info(self),
+                     image, disk_info, context=self.context,
+                     block_device_info=bdi)
+                 connect.assert_not_called()
+                 return
++            retry_disk_info = copy.deepcopy(disk_info)
+             guest = drvr._get_guest_config(instance, _fake_network_info(self),
+                 image, disk_info, context=self.context)
+-        self.assertEqual(['network', 'hd'], [b.get('dev') for b in
+-            guest.format_dom().findall('os/boot')])
++            if local_root:
++                bdm.uuid = uuids.rebound_local_root
++                bdm.save()
++                self.assertRaises(exception.LunHotplugConflict,
++                    drvr._get_guest_config, instance, _fake_network_info(self),
++                    image, retry_disk_info, context=self.context)
++                connect.assert_not_called()
++        self.assertEqual([] if local_root else ['network', 'hd'],
++            [b.get('dev') for b in guest.format_dom().findall('os/boot')])
++        if local_root:
++            self.assertEqual('1', guest.format_dom().find(
++                './devices/disk/target[@dev="' + name +
++                '"]/../boot').get('order'))
+         if uefi:
+             self.assertEqual('/instances/vars.fd',
+                              guest.format_dom().findtext('os/nvram'))
+ 
+     def test_managed_guest_restores_empty_controller_once(self):
+         drvr, instance, image, disk_info, topology = (
+             self._managed_guest_fixture())
+         with test.nested(
+             mock.patch.object(objects.InstanceLunTopology,
+                 'get_by_instance_uuid', return_value=topology),
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+index 7a6e15c..a6508c2 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -32,20 +32,30 @@ VOLUME = topology_test.VOLUME
+ BDM = topology_test.BDM
+ XML = topology_test.XML.replace(
+     '<target dev="sda"',
+     '<driver name="qemu" type="raw"/>'
+     '<source file="/var/lib/nova/root.raw"/><target dev="sda"')
+ WWID = '36006016094602800a4ba5c89b8c3e011'
+ WWPN = '5006016843e00abc'
+ 
+ 
+ class NativeAdapterTest(test.NoDBTestCase):
++    def test_unsupported_negative_boot_timeout_hashes_remain_distinct(self):
++        for tag, key, first, second in (
++                ('bios', 'rebootTimeout', '-02', '-2'),
++                ('bootmenu', 'timeout', '-01', '-1')):
++            with self.subTest(tag=tag):
++                left = etree.Element(tag, {key: first})
++                right = etree.Element(tag, {key: second})
++                self.assertNotEqual(lun_hotplug._normalized_device(left),
++                                    lun_hotplug._normalized_device(right))
++
+     def setUp(self):
+         super().setUp()
+         self.useFixture(nova_fixtures.LibvirtFixture())
+         self.domain = mock.Mock(spec=fakelibvirt.virDomain)
+         self.domain.UUIDString.return_value = UUID
+         self.domain.info.return_value = (1, 0, 0, 0, 0)
+         self.domain.isPersistent.return_value = 1
+         self.domain.XMLDesc.return_value = XML
+         self.driver = mock.Mock()
+         self.driver._host.get_guest.return_value = guest.Guest(self.domain)
+diff --git a/nova/virt/libvirt/driver.py b/nova/virt/libvirt/driver.py
+index 6965b3f..f9a190e 100644
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -8147,20 +8147,23 @@ class LibvirtDriver(driver.ComputeDriver):
+                                       guest.os_mach_type)
+ 
+         if vpmems:
+             self._guest_add_vpmems(guest, vpmems)
+ 
+         self._guest_add_iommu_device(guest, image_meta, flavor)
+ 
+         if managed:
+             guest.lun_boot_explicit_policy = bool(
+                 driver.block_device_info_get_boot_order(block_device_info))
++            lun_boot.current_bindings(topology,
++                lun_session.context if lun_session is not None else
++                (context or instance._context), instance.uuid)
+             lun_boot.prepare_guest(guest, topology, instance, CONF.host)
+             # format_dom validates all saved identities, machine and addresses
+             # after every device is present, before the first storage effect.
+             guest.to_xml()
+             if deferred_volumes:
+                 if (not isinstance(lun_session, lun_startup.Session) or
+                         lun_session.record['request']['topology'][
+                             'revision'] != topology['revision'] or
+                         lun_hotplug_coordinator.semantic_topology(
+                             lun_session.record['request']['topology']) !=
+diff --git a/nova/virt/libvirt/lun_boot.py b/nova/virt/libvirt/lun_boot.py
+index 765a303..304b7cd 100644
+--- a/nova/virt/libvirt/lun_boot.py
++++ b/nova/virt/libvirt/lun_boot.py
+@@ -147,22 +147,21 @@ def capture(root, bindings, origin=None):
+     associated = {}
+     for device in result['devices']:
+         if not device['identity'].startswith('disk:'):
+             continue
+         name = device['identity'].split(':', 1)[1]
+         matches = [b for b in bindings if b['device_name'] in
+                    (name, '/dev/' + name)]
+         if len(matches) > 1:
+             raise exception.LunHotplugConflict()
+         if matches:
+-            associated[device['identity']] = {
+-                k: matches[0][k] for k in ('uuid', 'volume_id')}
++            associated[device['identity']] = _association(matches[0])
+     return dict(result, bindings=associated, origin=origin)
+ 
+ 
+ def saved(topology):
+     if topology.get('schema_version') != 2:
+         return None
+     value = (topology.get('machine') or {}).get('boot')
+     if (not isinstance(value, dict) or set(value) != {
+             'version', 'os', 'devices', 'bindings', 'origin'} or
+             type(value['version']) is not int or value['version'] != 1):
+@@ -265,33 +264,67 @@ def prepare_guest(guest, topology, instance, host):
+     require_local_resources(topology, instance, host)
+     descriptor = saved(topology)
+     if descriptor and descriptor['os']['nvram']:
+         nvram = descriptor['os']['nvram']
+         if (guest.os_nvram is None and guest.os_nvram_template ==
+                 nvram['attributes'].get('template')):
+             # Existing source-host configuration, not new-host relocation.
+             guest.os_nvram = nvram['path']
+ 
+ 
++def _association(binding):
++    from oslo_utils import uuidutils
++    result = {k: binding[k] for k in ('uuid', 'volume_id')}
++    if not uuidutils.is_uuid_like(result['uuid']):
++        raise exception.LunHotplugConflict()
++    if result['volume_id'] is not None:
++        if (not uuidutils.is_uuid_like(result['volume_id']) or
++                binding.get('source_type', 'volume') != 'volume' or
++                binding.get('destination_type', 'volume') != 'volume'):
++            raise exception.LunHotplugConflict()
++    else:
++        if (binding.get('source_type') not in ('image', 'blank') or
++                binding.get('destination_type') != 'local'):
++            raise exception.LunHotplugConflict()
++        result.update(source_type=binding['source_type'],
++                      destination_type='local')
++    return result
++
++
+ def check_bindings(topology, bindings):
+     descriptor = saved(topology)
+     if descriptor is None:
+         return
+     for identity, association in descriptor['bindings'].items():
+-        matches = [b for b in bindings if b['uuid'] == association['uuid'] and
+-                   b['volume_id'] == association['volume_id'] and
+-                   b['device_name'] in (identity.split(':', 1)[1],
+-                                       '/dev/' + identity.split(':', 1)[1])]
+-        if len(matches) != 1:
++        name = identity.split(':', 1)[1]
++        matches = [b for b in bindings if b['device_name'] in
++                   (name, '/dev/' + name)]
++        if len(matches) != 1 or _association(matches[0]) != association:
+             raise exception.LunHotplugConflict()
+ 
+ 
++def current_bindings(topology, context, instance_uuid):
++    """Read complete BDMs through OVO in the caller's authoritative cell."""
++    from nova.compute import storage_contract
++    from nova import objects
++    descriptor = saved(topology)
++    if descriptor is None or not descriptor['bindings']:
++        return []
++    if topology['instance_uuid'] != instance_uuid or context is None:
++        raise exception.LunHotplugConflict()
++    bindings = [storage_contract.bdm_binding(b) for b in
++                objects.BlockDeviceMappingList.get_by_instance_uuid(
++                    context, instance_uuid)]
++    check_bindings(topology, bindings)
++    return bindings
++
++
+ def target_compatibility(topology, capabilities):
+     descriptor = saved(topology)
+     if descriptor is None:
+         return
+     loader = descriptor['os']['loader']
+     if loader:
+         os = capabilities.os
+         if (os is None or os.loader_supported != 'yes' or
+                 loader['path'] not in os.loader_paths or
+                 loader['attributes'].get('type') == 'pflash' and
+@@ -334,20 +367,22 @@ def validate(topology):
+             if kind == 'disk':
+                 etree.SubElement(node, 'target', dev=name)
+             elif kind == 'interface':
+                 etree.SubElement(node, 'mac', address=name)
+             else:
+                 raise ValueError()
+             identities.add(device['identity'])
+         for identity, association in descriptor['bindings'].items():
+             if (identity not in identities or
+                     not identity.startswith('disk:') or
+-                    set(association) != {'uuid', 'volume_id'} or
+-                    any(not uuidutils.is_uuid_like(association[k])
+-                        for k in ('uuid', 'volume_id'))):
++                    set(association) != ({'uuid', 'volume_id'} if
++                        association.get('volume_id') is not None else
++                        {'uuid', 'volume_id', 'source_type',
++                         'destination_type'}) or
++                    _association(association) != association):
+                 raise ValueError()
+         apply(root, descriptor)
+         if observe(root) != {k: descriptor[k] for k in
+                              ('version', 'os', 'devices')}:
+             raise ValueError()
+     except (AttributeError, KeyError, TypeError, ValueError):
+         raise exception.LunHotplugConflict() from None
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+index 94a80e3..1841dd9 100644
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -112,20 +112,31 @@ def _normalized_device(node):
+     Unknown/unsupported XML remains a conservative mismatch, not normalization.
+     """
+     attributes = dict(node.attrib)
+     if node.tag == 'address':
+         attributes = dict(lun_topology._semantic_address(node))
+     elif node.tag == 'boot' and 'order' in attributes:
+         try:
+             attributes['order'] = str(int(attributes['order'], 10))
+         except ValueError:
+             raise exception.LunHotplugUnsupported()
++    elif node.tag == 'nvram' and node.get('type') == 'file' and not len(node):
++        attributes.pop('type')
++    elif node.tag in ('bios', 'bootmenu'):
++        key = 'rebootTimeout' if node.tag == 'bios' else 'timeout'
++        if key in attributes:
++            try:
++                value = int(attributes[key], 10)
++                if value >= (-1 if node.tag == 'bios' else 0):
++                    attributes[key] = str(value)
++            except ValueError:
++                pass  # Unsupported old forms retain conservative raw hashing.
+     elif node.tag == 'controller':
+         attributes = lun_topology._controller_attributes(node)
+     pty = node.tag in ('serial', 'console', 'channel') and (
+         node.get('type') == 'pty')
+     if pty:
+         attributes.pop('tty', None)
+     children = []
+     for child in node:
+         if pty and child.tag == 'source':
+             continue  # Libvirt allocates the runtime pseudo-terminal.
+@@ -708,21 +719,22 @@ class NativeAdapter:
+             live, inactive, topology, volume_id, bdm_uuid)
+         _validate_detach_layout({'live': live, 'config': inactive})
+         for xml in (live, inactive):
+             _independent_backing(xml)
+         meta = lun_topology.pin_image_meta(self.instance.image_meta, planned)
+         self.driver._host._check_machine_type(
+             self.driver._host.get_capabilities(),
+             planned['machine']['type'])
+         return planned, allocation, meta
+ 
+-    def target_preflight(self, topology, bindings, image_meta, flavor):
++    def target_preflight(self, topology, bindings, image_meta, flavor,
++                         boot_bindings=None):
+         """Read-only domainless destination check; no dispatch grant."""
+         import nova.conf
+         from nova.virt.libvirt import storage_adapters
+ 
+         machine = topology['machine']
+         if (nova.conf.CONF.libvirt.virt_type != 'kvm' or
+                 machine['domain_type'] != 'kvm' or
+                 machine['arch'] != 'x86_64' or
+                 machine['uuid'] != self.instance.uuid or
+                 any(not a.get('wwid')
+@@ -737,21 +749,22 @@ class NativeAdapter:
+                   if k.startswith('hw_') and
+                   original.properties.obj_attr_is_set(k)}
+         after = {k: getattr(pinned.properties, k)
+                  for k in pinned.properties.fields
+                  if k.startswith('hw_') and
+                  pinned.properties.obj_attr_is_set(k)}
+         if before != after or any(
+                 getattr(flavor, key) != getattr(self.instance.flavor, key)
+                 for key in ('extra_specs', 'root_gb', 'ephemeral_gb', 'swap')):
+             raise exception.LunHotplugConflict()
+-        lun_topology.saved_frontend(topology, bindings)
++        lun_topology.saved_frontend(topology, bindings if boot_bindings is None
++                                    else boot_bindings)
+         host = self.driver._host
+         host._check_machine_type(host.get_capabilities(), machine['type'])
+         caps = host._get_domain_capabilities(
+             arch='x86_64', machine_type=machine['type'], virt_type='kvm')
+         lun_boot.target_compatibility(topology, caps)
+         disk = caps.devices.disk
+         if (caps.machine_type != machine['type'] or disk is None or
+                 not disk.supported or 'scsi' not in disk.buses or
+                 not {'disk', 'lun'} <= disk.device_types):
+             raise exception.LunHotplugUnsupported()

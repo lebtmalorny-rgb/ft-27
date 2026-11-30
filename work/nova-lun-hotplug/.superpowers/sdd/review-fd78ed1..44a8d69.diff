@@ -1,0 +1,480 @@
+# Review package: fd78ed1..44a8d69
+
+## Commits
+44a8d69 Validate both LUN XML scopes and bound native directory scans
+
+## Files changed
+ nova/privsep/lun_hotplug.py                      |  40 +++++----
+ nova/tests/unit/privsep/test_lun_hotplug.py      | 106 +++++++++++++++++++++--
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py |  50 +++++++++++
+ nova/virt/libvirt/lun_hotplug.py                 |  45 +++++++---
+ 4 files changed, 208 insertions(+), 33 deletions(-)
+
+## Diff
+diff --git a/nova/privsep/lun_hotplug.py b/nova/privsep/lun_hotplug.py
+index 8a88f50..d43ad2b 100644
+--- a/nova/privsep/lun_hotplug.py
++++ b/nova/privsep/lun_hotplug.py
+@@ -72,35 +72,53 @@ def _read(path):
+     return value
+ 
+ 
+ def _number(path):
+     value = _read(path)
+     if not re.fullmatch(r'\d+:\d+', value):
+         raise exception.LunHotplugUnsupported()
+     return tuple(int(x) for x in value.split(':'))
+ 
+ 
++# Bound inventory work. Exceeding the bound is uncertainty, never absence.
++_INVENTORY_LIMIT = 4096
++
++
++def _inventory_names(path):
++    # Path.iterdir uses eager os.listdir on supported Python versions.
++    # scandir bounds consumption at the OS iterator and closes on rejection.
++    with os.scandir(path) as entries:
++        names = sorted(p.name for p in itertools.islice(
++            entries, _INVENTORY_LIMIT + 1))
++    if len(names) > _INVENTORY_LIMIT:
++        raise exception.LunHotplugUnsupported()
++    return names
++
++
+ def _whole(node, root):
+     # Listing, unlike exists(), does not turn permission errors into absence.
+-    entries = {p.name for p in node.iterdir()}
++    entries = set(_inventory_names(node))
+     if 'partition' in entries or node.name.startswith('loop'):
+         raise exception.LunHotplugUnsupported()
+     number = _number(node / 'dev')
+     if (root / 'dev/block' / ('%s:%s' % number)).resolve() != node.resolve():
+         raise exception.LunHotplugUnsupported()
+     return entries, number
+ 
+ 
+ def _scsi(node, expected, root):
+     entries, number = _whole(node, root)
+-    if 'dm' in entries or list((node / 'slaves').iterdir()):
++    if 'dm' in entries:
+         raise exception.LunHotplugUnsupported()
++    with os.scandir(node / 'slaves') as slaves:
++        if next(slaves, None) is not None:
++            raise exception.LunHotplugUnsupported()
+     device = (node / 'device').resolve(strict=True)
+     if (device / 'subsystem').resolve() != root / 'bus/scsi':
+         raise exception.LunHotplugUnsupported()
+     if _read(device / 'type') != '0':
+         raise exception.LunHotplugUnsupported()
+     if not re.fullmatch(r'\d+:\d+:\d+:\d+', device.name):
+         raise exception.LunHotplugUnsupported()
+     host, channel, target, lun = map(int, device.name.split(':'))
+     sessions = [p.name for p in device.parents
+                 if re.fullmatch('session[0-9]+', p.name)]
+@@ -173,39 +191,41 @@ def _inspect(device_path, expected, saved_wwid, root):
+         entries, actual = _whole(node, root)
+         if actual != number:
+             raise exception.LunHotplugUnsupported()
+         slaves = []
+         if 'dm' in entries:
+             dm_uuid = _read(node / 'dm/uuid')
+             if not dm_uuid.startswith('mpath-'):
+                 raise exception.LunHotplugUnsupported()
+             _multipath_target(dm_uuid, number)
+             wwid = normalize_wwid(dm_uuid)
+-            slaves = sorted((node / 'slaves').iterdir())
++            slaves = [node / 'slaves' / name
++                      for name in _inventory_names(node / 'slaves')]
+             if not slaves:
+                 raise exception.LunHotplugUnsupported()
+             identities = [_scsi(slave.resolve(strict=True), expected, root)
+                           for slave in slaves]
+             if any(identity[0] != wwid for identity in identities):
+                 raise exception.LunHotplugUnsupported()
+         else:
+             identity = _scsi(node, expected, root)
+             wwid, identities = identity[0], [identity]
+         if saved_wwid is not None and normalize_wwid(saved_wwid) != wwid:
+             raise exception.LunHotplugConflict()
+         after = os.stat(device_path)
+         if (not stat.S_ISBLK(after.st_mode) or
+                 after.st_rdev != before.st_rdev or
+                 _number(node / 'dev') != number or
+                 (root / 'dev/block' / ('%s:%s' % number)).resolve() != node):
+             raise exception.LunHotplugUnsupported()
+-        if slaves and slaves != sorted((node / 'slaves').iterdir()):
++        if slaves and slaves != [node / 'slaves' / name for name in
++                                 _inventory_names(node / 'slaves')]:
+             raise exception.LunHotplugUnsupported()
+         checked = [_scsi(p.resolve(strict=True), expected, root)
+                    for p in (slaves or [node])]
+         if checked != identities:
+             raise exception.LunHotplugUnsupported()
+         # Return only allocation-safe facts. Local major/minor is not a
+         # durable identity and the host device path must remain in the BDM.
+         paths = [dict(target=t, lun=l) for t, l in sorted(
+             {(i[1]['target'], i[1]['lun']) for i in identities})]
+         return {'protocol': expected['protocol'], 'wwid': wwid,
+@@ -218,32 +238,20 @@ def _inspect(device_path, expected, saved_wwid, root):
+ def inspect_device(device_path, expected, saved_wwid=None):
+     """Read trusted os-brick path against normalized target/LUN allowlist.
+ 
+     ``expected`` is {protocol, paths: [{target, lun}]}; no credentials.
+     Returns {protocol, wwid, paths, multipath}, or raises Unsupported. The
+     caller must persist the derived WWID and require it on every reconnect.
+     """
+     return _inspect(device_path, expected, saved_wwid, Path('/sys'))
+ 
+ 
+-# Bound inventory work. Exceeding the bound is uncertainty, never absence.
+-_INVENTORY_LIMIT = 4096
+-
+-
+-def _inventory_names(path):
+-    names = sorted(p.name for p in itertools.islice(
+-        path.iterdir(), _INVENTORY_LIMIT + 1))
+-    if len(names) > _INVENTORY_LIMIT:
+-        raise exception.LunHotplugUnsupported()
+-    return names
+-
+-
+ def _connection_snapshot(expected, saved_wwid, root):
+     """Complete FC/iSCSI SCSI-device and DM inventory, without block I/O.
+ 
+     Inspect SCSI devices, not only block names: a remaining device without a
+     usable block child is UNKNOWN. FC transport and iSCSI session membership
+     comes from sysfs, never the connection's saved /dev path. Orphan multipath
+     maps with this WWID count as connected even when they have no slaves.
+     The returned metadata is private comparison evidence, not an API result.
+     """
+     classes = _inventory_names(root / 'class')
+diff --git a/nova/tests/unit/privsep/test_lun_hotplug.py b/nova/tests/unit/privsep/test_lun_hotplug.py
+index 2d08e6a..b9988ff 100644
+--- a/nova/tests/unit/privsep/test_lun_hotplug.py
++++ b/nova/tests/unit/privsep/test_lun_hotplug.py
+@@ -3,20 +3,21 @@
+ # a copy of the License at
+ #
+ #      http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ # WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ # License for the specific language governing permissions and limitations
+ # under the License.
+ 
++import contextlib
+ import os
+ from pathlib import Path
+ import stat
+ import tempfile
+ from types import SimpleNamespace
+ from unittest import mock
+ 
+ from nova import exception
+ from nova.privsep import lun_hotplug
+ from nova import test
+@@ -182,31 +183,126 @@ class IdentityTest(test.NoDBTestCase):
+         self.assertEqual({'state': 'UNKNOWN'}, self.inventory())
+ 
+     def test_inventory_mapper_with_missing_metadata_is_unknown(self):
+         self.inventory_layout()
+         node = self.root / 'devices/virtual/block/dm-9'
+         node.mkdir(parents=True)
+         self.link(self.root / 'class/block/dm-9', node)
+         self.assertEqual({'state': 'UNKNOWN'}, self.inventory())
+ 
+     def test_inventory_bound_stops_consuming_directory_entries(self):
+-        fake_path = mock.Mock()
+-
+         def entries():
+             for i in range(3):
+                 yield SimpleNamespace(name=str(i))
+             self.fail('inventory consumed beyond bound plus one')
+ 
+-        fake_path.iterdir.side_effect = entries
+-        with mock.patch.object(lun_hotplug, '_INVENTORY_LIMIT', 2):
++        with mock.patch.object(lun_hotplug, '_INVENTORY_LIMIT', 2), \
++                mock.patch.object(lun_hotplug.os, 'scandir') as scan:
++            scan.return_value.__enter__.return_value = entries()
+             self.assertRaises(exception.LunHotplugUnsupported,
+-                              lun_hotplug._inventory_names, fake_path)
++                              lun_hotplug._inventory_names, self.root)
++        scan.return_value.__exit__.assert_called_once()
++
++    def test_inventory_and_inspector_never_use_eager_listdir(self):
++        self.inventory_layout()
++        path, block = self.scsi()
++        self.expose_scsi(block)
++        with mock.patch.object(lun_hotplug.os, 'listdir',
++                               side_effect=AssertionError('eager listdir')):
++            self.assertEqual('CONNECTED', self.inventory()['state'])
++            self.assertEqual('3' + WWID, self.inspect(path)['wwid'])
++
++    def scandir_from(self, iterator):
++        @contextlib.contextmanager
++        def scan(path):
++            yield iterator(Path(path))
++        return scan
++
++    def bounded_chain_iterator(self, watched, overflow_on_call=1):
++        original = Path.iterdir
++        visits, consumed = [], []
++
++        def iterdir(path):
++            if path != watched:
++                yield from original(path)
++                return
++            visits.append(path)
++            if len(visits) < overflow_on_call:
++                yield from original(path)
++                return
++            for i in range(9):
++                consumed.append(i)
++                yield path / ('entry%s' % i)
++            self.fail('helper consumed more than limit plus one entries')
++
++        return iterdir, visits, consumed
++
++    def test_inventory_scsi_whole_helper_respects_bound(self):
++        self.inventory_layout()
++        _, block = self.scsi()
++        self.expose_scsi(block)
++        iterdir, visits, consumed = self.bounded_chain_iterator(block)
++        with mock.patch.object(lun_hotplug, '_INVENTORY_LIMIT', 8), \
++                mock.patch.object(lun_hotplug.os, 'scandir',
++                                  self.scandir_from(iterdir)):
++            self.assertEqual({'state': 'UNKNOWN'}, self.inventory())
++        self.assertEqual(1, len(visits))
++        self.assertEqual(9, len(consumed))
++
++    def test_inventory_mapper_whole_reread_respects_bound(self):
++        self.inventory_layout()
++        node = self.root / 'devices/virtual/block/dm-9'
++        self.write(node / 'dm/uuid', 'mpath-3' + WWID)
++        self.write(node / 'dev', '253:9')
++        (node / 'slaves').mkdir()
++        self.link(self.root / 'class/block/dm-9', node)
++        self.link(self.root / 'dev/block/253:9', node)
++        iterdir, visits, consumed = self.bounded_chain_iterator(node, 2)
++        with mock.patch.object(lun_hotplug, '_INVENTORY_LIMIT', 8), \
++                mock.patch.object(lun_hotplug.os, 'scandir',
++                                  self.scandir_from(iterdir)):
++            self.assertEqual({'state': 'UNKNOWN'}, self.inventory())
++        self.assertEqual(2, len(visits))
++        self.assertEqual(9, len(consumed))
++
++    def test_inventory_direct_scsi_slave_check_reads_only_one_entry(self):
++        self.inventory_layout()
++        _, block = self.scsi()
++        self.expose_scsi(block)
++        original = Path.iterdir
++        consumed = []
++
++        def iterdir(path):
++            if path != block / 'slaves':
++                yield from original(path)
++                return
++            consumed.append('first')
++            yield path / 'first'
++            self.fail('direct SCSI slave check must stop at the first entry')
++
++        with mock.patch.object(lun_hotplug.os, 'scandir',
++                                  self.scandir_from(iterdir)):
++            self.assertEqual({'state': 'UNKNOWN'}, self.inventory())
++        self.assertEqual(['first'], consumed)
++
++    def test_inspector_multipath_slave_scans_both_obey_bound(self):
++        dm, other = self.multipath()
++        for overflow_on in (1, 2):
++            iterdir, visits, consumed = self.bounded_chain_iterator(
++                dm / 'slaves', overflow_on)
++            with mock.patch.object(lun_hotplug, '_INVENTORY_LIMIT', 8), \
++                    mock.patch.object(lun_hotplug.os, 'scandir',
++                                  self.scandir_from(iterdir)):
++                self.assertRaises(exception.LunHotplugUnsupported,
++                                  self.inspect, '/dev/dm-0')
++            self.assertEqual(overflow_on, len(visits))
++            self.assertEqual(9, len(consumed))
+ 
+     def test_inventory_scan_bound_is_unknown(self):
+         self.inventory_layout()
+         with mock.patch.object(lun_hotplug, '_INVENTORY_LIMIT', 1):
+             self.assertEqual({'state': 'UNKNOWN'}, self.inventory())
+ 
+     def test_inventory_change_between_scans_is_unknown(self):
+         self.inventory_layout()
+         original = lun_hotplug._connection_snapshot
+         count = [0]
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+index ec4f7a5..f48f9df 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -116,20 +116,70 @@ class NativeAdapterTest(test.NoDBTestCase):
+         topology, allocation, meta = self.plan()
+         config, identity = self.adapter.disk_config(
+             self.connection, allocation, 'sdb', meta)
+         allocation['wwid'] = identity['wwid']
+         controller = self.adapter.controller_config(topology['controllers'][0])
+         xml = XML.replace('</devices>', controller.to_xml() + config.to_xml() +
+                           '</devices>')
+         self.domain.XMLDesc.return_value = xml
+         return topology, allocation, config
+ 
++    def assert_readiness_rejects_changed_managed_disk(self, change):
++        topology, allocation, config = self.installed_disk()
++        live = self.domain.XMLDesc.return_value
++        root = etree.fromstring(live.encode())
++        disk = next(n for n in root.find('devices')
++                    if n.find('alias') is not None and
++                    n.find('alias').get('name') == allocation['alias'])
++        change(disk)
++        altered = etree.tostring(root, encoding='unicode')
++        for changed_scope in (2, 0):
++            self.domain.XMLDesc.side_effect = lambda flags=0: (
++                altered if flags == changed_scope else live)
++            self.assertRaises(exception.LunHotplugConflict,
++                              self.adapter.readiness, topology)
++        self.domain.attachDeviceFlags.assert_not_called()
++        self.domain.detachDeviceFlags.assert_not_called()
++        self.driver._get_volume_driver.assert_not_called()
++
++    def test_readiness_rejects_inactive_file_lun(self):
++        def change(disk):
++            disk.set('type', 'file')
++            disk.find('source').attrib.clear()
++            disk.find('source').set('file', '/private/unrelated-image')
++        self.assert_readiness_rejects_changed_managed_disk(change)
++
++    def test_readiness_rejects_inactive_nonraw_lun(self):
++        self.assert_readiness_rejects_changed_managed_disk(
++            lambda disk: disk.find('driver').set('type', 'qcow2'))
++
++    def test_readiness_cannot_authorize_unproved_source_path_drift(self):
++        self.assert_readiness_rejects_changed_managed_disk(
++            lambda disk: disk.find('source').set('dev', '/dev/other-path'))
++
++    def test_readiness_checks_inactive_controller_semantics(self):
++        topology, allocation, config = self.installed_disk()
++        live = self.domain.XMLDesc.return_value
++        root = etree.fromstring(live.encode())
++        controller = next(n for n in root.find('devices')
++                          if n.find('alias') is not None and
++                          n.find('alias').get('name') ==
++                          topology['controllers'][0]['alias'])
++        controller.set('model', 'lsilogic')
++        altered = etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc.side_effect = lambda flags=0: (
++            altered if flags == 2 else live)
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.adapter.readiness, topology)
++        self.domain.attachDeviceFlags.assert_not_called()
++        self.domain.detachDeviceFlags.assert_not_called()
++
+     def test_detach_preflight_captures_exact_xml_and_references(self):
+         topology, allocation, config = self.installed_disk()
+         configs, intents = self.adapter.detach_preflight(
+             topology, self.connection, bdm_uuid=BDM,
+             attachment_id=UUID, volume_id=VOLUME, target_dev='sdb')
+         for scope in ('live', 'config'):
+             intent = intents[scope]
+             self.assertEqual('detach', intent['action'])
+             self.assertEqual(scope, intent['scope'])
+             self.assertEqual(BDM, intent['identity']['connection_ref'][
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+index 7b51a5b..e0b93c6 100644
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -132,20 +132,33 @@ def _descriptor(node):
+                 any(node.find(key) is not None for key in
+                     ('serial', 'blockio', 'encryption', 'shareable'))):
+             raise exception.LunHotplugUnsupported()
+         result.update(target=target.get('dev'), bus='scsi', type='block',
+                       device='lun', format='raw')
+     else:
+         raise exception.LunHotplugUnsupported()
+     return result
+ 
+ 
++def _managed_device(nodes, alias):
++    """Strict existing managed frontend, never a topology-only disk shape."""
++    matches = [node for node in nodes if node.find('alias') is not None and
++               node.find('alias').get('name') == alias]
++    if len(matches) != 1:
++        raise exception.LunHotplugConflict()
++    try:
++        return matches[0], _descriptor(matches[0])
++    except exception.LunHotplugUnsupported:
++        # Durable managed identity exists, but its native shape has drifted.
++        raise exception.LunHotplugConflict() from None
++
++
+ def _safe_identity(value):
+     if not isinstance(value, dict) or set(value) != {
+             'protocol', 'wwid', 'paths', 'multipath', 'authorized_paths',
+             'connection_ref'}:
+         raise exception.LunHotplugUnsupported()
+     if value['protocol'] not in ('fibre_channel', 'iscsi') or not isinstance(
+             value['multipath'], bool):
+         raise exception.LunHotplugUnsupported()
+     for paths in (value['paths'], value['authorized_paths']):
+         if not isinstance(paths, list) or not paths:
+@@ -216,38 +229,46 @@ class NativeAdapter:
+                                 for k, v in machine.items()) or
+                             not lun_topology._same_ports(
+                                 saved.get('pci_controllers', []), pci) or
+                             not lun_topology._same_ports(
+                                 saved.get('usb_controllers', []), usb)))):
+             raise exception.LunHotplugConflict()
+         for previous in topology.get('preserved_devices', []):
+             if not lun_topology._same_device(
+                     devices.get(previous['identity']), previous):
+                 raise exception.LunHotplugConflict()
+-        nodes = list(_parse(xmls['live']).find('devices'))
++        nodes = {scope: list(_parse(xml).find('devices'))
++                 for scope, xml in xmls.items()}
+         for controller in topology['controllers']:
+             expected = _descriptor(
+                 self.controller_config(controller).format_dom())
+-            matches = [n for n in nodes if n.find('alias') is not None and
+-                       n.find('alias').get('name') == controller['alias']]
+-            if len(matches) != 1 or _descriptor(matches[0]) != expected:
+-                raise exception.LunHotplugConflict()
++            for scoped_nodes in nodes.values():
++                node, descriptor = _managed_device(
++                    scoped_nodes, controller['alias'])
++                if descriptor != expected:
++                    raise exception.LunHotplugConflict()
+         for allocation in topology['allocations'].values():
+-            matches = [n for n in nodes if n.find('alias') is not None and
+-                       n.find('alias').get('name') == allocation['alias']]
+-            if len(matches) != 1:
+-                raise exception.LunHotplugConflict()
+-            descriptor = _descriptor(matches[0])
+             expected = dict(type='drive', **{k: str(allocation[k]) for k in
+                             ('controller', 'bus', 'target', 'unit')})
+-            if (descriptor['kind'] != 'disk' or
+-                    descriptor['address'] != expected):
++            descriptors, sources = [], []
++            for scoped_nodes in nodes.values():
++                node, descriptor = _managed_device(
++                    scoped_nodes, allocation['alias'])
++                if (descriptor['kind'] != 'disk' or
++                        descriptor['address'] != expected):
++                    raise exception.LunHotplugConflict()
++                descriptors.append(descriptor)
++                sources.append(node.find('source').get('dev'))
++            # Readiness has no protected BDM authorization with which to prove
++            # that different paths identify the same whole LUN. Fail closed;
++            # never emit source paths in the safe readiness response.
++            if descriptors[0] != descriptors[1] or sources[0] != sources[1]:
+                 raise exception.LunHotplugConflict()
+         self.driver._host._check_machine_type(
+             self.driver._host.get_capabilities(), machine['type'])
+         return xmls, dict(machine, pci_controllers=pci, usb_controllers=usb)
+ 
+     def readiness(self, topology):
+         """Strict read-only domain/topology readiness; no allocation/effect.
+ 
+         This does not confer admission or dispatch authority. Call again under
+         the executor lock with fresh durable state immediately before effects.

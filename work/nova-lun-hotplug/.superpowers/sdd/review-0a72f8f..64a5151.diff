@@ -1,0 +1,376 @@
+# Review package: 0a72f8fca250c7a3368e95f6096e8c03188a0109..64a5151644bb31ba661baf81e8c8678c8d821d34
+
+## Commits
+64a5151 Enforce history policy on attachment projections and handle read outages
+
+## Files changed
+ doc/source/user/lun-hotplug.rst                    |   5 +
+ nova/api/openstack/compute/volume_hotplug.py       |  49 +++++++---
+ nova/api/openstack/compute/volumes.py              |   3 +
+ .../unit/api/openstack/compute/test_lun_hotplug.py | 107 ++++++++++++++++++++-
+ 4 files changed, 149 insertions(+), 15 deletions(-)
+
+## Diff
+diff --git a/doc/source/user/lun-hotplug.rst b/doc/source/user/lun-hotplug.rst
+index c7fac37..2f30b21 100644
+--- a/doc/source/user/lun-hotplug.rst
++++ b/doc/source/user/lun-hotplug.rst
+@@ -83,17 +83,22 @@ Statuses are ``pending``, ``running``, ``succeeded``, ``failed`` and
+ ``needs_reconciliation``. Only succeeded is successful completion. Failure,
+ reconciliation required, and client timeout are distinct non-success outcomes;
+ a timeout alone does not prove a native effect stopped. Safe reason codes are
+ ``attach_rejected``, ``detach_rejected``, ``attach_uncertain`` and
+ ``detach_uncertain``; unsupported internal codes are omitted as null. No
+ protected connection information, device XML, host paths or journal payloads
+ are returned.
+ 
+ Attachment GET/list at 2.108 add ``disk_bus`` and ``latest_operation`` (this
+ same safe object, or null). The existing 2.107 ``device_type`` field remains.
++These attachment reads retain ordinary attachment visibility. If operation
++history policy denies access, ``latest_operation`` is null and the journal is
++not queried, including for soft-deleted/deleted servers and customized live
++history policies.
+ 
+ Live-server reads require project reader/admin policy and exact server,
+ project and operation ownership. Soft-deleted/deleted servers and archived
+ instance mappings use the separate admin-only
+ ``os_compute_api:os-volume-hotplug:show_deleted`` policy. Admin history performs
+ a read-only cell search; incomplete or ambiguous searches return 503, not 404.
++An unavailable live operation journal also returns 503 with a fixed message.
+ Ordinary server visibility rules are unchanged.
+diff --git a/nova/api/openstack/compute/volume_hotplug.py b/nova/api/openstack/compute/volume_hotplug.py
+index 374d3b8..61ef738 100644
+--- a/nova/api/openstack/compute/volume_hotplug.py
++++ b/nova/api/openstack/compute/volume_hotplug.py
+@@ -1,30 +1,58 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ 
++from oslo_db import exception as db_exc
++import oslo_messaging
+ from oslo_utils import uuidutils
+ from webob import exc
+ 
+ from nova.api.openstack import common
+ from nova.api.openstack.compute.schemas import volume_hotplug as schema
+ from nova.api.openstack.compute.views import lun_hotplug as view
+ from nova.api.openstack import wsgi
+ from nova.api import validation
+ from nova.compute import api as compute
+ from nova.compute import vm_states
+ from nova import context as nova_context
+ from nova import exception
+ from nova import objects
+ from nova.policies import volume_hotplug as policies
+ 
+ 
++def has_live_instance(instance):
++    return (instance is not None and not instance.deleted and
++            instance.vm_state not in (vm_states.SOFT_DELETED,
++                                      vm_states.DELETED))
++
++
++def authorize_history(context, instance, fatal=True):
++    if has_live_instance(instance):
++        return context.can(policies.SHOW,
++                           target={'project_id': instance.project_id},
++                           fatal=fatal)
++    return context.can(policies.SHOW_DELETED, target={}, fatal=fatal)
++
++
++def _read_cell(method, *args):
++    try:
++        return method(*args)
++    except exception.NovaException as error:
++        if error.code != 500:
++            raise
++    except (db_exc.DBConnectionError, oslo_messaging.MessagingException):
++        pass
++    raise exc.HTTPServiceUnavailable(
++        explanation='LUN history cell is unavailable.')
++
++
+ def _cell_operation(context, server_id, operation_id):
+     try:
+         operation = objects.VolumeHotplugOperation.get_by_id(
+             context, operation_id)
+     except exception.LunHotplugNotFound:
+         return None
+     return operation if operation.instance_uuid == server_id else None
+ 
+ 
+ class VolumeHotplugController(wsgi.Controller):
+@@ -34,46 +62,39 @@ class VolumeHotplugController(wsgi.Controller):
+ 
+     @wsgi.Controller.api_version('2.108')
+     @wsgi.expected_errors((400, 403, 404, 503))
+     @validation.query_schema(schema.show_query, '2.108')
+     def show(self, req, server_id, operation_id):
+         context = req.environ['nova.context']
+         if not (uuidutils.is_uuid_like(server_id) and
+                 uuidutils.is_uuid_like(operation_id)):
+             raise exc.HTTPNotFound()
+         try:
+-            instance = common.get_instance(
+-                self.compute_api, context, server_id)
+-            if instance.deleted or instance.vm_state in (
+-                    vm_states.SOFT_DELETED, vm_states.DELETED):
+-                raise exc.HTTPNotFound()
++            instance = _read_cell(common.get_instance,
++                                  self.compute_api, context, server_id)
+         except exc.HTTPNotFound:
++            instance = None
++        authorize_history(context, instance)
++        if not has_live_instance(instance):
+             # Policy precedes scatter; no deleted/missing mapping grants a
+             # tenant access to retained history. Never assume a mapping lives
+             # as long as a journal row.
+-            context.can(policies.SHOW_DELETED, target={})
+             results = nova_context.scatter_gather_skip_cell0(
+                 context, _cell_operation, server_id, operation_id)
+             if any(nova_context.is_cell_failure_sentinel(value)
+                    for value in results.values()):
+                 raise exc.HTTPServiceUnavailable(
+                     explanation='LUN history cell is unavailable.')
+             matches = [value for value in results.values()
+                        if value is not None]
+             if len(matches) > 1:
+                 raise exc.HTTPServiceUnavailable(
+                     explanation='LUN history cell ownership is ambiguous.')
+             operation = matches[0] if matches else None
+-        except exception.NovaException as error:
+-            if error.code != 500:
+-                raise
+-            raise exc.HTTPServiceUnavailable(
+-                explanation='LUN history cell is unavailable.')
+         else:
+-            context.can(policies.SHOW,
+-                        target={'project_id': instance.project_id})
+-            operation = _cell_operation(context, server_id, operation_id)
++            operation = _read_cell(_cell_operation, context,
++                                   server_id, operation_id)
+             if operation and operation.project_id != instance.project_id:
+                 operation = None
+         if operation is None or operation.instance_uuid != server_id:
+             raise exc.HTTPNotFound()
+         return {'volumeHotplugOperation': view.operation(operation)}
+diff --git a/nova/api/openstack/compute/volumes.py b/nova/api/openstack/compute/volumes.py
+index c28fb6d..9420e22 100644
+--- a/nova/api/openstack/compute/volumes.py
++++ b/nova/api/openstack/compute/volumes.py
+@@ -20,20 +20,21 @@ import uuid
+ from oslo_utils import strutils
+ from webob import exc
+ 
+ from nova.api.openstack import api_version_request
+ from nova.api.openstack.api_version_request \
+     import MAX_PROXY_API_SUPPORT_VERSION
+ from nova.api.openstack import common
+ from nova.api.openstack.compute.schemas import volume_attachment as volume_attachment_schema  # noqa: E501
+ from nova.api.openstack.compute.schemas import volumes as volumes_schema
+ from nova.api.openstack.compute.views import lun_hotplug as lun_view
++from nova.api.openstack.compute import volume_hotplug
+ from nova.api.openstack import wsgi
+ from nova.api import validation
+ from nova.compute import api as compute
+ from nova.compute import lun_hotplug_api
+ from nova.compute import vm_states
+ from nova import exception
+ from nova.i18n import _
+ from nova import objects
+ from nova.policies import volumes as vol_policies
+ from nova.policies import volumes_attachments as va_policies
+@@ -70,20 +71,22 @@ def _lun_call(method, *args):
+ 
+ def _lun_response(req, server_id, operation, body=None):
+     location = '%s/servers/%s/os-volume_hotplug_operations/%s' % (
+         req.application_url, server_id, operation.id)
+     return wsgi.ResponseObject(body, headers={
+         'OpenStack-Volume-Hotplug-Operation-ID': operation.id,
+         'Location': location, 'Idempotency-Key': operation.idempotency_key})
+ 
+ 
+ def _latest_lun_operations(context, instance, volume_ids):
++    if not volume_hotplug.authorize_history(context, instance, fatal=False):
++        return {}
+     return {op.volume_id: lun_view.operation(op) for op in
+             objects.VolumeHotplugOperation.get_latest_by_instance(
+                 context, instance.uuid, instance.project_id, volume_ids)}
+ 
+ 
+ def _translate_volume_detail_view(context, vol):
+     """Maps keys for volumes details view."""
+ 
+     d = _translate_volume_summary_view(context, vol)
+ 
+diff --git a/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py b/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
+index 7184069..d1815f4 100644
+--- a/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
+@@ -1,48 +1,50 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Public HTTP contract backed by real cell journal/OVO transactions."""
+ 
+ import copy
+ from unittest import mock
+ 
+ import fixtures as test_fixtures
++from oslo_db import exception as db_exc
+ from oslo_serialization import jsonutils
+ import oslo_messaging
+ from oslo_utils.fixture import uuidsentinel as uuids
+ from oslo_utils import timeutils
+ import webob
+ 
+ from nova.compute import api as compute
+ from nova.compute import rpcapi
+ from nova import context
+ from nova.db.main import api as db
+ from nova.db.main import lun_hotplug as repository
+ from nova import exception
+ from nova import objects
++from nova.policies import volume_hotplug as history_policies
+ from nova import test
+ from nova.tests import fixtures
+ from nova.tests.unit.api.openstack import fakes
+ from nova.volume import cinder
+ 
+ 
+ HEADER = 'OpenStack-Volume-Hotplug-Operation-ID'
+ REQUEST = dict(version=1, device_type='lun', disk_bus='scsi',
+                delete_on_termination=False, device=None, tag=None)
+ 
+ 
+ class LunHotplugHTTPTest(test.TestCase):
+     def setUp(self):
+         super().setUp()
+-        self.useFixture(fixtures.RealPolicyFixture())
++        self.policy = self.useFixture(fixtures.RealPolicyFixture())
+         self.context = context.RequestContext(
+             'user', 'project', roles=['member', 'reader'])
+         self.admin = context.RequestContext(
+             'admin', 'admin-project', roles=['admin', 'member', 'reader'])
+         db.instance_create(self.admin, dict(
+             uuid=uuids.instance, project_id='project', user_id='user',
+             host='compute1', vm_state='active', task_state=None,
+             root_device_name='/dev/sda'))
+         self.instance = objects.Instance.get_by_uuid(
+             self.admin, uuids.instance)
+@@ -492,10 +494,113 @@ class LunHotplugHTTPTest(test.TestCase):
+         with mock.patch.object(objects.VolumeHotplugOperation,
+                                'get_latest_by_instance',
+                                wraps=original) as latest:
+             response = self.http('GET')
+             self.assertEqual(200, response.status_int, response.text)
+             latest.assert_called_once()
+             args = latest.call_args.args
+             self.assertEqual((uuids.instance, 'project'), args[1:3])
+             self.assertEqual({uuids.volume, uuids.volume2}, set(args[3]))
+             self.assertEqual(2, len(response.json['volumeAttachments']))
++
++    def test_deleted_attachment_history_requires_admin(self):
++        self.bdm()
++        operation = self.terminal(self.journal())
++        self.get_instance.side_effect = lambda ctxt, server_id, **kw: (
++            objects.Instance.get_by_uuid(ctxt, server_id))
++        original = objects.VolumeHotplugOperation.get_latest_by_instance
++        for state in ('soft-delete', 'deleted'):
++            db.instance_update(self.admin, uuids.instance, {'vm_state': state})
++            for path in (self.path, self.path + '/' + uuids.volume):
++                with self.subTest(state=state, path=path):
++                    with mock.patch.object(
++                            objects.VolumeHotplugOperation,
++                            'get_latest_by_instance', wraps=original) as read:
++                        response = self.http('GET', path=path)
++                        self.assertEqual(200, response.status_int,
++                                         response.text)
++                        attachment = (response.json['volumeAttachments'][0]
++                                      if path == self.path else
++                                      response.json['volumeAttachment'])
++                        self.assertEqual(uuids.volume, attachment['volumeId'])
++                        self.assertIsNone(attachment['latest_operation'])
++                        read.assert_not_called()
++                        response = self.http('GET', path=path, ctxt=self.admin)
++                        self.assertEqual(200, response.status_int,
++                                         response.text)
++                        self.assertIn(operation.id, response.text)
++                        args = read.call_args.args
++                        self.assertEqual((uuids.instance, 'project',
++                                          [uuids.volume]), args[1:])
++
++    def test_row_deleted_attachment_suppresses_tenant_history(self):
++        self.bdm()
++        self.terminal(self.journal())
++        # Guard a deleted row even if the ordinary lookup supplies it.
++        self.instance.deleted = True
++        for path in (self.path, self.path + '/' + uuids.volume):
++            with mock.patch.object(objects.VolumeHotplugOperation,
++                                   'get_latest_by_instance') as read:
++                response = self.http('GET', path=path)
++                self.assertEqual(200, response.status_int, response.text)
++                self.assertIn('"latest_operation": null', response.text)
++                read.assert_not_called()
++
++    def test_custom_live_history_policy_preserves_attachment_visibility(self):
++        self.bdm()
++        operation = self.terminal(self.journal())
++        self.policy.set_rules({history_policies.SHOW: '!'}, overwrite=False)
++        for ctxt in (self.context, self.admin):
++            for path in (self.path, self.path + '/' + uuids.volume):
++                with mock.patch.object(objects.VolumeHotplugOperation,
++                                       'get_latest_by_instance') as read:
++                    response = self.http('GET', path=path, ctxt=ctxt)
++                    self.assertEqual(200, response.status_int, response.text)
++                    self.assertIn('"latest_operation": null', response.text)
++                    read.assert_not_called()
++            path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++                uuids.instance, operation.id)
++            self.assertEqual(403, self.http('GET', path=path,
++                                          ctxt=ctxt).status_int)
++
++    def _assert_live_journal_unavailable(self, error):
++        operation = self.terminal(self.journal())
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        with mock.patch.object(objects.VolumeHotplugOperation,
++                               'get_by_id', side_effect=error):
++            response = self.http('GET', path=path)
++        self.assertEqual(503, response.status_int, response.text)
++        self.assertNotIn('private', response.text)
++        self.assertEqual(operation.revision,
++                         objects.VolumeHotplugOperation.get_by_id(
++                             self.admin, operation.id).revision)
++
++    def test_live_journal_nova_failure_is_safe_503(self):
++        self._assert_live_journal_unavailable(
++            exception.NovaException('private cell detail'))
++
++    def test_live_journal_db_connection_failure_is_safe_503(self):
++        self._assert_live_journal_unavailable(
++            db_exc.DBConnectionError(Exception('private DB detail')))
++
++    def test_live_journal_rpc_timeout_is_safe_503(self):
++        self._assert_live_journal_unavailable(
++            oslo_messaging.MessagingTimeout('private RPC detail'))
++
++    def test_live_journal_notfound_and_forbidden_are_not_availability(self):
++        operation = self.terminal(self.journal())
++        path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
++            uuids.instance, operation.id)
++        for error, status in (
++                (exception.LunHotplugNotFound(resource_id=operation.id), 404),
++                (exception.Forbidden(), 403)):
++            with mock.patch.object(objects.VolumeHotplugOperation,
++                                   'get_by_id', side_effect=error):
++                self.assertEqual(status,
++                                 self.http('GET', path=path).status_int)
++        other = context.RequestContext('other', 'other', roles=['reader'])
++        with mock.patch.object(objects.VolumeHotplugOperation,
++                               'get_by_id') as read:
++            self.assertEqual(403, self.http('GET', path=path,
++                                          ctxt=other).status_int)
++            read.assert_not_called()

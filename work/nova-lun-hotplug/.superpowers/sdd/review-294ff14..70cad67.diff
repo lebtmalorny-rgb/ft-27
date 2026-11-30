@@ -1,0 +1,2448 @@
+# Review package: 294ff14ec84b56dedd286ebf203aaf5d45b34603..70cad6746569474e36eb00e7bc50685004168352
+
+## Commits
+70cad67 Implement owned managed-LUN stop and atomic completion
+
+## Files changed
+ nova/compute/api.py                             |   4 +
+ nova/compute/local_power_contract.py            | 202 +++++-
+ nova/compute/lun_local_power.py                 | 152 ++++
+ nova/compute/manager.py                         |  23 +-
+ nova/compute/rpcapi.py                          |  26 +-
+ nova/db/main/local_power.py                     | 165 +++++
+ nova/db/main/startup.py                         |   3 +-
+ nova/objects/device_mutation.py                 |  46 +-
+ nova/objects/service.py                         |   4 +-
+ nova/tests/unit/compute/test_lun_local_power.py |  22 +-
+ nova/tests/unit/compute/test_lun_stop.py        | 903 ++++++++++++++++++++++++
+ nova/tests/unit/objects/test_objects.py         |   2 +-
+ nova/virt/libvirt/cpu/api.py                    |  39 +
+ nova/virt/libvirt/driver.py                     |  13 +-
+ nova/virt/libvirt/local_power.py                | 264 +++++++
+ 15 files changed, 1846 insertions(+), 22 deletions(-)
+
+## Diff
+diff --git a/nova/compute/api.py b/nova/compute/api.py
+index 903f8ed..e4cce5e 100644
+--- a/nova/compute/api.py
++++ b/nova/compute/api.py
+@@ -2804,20 +2804,24 @@ class API:
+ 
+     @check_instance_lock
+     @check_instance_state(task_state=None,
+                           must_have_launched=False)
+     def force_delete(self, context, instance):
+         """Force delete an instance in any vm_state/task_state."""
+         self._delete(context, instance, 'force_delete', self._do_delete,
+                      task_state=task_states.DELETING)
+ 
+     def force_stop(self, context, instance, do_cast=True, clean_shutdown=True):
++        from nova.compute import lun_local_power
++        if lun_local_power.selected(context, instance):
++            return lun_local_power.produce_stop(
++                self, context, instance, clean_shutdown, do_cast)
+         LOG.debug("Going to try to stop instance", instance=instance)
+ 
+         instance.task_state = task_states.POWERING_OFF
+         instance.progress = 0
+         instance.save(expected_task_state=[None])
+ 
+         self._record_action_start(context, instance, instance_actions.STOP)
+ 
+         self.compute_rpcapi.stop_instance(context, instance, do_cast=do_cast,
+                                           clean_shutdown=clean_shutdown)
+diff --git a/nova/compute/local_power_contract.py b/nova/compute/local_power_contract.py
+index 59080c1..e08c8f3 100644
+--- a/nova/compute/local_power_contract.py
++++ b/nova/compute/local_power_contract.py
+@@ -1,18 +1,18 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Explicit local power requests; no startup or recovery authority."""
+ from nova.compute import device_mutation_contract as common
+ 
+-SERVICE_VERSION = 75
++SERVICE_VERSION = 76
+ 
+ KINDS = frozenset(('lifecycle_stop', 'lifecycle_start',
+                    'lifecycle_reboot_soft', 'lifecycle_reboot_hard'))
+ TASKS = {'lifecycle_stop': 'powering-off',
+          'lifecycle_start': 'powering-on',
+          'lifecycle_reboot_soft': 'rebooting',
+          'lifecycle_reboot_hard': 'rebooting_hard'}
+ STATES = {'lifecycle_stop': ('active', 'error'),
+           'lifecycle_start': ('stopped',),
+           'lifecycle_reboot_soft': ('active',),
+@@ -47,10 +47,210 @@ def intent(action, arguments):
+     common.exact(arguments, {'stop': ('clean_shutdown',), 'start': (),
+                              'reboot': ('reboot_type',)}[action])
+     kind = 'lifecycle_' + action
+     if action == 'reboot':
+         if arguments.get('reboot_type') not in ('SOFT', 'HARD'):
+             common.conflict()
+         kind += '_' + arguments['reboot_type'].lower()
+     value = dict(arguments, version=2)
+     request(kind, value)
+     return kind, value
++
++
++# The actual stop body/wire requires service76; service75 was admission only.
++RPC_VERSION = '6.11'
++NATIVE_PROFILE = 'libvirt-10-qemu-8.2-kvm-x86-stop-v1'
++
++
++def observation(value):
++    common.exact(value, ('uuid', 'live_id', 'raw', 'active', 'persistent',
++                         'policy', 'layout_hash'))
++    common.uuid(value['uuid'])
++    if (type(value['raw']) is not int or type(value['active']) is not bool or
++            value['persistent'] is not True or
++            (value['live_id'] is not None and
++             (type(value['live_id']) is not int or value['live_id'] < 0))):
++        common.conflict()
++    common.exact(value['policy'], (
++        'poweroff', 'reboot', 'crash', 'lockfailure',
++                                    'autostart', 'no_shutdown_method'))
++    policy = value['policy']
++    if (policy['poweroff'] != 'destroy' or
++            policy['reboot'] not in ('restart', 'destroy') or
++            policy['crash'] not in (
++                'destroy', 'coredump-destroy', 'preserve') or
++            policy['lockfailure'] not in ('poweroff', 'pause', 'ignore',
++                                          'stock_default_no_respawn') or
++            type(policy['autostart']) is not bool or
++            type(policy['no_shutdown_method']) is not bool):
++        common.conflict()
++    common.identity(value['layout_hash'])
++
++
++def off(value):
++    observation(value)
++    return value['raw'] == 5 and not value['active'] and (
++        value['live_id'] is None)
++
++
++def numa_binding(value):
++    """OVO dirty flags are transport bookkeeping, never CPU configuration."""
++    if isinstance(value, dict):
++        return {key: numa_binding(item) for key, item in value.items()
++                if key != 'nova_object.changes'}
++    if isinstance(value, (list, tuple)):
++        return [numa_binding(item) for item in value]
++    return value
++
++
++def cpu_numa(value, instance_uuid):
++    """Pure current-schema decode; never call the lazy DB migration loader."""
++    from nova import objects
++
++    def check(primitive, cls, version, required):
++        common.exact(primitive, ('nova_object.namespace', 'nova_object.name',
++                                 'nova_object.version', 'nova_object.data'))
++        data = primitive['nova_object.data']
++        if (primitive['nova_object.namespace'] != 'nova' or
++                primitive['nova_object.name'] != cls.obj_name() or
++                primitive['nova_object.version'] != version or
++                not isinstance(data, dict) or set(data) - set(cls.fields) or
++                not set(required).issubset(data)):
++            common.conflict()
++        return data
++
++    value = numa_binding(value)
++    data = check(value, objects.InstanceNUMATopology, '1.3',
++                 ('instance_uuid', 'cells'))
++    if data['instance_uuid'] != instance_uuid or not isinstance(
++            data['cells'], list):
++        common.conflict()
++    for cell in data['cells']:
++        check(cell, objects.InstanceNUMACell, '1.6',
++              ('id', 'cpuset', 'pcpuset', 'memory'))
++    return objects.InstanceNUMATopology.obj_from_primitive(value)
++
++
++def cpu_plan(value):
++    common.exact(value, ('enabled', 'numa', 'dedicated', 'targets', 'strategy',
++                         'governor'))
++    if type(value['enabled']) is not bool or value['strategy'] not in (
++            'cpu_state', 'governor'):
++        common.conflict()
++    common.identity(value['governor'])
++    for key in ('dedicated', 'targets'):
++        cpus = value[key]
++        if (not isinstance(cpus, list) or
++                any(type(c) is not int or c < 0 for c in cpus) or
++                cpus != sorted(set(cpus))):
++            common.conflict()
++    if not set(value['targets']).issubset(value['dedicated']):
++        common.conflict()
++    if not value['enabled'] and value['targets']:
++        common.conflict()
++
++
++def stop_plan(record, value):
++    common.exact(value, ('profile', 'before', 'timeout', 'retry_interval',
++                         'decision', 'serial', 'cpu', 'shares'))
++    observation(value['before'])
++    if (value['profile'] != NATIVE_PROFILE or
++            value['before']['uuid'] != record['instance_uuid']):
++        common.conflict()
++    for key in ('timeout', 'retry_interval'):
++        if type(value[key]) is not int or value[key] < 0:
++            common.conflict()
++    if off(value['before']):
++        decision = 'already_off'
++    elif not record['request']['clean_shutdown']:
++        decision = 'explicit_nonclean'
++    elif value['timeout'] == 0:
++        decision = 'shutdown_disabled_by_timeout'
++    elif value['before']['policy']['no_shutdown_method']:
++        decision = 'no_shutdown_method'
++    else:
++        decision = 'clean'
++    if value['decision'] != decision:
++        common.conflict()
++    if (not off(value['before']) and
++            (not value['before']['active'] or
++             value['before']['raw'] not in (1, 3, 4) or
++             value['before']['live_id'] is None)):
++        common.conflict()
++    if not isinstance(value['serial'], list):
++        common.conflict()
++    for endpoint in value['serial']:
++        common.exact(endpoint, ('host', 'port'))
++        common.identity(endpoint['host'])
++        if (type(endpoint['port']) is not int or
++                not 0 < endpoint['port'] < 65536):
++            common.conflict()
++    if len({(e['host'], e['port']) for e in value['serial']}) != len(
++            value['serial']):
++        common.conflict()
++    cpu_plan(value['cpu'])
++    from nova.virt.libvirt import share_mount
++    if not isinstance(value['shares'], list):
++        common.conflict()
++    for intent in value['shares']:
++        share_mount.validate(intent)
++        if (intent['action'] != 'umount' or
++                intent['instance_uuid'] != record['instance_uuid'] or
++                intent['host'] != record['admitted_host']):
++            common.conflict()
++    if (len({s['mapping_uuid'] for s in value['shares']}) !=
++            len(value['shares'])):
++        common.conflict()
++
++
++def stop_phases(plan):
++    return [('stop_domain', {k: plan[k] for k in (
++        'profile', 'before', 'timeout', 'retry_interval', 'decision')})] + [
++        ('stop_serial:' + str(i), endpoint)
++        for i, endpoint in enumerate(plan['serial'])] + [
++        ('stop_cpu', plan['cpu'])] + [
++        ('mount:' + intent['mapping_uuid'], intent)
++        for intent in plan['shares']]
++
++
++def stop_result(phase, intent, result):
++    if phase == 'stop_domain':
++        common.exact(result, (
++            'mode', 'sent', 'acknowledged', 'before', 'after'))
++        mode = {'already_off': 'already_off_no_send',
++                'clean': 'clean_observed_off'}.get(
++                    intent['decision'], 'destroy_returned_off')
++        if (result['mode'] != mode or result['before'] != intent['before'] or
++                type(result['sent']) is not bool or
++                result['sent'] != (mode != 'already_off_no_send') or
++                result['acknowledged'] != (0 if result['sent'] else None) or
++                (result['sent'] and type(result['acknowledged']) is not int) or
++                not off(result['after']) or
++                any(result['after'][k] != result['before'][k] for k in (
++                    'uuid', 'persistent', 'policy', 'layout_hash'))):
++            common.conflict()
++    elif phase.startswith('stop_serial:'):
++        if result != dict(endpoint=intent, outcome='released'):
++            common.conflict()
++    elif phase == 'stop_cpu':
++        common.exact(result, ('outcome', 'targets'))
++        expected = ('completed_best_effort' if intent['targets'] else
++                    'not_required')
++        if result['outcome'] != expected or not isinstance(
++                result['targets'], list):
++            common.conflict()
++        if [r.get('cpu') for r in result['targets']] != intent['targets']:
++            common.conflict()
++        for item in result['targets']:
++            common.exact(item, ('cpu', 'returned', 'observed'))
++            if intent['strategy'] == 'cpu_state':
++                if (type(item['returned']) is not bool or
++                        type(item['observed']) is not bool):
++                    common.conflict()
++            elif (not isinstance(item['returned'], str) or
++                  not isinstance(item['observed'], str)):
++                common.conflict()
++    elif phase.startswith('mount:'):
++        from nova.virt.libvirt import share_mount
++        share_mount.validate_result(intent, result)
++    else:
++        common.conflict()
+diff --git a/nova/compute/lun_local_power.py b/nova/compute/lun_local_power.py
+new file mode 100644
+index 0000000..a4c6f7b
+--- /dev/null
++++ b/nova/compute/lun_local_power.py
+@@ -0,0 +1,152 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Explicit local stop consumer. No startup, restart or recovery authority."""
++from oslo_concurrency import lockutils
++from oslo_utils import uuidutils
++
++from nova.compute import device_mutation as mutation
++from nova.compute import device_mutation_contract as common
++from nova.compute import device_mutation_repository as repository
++from nova.compute import instance_actions
++from nova.compute import local_power_contract as contract
++from nova.compute import lun_startup
++import nova.conf
++from nova import exception
++from nova import objects
++
++CONF = nova.conf.CONF
++
++
++def selected(context, instance):
++    return (CONF.compute.device_mutation_enabled or
++            objects.InstanceDeviceMutation.startup_protected(
++                context.elevated(), instance.uuid))
++
++
++def produce_stop(api, context, instance, clean_shutdown, do_cast):
++    # Probe the actual RPC floor before the first admission/task/action write.
++    support = api.compute_rpcapi.require_local_stop(context, instance)
++    if type(support) is not int or support != 1:
++        raise exception.DeviceMutationUnsupported()
++    record = objects.InstanceDeviceMutation.local_power_admit(
++        context, uuidutils.generate_uuid(), instance.uuid, instance.project_id,
++        instance.host, dict(role='api', id=uuidutils.generate_uuid(),
++                            host=CONF.host, generation=0),
++        'stop', {'clean_shutdown': clean_shutdown})
++    api._record_action_start(context, instance, instance_actions.STOP)
++    record = repository.handoff(context, record['id'],
++        expected_revision=record['revision'], owner=mutation.owner(record),
++        next_role='compute', next_host=instance.host,
++        next_step='lifecycle_stop')
++    return api.compute_rpcapi.stop_instance(context, instance,
++        do_cast=do_cast, clean_shutdown=clean_shutdown, token_id=record['id'],
++        generation=record['handoff']['generation'])
++
++
++class LocalPowerSession(lun_startup.Session):
++    def __init__(self, context, record):
++        self.context = context
++        self.record = record
++        self.owner = mutation.owner(record)
++
++    @property
++    def snapshot(self):
++        return self.record['action_receipts']['local_power']
++
++    @property
++    def topology(self):
++        return self.snapshot['topology']
++
++    @property
++    def source_binding(self):
++        return self.snapshot['source']
++
++    @property
++    def bindings(self):
++        return self.snapshot['bindings']
++
++    def action(self, name, *args):
++        result = getattr(objects.InstanceDeviceMutation,
++                         'local_power_' + name)(
++            self.context, self.record['id'], self.record['revision'],
++            self.owner, *args)
++        if name == 'dispatch':
++            self.record, grant = result
++            return grant
++        self.record = result
++        return result
++
++    def finish(self):
++        return self.action('finish_stop')
++
++
++def receive_stop(compute, context, instance, clean_shutdown, token_id,
++                 generation):
++    common.uuid(token_id)
++    if type(generation) is not int or generation < 1:
++        common.conflict()
++    with lockutils.lock(instance.uuid, lock_file_prefix='nova-',
++                        external=True):
++        record = repository.get(context, token_id,
++            instance_uuid=instance.uuid, project_id=instance.project_id)
++        if (record['kind'] != 'lifecycle_stop' or
++                record['flow_version'] != 2 or
++                record['request']['clean_shutdown'] != clean_shutdown or
++                type(clean_shutdown) is not bool or
++                record['admitted_host'] != compute.host or
++                record['handoff'] != dict(generation=generation,
++                    to_role='compute', to_host=compute.host,
++                    next_step='lifecycle_stop')):
++            common.conflict()
++        # Duplicate delivery/claim reply loss observes history, never resends.
++        if record['owner_id'] is not None or record['status'] != 'open':
++            return record
++        record = repository.claim(context, token_id,
++            expected_revision=record['revision'],
++            handoff_generation=generation, step='lifecycle_stop',
++            receiver=dict(role='compute', id=uuidutils.generate_uuid(),
++                          host=compute.host))
++        session = LocalPowerSession(context, record)
++        owned = session.instance()
++        session.action('inputs_stop')
++        from nova.virt.libvirt import driver as libvirt_driver
++        if type(compute.driver) is not libvirt_driver.LibvirtDriver:
++            raise exception.DeviceMutationUnsupported()
++        from nova.virt.libvirt import local_power
++        from nova.virt.libvirt import share_mount
++        shares = objects.ShareMappingList.get_by_instance_uuid(
++            context, owned.uuid)
++        native = local_power.Stop(compute.driver, owned, session)
++        if clean_shutdown:
++            configured = owned.system_metadata.get('image_os_shutdown_timeout')
++            if configured is not None:
++                try:
++                    if int(configured) < 0:
++                        common.conflict()
++                except (TypeError, ValueError):
++                    common.conflict()
++        timeout, retry = compute._get_power_off_values(owned, clean_shutdown)
++        plan = native.prepare(timeout, retry, [share_mount.prepare(
++            compute.driver, owned, m, 'umount') for m in shares])
++        session.action('prepare_stop', plan)
++        for phase, intent in contract.stop_phases(plan):
++            session.action('check')
++            if phase == 'stop_domain':
++                helper = lambda scope: compute.driver.power_off(
++                    owned, timeout, retry, mutation_scope=scope,
++                    stop_native=native)
++            elif phase.startswith('stop_serial:'):
++                helper = native.release_serial
++            elif phase == 'stop_cpu':
++                helper = lambda scope: native.cpu(scope)
++            else:
++                mapping = next(m for m in shares
++                               if 'mount:' + m.uuid == phase)
++                helper = lambda scope: native.child(scope, lambda:
++                    compute._umount_share(context, owned, mapping,
++                                          mutation_scope=scope))
++            session.native(phase, intent, helper, owned)
++        native.check_off()
++        return session.finish()
+diff --git a/nova/compute/manager.py b/nova/compute/manager.py
+index 323b4a8..24c6520 100644
+--- a/nova/compute/manager.py
++++ b/nova/compute/manager.py
+@@ -173,20 +173,25 @@ def reverts_task_state(function):
+         except Exception:
+             with excutils.save_and_reraise_exception():
+                 wrapped_func = safe_utils.get_wrapped_function(function)
+                 keyed_args = inspect.getcallargs(wrapped_func, self, context,
+                                                  *args, **kwargs)
+                 # NOTE(mriedem): 'instance' must be in keyed_args because we
+                 # have utils.expects_func_args('instance') decorating this
+                 # method.
+                 instance = keyed_args['instance']
+                 original_task_state = instance.task_state
++                from nova.compute import lun_local_power
++                if (wrapped_func.__name__ == 'stop_instance' and
++                        (keyed_args.get('token_id') is not None or
++                         lun_local_power.selected(context, instance))):
++                    raise
+                 try:
+                     self._instance_update(context, instance, task_state=None)
+                     LOG.info("Successfully reverted task state from %s on "
+                              "failure for instance.",
+                              original_task_state, instance=instance)
+                 except exception.InstanceNotFound:
+                     # We might delete an instance that failed to build shortly
+                     # after it errored out this is an expected case and we
+                     # should not trace on it.
+                     pass
+@@ -619,21 +624,21 @@ class ComputeVirtAPI(virtapi.VirtAPI):
+                       'provider %s in placement.', trait_name, rp_uuid)
+ 
+         if new_traits is not None:
+             self.reportclient.set_traits_for_provider(
+                 context, rp_uuid, new_traits, generation=trait_info.generation)
+ 
+ 
+ class ComputeManager(manager.Manager):
+     """Manages the running instances from creation to destruction."""
+ 
+-    target = messaging.Target(version='6.10')
++    target = messaging.Target(version='6.11')
+ 
+     def __init__(self, compute_driver=None, *args, **kwargs):
+         """Load configuration options and connect to the hypervisor."""
+         # We want the ComputeManager, ResourceTracker and ComputeVirtAPI all
+         # using the same instance of SchedulerReportClient which has the
+         # ProviderTree cache for this compute service.
+         # NOTE(danms): We do not use the global placement client
+         # singleton here, because the above-mentioned stack of objects
+         # maintain local state in the client. Thus, keeping our own
+         # private object for that stack avoids any potential conflict
+@@ -3435,23 +3440,31 @@ class ComputeManager(manager.Manager):
+ 
+         do_terminate_instance(instance, bdms)
+ 
+     # NOTE(johannes): This is probably better named power_off_instance
+     # so it matches the driver method, but because of other issues, we
+     # can't use that name in grizzly.
+     @wrap_exception()
+     @reverts_task_state
+     @wrap_instance_event(prefix='compute')
+     @wrap_instance_fault
+-    def stop_instance(self, context, instance, clean_shutdown):
++    def stop_instance(self, context, instance, clean_shutdown, token_id=None,
++                      generation=None):
+         """Stopping an instance on this host."""
+ 
++        from nova.compute import lun_local_power
++        if token_id is not None or generation is not None:
++            return lun_local_power.receive_stop(self, context, instance,
++                clean_shutdown, token_id, generation)
++        if lun_local_power.selected(context, instance):
++            raise exception.DeviceMutationConflict()
++
+         @utils.synchronized(instance.uuid)
+         def do_stop_instance():
+             current_power_state = self._get_power_state(instance)
+ 
+             LOG.debug('Stopping instance; current vm_state: %(vm_state)s, '
+                       'current task_state: %(task_state)s, current DB '
+                       'power_state: %(db_power_state)s, current VM '
+                       'power_state: %(current_power_state)s',
+                       {'vm_state': instance.vm_state,
+                        'task_state': instance.task_state,
+@@ -3487,20 +3500,26 @@ class ComputeManager(manager.Manager):
+             instance.save(expected_task_state=expected_task_state)
+             self._notify_about_instance_usage(context, instance,
+                                               "power_off.end")
+ 
+             compute_utils.notify_about_instance_action(context, instance,
+                         self.host, action=fields.NotificationAction.POWER_OFF,
+                         phase=fields.NotificationPhase.END)
+ 
+         do_stop_instance()
+ 
++    def require_local_stop(self, context):
++        from nova.virt.libvirt import driver as libvirt_driver
++        if type(self.driver) is not libvirt_driver.LibvirtDriver:
++            raise exception.DeviceMutationUnsupported()
++        return 1
++
+     def _power_on(self, context, instance):
+         network_info = self.network_api.get_instance_nw_info(context, instance)
+         block_device_info = self._get_instance_block_device_info(context,
+                                                                  instance)
+         accel_info = self._get_accel_info(context, instance)
+ 
+         share_info = self._get_share_info(context, instance)
+ 
+         self._mount_all_shares(context, instance, share_info)
+         self.driver.power_on(context, instance,
+diff --git a/nova/compute/rpcapi.py b/nova/compute/rpcapi.py
+index 8583562..be4f0ff 100644
+--- a/nova/compute/rpcapi.py
++++ b/nova/compute/rpcapi.py
+@@ -405,20 +405,21 @@ class ComputeAPI(object):
+         * 6.1 - Add reimage_boot_volume parameter to rebuild_instance()
+         * 6.2 - Add target_state parameter to rebuild_instance()
+         * 6.3 - Add delete_attachment parameter to remove_volume_connection
+         * 6.4 - Add allow_share() and deny_share()
+         * 6.5 - Add supports_instance_boot_order()
+         * 6.6 - Add strict LUN preflight and durable execute_lun_hotplug()
+         * 6.7 - Add typed ordinary device mutation and durable event wake
+         * 6.8 - Add domainless admitted LUN destination preflight
+         * 6.9 - Bind current receiving connector provenance
+         * 6.10 - Explicit legacy LUN adoption and schema2 target selectors
++        * 6.11 - Exact managed stop token and handoff generation
+     '''
+ 
+     VERSION_ALIASES = {
+         'icehouse': '3.23',
+         'juno': '3.35',
+         'kilo': '4.0',
+         'liberty': '4.5',
+         'mitaka': '4.11',
+         'newton': '4.13',
+         'ocata': '4.13',
+@@ -1462,24 +1463,45 @@ class ComputeAPI(object):
+         cctxt.cast(ctxt, 'snapshot_instance',
+                    instance=instance,
+                    image_id=image_id)
+ 
+     def start_instance(self, ctxt, instance):
+         version = self._ver(ctxt, '5.0')
+         cctxt = self.router.client(ctxt).prepare(
+                 server=_compute_host(None, instance), version=version)
+         cctxt.cast(ctxt, 'start_instance', instance=instance)
+ 
+-    def stop_instance(self, ctxt, instance, do_cast=True, clean_shutdown=True):
++    def require_local_stop(self, ctxt, instance):
++        from nova.compute import local_power_contract
++        client = self.router.client(ctxt)
++        if not client.can_send_version(local_power_contract.RPC_VERSION):
++            raise exception.DeviceMutationUnsupported()
++        return client.prepare(server=_compute_host(None, instance),
++            version=local_power_contract.RPC_VERSION).call(
++                ctxt, 'require_local_stop')
++
++    def stop_instance(self, ctxt, instance, do_cast=True, clean_shutdown=True,
++                      token_id=None, generation=None):
+         msg_args = {'instance': instance,
+                     'clean_shutdown': clean_shutdown}
+-        version = self._ver(ctxt, '5.0')
++        if token_id is not None or generation is not None:
++            from nova.compute import device_mutation_contract as common
++            from nova.compute import local_power_contract
++            common.uuid(token_id)
++            if type(generation) is not int or generation < 1:
++                common.conflict()
++            version = local_power_contract.RPC_VERSION
++            if not self.router.client(ctxt).can_send_version(version):
++                raise exception.DeviceMutationUnsupported()
++            msg_args.update(token_id=token_id, generation=generation)
++        else:
++            version = self._ver(ctxt, '5.0')
+         cctxt = self.router.client(ctxt).prepare(
+                 server=_compute_host(None, instance), version=version)
+         rpc_method = cctxt.cast if do_cast else cctxt.call
+         return rpc_method(ctxt, 'stop_instance', **msg_args)
+ 
+     def suspend_instance(self, ctxt, instance):
+         version = self._ver(ctxt, '5.0')
+         cctxt = self.router.client(ctxt).prepare(
+                 server=_compute_host(None, instance), version=version)
+         cctxt.cast(ctxt, 'suspend_instance', instance=instance)
+diff --git a/nova/db/main/local_power.py b/nova/db/main/local_power.py
+index 69db5f5..d7ecc01 100644
+--- a/nova/db/main/local_power.py
++++ b/nova/db/main/local_power.py
+@@ -99,10 +99,175 @@ def check_state(row, instance):
+     source = snapshot['source']
+     task = contract.TASKS[row.kind]
+     if (instance.project_id != row.project_id or
+             instance.host != row.admitted_host or
+             instance.host != source['host'] or
+             instance.node != source['node'] or
+             instance.task_state != task or
+             instance.vm_state != source['vm_state'] or
+             instance.image_ref != source['image_ref']):
+         common.conflict()
++
++
++def _shares(context, instance_uuid):
++    from nova.compute import pvs_contract
++    return [pvs_contract.mapping_value(m) for m in context.session.query(
++        models.ShareMapping).filter_by(instance_uuid=instance_uuid).all()]
++
++
++def _numa(context, instance_uuid):
++    from oslo_serialization import jsonutils
++    extra = context.session.query(models.InstanceExtra).filter_by(
++        instance_uuid=instance_uuid).first()
++    return contract.numa_binding(jsonutils.loads(extra.numa_topology)) if (
++        extra and extra.numa_topology) else None
++
++
++def _locked(context, token_id, revision, owner):
++    row, unused, instance = journal._locked(context, token_id, revision,
++                                            owner=owner)
++    record = journal._dict(row)
++    if (row.kind != 'lifecycle_stop' or row.flow_version != 2 or
++            row.owner_role != 'compute' or row.owner_host != instance.host):
++        common.conflict()
++    snapshot = record['action_receipts']['local_power']
++    current = capture(context, instance, journal._topology(
++        context, instance.uuid))
++    # The barrier counter and own task change are not a native generation.
++    if any(current[k] != snapshot[k] for k in (
++            'topology', 'bindings', 'policy', 'policy_rows')) or (
++                instance.power_state != snapshot['source']['power_state']):
++        common.conflict()
++    inputs = record['action_receipts'].get('stop_inputs')
++    if (inputs is not None and
++            inputs != {'numa': _numa(context, instance.uuid)}):
++        common.conflict()
++    plan = record['action_receipts'].get('stop')
++    if plan is not None:
++        if (_numa(context, instance.uuid) != plan['cpu']['numa'] or
++                sorted(_shares(context, instance.uuid),
++                       key=lambda m: m['uuid']) != sorted(
++                           [s['mapping_before'] for s in plan['shares']],
++                           key=lambda m: m['uuid'])):
++            common.conflict()
++    return row, record, instance
++
++
++@db.pick_context_manager_writer
++def check(context, token_id, revision, owner):
++    return _locked(context, token_id, revision, owner)[1]
++
++
++@db.pick_context_manager_writer
++def inputs_stop(context, token_id, revision, owner):
++    row, record, instance = _locked(context, token_id, revision, owner)
++    if record['phases'] or 'stop' in record['action_receipts']:
++        common.conflict()
++    if 'stop_inputs' in record['action_receipts']:
++        return record
++    return journal._cas(context, row, {'action_receipts': dict(
++        record['action_receipts'], stop_inputs={
++            'numa': _numa(context, instance.uuid)})})
++
++
++@db.pick_context_manager_writer
++def prepare_stop(context, token_id, revision, owner, plan):
++    row, record, instance = _locked(context, token_id, revision, owner)
++    contract.stop_plan(record, plan)
++    if ('stop_inputs' not in record['action_receipts'] or
++            record['phases'] or 'stop' in record['action_receipts'] or
++            plan['cpu']['numa'] != _numa(context, instance.uuid) or
++            sorted(_shares(context, instance.uuid), key=lambda m: m['uuid']) !=
++            sorted([s['mapping_before'] for s in plan['shares']],
++                   key=lambda m: m['uuid'])):
++        common.conflict()
++    return journal._cas(context, row, {'action_receipts': dict(
++        record['action_receipts'], stop=plan)})
++
++
++@db.pick_context_manager_writer
++def dispatch(context, token_id, revision, owner, phase, intent):
++    from oslo_utils import uuidutils
++    row, record, instance = _locked(context, token_id, revision, owner)
++    plan = record['action_receipts'].get('stop')
++    if plan is None:
++        common.conflict()
++    ordered = contract.stop_phases(plan)
++    index = len(record['phases'])
++    if (index >= len(ordered) or ordered[index] != (phase, intent) or
++            phase in record['phases'] or
++            any(p['state'] != 'CONFIRMED' for p in record['phases'].values())):
++        common.conflict()
++    envelope = dict(action='stop', phase=phase, arguments=intent,
++                    binding=record['action_receipts']['local_power'])
++    grant = dict(id=uuidutils.generate_uuid(), token_id=token_id, phase=phase,
++                 seal_hash=common.digest(envelope), revision=revision + 1,
++                 owner_generation=row.owner_generation)
++    record['phases'][phase] = dict(state='DISPATCHED', intent=envelope,
++                                   hash=grant['seal_hash'], grant=grant)
++    return journal._cas(context, row, {'phases': record['phases']}), grant
++
++
++def _grant(record, grant):
++    common.exact(grant, ('id', 'token_id', 'phase', 'seal_hash', 'revision',
++                         'owner_generation'))
++    phase = grant['phase']
++    state = record['phases'].get(phase)
++    if (not state or state['state'] != 'DISPATCHED' or
++            state['hash'] != common.digest(state['intent']) or
++            state['hash'] != grant['seal_hash'] or
++            common.canonical(state['grant']) != common.canonical(grant) or
++            grant['token_id'] != record['id'] or
++            grant['revision'] != record['revision'] or
++            grant['owner_generation'] != record['owner_generation']):
++        common.conflict()
++    return phase, state
++
++
++@db.pick_context_manager_writer
++def confirm(context, token_id, revision, owner, grant, result):
++    row, record, instance = _locked(context, token_id, revision, owner)
++    phase, state = _grant(record, grant)
++    contract.stop_result(phase, state['intent']['arguments'], result)
++    return journal._cas(context, row, journal._result(
++        record, phase, result, grant))
++
++
++@db.pick_context_manager_writer
++def unknown(context, token_id, revision, owner, grant):
++    row, record, unused = _locked(context, token_id, revision, owner)
++    phase, state = _grant(record, grant)
++    state['state'] = 'UNKNOWN'
++    return journal._cas(context, row, dict(phases=record['phases'],
++        status='needs_reconciliation', reason_code='stop_effect_unknown'))
++
++
++@db.pick_context_manager_writer
++def finish_stop(context, token_id, revision, owner):
++    from oslo_utils import timeutils
++    row, record, instance = _locked(context, token_id, revision, owner)
++    plan = record['action_receipts'].get('stop')
++    if plan is None:
++        common.conflict()
++    phases = contract.stop_phases(plan)
++    if (set(record['phases']) != {p for p, intent in phases} or
++            set(record['phase_results']) != {p for p, intent in phases}):
++        common.conflict()
++    for phase, intent in phases:
++        state = record['phases'][phase]
++        if state['intent']['arguments'] != intent:
++            common.conflict()
++        result = common.output(record, phase)
++        contract.stop_result(phase, intent, result)
++        if phase.startswith('mount:'):
++            pvs_mutation.write_lifecycle_mount_status(
++                context, instance, intent, result)
++    instance.vm_state = 'stopped'
++    # Nova SHUTDOWN, derived from raw SHUTOFF receipt.
++    instance.power_state = 4
++    instance.task_state = None
++    instance.progress = 0
++    return journal._cas(context, row, dict(status='succeeded',
++        closed_at=timeutils.utcnow(), action_receipts=dict(
++            record['action_receipts'], finish_stop=dict(
++                owner=owner, revision=revision, result_hash=common.digest(
++                    record['phase_results'])))))
+diff --git a/nova/db/main/startup.py b/nova/db/main/startup.py
+index 816f046..2437994 100644
+--- a/nova/db/main/startup.py
++++ b/nova/db/main/startup.py
+@@ -468,21 +468,22 @@ def mount_references(context, host):
+     """
+     if not context.is_admin:
+         contract.conflict()
+     contract.identity(host)
+     current, pending = {}, []
+     marker = None
+     from nova.virt.libvirt import share_mount
+ 
+     while True:
+         query = context.session.query(models.InstanceDeviceMutation).filter(
+-            models.InstanceDeviceMutation.kind.in_(KINDS),
++            models.InstanceDeviceMutation.kind.in_(
++                KINDS | {'lifecycle_stop'}),
+             models.InstanceDeviceMutation.admitted_host == host,
+         )
+         if marker is not None:
+             query = query.filter(models.InstanceDeviceMutation.id > marker)
+         rows = (
+             query.order_by(models.InstanceDeviceMutation.id).limit(100).all()
+         )
+         if not rows:
+             break
+         for row in rows:
+diff --git a/nova/objects/device_mutation.py b/nova/objects/device_mutation.py
+index 864aed8..1385dc4 100644
+--- a/nova/objects/device_mutation.py
++++ b/nova/objects/device_mutation.py
+@@ -18,22 +18,23 @@ class InstanceDeviceMutation(_JournalObject):
+     # 1.3: fixed attribute PUT and swap contracts plus exact BDM rebind.
+     # 1.4: fixed snapshot/CI receipts and explicit unmanaged target proofs.
+     # 1.5: independently negotiated ordinary network consumers and writers.
+     # 1.6: PVS local writers and trusted WAITING event admission/receipts.
+     # 1.7: typed public dispatch, bounded discovery and safe admin closure.
+     # 1.8: typed startup and immutable original-source cleanup authority.
+     # 1.9: destination proposal and ordinary regeneration receipts.
+     # 1.10: immutable receiving connector provenance and regeneration v2.
+     # 1.11: exclusive read-only adoption and atomic schema2 publication.
+     # 1.12: finite local-power admission; no native power grants yet.
+-    VERSION = '1.12'
+-    MIN_VERSION = '1.12'
++    # 1.13: fixed local stop body and atomic terminal receipt.
++    VERSION = '1.13'
++    MIN_VERSION = '1.13'
+     fields = {
+         'id': fields.UUIDField(),
+         'instance_uuid': fields.UUIDField(),
+         'project_id': fields.StringField(),
+         'kind': fields.StringField(),
+         'flow_version': fields.IntegerField(),
+         'request': fields.Field(_JSONValue()),
+         'request_hash': fields.StringField(),
+         'admitted_host': fields.StringField(nullable=True),
+         'admission_generation': fields.IntegerField(),
+@@ -51,20 +52,61 @@ class InstanceDeviceMutation(_JournalObject):
+         'closed_at': fields.DateTimeField(nullable=True),
+     }
+ 
+     @base.remotable_classmethod
+     def local_power_admit(cls, context, token_id, instance_uuid, project_id,
+                           host, initial_owner, action, arguments):
+         from nova.db.main import local_power
+         return local_power.admit(context, token_id, instance_uuid, project_id,
+                                  host, initial_owner, action, arguments)
+ 
++    @base.remotable_classmethod
++    def local_power_check(cls, context, token_id, revision, owner):
++        from nova.db.main import local_power
++        return local_power.check(context, token_id, revision, owner)
++
++    @base.remotable_classmethod
++    def local_power_inputs_stop(cls, context, token_id, revision, owner):
++        from nova.db.main import local_power
++        return local_power.inputs_stop(context, token_id, revision, owner)
++
++    @base.remotable_classmethod
++    def local_power_prepare_stop(cls, context, token_id, revision, owner,
++                                 plan):
++        from nova.db.main import local_power
++        return local_power.prepare_stop(
++            context, token_id, revision, owner, plan)
++
++    @base.remotable_classmethod
++    def local_power_dispatch(cls, context, token_id, revision, owner,
++                             phase, intent):
++        from nova.db.main import local_power
++        return local_power.dispatch(
++            context, token_id, revision, owner, phase, intent)
++
++    @base.remotable_classmethod
++    def local_power_confirm(cls, context, token_id, revision, owner,
++                            grant, result):
++        from nova.db.main import local_power
++        return local_power.confirm(
++            context, token_id, revision, owner, grant, result)
++
++    @base.remotable_classmethod
++    def local_power_unknown(cls, context, token_id, revision, owner, grant):
++        from nova.db.main import local_power
++        return local_power.unknown(context, token_id, revision, owner, grant)
++
++    @base.remotable_classmethod
++    def local_power_finish_stop(cls, context, token_id, revision, owner):
++        from nova.db.main import local_power
++        return local_power.finish_stop(context, token_id, revision, owner)
++
+     @base.remotable_classmethod
+     def list_pvs_event_history(cls, context, instance_uuid, project_id,
+                                limit=100, after_id=None):
+         from nova.db.main import pvs_events
+         return pvs_events.history(context, instance_uuid, project_id,
+                                   limit=limit, after_id=after_id)
+ 
+     @base.remotable_classmethod
+     def list_pvs_events(cls, context, host):
+         from nova.db.main import pvs_events
+diff --git a/nova/objects/service.py b/nova/objects/service.py
+index 7bd4a20..e5758c6 100644
+--- a/nova/objects/service.py
++++ b/nova/objects/service.py
+@@ -24,21 +24,21 @@ from nova.notifications.objects import base as notification
+ from nova.notifications.objects import service as service_notification
+ from nova import objects
+ from nova.objects import base
+ from nova.objects import fields
+ 
+ 
+ LOG = logging.getLogger(__name__)
+ 
+ 
+ # NOTE(danms): This is the global service version counter
+-SERVICE_VERSION = 75
++SERVICE_VERSION = 76
+ 
+ 
+ # NOTE(danms): This is our SERVICE_VERSION history. The idea is that any
+ # time we bump the version, we will put an entry here to record the change,
+ # along with any pertinent data. For things that we can programmatically
+ # detect that need a bump, we put something in _collect_things() below to
+ # assemble a dict of things we can check. For example, we pretty much always
+ # want to consider the compute RPC API version a thing that requires a service
+ # bump so that we can drive version pins from it. We could include other
+ # service RPC versions at some point, minimum object versions, etc.
+@@ -248,20 +248,22 @@ SERVICE_VERSION_HISTORY = (
+     {'compute_rpc': '6.7'},
+     # Version 72: admitted domainless LUN destination preflight.
+     {'compute_rpc': '6.8'},
+     # Version 73: fixed receiving connector provenance and frontend binding.
+     {'compute_rpc': '6.9'},
+     # Version 74: read-only adoption and schema2 stable frontend identities.
+     {'compute_rpc': '6.10'},
+     # Version 75: private local-power admission and protected before-image.
+     # No compute power RPC or native execution authority is added.
+     {'compute_rpc': '6.10'},
++    # Version 76: exact managed local-stop token wire and fixed body.
++    {'compute_rpc': '6.11'},
+ )
+ 
+ # This is the version after which we can rely on having a persistent
+ # local node identity for single-node systems.
+ NODE_IDENTITY_VERSION = 65
+ 
+ # This is used to raise an error at service startup if older than supported
+ # computes are detected.
+ # NOTE(sbauza) : Please modify it this way :
+ #  * At the beginning of a non-SLURP release (eg. 2023.2 Bobcat) (or just after
+diff --git a/nova/tests/unit/compute/test_lun_local_power.py b/nova/tests/unit/compute/test_lun_local_power.py
+index 20fadd9..a2ff6b8 100644
+--- a/nova/tests/unit/compute/test_lun_local_power.py
++++ b/nova/tests/unit/compute/test_lun_local_power.py
+@@ -50,21 +50,21 @@ def _statement_trace(context):
+     try:
+         yield trace
+     finally:
+         event.remove(engine, 'before_execute', before_execute)
+ 
+ 
+ class LocalPowerAdmissionTest(test_lun_startup._StartupFixture):
+     def setUp(self):
+         super().setUp()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 75
++        service.version = 76
+         service.save()
+ 
+     def revoke_power(self, row, **overrides):
+         values = dict(expected_revision=row['revision'],
+                       expected_owner=self.owner(row), action_key=uuids.revoke)
+         values.update(overrides)
+         return self.repo.revoke_no_inflight(self.context, row['id'], **values)
+ 
+     def admit(self, action, **kwargs):
+         self.assertTrue(hasattr(objects.InstanceDeviceMutation,
+@@ -300,30 +300,30 @@ class LocalPowerAdmissionTest(test_lun_startup._StartupFixture):
+         snapshot = row['action_receipts']['local_power']
+         self.assertEqual([], snapshot['policy']['order'])
+         self.assertEqual([], snapshot['policy_rows'])
+         self.assertTrue(snapshot['policy']['token_id'])
+         self.assertGreater(snapshot['policy']['generation'], 0)
+         self.assertEqual({}, row['phases'])
+ 
+     def test_actual_versions_refuse_old_object(self):
+         from nova.compute import local_power_contract
+         from nova.compute import manager
+-        self.assertEqual('1.12', objects.InstanceDeviceMutation.VERSION)
+-        self.assertEqual('1.12', objects.InstanceDeviceMutation.MIN_VERSION)
+-        self.assertEqual(75, objects.service.SERVICE_VERSION)
+-        self.assertEqual(75, local_power_contract.SERVICE_VERSION)
+-        self.assertEqual('6.10', manager.ComputeManager.target.version)
++        self.assertEqual('1.13', objects.InstanceDeviceMutation.VERSION)
++        self.assertEqual('1.13', objects.InstanceDeviceMutation.MIN_VERSION)
++        self.assertEqual(76, objects.service.SERVICE_VERSION)
++        self.assertEqual(76, local_power_contract.SERVICE_VERSION)
++        self.assertEqual('6.11', manager.ComputeManager.target.version)
+         row = self.admit('stop', clean_shutdown=True)
+         obj = objects.InstanceDeviceMutation.get(self.context, row['id'],
+             instance_uuid=uuids.instance, project_id='project')
+         self.assertRaises(exception.ObjectActionError,
+-                          obj.obj_to_primitive, target_version='1.11')
++                          obj.obj_to_primitive, target_version='1.12')
+ 
+     def test_unknown_or_dispatched_history_cannot_be_revoked(self):
+         from nova.db.main import models
+         from oslo_serialization import jsonutils
+         row = self.admit('stop', clean_shutdown=False)
+         for state in ('DISPATCHED', 'UNKNOWN', 'CONFIRMED'):
+             # Defensive persisted-history fixture, never an executable scope.
+             phases = {'power_off': {'state': state}}
+             manager = db.get_context_manager(self.context)
+             with manager.writer.using(self.context):
+@@ -399,21 +399,21 @@ class LocalPowerAdmissionTest(test_lun_startup._StartupFixture):
+             'local_power']['initial_owner'])
+ 
+ 
+ class LocalPowerConductorTest(test_lun_startup._StartupFixture):
+     def setUp(self):
+         super().setUp()
+         from nova.conductor import rpcapi
+         from nova.tests.unit.compute.test_lun_hotplug_conductor import (
+             ConductorWire)
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 75
++        service.version = 76
+         service.save()
+         self.wire = ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=self.wire):
+             indirection = rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+                       indirection)
+         self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
+ 
+     def admit(self):
+         return objects.InstanceDeviceMutation.local_power_admit(
+@@ -446,21 +446,21 @@ class LocalPowerConductorTest(test_lun_startup._StartupFixture):
+         self.assertEqual('cancelled', result['status'])
+         self.assertIsNone(objects.Instance.get_by_uuid(
+             self.context, uuids.instance).task_state)
+         self.assertGreaterEqual(len(observed), 4)
+ 
+     def test_old_conductor_refuses_admission_without_task_write(self):
+         from nova.objects import base
+         from oslo_versionedobjects import exception as ovo_exception
+ 
+         class OldJournal(objects.InstanceDeviceMutation):
+-            VERSION = '1.11'
++            VERSION = '1.12'
+ 
+         registry = dict(base.NovaObjectRegistry.obj_classes())
+         registry['InstanceDeviceMutation'] = [OldJournal]
+         self.wire.server_registry = registry
+         self.assertRaises(ovo_exception.IncompatibleObjectVersion, self.admit)
+         self.wire.server_registry = None
+         self.assertIsNone(objects.Instance.get_by_uuid(
+             self.context, uuids.instance).task_state)
+ 
+     def test_lost_admission_reply_is_readonly_replay_not_new_owner(self):
+@@ -488,21 +488,21 @@ class ManagedLocalPowerConductorTest(
+     executor = hotplug.LunExecutorTest.executor
+     execute = hotplug.LunExecutorTest.execute
+     operation = hotplug.LunExecutorTest.operation
+     bdm = hotplug.LunExecutorTest.bdm
+ 
+     def test_capture_locks_instance_before_topology_and_counter_change(self):
+         from nova.db.main import models
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 75
++        service.version = 76
+         service.save()
+         before = db.instance_get_by_uuid(self.context, hotplug.UUID)
+         with _statement_trace(self.context) as trace:
+             row = objects.InstanceDeviceMutation.local_power_admit(
+                 self.context, uuids.power, hotplug.UUID, 'project', 'compute1',
+                 dict(role='api', id='power', host='api1', generation=0),
+                 'stop', {'clean_shutdown': True})
+         instances = [entry for entry in trace
+                      if entry['table'] == models.Instance.__tablename__]
+         # SQLite executes the same statement but ignores its row lock. The
+@@ -537,21 +537,21 @@ class ManagedLocalPowerConductorTest(
+ 
+     def test_completed_topology_flag_off_capture_has_no_native_effect(self):
+         from nova.compute import device_mutation_repository as repository
+         from nova.compute import storage_contract
+         from nova.conductor import rpcapi
+         from nova.tests.unit.compute.test_lun_hotplug_conductor import (
+             ConductorWire)
+         self.assertEqual('succeeded', self.execute(self.admit())['status'])
+         self.events.clear()
+         service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-        service.version = 75
++        service.version = 76
+         service.save()
+         before = objects.InstanceLunTopology.get_by_instance_uuid(
+             self.context, hotplug.UUID)
+         binding = storage_contract.bdm_binding(self.bdm())
+         self.flags(enable_lun_hotplug=False, device_mutation_enabled=False,
+                    group='compute')
+         wire = ConductorWire(self)
+         with mock.patch('nova.rpc.get_client', return_value=wire):
+             indirection = rpcapi.ConductorAPI()
+         self.stub_out('nova.objects.base.NovaObject.indirection_api',
+diff --git a/nova/tests/unit/compute/test_lun_stop.py b/nova/tests/unit/compute/test_lun_stop.py
+new file mode 100644
+index 0000000..2e6fdbe
+--- /dev/null
++++ b/nova/tests/unit/compute/test_lun_stop.py
+@@ -0,0 +1,903 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Actual stop producer, wire, decorated receiver and native primitive path."""
++import copy
++from unittest import mock
++
++from lxml import etree
++from oslo_utils import timeutils
++
++from nova.compute import api
++from nova.compute import rpcapi
++from nova.db.main import api as db
++from nova import exception
++from nova import objects
++from nova import test
++from nova.tests.unit.compute import test_lun_hotplug as hotplug
++from nova.virt.libvirt import driver as libvirt_driver
++from nova.virt.libvirt.cpu import api as cpu_api
++
++
++class StopTest(hotplug.LunExecutorFixture, test.TestCase):
++    admit = hotplug.LunExecutorTest.admit
++    executor = hotplug.LunExecutorTest.executor
++    execute = hotplug.LunExecutorTest.execute
++    operation = hotplug.LunExecutorTest.operation
++    bdm = hotplug.LunExecutorTest.bdm
++
++    def setUp(self):
++        super().setUp()
++        db.instance_update(self.context, hotplug.UUID,
++                           {'launched_at': timeutils.utcnow()})
++        self.assertEqual('succeeded', self.execute(self.admit())['status'])
++        self.events.clear()
++        service = objects.Service.get_by_compute_host(self.context, 'compute1')
++        service.version = 76
++        service.save()
++        self.flags(host='compute1')
++        # Only native/transport peers are replaced. All lifecycle methods,
++        # helpers and DB/OVO writes run their actual implementation.
++        driver = object.__new__(libvirt_driver.LibvirtDriver)
++        driver._host = self.driver._host
++        driver.cpu_api = cpu_api.API()
++        self.manager.driver = self.driver = driver
++        self.manager.notifier = mock.Mock()
++        self.manager._notify_about_instance_usage = mock.Mock()
++        self.stub_out('nova.compute.utils.notify_about_instance_action',
++                      mock.Mock())
++        self.domain.raw = 1
++        self.domain.live_id = 41
++        self.domain.info = lambda: (self.domain.raw, 0, 0, 0, 0)
++        self.domain.isActive = lambda: int(self.domain.raw != 5)
++        self.domain.ID = lambda: 41  # deliberately cached handle value
++        self.domain.autostart = lambda: 0
++        original_xml = self.domain.XMLDesc
++
++        def xml(flags=0):
++            root = etree.fromstring(original_xml(flags).encode())
++            if flags == 0 and self.domain.raw != 5:
++                root.set('id', str(self.domain.live_id))
++            for name, value in (('on_poweroff', 'destroy'),
++                                ('on_reboot', 'restart'),
++                                ('on_crash', 'destroy')):
++                etree.SubElement(root, name).text = value
++            features = root.find('features')
++            if features is None:
++                features = etree.SubElement(root, 'features')
++            etree.SubElement(features, 'acpi')
++            return etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc = xml
++
++        def shutdown():
++            self.events.append('shutdown')
++            self.domain.raw = 5
++            return 0
++        self.domain.shutdown = shutdown
++
++        def destroy():
++            self.events.append('destroy')
++            self.domain.raw = 5
++            return 0
++        self.domain.destroy = destroy
++        self.client = mock.Mock()
++        self.client.can_send_version.return_value = True
++        self.client.prepare.return_value = self.client
++        self.deliveries = []
++
++        def deliver(context, method, **kwargs):
++            self.deliveries.append((method, copy.copy(kwargs)))
++            return getattr(self.manager, method)(context, **kwargs)
++        self.client.call.side_effect = self.client.cast.side_effect = deliver
++        rpc = object.__new__(rpcapi.ComputeAPI)
++        router = mock.Mock()
++        router.client.return_value = self.client
++        self.stub_out('nova.compute.rpcapi._ROUTER', router)
++        self.api = object.__new__(api.API)
++        self.api.compute_rpcapi = rpc
++        self.instance = objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID, expected_attrs=['system_metadata'])
++        self.before_bdm = self.bdm().obj_to_primitive()
++        self.before_topology = (
++            objects.InstanceLunTopology.get_by_instance_uuid(
++                self.context, hotplug.UUID).obj_to_primitive())
++
++    def stop(self, clean=True, cast=False):
++        return self.api.stop(self.context, self.instance, do_cast=cast,
++                             clean_shutdown=clean)
++
++    def assert_stopped(self, sends):
++        self.assertEqual(sends, self.events)
++        current = objects.Instance.get_by_uuid(self.context, hotplug.UUID)
++        self.assertEqual('stopped', current.vm_state)
++        self.assertIsNone(current.task_state)
++        self.assertEqual(4, current.power_state)
++        self.assertEqual(self.before_bdm, self.bdm().obj_to_primitive())
++        self.assertEqual(self.before_topology,
++            objects.InstanceLunTopology.get_by_instance_uuid(
++                self.context, hotplug.UUID).obj_to_primitive())
++
++    def test_actual_clean_stop_once_retains_all_resources(self):
++        self.stop()
++        self.assert_stopped(['shutdown'])
++        self.assertEqual(
++            '6.11', self.client.prepare.call_args.kwargs['version'])
++
++    def test_actual_force_stop_once(self):
++        self.api.force_stop(self.context, self.instance, do_cast=False,
++                            clean_shutdown=False)
++        self.assert_stopped(['destroy'])
++
++    def test_actual_already_off_sends_nothing(self):
++        self.domain.raw = 5
++        self.stop()
++        self.assert_stopped([])
++
++    def test_old_rpc_refuses_before_action_or_task_write(self):
++        self.client.can_send_version.return_value = False
++        self.assertRaises(exception.DeviceMutationUnsupported, self.stop)
++        current = objects.Instance.get_by_uuid(self.context, hotplug.UUID)
++        self.assertIsNone(current.task_state)
++        self.assertEqual([], self.events)
++
++    def record(self):
++        from nova.compute import device_mutation_repository as device_mutation
++        delivery = next(k for m, k in reversed(self.deliveries)
++                        if m == 'stop_instance')
++        return device_mutation.get(self.context, delivery['token_id'],
++            instance_uuid=hotplug.UUID, project_id='project')
++
++    def assert_unknown(self, phase='stop_domain'):
++        record = self.record()
++        self.assertIn(record['phases'][phase]['state'],
++                      ('DISPATCHED', 'UNKNOWN'))
++        current = objects.Instance.get_by_uuid(self.context, hotplug.UUID)
++        self.assertEqual('active', current.vm_state)
++        self.assertEqual('powering-off', current.task_state)
++        self.assertTrue(record['owner_id'])
++        return record
++
++    def duplicate(self):
++        args = next(k for m, k in reversed(self.deliveries)
++                    if m == 'stop_instance')
++        return self.manager.stop_instance(self.context, **args)
++
++    def test_cast_and_duplicate_receipt_do_not_replay(self):
++        self.stop(cast=True)
++        self.client.cast.assert_called_once()
++        result = self.duplicate()
++        self.assertEqual('succeeded', result['status'])
++        self.assert_stopped(['shutdown'])
++
++    def test_attach_flags_off_does_not_disable_existing_stop(self):
++        self.flags(enable_lun_hotplug=False, device_mutation_enabled=False,
++                   group='compute')
++        self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def test_shutdown_in_progress_is_unknown_without_hard_fallback(self):
++        def request():
++            self.events.append('shutdown')
++            self.domain.raw = 4
++            return 0
++        self.domain.shutdown = request
++        from types import SimpleNamespace
++        with mock.patch('nova.virt.libvirt.local_power.time',
++                        SimpleNamespace(monotonic=mock.Mock(
++                            side_effect=[0, 1000]))):
++            self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        first = self.assert_unknown()
++        self.domain.raw = 5  # Later off is not a new receipt authority.
++        duplicate = self.duplicate()
++        for key in set(first) - {'created_at', 'updated_at', 'closed_at'}:
++            self.assertEqual(first[key], duplicate[key])
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_destroy_exception_retains_original_without_recursion(self):
++        def request():
++            self.events.append('destroy')
++            self.domain.live_id = 42
++            raise TimeoutError('destroy reply lost')
++        self.domain.destroy = request
++        self.assertRaises(TimeoutError, self.stop, False)
++        self.assert_unknown()
++        self.duplicate()
++        self.assertEqual(['destroy'], self.events)
++
++    def test_cached_guest_id_cannot_hide_changed_live_id(self):
++        def request():
++            self.events.append('shutdown')
++            self.domain.live_id = 42
++            return 0
++        self.domain.shutdown = request
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_same_qemu_reset_preserves_original_io_lifetime(self):
++        original = self.domain.info
++        reads = []
++
++        def request():
++            self.events.append('shutdown')
++            reads.append(1)
++            return 0
++
++        def observe():
++            if reads:
++                if len(reads) == 1:
++                    reads.append(1)  # Reset then off, same live ID.
++                else:
++                    self.domain.raw = 5
++            return original()
++        self.domain.shutdown = request
++        self.domain.info = observe
++        with mock.patch('nova.virt.libvirt.local_power.time.sleep'):
++            self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def test_connection_replacement_is_unknown(self):
++        def request():
++            self.events.append('shutdown')
++            self.domain.raw = 5
++            self.driver._host.get_connection.return_value = object()
++            return 0
++        self.domain.shutdown = request
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_timeout_zero_is_explicit_one_destroy_before_shutdown(self):
++        self.flags(shutdown_timeout=0)
++        self.stop()
++        self.assert_stopped(['destroy'])
++        self.assertEqual('shutdown_disabled_by_timeout',
++            self.record()['action_receipts']['stop']['decision'])
++
++    def test_fresh_no_acpi_no_agent_is_pre_send_destroy(self):
++        original = self.domain.XMLDesc
++
++        def xml(flags=0):
++            root = etree.fromstring(original(flags).encode())
++            root.find('features').remove(root.find('./features/acpi'))
++            return etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc = xml
++        self.stop()
++        self.assert_stopped(['destroy'])
++        self.assertEqual('no_shutdown_method',
++            self.record()['action_receipts']['stop']['decision'])
++
++    def test_missing_domain_never_supplies_already_off_proof(self):
++        self.driver._host.get_guest.side_effect = exception.InstanceNotFound(
++            instance_id=hotplug.UUID)
++        self.assertRaises(exception.InstanceNotFound, self.stop)
++        self.assertEqual([], self.events)
++        self.assertEqual('powering-off', objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID).task_state)
++
++    def test_transient_domain_refuses_before_power(self):
++        self.domain.isPersistent = lambda: 0
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_direct_decorated_manager_cannot_clear_untracked_task(self):
++        self.api._record_action_start(self.context, self.instance, 'stop')
++        self.assertRaises(exception.DeviceMutationConflict,
++            self.manager.stop_instance, self.context, self.instance, True)
++        self.assertEqual([], self.events)
++        self.assertEqual('active', objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID).vm_state)
++
++    def test_direct_driver_cannot_enter_legacy_body(self):
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.driver.power_off, self.instance)
++        self.assertEqual([], self.events)
++
++    def test_old_service_75_refuses_actual_stop_before_task(self):
++        db.service_update(self.context, objects.Service.get_by_compute_host(
++            self.context, 'compute1').id, {'version': 75})
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID).task_state)
++        self.assertEqual([], self.events)
++
++    def test_unjoined_native_worker_cannot_release_or_finish(self):
++        from nova.compute import lun_startup
++        scopes, workers = [], []
++        original = lun_startup.Invocation.run
++
++        def run(scope, helper):
++            scopes.append(scope)
++            return original(scope, helper)
++
++        def request():
++            self.events.append('shutdown')
++            worker = scopes[-1].worker()
++            worker.__enter__()
++            workers.append(worker)
++            self.domain.raw = 5
++            return 0
++        self.domain.shutdown = request
++        with mock.patch.object(lun_startup.Invocation, 'run', run):
++            self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        workers[0].__exit__(None, None, None)
++        self.assertRaises(exception.DeviceMutationConflict,
++                          scopes[-1].check_native)
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    def serials(self):
++        original = self.domain.XMLDesc
++
++        def xml(flags=0):
++            root = etree.fromstring(original(flags).encode())
++            for port in (10001, 10002):
++                node = etree.SubElement(root.find('devices'), 'serial',
++                                        type='tcp')
++                etree.SubElement(node, 'source', mode='bind', host='127.0.0.1',
++                                 service=str(port))
++            return etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc = xml
++
++    def test_serial_release_uses_original_ports_only_after_power(self):
++        from nova.console import serial
++        self.serials()
++        original = serial.release_port
++
++        def release(host, port):
++            self.assertEqual(5, self.domain.raw)
++            self.events.append('serial:' + str(port))
++            return original(host, port)
++        with mock.patch.object(serial, 'release_port', release):
++            self.stop()
++        self.assert_stopped(['shutdown', 'serial:10001', 'serial:10002'])
++
++    def test_serial_partial_failure_keeps_domain_result_and_blocks_cpu(self):
++        self.serials()
++
++        def release(host, port):
++            self.events.append('serial:' + str(port))
++            if port == 10002:
++                raise TimeoutError('allocator callback incomplete')
++        with mock.patch('nova.console.serial.release_port', release):
++            self.assertRaises(TimeoutError, self.stop)
++        result = self.assert_unknown('stop_serial:1')
++        self.assertEqual('CONFIRMED', result['phases']['stop_domain']['state'])
++        self.assertNotIn('stop_cpu', result['phases'])
++        self.duplicate()
++        self.assertEqual(['shutdown', 'serial:10001', 'serial:10002'],
++                         self.events)
++
++    def test_changed_ordinary_backend_after_send_blocks_completion(self):
++        original = self.domain.shutdown
++
++        def request():
++            value = original()
++            self.domain.xml = {k: x.replace('/var/lib/nova/root.raw',
++                '/var/lib/nova/replacement.raw')
++                for k, x in self.domain.xml.items()}
++            return value
++        self.domain.shutdown = request
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_malformed_timing_is_not_silently_defaulted(self):
++        db.instance_system_metadata_update(self.context, hotplug.UUID,
++            {'image_os_shutdown_timeout': 'bad'}, False)
++        self.instance = objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID, expected_attrs=['system_metadata'])
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def cpus(self, strategy='cpu_state'):
++        self.flags(cpu_power_management=True,
++                   cpu_power_management_strategy=strategy, group='libvirt')
++        self.flags(cpu_dedicated_set='1-4', group='compute')
++        numa = objects.InstanceNUMATopology(self.context,
++            instance_uuid=hotplug.UUID, cells=[objects.InstanceNUMACell(
++                id=0, cpuset={0, 1}, pcpuset=set(), memory=1024,
++                cpu_pinning_raw={'0': '2', '1': '8'}, cpuset_reserved={3})])
++        numa.create()
++        from nova.compute import local_power_contract
++        from oslo_serialization import jsonutils
++        saved = db.instance_extra_get_by_instance_uuid(
++            self.context, hotplug.UUID, columns=['numa_topology'])
++        loaded = objects.Instance.get_by_uuid(self.context, hotplug.UUID)
++        self.assertEqual(local_power_contract.numa_binding(
++            jsonutils.loads(saved['numa_topology'])),
++            self.driver.cpu_api.stop_plan(loaded,
++                jsonutils.loads(saved['numa_topology']))['numa'])
++
++    def test_cpu_actual_privsep_busy_is_explicit_best_effort(self):
++        self.cpus()
++        # Fake sysfs only; execute actual decorated Core privsep function.
++        from nova.tests import fixtures
++        self.useFixture(fixtures.PrivsepFixture())
++        from nova.virt.libvirt.cpu import core
++        with mock.patch.object(core, 'exists', return_value=True), \
++                mock.patch('nova.filesystem.write_sys',
++                    side_effect=exception.DeviceBusy(
++                        file_path='fake-online')) as write, \
++                mock.patch('nova.filesystem.read_sys', return_value='1'):
++            self.stop()
++        self.assertEqual(2, write.call_count)
++        self.assert_stopped(['shutdown'])
++        result = self.record()['phase_results']['stop_cpu']['output']
++        self.assertEqual('completed_best_effort', result['outcome'])
++        self.assertEqual([dict(cpu=2, returned=False, observed=True),
++                          dict(cpu=3, returned=False, observed=True)],
++                         result['targets'])
++
++    def test_cpu_governor_nonapplied_is_typed_best_effort(self):
++        self.cpus('governor')
++        from nova.tests import fixtures
++        self.useFixture(fixtures.PrivsepFixture())
++        from nova.virt.libvirt.cpu import core
++        with mock.patch.object(core, 'exists', return_value=True), \
++                mock.patch('nova.filesystem.write_sys') as write, \
++                mock.patch('nova.filesystem.read_sys',
++                           return_value='performance'):
++            self.stop()
++        self.assertEqual(2, write.call_count)
++        self.assert_stopped(['shutdown'])
++        values = self.record()[
++            'phase_results']['stop_cpu']['output']['targets']
++        self.assertEqual([dict(cpu=i, returned='performance',
++                               observed='performance') for i in (2, 3)],
++                         values)
++
++    def test_cpu_partial_reply_loss_retains_confirmed_domain(self):
++        self.cpus()
++        from nova.virt.libvirt.cpu import core
++        with mock.patch.object(core, 'set_offline',
++                side_effect=[True, TimeoutError(
++                    'privsep reply lost')]) as call, \
++                mock.patch.object(core, 'get_online', return_value=False):
++            self.assertRaises(TimeoutError, self.stop)
++        self.assertEqual(2, call.call_count)
++        result = self.assert_unknown('stop_cpu')
++        self.assertEqual('CONFIRMED', result['phases']['stop_domain']['state'])
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    def share(self, shared=False, proto='NFS'):
++        from types import SimpleNamespace
++        from oslo_utils.fixture import uuidsentinel as uuids
++        from nova.virt.libvirt import share_mount
++        from nova.virt.libvirt.volume import mount
++        mapping = objects.ShareMapping(self.context, uuid=uuids.mapping,
++            instance_uuid=hotplug.UUID, share_id=uuids.share, status='active',
++            tag='data', export_location='server:/share', share_proto=proto)
++        mapping.create()
++        intent = share_mount.prepare(self.driver, self.instance, mapping,
++                                     'mount')
++        self.table = share_mount.expected_mount(intent)
++        self.stub_out('nova.virt.libvirt.volume.mount.read_mount',
++                      lambda path: self.table)
++        host_manager = mount._HostMountStateManager()
++        host_manager.restore_owned([(intent, share_mount.result(
++            intent, 'mounted', self.table))], 'compute1')
++        host_manager.host_up(SimpleNamespace(list_guests=lambda **kw: []))
++        if shared:
++            point = host_manager.state.mountpoints[intent['mountpoint']]
++            point.add_attachment(uuids.share, uuids.other)
++        self.stub_out('nova.virt.libvirt.volume.mount.__manager__',
++                      host_manager)
++        self.rmdir = mock.Mock()
++        self.stub_out('nova.privsep.path.rmdir', self.rmdir)
++        return mapping, host_manager, intent
++
++    def test_actual_share_umount_and_parent_final_status(self):
++        mapping, host_manager, intent = self.share()
++
++        def umount(path):
++            self.assertEqual(5, self.domain.raw)
++            self.assertEqual('active', objects.ShareMapping.
++                get_by_instance_uuid_and_share_id(self.context, hotplug.UUID,
++                    mapping.share_id).status)
++            self.events.append('umount')
++            self.table = None
++        with mock.patch('nova.privsep.fs.umount_once', umount):
++            self.stop()
++        self.assert_stopped(['shutdown', 'umount'])
++        self.assertEqual('inactive', objects.ShareMapping.
++            get_by_instance_uuid_and_share_id(self.context, hotplug.UUID,
++                                              mapping.share_id).status)
++        self.assertEqual({}, host_manager.state.pending_mounts)
++        self.rmdir.assert_not_called()
++
++    def test_share_other_reference_is_retained_without_umount(self):
++        mapping, host_manager, intent = self.share(shared=True)
++        with mock.patch('nova.privsep.fs.umount_once') as call:
++            self.stop()
++        call.assert_not_called()
++        self.assert_stopped(['shutdown'])
++        result = self.record()['phase_results']['mount:' + mapping.uuid]
++        self.assertEqual('retained', result['output']['outcome'])
++
++    def test_umount_reply_loss_remains_pending_across_host_generation(self):
++        mapping, host_manager, intent = self.share()
++        with mock.patch('nova.privsep.fs.umount_once',
++                side_effect=TimeoutError('late umount')) as call:
++            self.assertRaises(TimeoutError, self.stop)
++        call.assert_called_once()
++        self.assert_unknown('mount:' + mapping.uuid)
++        self.assertEqual('active', objects.ShareMapping.
++            get_by_instance_uuid_and_share_id(self.context, hotplug.UUID,
++                                              mapping.share_id).status)
++        refs = objects.InstanceDeviceMutation.startup_mount_references(
++            self.context, 'compute1')
++        self.assertEqual([dict(intent, action='umount')], refs['pending'])
++        self.table = None
++        self.duplicate()
++        self.assertTrue(host_manager.state.pending_mounts)
++        self.rmdir.assert_not_called()
++
++    def test_nonadmin_api_existing_stop_still_works_with_flags_off(self):
++        from nova import context
++        self.flags(enable_lun_hotplug=False, device_mutation_enabled=False,
++                   group='compute')
++        self.context = context.RequestContext('user', 'project')
++        self.instance = objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID)
++        self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def enable_conductor(self):
++        from nova.conductor import rpcapi as conductor_rpcapi
++        from nova.tests.unit.compute.test_lun_hotplug_conductor import (
++            ConductorWire)
++        wire = ConductorWire(self)
++        with mock.patch('nova.rpc.get_client', return_value=wire):
++            indirection = conductor_rpcapi.ConductorAPI()
++        self.stub_out('nova.objects.base.NovaObject.indirection_api',
++                      indirection)
++        self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
++        return wire
++
++    def test_conductor_no_sql_or_transaction_at_actual_power_and_finish(self):
++        from oslo_db import exception as db_exception
++        self.enable_conductor()
++        original = self.domain.shutdown
++
++        def request():
++            self.assertTrue(db.DISABLE_DB_ACCESS)
++            self.assertRaises(db_exception.NoEngineContextEstablished,
++                              lambda: self.context.session)
++            return original()
++        self.domain.shutdown = request
++        self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def test_conductor_lost_dispatch_reply_sends_nothing(self):
++        from oslo_serialization import jsonutils
++        wire = self.enable_conductor()
++
++        def lose(context, method, request, result):
++            if jsonutils.loads(request).get(
++                    'objmethod') == 'local_power_dispatch':
++                wire.after = None
++                raise TimeoutError('dispatch reply lost')
++        wire.after = lose
++        self.assertRaises(TimeoutError, self.stop)
++        self.assert_unknown()
++        self.duplicate()
++        self.assertEqual([], self.events)
++
++    def test_conductor_lost_claim_reply_sends_nothing(self):
++        from oslo_serialization import jsonutils
++        wire = self.enable_conductor()
++
++        def lose(context, method, request, result):
++            if jsonutils.loads(request).get('objmethod') == 'claim':
++                wire.after = None
++                raise TimeoutError('claim reply lost')
++        wire.after = lose
++        self.assertRaises(TimeoutError, self.stop)
++        self.assertTrue(self.record()['owner_id'])
++        self.assertEqual({}, self.record()['phases'])
++        self.duplicate()
++        self.assertEqual([], self.events)
++
++    def test_conductor_lost_finish_reply_observes_terminal_no_replay(self):
++        from oslo_serialization import jsonutils
++        wire = self.enable_conductor()
++
++        def lose(context, method, request, result):
++            if jsonutils.loads(request).get(
++                    'objmethod') == 'local_power_finish_stop':
++                wire.after = None
++                raise TimeoutError('finish reply lost')
++        wire.after = lose
++        self.assertRaises(TimeoutError, self.stop)
++        self.assertEqual('succeeded', self.duplicate()['status'])
++        self.assert_stopped(['shutdown'])
++
++    def mutate(self, model, values, **filters):
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.query(model).filter_by(**filters).update(
++                values)
++
++    def test_changed_bdm_before_receiver_has_no_effect(self):
++        from nova.db.main import models
++        original = self.client.call.side_effect
++
++        def delivery(context, method, **kwargs):
++            if method == 'stop_instance':
++                self.mutate(models.BlockDeviceMapping,
++                            {'device_name': '/dev/sdz'}, uuid=self.bdm().uuid)
++            return original(context, method, **kwargs)
++        self.client.call.side_effect = delivery
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++        self.assertEqual({}, self.record()['phases'])
++
++    def test_changed_full_topology_before_receiver_has_no_effect(self):
++        from nova.db.main import models
++        original = self.client.call.side_effect
++
++        def delivery(context, method, **kwargs):
++            if method == 'stop_instance':
++                self.mutate(models.InstanceLunTopology, {'revision': 100},
++                            instance_uuid=hotplug.UUID)
++            return original(context, method, **kwargs)
++        self.client.call.side_effect = delivery
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_lost_owner_after_power_keeps_dispatched_and_stops_children(self):
++        from nova.db.main import models
++        original = self.domain.shutdown
++
++        def request():
++            value = original()
++            self.mutate(models.InstanceDeviceMutation,
++                {'owner_generation': 99}, id=self.record()['id'])
++            return value
++        self.domain.shutdown = request
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        self.assertEqual(['shutdown'], self.events)
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_moved_host_after_power_cannot_finish_or_run_children(self):
++        from nova.db.main import models
++        original = self.domain.shutdown
++
++        def request():
++            value = original()
++            self.mutate(models.Instance, {'host': 'compute2'},
++                        uuid=hotplug.UUID)
++            return value
++        self.domain.shutdown = request
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_mixed_share_final_write_failure_rolls_back_every_status(self):
++        from oslo_utils.fixture import uuidsentinel as uuids
++        from nova.db.main import pvs_mutation
++        from nova.virt.libvirt import share_mount
++        first, mounts, intent = self.share()
++        second = objects.ShareMapping(self.context, uuid=uuids.second_mapping,
++            instance_uuid=hotplug.UUID, share_id=uuids.second_share,
++            status='active', tag='second', export_location='server:/share',
++            share_proto='NFS')
++        second.create()
++        other_intent = share_mount.prepare(self.driver, self.instance, second,
++                                           'umount')
++        self.assertEqual(intent['mountpoint'], other_intent['mountpoint'])
++        mounts.state.mountpoints[intent['mountpoint']].add_attachment(
++            second.share_id, hotplug.UUID)
++        original = pvs_mutation.write_lifecycle_mount_status
++        writes = []
++
++        def write(context, instance, intent, result):
++            value = original(context, instance, intent, result)
++            writes.append(value)
++            if len(writes) == 2:
++                raise RuntimeError('finish transaction interrupted')
++            return value
++        with mock.patch('nova.privsep.fs.umount_once', side_effect=lambda *a:
++                setattr(self, 'table', None)), mock.patch.object(
++                pvs_mutation, 'write_lifecycle_mount_status', write):
++            self.assertRaises(RuntimeError, self.stop)
++        self.assertEqual(2, len(writes))
++        for mapping in (first, second):
++            self.assertEqual('active', objects.ShareMapping.
++                get_by_instance_uuid_and_share_id(self.context, hotplug.UUID,
++                                                  mapping.share_id).status)
++        self.assertTrue(all(p['state'] == 'CONFIRMED'
++                            for p in self.record()['phases'].values()))
++        self.assertEqual('powering-off', objects.Instance.get_by_uuid(
++            self.context, hotplug.UUID).task_state)
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_omitted_lock_policy_records_stock_default_not_poweroff(self):
++        self.stop()
++        policy = self.record()['action_receipts']['stop']['before']['policy']
++        self.assertEqual('stock_default_no_respawn', policy['lockfailure'])
++
++    def test_late_shutdown_return_cannot_hide_elapsed_timeout(self):
++        from types import SimpleNamespace
++        self.flags(shutdown_timeout=5)
++        # A return after the time budget is still unobserved in time.
++        with mock.patch('nova.virt.libvirt.local_power.time', SimpleNamespace(
++                monotonic=mock.Mock(side_effect=[0, 100]))):
++            self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assert_unknown()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_unqualified_crash_restart_refuses_without_send(self):
++        original = self.domain.XMLDesc
++        self.domain.XMLDesc = lambda flags=0: original(flags).replace(
++            '<on_crash>destroy', '<on_crash>restart')
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_raw_shutoff_still_active_is_not_completion(self):
++        self.domain.isActive = lambda: 1
++        self.assertRaises(exception.DeviceMutationConflict, self.stop, False)
++        self.assert_unknown()
++        self.assertEqual(['destroy'], self.events)
++
++    def test_clean_shutdown_exception_never_uses_force_fallback(self):
++        def request():
++            self.events.append('shutdown')
++            raise TimeoutError('request outcome unknown')
++        self.domain.shutdown = request
++        self.assertRaises(TimeoutError, self.stop)
++        self.assert_unknown()
++        self.duplicate()
++        self.assertEqual(['shutdown'], self.events)
++
++    def test_untracked_extra_frontend_refuses_before_send(self):
++        for key, value in self.domain.xml.items():
++            root = etree.fromstring(value.encode())
++            disk = etree.SubElement(root.find('devices'), 'disk',
++                                    type='file', device='disk')
++            etree.SubElement(disk, 'source', file='/unknown.raw')
++            etree.SubElement(disk, 'target', dev='sdz', bus='scsi')
++            etree.SubElement(disk, 'address', type='drive', controller='0',
++                             bus='0', target='0', unit='9')
++            self.domain.xml[key] = etree.tostring(root, encoding='unicode')
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_unmanaged_actual_stop_preserves_legacy_native_body(self):
++        from oslo_utils.fixture import uuidsentinel as uuids
++        self.flags(device_mutation_enabled=False, enable_lun_hotplug=False,
++                   group='compute')
++        db.instance_create(self.context, dict(uuid=uuids.ordinary,
++            project_id='project', user_id='user', host='compute1',
++            vm_state='active', task_state=None,
++            launched_at=timeutils.utcnow()))
++        ordinary = objects.Instance.get_by_uuid(self.context, uuids.ordinary)
++        self.domain.UUIDString = lambda: uuids.ordinary
++        self.api.stop(self.context, ordinary, do_cast=False)
++        self.assertEqual(['shutdown', 'destroy'], self.events)
++        current = objects.Instance.get_by_uuid(self.context, uuids.ordinary)
++        self.assertEqual('stopped', current.vm_state)
++        self.assertIsNone(current.task_state)
++        self.assertNotIn('token_id', self.deliveries[-1][1])
++
++    def ordinary_binding(self, target='/dev/sda', kind='disk'):
++        from oslo_utils.fixture import uuidsentinel as uuids
++        return db.block_device_mapping_create(self.context, dict(
++            uuid=uuids.ordinary_bdm, instance_uuid=hotplug.UUID,
++            source_type='volume', destination_type='volume',
++            volume_id=uuids.ordinary_volume,
++            attachment_id=uuids.ordinary_attach,
++            device_name=target, device_type=kind, disk_bus='scsi',
++            delete_on_termination=False,
++            connection_info='{"driver_volume_type":"rbd","data":{}}'),
++            legacy=False)
++
++    def test_ordinary_volume_target_must_exist_before_send(self):
++        self.ordinary_binding('/dev/sdz')
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_ordinary_volume_category_must_match_before_send(self):
++        self.ordinary_binding(kind='cdrom')
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_network_ordinary_sibling_retained_without_rebuild(self):
++        binding = self.ordinary_binding()
++        for key, xml in self.domain.xml.items():
++            root = etree.fromstring(xml.encode())
++            disk = root.find('./devices/disk')
++            disk.set('type', 'network')
++            source = disk.find('source')
++            source.attrib.clear()
++            source.set('protocol', 'rbd')
++            source.set('name', 'pool/image')
++            self.domain.xml[key] = etree.tostring(root, encoding='unicode')
++        self.stop()
++        self.assert_stopped(['shutdown'])
++        current = objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.context, binding.volume_id, hotplug.UUID)
++        self.assertEqual(binding.attachment_id, current.attachment_id)
++        self.assertEqual(binding.connection_info, current.connection_info)
++
++    def test_legacy_numa_read_cannot_perform_unowned_migration_write(self):
++        self.flags(cpu_power_management=True, group='libvirt')
++        before = '{"cells": []}'
++        db.instance_extra_update_by_uuid(self.context, hotplug.UUID,
++                                        {'numa_topology': before})
++        with mock.patch.object(objects.InstanceNUMATopology,
++                'obj_from_db_obj', side_effect=AssertionError(
++                    'unowned NUMA loader')) as migrate:
++            self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        migrate.assert_not_called()
++        current = db.instance_extra_get_by_instance_uuid(
++            self.context, hotplug.UUID, columns=['numa_topology'])
++        self.assertEqual(before, current['numa_topology'])
++        self.assertEqual([], self.events)
++
++    def test_disabled_cpu_does_not_load_or_migrate_old_numa(self):
++        before = '{"cells": []}'
++        db.instance_extra_update_by_uuid(self.context, hotplug.UUID,
++                                        {'numa_topology': before})
++        with mock.patch.object(objects.InstanceNUMATopology,
++                'obj_from_db_obj', side_effect=AssertionError(
++                    'unowned NUMA loader')) as migrate:
++            self.stop()
++        migrate.assert_not_called()
++        current = db.instance_extra_get_by_instance_uuid(
++            self.context, hotplug.UUID, columns=['numa_topology'])
++        self.assertEqual(before, current['numa_topology'])
++        self.assert_stopped(['shutdown'])
++        self.assertEqual('not_required', self.record()['phase_results'][
++            'stop_cpu']['output']['outcome'])
++
++    def test_enabled_cpu_without_numa_is_explicit_noop(self):
++        self.flags(cpu_power_management=True, group='libvirt')
++        self.stop()
++        self.assert_stopped(['shutdown'])
++        self.assertEqual('not_required', self.record()['phase_results'][
++            'stop_cpu']['output']['outcome'])
++
++    def test_conductor_rpc_never_runs_inside_native_subcall(self):
++        from nova.compute import mutation_native
++        wire = self.enable_conductor()
++        native_calls = []
++        original = mutation_native.NativeControl.native_call
++
++        def native(scope, function, *args, **kwargs):
++            native_calls.append(function)
++            try:
++                return original(scope, function, *args, **kwargs)
++            finally:
++                native_calls.pop()
++
++        def before(method, request):
++            self.assertEqual([], [f.__name__ for f in native_calls])
++            return request
++        wire.before = before
++        with mock.patch.object(mutation_native.NativeControl,
++                               'native_call', native):
++            self.stop()
++        self.assert_stopped(['shutdown'])
++
++    def test_missing_live_id_before_send_refuses(self):
++        original = self.domain.XMLDesc
++
++        def xml(flags=0):
++            root = etree.fromstring(original(flags).encode())
++            root.attrib.pop('id', None)
++            return etree.tostring(root, encoding='unicode')
++        self.domain.XMLDesc = xml
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
++
++    def test_crashed_domain_is_not_already_off(self):
++        self.domain.raw = 6
++        self.assertRaises(exception.DeviceMutationConflict, self.stop)
++        self.assertEqual([], self.events)
+diff --git a/nova/tests/unit/objects/test_objects.py b/nova/tests/unit/objects/test_objects.py
+index e3ddb25..e8d6b3e 100644
+--- a/nova/tests/unit/objects/test_objects.py
++++ b/nova/tests/unit/objects/test_objects.py
+@@ -1118,21 +1118,21 @@ object_data = {
+     'InstanceGroup': '1.11-852ac511d30913ee88f3c3a869a8f30a',
+     'InstanceGroupList': '1.8-90f8f1a445552bb3bbc9fa1ae7da27d4',
+     'InstanceInfoCache': '1.5-cd8b96fefe0fc8d4d337243ba0bf0e1e',
+     'InstanceList': '2.6-238f125650c25d6d12722340d726f723',
+     'InstanceMapping': '1.2-3bd375e65c8eb9c45498d2f87b882e03',
+     'InstanceMappingList': '1.3-d34b6ebb076d542ae0f8b440534118da',
+     'InstanceNUMACell': '1.6-25d9120d83a18356f4146f2a6fe2cc8d',
+     'InstanceNUMATopology': '1.3-ec0030cb0402a49c96da7051c037082a',
+     'InstancePCIRequest': '1.4-b27808ae189699df27f8f5b908b6393e',
+     'InstancePCIRequests': '1.1-65e38083177726d806684cb1cc0136d2',
+-    'InstanceDeviceMutation': '1.12-526795798d2a3f73b3984c1fccecb235',
++    'InstanceDeviceMutation': '1.13-e6aa1e57e3a843285a72030d2abf46cc',
+     'InstanceLunTopology': '1.1-3e6ca6d9e7ed5ea63d137932cd3f47d7',
+     'VolumeHotplugOperation': '1.1-a36fb784535fe778ff7459d43a7e702a',
+     'InstanceBootDevice': '1.0-160fc7d5387f88fdf5a3eeff17bb7592',
+     'InstanceBootDeviceList': '1.0-8dff78b7044c6d4eb6aaf532b7de1385',
+     'KeyPair': '1.4-1244e8d1b103cc69d038ed78ab3a8cc6',
+     'KeyPairList': '1.3-94aad3ac5c938eef4b5e83da0212f506',
+     'LibvirtLiveMigrateBDMInfo': '1.1-5f4a68873560b6f834b74e7861d71aaf',
+     'LibvirtLiveMigrateData': '1.13-c92e9c98bfccafe84e52c08efbec41d8',
+     'LibvirtLiveMigrateNUMAInfo': '1.0-0e777677f3459d0ed1634eabbdb6c22f',
+     'LibvirtVPMEMDevice': '1.0-17ffaf47585199eeb9a2b83d6bde069f',
+diff --git a/nova/virt/libvirt/cpu/api.py b/nova/virt/libvirt/cpu/api.py
+index 5d7dccd..0fa10b6 100644
+--- a/nova/virt/libvirt/cpu/api.py
++++ b/nova/virt/libvirt/cpu/api.py
+@@ -148,20 +148,59 @@ class API(object):
+             pcpus = pcpus.union(pins)
+         self._power_down(pcpus)
+ 
+     def power_down_for_instance(self, instance: objects.Instance) -> None:
+         if instance.numa_topology is None:
+             return
+         pcpus = instance.numa_topology.cpu_pinning.union(
+             instance.numa_topology.cpuset_reserved)
+         self._power_down(pcpus)
+ 
++    def stop_plan(self, instance, raw_numa):
++        """Snapshot exact configured inputs without any host power write."""
++        from nova.compute import local_power_contract
++        enabled = CONF.libvirt.cpu_power_management
++        numa = (local_power_contract.cpu_numa(raw_numa, instance.uuid)
++                if enabled and raw_numa is not None else None)
++        dedicated = hardware.get_cpu_dedicated_set_nozero() or set()
++        cpus = (numa.cpu_pinning | numa.cpuset_reserved) if numa else set()
++        plan = dict(enabled=enabled,
++            numa=local_power_contract.numa_binding(raw_numa),
++            dedicated=sorted(dedicated),
++            targets=sorted(cpus & dedicated) if enabled else [],
++            strategy=CONF.libvirt.cpu_power_management_strategy,
++            governor=CONF.libvirt.cpu_power_governor_low)
++        local_power_contract.cpu_plan(plan)
++        return plan
++
++    def stop_owned(self, instance, scope):
++        """Retain privsep returns; known best effort is not off proof."""
++        from nova.compute import device_mutation_contract as common
++        plan = scope.intent
++        raw_numa = scope.session.record[
++            'action_receipts']['stop_inputs']['numa']
++        if self.stop_plan(instance, raw_numa) != plan:
++            common.conflict()
++        results = []
++        for cpu in plan['targets']:
++            scope.session.action('check')
++            if plan['strategy'] == 'cpu_state':
++                returned = scope.native_call(core.set_offline, cpu)
++                observed = scope.native_call(core.get_online, cpu)
++            else:
++                returned = scope.native_call(
++                    core.set_governor, cpu, plan['governor'])
++                observed = scope.native_call(core.get_governor, cpu)
++            results.append(dict(cpu=cpu, returned=returned, observed=observed))
++        return dict(outcome='completed_best_effort' if results else
++                    'not_required', targets=results)
++
+     def power_down_all_dedicated_cpus(self) -> None:
+         if not CONF.libvirt.cpu_power_management:
+             return
+ 
+         cpu_dedicated_set = hardware.get_cpu_dedicated_set_nozero() or set()
+         for pcpu in cpu_dedicated_set:
+             pcpu = self.core(pcpu)
+             if CONF.libvirt.cpu_power_management_strategy == 'cpu_state':
+                 pcpu.online = False
+             else:
+diff --git a/nova/virt/libvirt/driver.py b/nova/virt/libvirt/driver.py
+index c82c4da..afcddc2 100644
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -4708,22 +4708,33 @@ class LibvirtDriver(driver.ComputeDriver):
+                     continue
+             else:
+                 retry_countdown -= 1
+ 
+             time.sleep(1)
+ 
+         LOG.info("Instance failed to shutdown in %d seconds.",
+                  timeout, instance=instance)
+         return False
+ 
+-    def power_off(self, instance, timeout=0, retry_interval=0):
++    def power_off(self, instance, timeout=0, retry_interval=0,
++                  mutation_scope=None, stop_native=None):
+         """Power off the specified instance."""
++        from nova.compute import lun_local_power
++        from nova.virt.libvirt import local_power
++        if mutation_scope is not None:
++            if (not isinstance(stop_native, local_power.Stop) or
++                    stop_native.driver is not self or
++                    stop_native.instance is not instance):
++                raise exception.DeviceMutationConflict()
++            return stop_native.run(mutation_scope)
++        if lun_local_power.selected(instance._context, instance):
++            raise exception.DeviceMutationConflict()
+         if timeout:
+             self._clean_shutdown(instance, timeout, retry_interval)
+         self._destroy(instance)
+ 
+     def power_on(self, context, instance, network_info,
+                  block_device_info=None, accel_info=None, share_info=None):
+         """Power on the specified instance."""
+         # We use _hard_reboot here to ensure that all backing files,
+         # network, and block device connections, etc. are established
+         # and available before we attempt to start the instance.
+diff --git a/nova/virt/libvirt/local_power.py b/nova/virt/libvirt/local_power.py
+new file mode 100644
+index 0000000..d0815e4
+--- /dev/null
++++ b/nova/virt/libvirt/local_power.py
+@@ -0,0 +1,264 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""One retained stop invocation for the qualified libvirt10/QEMU8.2 profile.
++
++The live XML ID is an observation, NOT atomic destroy-if-incarnation. Task7
++must qualify installed/vendor behavior and exclude/drain every other lifecycle
++writer for the entire invocation. A file lock or operator Boolean cannot prove
++that property. Omitted lock failure means the stock nop/lockd/sanlock
++no-respawn default family, not a claim that the actual action is poweroff or
++that a particular lock manager is installed. Vendor hooks require Task7
++qualification. No missing-domain/error result becomes stop success here.
++"""
++import time
++
++from lxml import etree
++
++from nova.compute import device_mutation_contract as common
++from nova.compute import local_power_contract as contract
++from nova.compute import lun_local_power
++from nova.compute import lun_startup
++from nova.console import serial
++from nova import exception
++from nova.virt.libvirt import lun_boot
++from nova.virt.libvirt import lun_hotplug
++from nova.virt.libvirt import lun_topology
++
++
++class _RetainedAdapter(lun_hotplug.NativeAdapter):
++    def __init__(self, driver, instance, guest):
++        super().__init__(driver, instance)
++        self.retained = guest
++
++    def _guest(self):
++        return self.retained
++
++
++class Stop:
++    def __init__(self, driver, instance, session):
++        if not isinstance(session, lun_local_power.LocalPowerSession):
++            common.conflict()
++        self.driver, self.instance, self.session = driver, instance, session
++        self.connection = driver._host.get_connection()
++        self.guest = driver._host.get_guest(instance)
++        self.check_authority()
++        self.before = self.observe()
++
++    def observe(self):
++        """Fresh server observations on the original target, never Guest.id."""
++        if self.driver._host.get_connection() is not self.connection:
++            common.conflict()
++        guest = self.guest
++        if (guest.uuid != self.instance.uuid or
++                not guest.has_persistent_configuration()):
++            common.conflict()
++        xml = guest.get_xml_desc()
++        inactive = guest.get_xml_desc(dump_inactive=True)
++        root = etree.fromstring(xml.encode())
++        configured = etree.fromstring(inactive.encode())
++        if (root.get('type') != 'kvm' or
++                root.find('os/type').get('arch') not in ('x86_64', 'i686')):
++            raise exception.DeviceMutationUnsupported()
++        # Omitted values are the selected QEMU driver defaults. Restarting
++        # lock recovery and unqualified recovery/watchdog extensions refuse.
++        policies = []
++        for tree in (root, configured):
++            if (tree.findall('./devices/watchdog') or tree.find('on_reboot') is
++                    not None and len(tree.findall('on_reboot')) != 1):
++                common.conflict()
++            if any(len(tree.findall(k)) > 1 for k in (
++                    'on_poweroff', 'on_crash', 'on_lockfailure')):
++                common.conflict()
++            acpi = tree.find('./features/acpi')
++            agent = tree.findall(
++                './devices/channel/target[@name="org.qemu.guest_agent.0"]')
++            policies.append(dict(
++                poweroff=tree.findtext('on_poweroff', 'destroy'),
++                reboot=tree.findtext('on_reboot', 'restart'),
++                crash=tree.findtext('on_crash', 'destroy'),
++                lockfailure=tree.findtext(
++                    'on_lockfailure', 'stock_default_no_respawn'),
++                autostart=bool(guest._domain.autostart()),
++                no_shutdown_method=(acpi is None and not agent)))
++        if policies[0] != policies[1]:
++            common.conflict()
++        topology = self.session.topology
++        if topology:
++            _RetainedAdapter(self.driver, self.instance, guest
++                             )._ready_snapshots(topology)
++            for binding in self.session.bindings:
++                common.uuid(binding['uuid'])
++                if (binding['source_type'] != 'volume' or
++                        binding['destination_type'] != 'volume' or
++                        not isinstance(binding['device_name'], str)):
++                    common.conflict()
++                target = binding['device_name'].removeprefix('/dev/')
++                for tree in (root, configured):
++                    disks = [d for d in tree.findall('./devices/disk')
++                             if d.find('target') is not None and
++                             d.find('target').get('dev') == target]
++                    if (len(disks) != 1 or disks[0].get('device') !=
++                            (binding['device_type'] or 'disk') or
++                            binding['disk_bus'] is not None and
++                            disks[0].find('target').get('bus') !=
++                            binding['disk_bus']):
++                        common.conflict()
++                allocation = topology['allocations'].get(binding['volume_id'])
++                if allocation is None:
++                    if binding['device_type'] == 'lun':
++                        common.conflict()
++                    continue
++                if allocation['bdm_uuid'] != binding['uuid']:
++                    common.conflict()
++                ci = binding['connection_info']
++                authorization = lun_hotplug.connection_identity(ci)
++                for tree in (root, configured):
++                    node, unused = lun_hotplug._saved_device(
++                        list(tree.find('devices')), allocation)
++                    lun_hotplug.identity.inspect_device(
++                        node.find('source').get('dev'), authorization,
++                        allocation['wwid'])
++                    lun_hotplug.identity.inspect_device(
++                        ci['data']['device_path'], authorization,
++                        allocation['wwid'])
++        snapshots = [lun_topology._snapshot(x) for x in (xml, inactive)]
++        if topology:
++            allowed = {d['identity'] for d in topology['preserved_devices']}
++            for selector in (topology['controllers'] +
++                             list(topology['allocations'].values())):
++                node, unused = lun_hotplug._saved_device(
++                    list(root.find('devices')), selector)
++                allowed.add(lun_topology._identity(node))
++            if set(snapshots[0][1]) != allowed:
++                common.conflict()
++
++        if (snapshots[0][0] != snapshots[1][0] or
++                not lun_topology._same_devices(snapshots[0][1],
++                                               snapshots[1][1]) or
++                snapshots[0][2:] != snapshots[1][2:]):
++            common.conflict()
++        live_id = root.get('id')
++        value = dict(uuid=guest.uuid, live_id=int(live_id) if live_id is not
++                     None and live_id != '-1' else None,
++                     raw=guest._domain.info()[0],
++                     active=bool(guest.is_active()),
++                     persistent=True, policy=policies[0],
++                     layout_hash=common.digest(dict(layout=snapshots,
++                         backends=[lun_hotplug._devices_digest(x)
++                                   for x in (xml, inactive)],
++                         boot=[lun_boot.observe(t) for t in
++                               (root, configured)])))
++        contract.observation(value)
++        return value
++
++    def prepare(self, timeout, retry_interval, shares):
++        before = self.before
++        clean = self.session.record['request']['clean_shutdown']
++        decision = ('already_off' if contract.off(before) else
++                    'explicit_nonclean' if not clean else
++                    'shutdown_disabled_by_timeout' if timeout == 0 else
++                    'no_shutdown_method' if before['policy'][
++                        'no_shutdown_method'] else 'clean')
++        # Endpoints come from verified original XML; never fetch replacement
++        # XML after a stop to discover ports that can now be released.
++        xml = self.guest.get_xml_desc()
++        root = etree.fromstring(xml.encode())
++        sources = root.findall("./devices/serial[@type='tcp']/source")
++        if not sources:
++            sources = root.findall("./devices/console[@type='tcp']/source")
++        endpoints = [dict(host=s.get('host'), port=int(s.get('service')))
++                     for s in sources if s.get('mode') == 'bind']
++        plan = dict(profile=contract.NATIVE_PROFILE, before=before,
++            timeout=timeout, retry_interval=retry_interval, decision=decision,
++            serial=endpoints, cpu=self.driver.cpu_api.stop_plan(self.instance,
++                self.session.record['action_receipts']['stop_inputs']['numa']),
++            shares=shares)
++        contract.stop_plan(self.session.record, plan)
++        if self.observe() != before:
++            common.conflict()
++        return plan
++
++    def _scope(self, scope):
++        if (not isinstance(scope, lun_startup.Invocation) or
++                scope.session is not self.session):
++            common.conflict()
++        scope.check_native()
++        self.check_authority()
++
++    def check_authority(self):
++        # Repository/OVO reads stay on the owner, outside native subcalls.
++        self.session.action('check')
++        if self.session.topology:
++            lun_boot.current_bindings(self.session.topology,
++                self.session.context, self.instance.uuid)
++
++    def check_off(self):
++        self.check_authority()
++        return self.observe_off()
++
++    def observe_off(self):
++        current = self.observe()
++        if (not contract.off(current) or any(current[k] != self.before[k]
++                for k in ('uuid', 'persistent', 'policy', 'layout_hash'))):
++            common.conflict()
++        return current
++
++    def run(self, scope):
++        self._scope(scope)
++        intent = scope.intent
++        if (scope.grant['phase'] != 'stop_domain' or
++                intent['before'] != self.before or self.observe() !=
++                self.before):
++            common.conflict()
++        decision = intent['decision']
++        sent = decision != 'already_off'
++        acknowledged = None
++        deadline = time.monotonic() + intent['timeout']
++        if sent:
++            method = (self.guest._domain.shutdown if decision == 'clean'
++                      else self.guest._domain.destroy)
++            acknowledged = scope.native_call(method)
++            if type(acknowledged) is not int or acknowledged != 0:
++                common.conflict()
++        while True:
++            if decision == 'clean' and time.monotonic() >= deadline:
++                common.conflict()
++            self._scope(scope)
++            current = scope.native_call(self.observe)
++            if any(current[k] != self.before[k] for k in (
++                    'uuid', 'persistent', 'policy', 'layout_hash')):
++                common.conflict()
++            if contract.off(current):
++                break
++            if (current['live_id'] != self.before['live_id'] or
++                    decision != 'clean' or time.monotonic() >= deadline):
++                common.conflict()
++            time.sleep(min(1, max(0, deadline - time.monotonic())))
++        mode = ('already_off_no_send' if not sent else
++                'clean_observed_off' if decision == 'clean' else
++                'destroy_returned_off')
++        return dict(mode=mode, sent=sent, acknowledged=acknowledged,
++                    before=self.before, after=current)
++
++    def child(self, scope, helper):
++        self._scope(scope)
++        scope.native_call(self.observe_off)
++        result = helper()
++        self._scope(scope)
++        scope.native_call(self.observe_off)
++        return result
++
++    def release_serial(self, scope):
++        endpoint = scope.intent
++
++        def release():
++            scope.native_call(serial.release_port, endpoint['host'],
++                              endpoint['port'])
++            return dict(endpoint=endpoint, outcome='released')
++        return self.child(scope, release)
++
++    def cpu(self, scope):
++        return self.child(scope, lambda: self.driver.cpu_api.stop_owned(
++            self.instance, scope))

@@ -1,0 +1,1182 @@
+# Review package: f40aa498a9a772801fd76b8524e7c3ab67a8c9a4..830d2c7e0119ea909b267cb7e5a644eafa137f79
+
+## Commits
+830d2c7 Route LUN hotplug repository actions through conductor objects
+
+## Files changed
+ nova/compute/lun_hotplug.py                        |  15 +-
+ nova/compute/lun_hotplug_repository.py             |  90 ++++
+ nova/compute/manager.py                            |   2 +-
+ nova/db/main/lun_hotplug.py                        |   8 +
+ nova/objects/lun_hotplug.py                        |  33 +-
+ nova/objects/service.py                            |   3 +
+ nova/tests/unit/compute/test_lun_hotplug.py        |  30 +-
+ .../unit/compute/test_lun_hotplug_conductor.py     | 491 +++++++++++++++++++++
+ .../unit/compute/test_lun_hotplug_contract.py      |   2 +
+ nova/tests/unit/db/main/test_lun_hotplug.py        |  23 +
+ nova/tests/unit/objects/test_lun_hotplug.py        |   3 +
+ nova/tests/unit/objects/test_objects.py            |  11 +-
+ 12 files changed, 684 insertions(+), 27 deletions(-)
+
+## Diff
+diff --git a/nova/compute/lun_hotplug.py b/nova/compute/lun_hotplug.py
+index f013083..18f1e9e 100644
+--- a/nova/compute/lun_hotplug.py
++++ b/nova/compute/lun_hotplug.py
+@@ -1,32 +1,32 @@
+ # Licensed under the Apache License, Version 2.0 (the "License"); you may
+ # not use this file except in compliance with the License. You may obtain
+ # a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Once-only compute execution. No automatic recovery, rollback or takeover.
+ 
+ The external UUID lock MUST have the same lock_path and underlying mount in
+ all compute/recovery containers on a host. Lock release is not remote fencing.
+-Protected sealed payloads are internal cell data, never RPC response data.
++Protected sealed payloads are internal cell data, never public response data.
+ """
+ import copy
+ import hashlib
+ import os
+ import re
+ 
+ from oslo_concurrency import lockutils
+ from oslo_serialization import jsonutils
+ from oslo_utils import uuidutils
+ 
++from nova.compute import lun_hotplug_repository as repository
+ from nova.compute import task_states
+ import nova.conf
+-from nova.db.main import lun_hotplug as repository
+ from nova import exception
+ from nova import objects
+ from nova.virt.libvirt import lun_topology
+ 
+ CONF = nova.conf.CONF
+ _PROCESS_IDENTITY = (None, None)
+ FLOW_VERSION = 1
+ ATTACH_FLOW = (
+     'bdm_create', 'attachment_create', 'bdm_link', 'controller_live',
+     'controller_config', 'attachment_update', 'bdm_prepare', 'connect',
+@@ -357,22 +357,23 @@ class _Execution:
+         ci = copy.deepcopy(record['connection_info'])
+         for value in (ci.get('serial'), ci.get('volume_id'),
+                       ci.get('data', {}).get('volume_id')):
+             if value is not None and value != self.op['volume_id']:
+                 raise exception.LunHotplugConflict()
+         ci.setdefault('serial', self.op['volume_id'])
+         return ci
+ 
+     def write_bdm(self, phase, values, identity=None):
+         def send(saved):
+-            repository.write_bdm(self.context, self.op['id'],
+-                                 self.op['revision'], phase, self.owner)
++            self.op = repository.write_bdm(
++                self.context, self.op['id'], self.op['revision'], phase,
++                self.owner)
+ 
+         def observe(saved, result):
+             bdm = self.bdm()
+             if any(getattr(bdm, k) != v for k, v in saved['values'].items()):
+                 raise exception.LunHotplugConflict()
+             if phase == 'bdm_connected':
+                 self.require_saved_identity()
+ 
+         arguments = {'values': values}
+         if phase == 'bdm_create':
+@@ -898,23 +899,23 @@ class _Execution:
+             api.attachment_delete_once(self.context, **saved)
+ 
+         self.run_phase('attachment_delete', {
+             'attachment_id': self.op['attachment_id']}, delete,
+             lambda a, r: self.attachment_absent())
+ 
+         def local_send(saved):
+             self.transport_absent()
+             self.attachment_absent()
+             self.check_guard()
+-            repository.write_detach(self.context, self.op['id'],
+-                                    self.op['revision'], self.op['phase'],
+-                                    self.owner)
++            self.op = repository.write_detach(
++                self.context, self.op['id'], self.op['revision'],
++                self.op['phase'], self.owner)
+ 
+         self.run_phase('bdm_destroy', {'bdm': self.plan['bdm']}, local_send,
+                        lambda a, r: self.bdm_absent())
+ 
+         def release(saved):
+             self.verify_detach_invariant()
+             local_send(saved)
+ 
+         self.run_phase('allocation_release', {
+             'before': self.plan['topology'],
+diff --git a/nova/compute/lun_hotplug_repository.py b/nova/compute/lun_hotplug_repository.py
+new file mode 100644
+index 0000000..8247dc0
+--- /dev/null
++++ b/nova/compute/lun_hotplug_repository.py
+@@ -0,0 +1,90 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Compute repository access through versioned conductor object actions.
++
++No DB fallback, retry, ownership inference or phase logic belongs here. Only
++the acknowledged action result advances the caller's snapshot. In particular,
++a missing dispatch/claim response is never permission to send a native effect.
++Protected journal fields stay on the internal cell object transport.
++"""
++
++import copy
++
++from nova import objects
++
++
++TERMINAL = frozenset(('succeeded', 'failed'))
++
++
++def _snapshot(obj):
++    return copy.deepcopy(dict(obj))
++
++
++def get_operation(context, operation_id):
++    return _snapshot(objects.VolumeHotplugOperation.get_by_id(
++        context, operation_id))
++
++
++def get_topology(context, instance_uuid):
++    return _snapshot(objects.InstanceLunTopology.get_by_instance_uuid(
++        context, instance_uuid))
++
++
++def _action(context, operation_id, method, *args, **kwargs):
++    # The conductor loads immutable intent by ID; mutable local copies of
++    # request/CI/XML/identity are not supplied as writer authority.
++    operation = objects.VolumeHotplugOperation(context, id=operation_id)
++    getattr(operation, method)(*args, **kwargs)
++    return _snapshot(operation)
++
++
++def claim(context, operation_id, expected_revision, host, executor_id):
++    return _action(context, operation_id, 'claim', expected_revision,
++                   host, executor_id)
++
++
++def update(context, operation_id, expected_revision, changes, topology=None,
++           owner=None):
++    return _action(context, operation_id, 'update', expected_revision, changes,
++                   topology=topology, owner=owner)
++
++
++def seal_native_intent(context, operation_id, expected_revision, phase,
++                       payload, owner):
++    return _action(context, operation_id, 'seal_native_intent',
++                   expected_revision, phase, payload, owner)
++
++
++def dispatch(context, operation_id, expected_revision, phase, owner):
++    return _action(context, operation_id, 'dispatch', expected_revision,
++                   phase, owner)
++
++
++def confirm(context, operation_id, expected_revision, phase, owner,
++            observations=None):
++    return _action(context, operation_id, 'confirm', expected_revision,
++                   phase, owner, observations=observations)
++
++
++def unknown(context, operation_id, expected_revision, phase, owner,
++            observations=None):
++    return _action(context, operation_id, 'unknown', expected_revision,
++                   phase, owner, observations=observations)
++
++
++def finish(context, operation_id, expected_revision, status, owner=None,
++           reason_code=None):
++    return _action(context, operation_id, 'finish', expected_revision, status,
++                   owner=owner, reason_code=reason_code)
++
++
++def write_bdm(context, operation_id, expected_revision, phase, owner):
++    return _action(context, operation_id, 'write_bdm', expected_revision,
++                   phase, owner)
++
++
++def write_detach(context, operation_id, expected_revision, phase, owner):
++    return _action(context, operation_id, 'write_detach', expected_revision,
++                   phase, owner)
+diff --git a/nova/compute/manager.py b/nova/compute/manager.py
+index cfd3928..bf25ffa 100644
+--- a/nova/compute/manager.py
++++ b/nova/compute/manager.py
+@@ -56,31 +56,31 @@ from oslo_utils import excutils
+ from oslo_utils import strutils
+ from oslo_utils import timeutils
+ from oslo_utils import units
+ 
+ from nova.accelerator import cyborg
+ from nova import block_device
+ from nova.compute import api as compute
+ from nova.compute import build_results
+ from nova.compute import claims
+ from nova.compute import lun_hotplug
++from nova.compute import lun_hotplug_repository as lun_repository
+ from nova.compute import power_state
+ from nova.compute import resource_tracker
+ from nova.compute import rpcapi as compute_rpcapi
+ from nova.compute import task_states
+ from nova.compute import utils as compute_utils
+ from nova.compute.utils import wrap_instance_event
+ from nova.compute import vm_states
+ from nova import conductor
+ import nova.conf
+ import nova.context
+-from nova.db.main import lun_hotplug as lun_repository
+ from nova import exception
+ from nova import exception_wrapper
+ from nova.i18n import _
+ from nova.image import glance
+ from nova import manager
+ from nova.network import model as network_model
+ from nova.network import neutron
+ from nova import objects
+ from nova.objects import base as obj_base
+ from nova.objects import external_event as external_event_obj
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index 5a0cf78..0459ec4 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -699,20 +699,22 @@ def finish(
+     _cas(context, topology, {'active_operation_id': None})
+     return _cas(context, row, {'status': status, 'reason_code': reason_code})
+ 
+ 
+ @db.pick_context_manager_writer
+ def write_bdm(context, operation_id, expected_revision, phase, owner):
+     """Apply only sealed local BDM writes under the journal/instance guard.
+ 
+     No external calls occur here. Dispatch and confirmation are separate
+     commits so interruption retains the same once-only evidence as remote I/O.
++    Consume the operation revision in this transaction: duplicate object-action
++    delivery must conflict, including BDM updates with identical values.
+     """
+     row, topology, instance = _locked(context, operation_id, expected_revision)
+     _owner(row, owner)
+     if jsonutils.loads(row.phases).get(phase) != 'DISPATCHED':
+         _conflict()
+     seal = jsonutils.loads(row.native_intents)[phase]
+     payload = seal['payload']
+     actual_hash = hashlib.sha256(_json(payload).encode()).hexdigest()
+     if (actual_hash != seal['sha256'] or
+             payload.get('version') != 1 or payload.get('kind') != 'attach' or
+@@ -754,20 +756,22 @@ def write_bdm(context, operation_id, expected_revision, phase, owner):
+                     allocation['bdm_uuid'] != row.bdm_uuid or
+                     allocation.get('wwid', wwid) != wwid):
+                 _conflict()
+             allocation['wwid'] = wwid
+             _cas(context, topology, {'allocations': _json(allocations)})
+         db.block_device_mapping_update(context, existing[0].id, values,
+                                        legacy=False)
+     else:
+         _conflict()
+ 
++    return _cas(context, row, {})
++
+ 
+ @db.pick_context_manager_writer
+ def write_detach(context, operation_id, expected_revision, phase, owner):
+     """Destroy the exact protected binding or release its reserved address.
+ 
+     Both local effects retain the claimed operation and task guard. A crash
+     before confirmation/finish cannot free the instance for another operation.
+     No native reads or writes happen inside this transaction.
+     """
+     row, topology, instance = _locked(context, operation_id, expected_revision)
+@@ -819,10 +823,14 @@ def write_detach(context, operation_id, expected_revision, phase, owner):
+                      if not (d['identity'].startswith('disk:') and
+                              d['alias'] == allocation['alias'])]
+         if (allocation['bdm_uuid'] != row.bdm_uuid or
+                 after != dict(before, allocations=remaining,
+                               preserved_devices=preserved)):
+             _conflict()
+         _cas(context, topology, {'allocations': _json(remaining),
+                                 'preserved_devices': _json(preserved)})
+     else:
+         _conflict()
++
++    # Allocation/descriptor or exact BDM deletion and the revision receipt
++    # commit together. An uncertain RPC reply never authorizes a second write.
++    return _cas(context, row, {})
+diff --git a/nova/objects/lun_hotplug.py b/nova/objects/lun_hotplug.py
+index f1ed1c7..ceabb33 100644
+--- a/nova/objects/lun_hotplug.py
++++ b/nova/objects/lun_hotplug.py
+@@ -38,25 +38,29 @@ class _JSONValue(fields.FieldType):
+     def from_primitive(obj, attr, value):
+         return _JSONValue.coerce(obj, attr, value)
+ 
+     def get_schema(self):
+         return {}
+ 
+ 
+ class _JournalObject(
+     base.NovaTimestampObject, base.NovaObject, base.NovaObjectDictCompat
+ ):
++    MIN_VERSION = '1.0'
++
+     def obj_make_compatible(self, primitive, target_version):
+-        if versionutils.convert_version_to_tuple(target_version) < (1, 0):
++        if (versionutils.convert_version_to_tuple(target_version) <
++                versionutils.convert_version_to_tuple(self.MIN_VERSION)):
+             raise exception.ObjectActionError(
+                 action='obj_make_compatible',
+-                reason='LUN hotplug journal requires object version 1.0',
++                reason='LUN hotplug journal requires object version ' +
++                       self.MIN_VERSION,
+             )
+         super().obj_make_compatible(primitive, target_version)
+ 
+     @staticmethod
+     def _from_db(context, obj, values):
+         for field in obj.fields:
+             setattr(obj, field, values[field])
+         obj._context = context
+         obj.obj_reset_changes()
+         return obj
+@@ -78,21 +82,24 @@ class InstanceLunTopology(_JournalObject):
+ 
+     @base.remotable_classmethod
+     def get_by_instance_uuid(cls, context, instance_uuid):
+         return cls._from_db(
+             context, cls(context), db.get_topology(context, instance_uuid)
+         )
+ 
+ 
+ @base.NovaObjectRegistry.register
+ class VolumeHotplugOperation(_JournalObject):
+-    VERSION = '1.0'
++    # 1.1: local writes atomically consume their guarded operation revision.
++    # This unreleased contract cannot downgrade to the old writer semantics.
++    VERSION = '1.1'
++    MIN_VERSION = '1.1'
+     fields = {
+         'id': fields.UUIDField(),
+         'instance_uuid': fields.UUIDField(),
+         'project_id': fields.StringField(),
+         'volume_id': fields.UUIDField(),
+         'kind': fields.StringField(),
+         'request': fields.Field(_JSONValue()),
+         'request_hash': fields.StringField(),
+         'idempotency_key': fields.StringField(),
+         'revision': fields.IntegerField(),
+@@ -222,10 +229,30 @@ class VolumeHotplugOperation(_JournalObject):
+             self,
+             db.finish(
+                 self._context,
+                 self.id,
+                 expected_revision,
+                 status,
+                 owner=owner,
+                 reason_code=reason_code,
+             ),
+         )
++
++    @base.remotable
++    def write_bdm(self, expected_revision, phase, owner):
++        self._require_local_writer_version()
++        self._from_db(self._context, self, db.write_bdm(
++            self._context, self.id, expected_revision, phase, owner))
++
++    @base.remotable
++    def write_detach(self, expected_revision, phase, owner):
++        self._require_local_writer_version()
++        self._from_db(self._context, self, db.write_detach(
++            self._context, self.id, expected_revision, phase, owner))
++
++    def _require_local_writer_version(self):
++        # Deserialized old objects retain their wire VERSION even when the
++        # registry resolves them to this class. Reject before touching DB.
++        if versionutils.convert_version_to_tuple(self.VERSION) < (1, 1):
++            raise exception.ObjectActionError(
++                action='local_write',
++                reason='Guarded local writes require object version 1.1')
+diff --git a/nova/objects/service.py b/nova/objects/service.py
+index 780f2c9..2cde49c 100644
+--- a/nova/objects/service.py
++++ b/nova/objects/service.py
+@@ -233,20 +233,23 @@ SERVICE_VERSION_HISTORY = (
+     {'compute_rpc': '6.2'},
+     # Version 67: Compute RPC v6.3:
+     # Add delete_attachment parameter to remove_volume_connection()
+     {'compute_rpc': '6.3'},
+     # Version 68: Compute RPC v6.4:
+     # Add support for shares
+     {'compute_rpc': '6.4'},
+     # Version 69: Compute RPC v6.5: validate instance boot order support
+     {'compute_rpc': '6.5'},
+     # Version 70: Compute RPC v6.6: strict read-only whole-LUN preflight
++    # and durable execution. Unreleased LUN contract requires conductor
++    # VolumeHotplugOperation >= 1.1 (guarded local-write revision receipt),
++    # InstanceLunTopology >= 1.0; no direct DB/old conductor fallback.
+     {'compute_rpc': '6.6'},
+ )
+ 
+ # This is the version after which we can rely on having a persistent
+ # local node identity for single-node systems.
+ NODE_IDENTITY_VERSION = 65
+ 
+ # This is used to raise an error at service startup if older than supported
+ # computes are detected.
+ # NOTE(sbauza) : Please modify it this way :
+diff --git a/nova/tests/unit/compute/test_lun_hotplug.py b/nova/tests/unit/compute/test_lun_hotplug.py
+index a798068..f2b7e3d 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -125,21 +125,21 @@ class Cinder:
+         self.volume['status'] = 'in-use'
+         self.volume['attachments'] = [{'attachment_id': attachment_id}]
+ 
+     def attachment_delete_once(self, context, attachment_id):
+         self.events.append('attachment_delete')
+         del self.records[attachment_id]
+         self.volume['status'] = 'available'
+         self.volume['attachments'] = []
+ 
+ 
+-class LunExecutorTest(test.TestCase):
++class LunExecutorFixture:
+     def setUp(self):
+         super().setUp()
+         self.useFixture(fixtures.LibvirtFixture())
+         lock_dir = tempfile.TemporaryDirectory()
+         self.addCleanup(lock_dir.cleanup)
+         self.flags(lock_path=lock_dir.name, group='oslo_concurrency')
+         self.flags(enable_lun_hotplug=True,
+                    lun_hotplug_allowed_volume_type_ids=[uuids.type],
+                    group='compute')
+         self.context = context.get_admin_context()
+@@ -193,20 +193,35 @@ class LunExecutorTest(test.TestCase):
+     def connect(self, ci, instance):
+         self.events.append('connect')
+         self.connected = True
+         ci['data']['device_path'] = '/dev/mapper/test-lun'
+ 
+     def disconnect(self, ci, instance, force=False):
+         self.assertFalse(force)
+         self.events.append('disconnect')
+         self.connected = False
+ 
++    def inspect(self, path, expected, saved_wwid=None):
++        if (not self.connected or path != '/dev/mapper/test-lun' or
++                expected != {'protocol': 'fibre_channel', 'paths': [
++                    {'target': native_test.WWPN, 'lun': 7}]} or
++                saved_wwid not in (None, native_test.WWID)):
++            raise exception.LunHotplugConflict()
++        return dict(protocol='fibre_channel', wwid=native_test.WWID,
++                    paths=[dict(target=native_test.WWPN, lun=7)],
++                    multipath=True)
++
++    def inventory(self, expected, saved_wwid):
++        return {'state': 'CONNECTED' if self.connected else 'ABSENT'}
++
++
++class LunExecutorTest(LunExecutorFixture, test.TestCase):
+     def attached_detach(self, request=None):
+         attached = self.admit()
+         self.assertEqual('succeeded', self.execute(attached)['status'])
+         # A later attach also captures this managed disk as a preserved
+         # descriptor. Exercise that real topology form without another LUN.
+         topology = repository.get_topology(self.context, UUID)
+         _, devices, _, _ = lun_topology._snapshot(self.domain.xml[0])
+         with db.get_context_manager(self.context).writer.using(self.context):
+             from nova.db.main import models
+             self.context.session.query(models.InstanceLunTopology).filter_by(
+@@ -237,33 +252,20 @@ class LunExecutorTest(test.TestCase):
+         self.assertEqual({}, self.volume_api.records)
+         self.assertEqual(0, len(objects.BlockDeviceMappingList.
+                                get_by_instance_uuid(self.context, UUID)))
+         for xml in self.domain.xml.values():
+             self.assertNotIn('ua-' + VOLUME, xml)
+             self.assertIn(original['controllers'][0]['alias'], xml)
+         before = copy.deepcopy(self.events)
+         self.execute(op)
+         self.assertEqual(before, self.events)
+ 
+-    def inspect(self, path, expected, saved_wwid=None):
+-        if (not self.connected or path != '/dev/mapper/test-lun' or
+-                expected != {'protocol': 'fibre_channel', 'paths': [
+-                    {'target': native_test.WWPN, 'lun': 7}]} or
+-                saved_wwid not in (None, native_test.WWID)):
+-            raise exception.LunHotplugConflict()
+-        return dict(protocol='fibre_channel', wwid=native_test.WWID,
+-                    paths=[dict(target=native_test.WWPN, lun=7)],
+-                    multipath=True)
+-
+-    def inventory(self, expected, saved_wwid):
+-        return {'state': 'CONNECTED' if self.connected else 'ABSENT'}
+-
+     def admit(self, request=None, kind='attach'):
+         op, replay = repository.admit(
+             self.context, UUID, 'project', VOLUME, kind,
+             REQUEST if request is None else request, uuids.key,
+             'compute1', 'volume_hotplug')
+         return op
+ 
+     def executor(self):
+         self.assertIsNotNone(
+             importlib.util.find_spec('nova.compute.lun_hotplug'))
+diff --git a/nova/tests/unit/compute/test_lun_hotplug_conductor.py b/nova/tests/unit/compute/test_lun_hotplug_conductor.py
+new file mode 100644
+index 0000000..e7cb113
+--- /dev/null
++++ b/nova/tests/unit/compute/test_lun_hotplug_conductor.py
+@@ -0,0 +1,491 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++
++"""Real object-action serialization with DB access forbidden on compute."""
++
++import contextlib
++import copy
++from unittest import mock
++
++from oslo_db import exception as db_exception
++import oslo_messaging as messaging
++from oslo_serialization import jsonutils
++from oslo_utils.fixture import uuidsentinel as uuids
++from oslo_versionedobjects import base as ovo_base
++from oslo_versionedobjects import exception as ovo_exception
++
++from nova.compute import lun_hotplug
++from nova.conductor import manager as conductor_manager
++from nova.conductor import rpcapi as conductor_rpcapi
++from nova import context as nova_context
++from nova.db.main import api as db
++from nova.db.main import lun_hotplug as repository
++from nova.db.main import models
++from nova import exception
++from nova import objects
++from nova.objects import base
++from nova import test
++from nova.tests.unit.compute import test_lun_hotplug as local
++
++
++class ConductorWire:
++    """Replace only transport; use actual client/handler/OVO/DB code.
++
++    Each delivery reconstructs context and OVOs, including repeated delivery.
++    The server alone may access DB; its scope always ends before a reply or
++    timeout reaches compute. Hooks model faults at the committed RPC boundary.
++    """
++
++    def __init__(self, testcase):
++        self.testcase = testcase
++        self.serializer = base.NovaObjectSerializer()
++        self.server = object.__new__(conductor_manager.ConductorManager)
++        self.active = False
++        self.contexts = []
++        self.calls = []
++        self.before = None
++        self.after = None
++        self.server_registry = None
++
++    def prepare(self, **kwargs):
++        return self
++
++    def encode(self, context, value):
++        return jsonutils.dumps(
++            self.serializer.serialize_entity(context, value))
++
++    def deliver(self, context_data, method, request):
++        context = nova_context.RequestContext.from_dict(
++            jsonutils.loads(context_data))
++        self.contexts.append(context)
++        self.active = True
++        registry_scope = (mock.patch.object(
++            ovo_base.VersionedObjectRegistry, 'obj_classes',
++            return_value=self.server_registry) if self.server_registry else
++            contextlib.nullcontext())
++        try:
++            with mock.patch.object(db, 'DISABLE_DB_ACCESS', False), \
++                    mock.patch.object(base.NovaObject, 'indirection_api',
++                                      None), registry_scope:
++                arguments = self.serializer.deserialize_entity(
++                    context, jsonutils.loads(request))
++                try:
++                    result = getattr(self.server, method)(context, **arguments)
++                except messaging.ExpectedException as error:
++                    # oslo.messaging transports the wrapped exception too.
++                    raise error.exc_info[1]
++                self.testcase.assertRaises(
++                    db_exception.NoEngineContextEstablished,
++                    lambda: context.session)
++                return self.encode(context, result)
++        finally:
++            self.active = False
++
++    def call(self, context, method, **kwargs):
++        self.testcase.assertTrue(db.DISABLE_DB_ACCESS)
++        request = self.encode(context, kwargs)
++        if self.before:
++            request = self.before(method, request)
++        context_data = jsonutils.dumps(context.to_dict())
++        response = self.deliver(context_data, method, request)
++        self.calls.append((method, kwargs.get('objmethod')))
++        if self.after:
++            self.after(context_data, method, request, response)
++        self.testcase.assertTrue(db.DISABLE_DB_ACCESS)
++        return self.serializer.deserialize_entity(context,
++                                                   jsonutils.loads(response))
++
++
++class LunConductorBoundaryTest(local.LunExecutorFixture, test.TestCase):
++    def setUp(self):
++        super().setUp()
++        self.wire = ConductorWire(self)
++        with mock.patch('nova.rpc.get_client', return_value=self.wire):
++            self.indirection = conductor_rpcapi.ConductorAPI()
++        self.stub_out('nova.objects.base.NovaObject.indirection_api',
++                      self.indirection)
++        self.stub_out('nova.db.main.api.DISABLE_DB_ACCESS', True)
++        testcase = self
++
++        class CheckedEvents(list):
++            def append(self, event):
++                testcase.assert_compute_boundary()
++                super().append(event)
++
++        self.events = CheckedEvents()
++        self.domain.events = self.volume_api.events = self.events
++        # Check read-only native entry too, before any actual domain effects.
++        original = self.domain.info
++
++        def checked_info():
++            self.assert_compute_boundary()
++            return original()
++        self.domain.info = checked_info
++
++    def assert_compute_boundary(self):
++        self.assertTrue(db.DISABLE_DB_ACCESS)
++        self.assertIs(base.NovaObject.indirection_api, self.indirection)
++        self.assertFalse(self.wire.active)
++        for context in [self.context] + self.wire.contexts[-1:]:
++            self.assertRaises(db_exception.NoEngineContextEstablished,
++                              lambda: context.session)
++
++    def admit(self, kind='attach'):
++        operation, replay = objects.VolumeHotplugOperation.admit(
++            self.context, local.UUID, 'project', local.VOLUME, kind,
++            local.REQUEST if kind == 'attach' else {'version': 1},
++            uuids.key if kind == 'attach' else uuids.detach_key,
++            'compute1', 'volume_hotplug')
++        self.assertFalse(replay)
++        self.assertIsInstance(operation, objects.VolumeHotplugOperation)
++        return operation
++
++    def execute(self, operation):
++        return self.manager.execute_lun_hotplug(
++            self.context, operation.id, self.instance)
++
++    def current(self, operation):
++        return objects.VolumeHotplugOperation.get_by_id(self.context,
++                                                       operation.id)
++
++    def topology(self):
++        return objects.InstanceLunTopology.get_by_instance_uuid(
++            self.context, local.UUID)
++
++    def resource_snapshot(self):
++        return copy.deepcopy(dict(
++            events=list(self.events), xml=self.domain.xml,
++            attachments=self.volume_api.records, volume=self.volume_api.volume,
++            connected=self.connected, topology=dict(self.topology()),
++            bdms=[dict(b) for b in objects.BlockDeviceMappingList.
++                  get_by_instance_uuid(self.context, local.UUID)]))
++
++    def assert_guard(self, operation, active=True):
++        self.assertEqual(operation.id if active else None,
++                         self.topology().active_operation_id)
++        self.assertEqual('volume_hotplug' if active else None,
++                         objects.Instance.get_by_uuid(
++                             self.context, local.UUID).task_state)
++
++    def operation_for(self, kind):
++        if kind == 'detach':
++            self.assertEqual('succeeded', self.execute(self.admit())['status'])
++            self.events.clear()
++        return self.admit(kind)
++
++    def test_compute_direct_repository_access_is_forbidden(self):
++        self.assertRaises(exception.DBNotAllowed, repository.get_topology,
++                          self.context, local.UUID)
++        self.assertEqual([], self.wire.calls)
++
++    def test_preflight_uses_serialized_conductor_reads(self):
++        result = self.manager.preflight_lun_hotplug(
++            self.context, self.instance)
++        self.assertEqual(1, result['version'])
++        self.assertEqual([], self.events)
++        self.assertIsNone(objects.Instance.get_by_uuid(
++            self.context, local.UUID).task_state)
++        self.assert_compute_boundary()
++
++    def test_attach_detach_crosses_real_conductor_boundary(self):
++        operation = self.admit()
++        self.assertEqual('succeeded', self.execute(operation)['status'])
++        topology = self.topology()
++        self.assertEqual(local.native_test.WWID,
++                         topology.allocations[local.VOLUME]['wwid'])
++        self.assertEqual(8, len(self.events))
++        self.events.clear()
++        detached = self.admit('detach')
++        self.flags(enable_lun_hotplug=False,
++                   lun_hotplug_allowed_volume_type_ids=[], group='compute')
++        self.assertEqual('succeeded', self.execute(detached)['status'])
++        self.assertEqual(['detach_disk_live', 'detach_disk_config',
++                          'disconnect', 'attachment_delete'], self.events)
++        self.assertEqual({}, self.topology().allocations)
++        self.assertEqual(topology.controllers, self.topology().controllers)
++        self.assertIsNone(self.topology().active_operation_id)
++        self.assertFalse(self.connected)
++        self.assertEqual({}, self.volume_api.records)
++        self.assertEqual([], list(objects.BlockDeviceMappingList.
++                                  get_by_instance_uuid(self.context,
++                                                       local.UUID)))
++        for xml in self.domain.xml.values():
++            self.assertNotIn('ua-' + local.VOLUME, xml)
++        before = copy.deepcopy(self.events)
++        self.execute(detached)
++        self.assertEqual(before, self.events)
++        self.assert_compute_boundary()
++
++    def test_protected_json_and_identity_round_trip(self):
++        protected = {'secret': 'test-only-secret', 'types': [1, True, None,
++                                                           {'nested': 2.5}]}
++        self.volume_api.connection['private_metadata'] = protected
++        operation = self.admit()
++        self.assertEqual('succeeded', self.execute(operation)['status'])
++        current = self.current(operation)
++        saved = current.native_intents['bdm_connected']['payload']['arguments']
++        ci = jsonutils.loads(saved['values']['connection_info'])
++        self.assertEqual(protected, ci['data']['private_metadata'])
++        self.assertEqual(local.native_test.WWID, saved['identity']['wwid'])
++        self.assertEqual(saved['identity']['connection_ref'][
++            'connection_sha256'], lun_hotplug.digest(ci))
++        primitive = current.obj_to_primitive()
++        restored = self.wire.serializer.deserialize_entity(
++            self.context, jsonutils.loads(jsonutils.dumps(primitive)))
++        self.assertEqual(dict(current), dict(restored))
++        self.assertIsNot(current, restored)
++        self.assertIsNot(current.native_intents, restored.native_intents)
++        self.assertNotIn('private_metadata', self.execute(operation))
++
++    def test_changed_local_object_intent_is_never_writer_authority(self):
++        mutated = []
++
++        def mutate(method, request):
++            data = jsonutils.loads(request)
++            if method == 'object_action':
++                # Facade sends an ID-only object for every journal mutation.
++                self.assertEqual({'id'}, set(
++                    data['objinst']['nova_object.data']))
++                if data['objmethod'] in ('write_bdm', 'write_detach'):
++                    mutated.append(data['objmethod'])
++                    data['objinst']['nova_object.data'].update(
++                        request={'version': 99},
++                        native_intents={'forged': {'payload': {
++                            'connection_info': 'untrusted',
++                            'wwid': 'wrong', 'xml': '<wrong/>'}}})
++            return jsonutils.dumps(data)
++
++        self.wire.before = mutate
++        attached = self.admit()
++        self.assertEqual('succeeded', self.execute(attached)['status'])
++        self.assertEqual('succeeded', self.execute(self.admit('detach'))[
++            'status'])
++        self.assertEqual(4, mutated.count('write_bdm'))
++        self.assertEqual(2, mutated.count('write_detach'))
++        self.assertEqual(local.REQUEST, self.current(attached).request)
++        self.assertNotIn('forged', self.current(attached).native_intents)
++        self.assertEqual({}, self.topology().allocations)
++
++    def test_stale_revision_remote_action_cannot_claim_twice(self):
++        operation = self.admit()
++        stale = operation.obj_clone()
++        operation.claim(operation.revision, 'compute1', 'first-executor')
++        self.assertRaises(exception.LunHotplugConflict, stale.claim,
++                          stale.revision, 'compute1', 'second-executor')
++        self.assertEqual('first-executor', self.current(operation).executor_id)
++        self.assertEqual([], self.events)
++        self.assert_guard(operation)
++
++    def test_old_object_contract_is_refused_without_backport(self):
++        operation = self.admit()
++        self.assertRaises(exception.ObjectActionError,
++                          operation.obj_to_primitive, target_version='1.0')
++        primitive = operation.obj_to_primitive()
++        primitive['nova_object.version'] = '1.0'
++        old = base.NovaObject.obj_from_primitive(primitive, self.context)
++        for method in (old.write_bdm, old.write_detach):
++            self.assertRaises(exception.ObjectActionError, method,
++                              old.revision, 'bdm_create', {})
++        self.assertEqual(dict(operation), dict(self.current(operation)))
++        self.assertEqual([], self.events)
++
++    def test_old_conductor_rejects_new_class_contract_before_claim(self):
++        operation = self.admit()
++
++        class OldOperation(objects.VolumeHotplugOperation):
++            VERSION = '1.0'
++
++        registry = dict(base.NovaObjectRegistry.obj_classes())
++        registry['VolumeHotplugOperation'] = [OldOperation]
++        self.wire.server_registry = registry
++        self.assertRaises(ovo_exception.IncompatibleObjectVersion,
++                          self.execute, operation)
++        self.wire.server_registry = None
++        self.assertIsNone(self.current(operation).executor_id)
++        self.assertEqual([], self.events)
++        self.assert_guard(operation)
++
++
++def lost_response_test(kind, action, phase):
++    def test_loss(self):
++        operation = self.operation_for(kind)
++        captured = []
++
++        def lose(context_data, method, request, response):
++            data = jsonutils.loads(request)
++            if (method != 'object_action' or data['objmethod'] != action or
++                    (phase is not None and data['args'][1] != phase)):
++                return
++            self.wire.after = None
++            captured.append(self.resource_snapshot())
++            # A redelivery of the identical serialized object action cannot
++            # regain ownership/dispatch or repeat a committed local effect.
++            self.assertRaises(exception.LunHotplugConflict, self.wire.deliver,
++                              context_data, method, request)
++            self.assertEqual(captured[0], self.resource_snapshot())
++            raise messaging.MessagingTimeout('lost conductor response')
++
++        self.wire.after = lose
++        if action == 'claim':
++            self.assertRaises(messaging.MessagingTimeout,
++                              self.execute, operation)
++        else:
++            self.execute(operation)
++        self.assertEqual(1, len(captured))
++        flow = (lun_hotplug.ATTACH_FLOW if kind == 'attach' else
++                lun_hotplug.DETACH_FLOW)
++        completed = (flow if action == 'finish' else () if action == 'claim'
++                     else flow[:flow.index(phase) + int(action != 'dispatch')])
++        native_effects = dict(attachment_create='attachment_create',
++                              controller_live='controller_live',
++                              controller_config='controller_config',
++                              attachment_update='attachment_update',
++                              connect='connect', disk_live='disk_live',
++                              disk_config='disk_config',
++                              attachment_complete='attachment_complete')
++        if kind == 'detach':
++            native_effects = dict(disk_live='detach_disk_live',
++                                  disk_config='detach_disk_config',
++                                  disconnect='disconnect',
++                                  attachment_delete='attachment_delete')
++        self.assertEqual([native_effects[p] for p in completed
++                          if p in native_effects], self.events)
++        if kind == 'attach':
++            self.assertEqual('bdm_create' in completed,
++                             bool(captured[0]['bdms']))
++            self.assertEqual('attachment_create' in completed,
++                             bool(self.volume_api.records))
++            self.assertEqual('connect' in completed, self.connected)
++        else:
++            self.assertEqual('bdm_destroy' not in completed,
++                             bool(captured[0]['bdms']))
++            self.assertEqual('attachment_delete' not in completed,
++                             bool(self.volume_api.records))
++            self.assertEqual('disconnect' not in completed, self.connected)
++        for scope, flag in (('live', 0), ('config', 2)):
++            present = ('disk_' + scope) in completed
++            self.assertEqual(present if kind == 'attach' else not present,
++                             'ua-' + local.VOLUME in self.domain.xml[flag])
++        # Fail handling may change journal status only; resources never advance
++        # after uncertainty. Finish is the sole expected terminal case.
++        self.assertEqual(captured[0], self.resource_snapshot())
++        current = self.current(operation)
++        if action == 'finish':
++            self.assertEqual('succeeded', current.status)
++            self.assert_guard(operation, active=False)
++        else:
++            self.assert_guard(operation)
++            self.assertEqual('running' if action == 'claim' else
++                             'needs_reconciliation', current.status)
++            if phase:
++                self.assertEqual('CONFIRMED' if action == 'confirm' else
++                                 'UNKNOWN', current.phases[phase])
++        # Simulated process restart must not resume even the same host's claim.
++        with mock.patch.object(lun_hotplug, 'executor_identity',
++                               return_value='new-process'):
++            self.execute(operation)
++        self.assertEqual(captured[0], self.resource_snapshot())
++        self.assertEqual(dict(current), dict(self.current(operation)))
++        self.assert_compute_boundary()
++    return test_loss
++
++
++def duplicate_local_write_test(kind, phase):
++    def test_duplicate(self):
++        operation = self.operation_for(kind)
++        duplicates = []
++        action = 'write_bdm' if kind == 'attach' else 'write_detach'
++
++        def repeat(context_data, method, request, response):
++            data = jsonutils.loads(request)
++            if (method != 'object_action' or data['objmethod'] != action or
++                    data['args'][1] != phase):
++                return
++            self.wire.after = None
++            before = self.resource_snapshot()
++            current = self.current(operation)
++            self.assertEqual(data['args'][0] + 1, current.revision)
++            self.assertEqual('DISPATCHED', current.phases[phase])
++            self.assertRaises(exception.LunHotplugConflict, self.wire.deliver,
++                              context_data, method, request)
++            self.assertEqual(before, self.resource_snapshot())
++            self.assertEqual(dict(current), dict(self.current(operation)))
++            duplicates.append(phase)
++
++        self.wire.after = repeat
++        self.assertEqual('succeeded', self.execute(operation)['status'])
++        self.assertEqual([phase], duplicates)
++        self.assertEqual(8 if kind == 'attach' else 4, len(self.events))
++        self.assert_guard(operation, active=False)
++    return test_duplicate
++
++
++def local_write_rollback_test(kind, phase):
++    def test_rollback(self):
++        operation = self.operation_for(kind)
++        action = 'write_bdm' if kind == 'attach' else 'write_detach'
++        before = []
++        revisions = []
++        cas = repository._cas
++
++        def snapshot(method, request):
++            data = jsonutils.loads(request)
++            if (method == 'object_action' and data['objmethod'] == action and
++                    data['args'][1] == phase):
++                self.wire.before = None
++                before.append(self.resource_snapshot())
++            return request
++
++        def abort(context, row, changes):
++            if (isinstance(row, models.VolumeHotplugOperation) and
++                    row.phase == phase and changes == {}):
++                self.assertTrue(self.wire.active)
++                self.assertFalse(db.DISABLE_DB_ACCESS)
++                revisions.append(row.revision)
++                result = cas(context, row, changes)
++                self.assertEqual(revisions[0] + 1, result['revision'])
++                raise RuntimeError('fail after staged effect and receipt')
++            return cas(context, row, changes)
++
++        self.wire.before = snapshot
++        with mock.patch.object(repository, '_cas', abort):
++            self.execute(operation)
++        self.assertEqual(1, len(before))
++        self.assertEqual(1, len(revisions))
++        self.assertEqual(before[0], self.resource_snapshot())
++        current = self.current(operation)
++        # Only failure's UNKNOWN and status updates committed. The local
++        # write's staged revision, BDM, CI/WWID or topology change rolled back.
++        self.assertEqual(revisions[0] + 2, current.revision)
++        self.assertEqual('UNKNOWN', current.phases[phase])
++        self.assert_guard(operation)
++        self.execute(operation)
++        self.assertEqual(before[0], self.resource_snapshot())
++    return test_rollback
++
++
++for _kind, _flow, _local in (
++        ('attach', lun_hotplug.ATTACH_FLOW,
++         ('bdm_create', 'bdm_link', 'bdm_prepare', 'bdm_connected')),
++        ('detach', lun_hotplug.DETACH_FLOW,
++         ('bdm_destroy', 'allocation_release'))):
++    for _action in ('claim', 'finish'):
++        setattr(LunConductorBoundaryTest, 'test_lost_%s_%s' % (_kind, _action),
++                lost_response_test(_kind, _action, None))
++    for _phase in _flow:
++        for _action in ('dispatch', 'confirm'):
++            setattr(LunConductorBoundaryTest,
++                    'test_lost_%s_%s_%s' % (_kind, _action, _phase),
++                    lost_response_test(_kind, _action, _phase))
++    for _phase in _local:
++        setattr(LunConductorBoundaryTest,
++                'test_rollback_%s_%s' % (_kind, _phase),
++                local_write_rollback_test(_kind, _phase))
++        setattr(LunConductorBoundaryTest,
++                'test_duplicate_%s_%s' % (_kind, _phase),
++                duplicate_local_write_test(_kind, _phase))
++        setattr(LunConductorBoundaryTest,
++                'test_lost_%s_write_%s' % (_kind, _phase),
++                lost_response_test(_kind, 'write_bdm' if _kind == 'attach'
++                                   else 'write_detach', _phase))
+diff --git a/nova/tests/unit/compute/test_lun_hotplug_contract.py b/nova/tests/unit/compute/test_lun_hotplug_contract.py
+index 33e74ce..a4b61bd 100644
+--- a/nova/tests/unit/compute/test_lun_hotplug_contract.py
++++ b/nova/tests/unit/compute/test_lun_hotplug_contract.py
+@@ -47,20 +47,22 @@ class LunPreflightContractTest(test.TestCase):
+ 
+     def test_defaults_and_service_contract(self):
+         self.assertFalse(nova.conf.CONF.compute.enable_lun_hotplug)
+         self.assertEqual([], nova.conf.CONF.compute.
+                          lun_hotplug_allowed_volume_type_ids)
+         self.assertEqual('volume_hotplug', task_states.VOLUME_HOTPLUG)
+         self.assertEqual(70, service.SERVICE_VERSION)
+         self.assertEqual('6.6', manager.ComputeManager.target.version)
+         self.assertEqual('6.6', service.SERVICE_VERSION_HISTORY[70][
+             'compute_rpc'])
++        self.assertEqual('1.1', objects.VolumeHotplugOperation.VERSION)
++        self.assertEqual('1.0', objects.InstanceLunTopology.VERSION)
+         self.assertFalse(driver.ComputeDriver.capabilities[
+             'supports_lun_hotplug'])
+         base = object.__new__(driver.ComputeDriver)
+         self.assertRaises(exception.LunHotplugUnsupported,
+                           base.get_lun_hotplug_adapter, self.instance)
+ 
+     def test_disabled_preflight_reads_without_admitting_or_writing(self):
+         result = self.manager.preflight_lun_hotplug(
+             self.context, self.instance)
+         self.assertEqual({'version': 1, 'machine': {},
+diff --git a/nova/tests/unit/db/main/test_lun_hotplug.py b/nova/tests/unit/db/main/test_lun_hotplug.py
+index 52f5ae8..1425dbc 100644
+--- a/nova/tests/unit/db/main/test_lun_hotplug.py
++++ b/nova/tests/unit/db/main/test_lun_hotplug.py
+@@ -82,20 +82,43 @@ class LunHotplugTest(test.TestCase):
+             {'phases': {'attach_live': 'NOT_SENT'}},
+             owner=self.owner,
+         )
+         if seal:
+             op = self.repo.seal_native_intent(
+                 self.context, op['id'], op['revision'], 'attach_live',
+                 {'domain_uuid': uuids.instance, 'nested': [1, True, None]},
+                 self.owner)
+         return op
+ 
++    def test_local_bdm_rpc_duplicate_consumes_revision(self):
++        op = self.claim()
++        db.block_device_mapping_create(self.context, dict(
++            uuid=uuids.bdm, instance_uuid=uuids.instance,
++            volume_id=uuids.volume), legacy=False)
++        op = self.repo.update(self.context, op['id'], op['revision'], {
++            'bdm_uuid': uuids.bdm, 'attachment_id': uuids.attachment,
++            'phases': {'bdm_link': 'NOT_SENT'}}, owner=self.owner)
++        op = self.repo.seal_native_intent(
++            self.context, op['id'], op['revision'], 'bdm_link', {
++                'version': 1, 'kind': 'attach', 'phase': 'bdm_link',
++                'arguments': {'values': {'attachment_id': uuids.attachment}}},
++            self.owner)
++        op = self.repo.dispatch(self.context, op['id'], op['revision'],
++                                'bdm_link', self.owner)
++        result = self.repo.write_bdm(self.context, op['id'], op['revision'],
++                                     'bdm_link', self.owner)
++        self.assertRaises(exception.LunHotplugConflict, self.repo.write_bdm,
++                          self.context, op['id'], op['revision'],
++                          'bdm_link', self.owner)
++        self.assertEqual(op['revision'] + 1, result['revision'])
++        self.assertEqual('DISPATCHED', result['phases']['bdm_link'])
++
+     def test_unsealed_phase_cannot_dispatch(self):
+         op = self.phase(seal=False)
+         self.assertRaises(
+             exception.LunHotplugConflict, self.repo.dispatch,
+             self.context, op['id'], op['revision'], 'attach_live', self.owner)
+ 
+     def test_native_intent_is_canonical_immutable_and_separate(self):
+         op = self.phase(seal=False)
+         payload = {'z': [True, None, {'unit': 0}], 'alias': 'ua-lun'}
+         sealed = self.repo.seal_native_intent(
+diff --git a/nova/tests/unit/objects/test_lun_hotplug.py b/nova/tests/unit/objects/test_lun_hotplug.py
+index c29e7b2..f05f7f1 100644
+--- a/nova/tests/unit/objects/test_lun_hotplug.py
++++ b/nova/tests/unit/objects/test_lun_hotplug.py
+@@ -130,16 +130,19 @@ class LunHotplugObjectTest(test.TestCase):
+         operation, unused = self.admit()
+         topology = self.module.InstanceLunTopology.get_by_instance_uuid(
+             self.context, uuids.instance
+         )
+         for obj in (operation, topology):
+             self.assertRaises(
+                 exception.ObjectActionError,
+                 obj.obj_to_primitive,
+                 target_version='0.9',
+             )
++        self.assertEqual('1.1', operation.VERSION)
++        self.assertRaises(exception.ObjectActionError,
++                          operation.obj_to_primitive, target_version='1.0')
+ 
+ 
+ class RemoteLunHotplugObjectTest(LunHotplugObjectTest):
+     def setUp(self):
+         super().setUp()
+         self.useFixture(test_objects.IndirectionFixture())
+diff --git a/nova/tests/unit/objects/test_objects.py b/nova/tests/unit/objects/test_objects.py
+index 8792d6a..00f019f 100644
+--- a/nova/tests/unit/objects/test_objects.py
++++ b/nova/tests/unit/objects/test_objects.py
+@@ -1119,21 +1119,21 @@ object_data = {
+     'InstanceGroupList': '1.8-90f8f1a445552bb3bbc9fa1ae7da27d4',
+     'InstanceInfoCache': '1.5-cd8b96fefe0fc8d4d337243ba0bf0e1e',
+     'InstanceList': '2.6-238f125650c25d6d12722340d726f723',
+     'InstanceMapping': '1.2-3bd375e65c8eb9c45498d2f87b882e03',
+     'InstanceMappingList': '1.3-d34b6ebb076d542ae0f8b440534118da',
+     'InstanceNUMACell': '1.6-25d9120d83a18356f4146f2a6fe2cc8d',
+     'InstanceNUMATopology': '1.3-ec0030cb0402a49c96da7051c037082a',
+     'InstancePCIRequest': '1.4-b27808ae189699df27f8f5b908b6393e',
+     'InstancePCIRequests': '1.1-65e38083177726d806684cb1cc0136d2',
+     'InstanceLunTopology': '1.0-3e6ca6d9e7ed5ea63d137932cd3f47d7',
+-    'VolumeHotplugOperation': '1.0-332242b1995036eac73844b08f868826',
++    'VolumeHotplugOperation': '1.1-a88f9fecbc1391c0c33086bc97161c3d',
+     'InstanceBootDevice': '1.0-160fc7d5387f88fdf5a3eeff17bb7592',
+     'InstanceBootDeviceList': '1.0-8dff78b7044c6d4eb6aaf532b7de1385',
+     'KeyPair': '1.4-1244e8d1b103cc69d038ed78ab3a8cc6',
+     'KeyPairList': '1.3-94aad3ac5c938eef4b5e83da0212f506',
+     'LibvirtLiveMigrateBDMInfo': '1.1-5f4a68873560b6f834b74e7861d71aaf',
+     'LibvirtLiveMigrateData': '1.13-c92e9c98bfccafe84e52c08efbec41d8',
+     'LibvirtLiveMigrateNUMAInfo': '1.0-0e777677f3459d0ed1634eabbdb6c22f',
+     'LibvirtVPMEMDevice': '1.0-17ffaf47585199eeb9a2b83d6bde069f',
+     'MemoryDiagnostics': '1.0-2c995ae0f2223bb0f8e523c5cc0b83da',
+     'Migration': '1.8-6ed577d80e71e9b9d88b8cf358af3781',
+@@ -1251,21 +1251,28 @@ class TestObjectVersions(test.NoDBTestCase):
+         # This doesn't actually test the data conversions, but it at least
+         # makes sure the method doesn't blow up on something basic like
+         # expecting the wrong version format.
+ 
+         # Hold a dictionary of args/kwargs that need to get passed into
+         # __init__() for specific classes. The key in the dictionary is
+         # the obj_class that needs the init args/kwargs.
+         init_args = {}
+         init_kwargs = {}
+ 
+-        checker = fixture.ObjectVersionChecker(get_nova_objects())
++        compatible_objects = get_nova_objects()
++        # The unreleased 1.0 LUN journal lacks the atomic local-write receipt.
++        # Explicit refusal is its compatibility contract; never drop state to
++        # satisfy the generic backport-success check used for other objects.
++        operation = compatible_objects.pop('VolumeHotplugOperation')[0]()
++        self.assertRaises(exception.ObjectActionError,
++                          operation.obj_to_primitive, target_version='1.0')
++        checker = fixture.ObjectVersionChecker(compatible_objects)
+         checker.test_compatibility_routines(use_manifest=True,
+                                             init_args=init_args,
+                                             init_kwargs=init_kwargs)
+ 
+     def test_list_obj_make_compatible(self):
+         @base.NovaObjectRegistry.register_if(False)
+         class TestObj(base.NovaObject):
+             VERSION = '1.4'
+             fields = {'foo': fields.IntegerField()}
+ 

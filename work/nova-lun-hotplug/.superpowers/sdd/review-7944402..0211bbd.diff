@@ -1,0 +1,286 @@
+# Review package: 7944402..0211bbd
+
+## Commits
+0211bbd Reject managed LUN identity and PCI multifunction drift
+
+## Files changed
+ nova/tests/unit/virt/libvirt/test_lun_topology.py | 89 +++++++++++++++++++++++
+ nova/virt/libvirt/lun_topology.py                 | 56 +++++++++++---
+ 2 files changed, 133 insertions(+), 12 deletions(-)
+
+## Diff
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_topology.py b/nova/tests/unit/virt/libvirt/test_lun_topology.py
+index 563bfa4..aae6a85 100644
+--- a/nova/tests/unit/virt/libvirt/test_lun_topology.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_topology.py
+@@ -438,10 +438,99 @@ class LunTopologyTest(test.NoDBTestCase):
+     def test_rejects_ambiguous_usb_controller_group(self):
+         extra = ('<controller type="usb" index="0" model="piix3-uhci">'
+             '<address type="pci" domain="0" bus="0" slot="7" '
+             'function="0"/></controller>'
+             '<controller type="usb" index="0" model="qemu-xhci">'
+             '<address type="pci" domain="0" bus="0" slot="8" '
+             'function="0"/></controller>')
+         xml = XML.replace('</devices>', extra + '</devices>')
+         self.assertRaises(exception.LunHotplugUnsupported, lun_topology.plan,
+                           xml, xml, empty(), VOLUME, BDM)
++
++    def _first_allocation_xml(
++        self, device='lun', bus='scsi', controller=None,
++    ):
++        topology, allocation = lun_topology.plan(XML, XML, empty(), VOLUME, BDM)
++        managed = topology['controllers'][0]
++        pci = managed['pci_address']
++        disk_controller = (allocation['controller'] if controller is None
++                           else controller)
++        allocation['controller'] = disk_controller
++        extra = ('<controller type="scsi" index="%s" model="virtio-scsi">'
++            '<alias name="%s"/><address type="pci" domain="%s" bus="%s" '
++            'slot="%s" function="%s"/></controller><disk device="%s">'
++            '<target dev="sdb" bus="%s"/><alias name="%s"/>'
++            '<address type="drive" controller="%s" bus="0" target="0" '
++            'unit="%s"/></disk>' %
++            (managed['index'], managed['alias'], pci['domain'], pci['bus'],
++             pci['slot'], pci['function'], device, bus, allocation['alias'],
++             disk_controller, allocation['unit']))
++        return topology, XML.replace('</devices>', extra + '</devices>')
++
++    def test_first_allocation_rejects_ordinary_disk_replacement(self):
++        topology, xml = self._first_allocation_xml(device='disk')
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
++                          xml, xml, topology, 'another', 'other-bdm')
++
++    def test_first_allocation_rejects_non_scsi_bus(self):
++        topology, xml = self._first_allocation_xml(bus='virtio')
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
++                          xml, xml, topology, 'another', 'other-bdm')
++
++    def test_first_allocation_rejects_unmanaged_controller(self):
++        topology, xml = self._first_allocation_xml(controller=99)
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
++                          xml, xml, topology, 'another', 'other-bdm')
++
++    def test_pci_device_multifunction_must_match(self):
++        live = XML.replace('slot="0x03" function="0x0"',
++                           'slot="0x03" function="0x0" multifunction="on"')
++        inactive = live.replace('multifunction="on"', 'multifunction="off"')
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
++                          live, inactive, empty(), VOLUME, BDM)
++
++    def test_pci_device_multifunction_default_is_off(self):
++        inactive = XML.replace('slot="0x03" function="0x0"',
++                           'slot="3" function="0" multifunction="off"')
++        lun_topology.plan(XML, inactive, empty(), VOLUME, BDM)
++
++    def test_pci_descriptor_multifunction_must_match(self):
++        live = ('<controller type="pci" index="1" model="pcie-root-port">'
++            '<target chassis="1" port="0x10"/><address type="pci" domain="0" '
++            'bus="0" slot="6" function="0" multifunction="on"/></controller>')
++        inactive = live.replace('multifunction="on"', 'multifunction="off"')
++        self.assertFalse(lun_topology._same_ports([live], [inactive]))
++
++    def test_pci_descriptor_multifunction_default_is_off(self):
++        live = ('<controller type="pci" index="1" model="pcie-root-port">'
++            '<target chassis="1" port="0x10"/><address type="pci" domain="0" '
++            'bus="0" slot="6" function="0"/></controller>')
++        inactive = live.replace('function="0"',
++                                'function="0" multifunction="off"')
++        self.assertTrue(lun_topology._same_ports([live], [inactive]))
++
++    def test_unknown_pci_address_attributes_reject(self):
++        xml = XML.replace('slot="0x03" function="0x0"',
++                           'slot="0x03" function="0x0" unknown="on"')
++        self.assertRaises(exception.LunHotplugUnsupported, lun_topology.plan,
++                          xml, xml, empty(), VOLUME, BDM)
++
++    def test_unknown_pci_address_extension_rejects(self):
++        xml = XML.replace('slot="0x03" function="0x0"/>',
++            'slot="0x03" function="0x0"><unknown/></address>')
++        self.assertRaises(exception.LunHotplugUnsupported, lun_topology.plan,
++                          xml, xml, empty(), VOLUME, BDM)
++
++    def test_new_controller_multifunction_matches_planned_default(self):
++        topology, xml = self._first_allocation_xml()
++        xml = xml.replace('function="0"/>',
++                          'function="0" multifunction="on"/>')
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
++                          xml, xml, topology, 'another', 'other-bdm')
++
++    def test_multifunction_does_not_create_a_second_occupancy_slot(self):
++        xml = XML.replace('</devices>',
++            '<interface type="bridge"><mac address="52:54:00:00:00:02"/>'
++            '<address type="pci" domain="0" bus="0" slot="3" function="0" '
++            'multifunction="on"/></interface></devices>')
++        self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
++                          xml, xml, empty(), VOLUME, BDM)
+diff --git a/nova/virt/libvirt/lun_topology.py b/nova/virt/libvirt/lun_topology.py
+index 3f83609..bab371e 100644
+--- a/nova/virt/libvirt/lun_topology.py
++++ b/nova/virt/libvirt/lun_topology.py
+@@ -101,20 +101,50 @@ def _address(element):
+                   'isa': (65535, 255),
+                   'virtio-serial': (255, 255, 65535)}[kind]
+         if any(value < 0 or value > bound
+                for value, bound in zip(values, bounds)):
+             raise exception.LunHotplugUnsupported()
+         return (kind,) + values
+     except (TypeError, ValueError):
+         raise exception.LunHotplugUnsupported()
+ 
+ 
++def _semantic_address(element):
++    """Normalize address meaning without discarding PCI function topology.
++
++    Occupancy uses only numeric coordinates. Equality also checks supported
++    attributes and rejects extensions which this x86 planner cannot preserve.
++    Libvirt defines omitted PCI multifunction as off.
++    """
++    parsed = _address(element)
++    fields = {
++        'pci': ('domain', 'bus', 'slot', 'function'),
++        'drive': ('controller', 'bus', 'target', 'unit'),
++        'usb': ('bus', 'port'),
++        'isa': ('iobase', 'irq'),
++        'virtio-serial': ('controller', 'bus', 'port'),
++    }[parsed[0]]
++    allowed = {'type', *fields}
++    if parsed[0] == 'pci':
++        allowed.add('multifunction')
++    if set(element.attrib) - allowed or len(element):
++        raise exception.LunHotplugUnsupported()
++    values = dict(zip(fields, (str(value) for value in parsed[1:])))
++    values['type'] = parsed[0]
++    if parsed[0] == 'pci':
++        multifunction = element.get('multifunction', 'off')
++        if multifunction not in ('on', 'off'):
++            raise exception.LunHotplugUnsupported()
++        values['multifunction'] = multifunction
++    return tuple(sorted(values.items()))
++
++
+ def _occupancy(device, address):
+     parsed = _address(address)
+     if parsed[0] == 'drive':
+         target = device.find('target')
+         return (parsed[0], target.get('bus')) + parsed[1:]
+     return parsed
+ 
+ 
+ def _validate_usb_groups(devices):
+     groups = {}
+@@ -182,20 +212,21 @@ def _snapshot(xml):
+             descriptors.append(etree.tostring(safe, encoding='unicode'))
+         if address is None:
+             if (dev.tag == 'interface' or
+                     (dev.tag == 'controller' and dev.get('type') == 'scsi') or
+                     dev.tag == 'disk'):
+                 raise exception.LunHotplugUnsupported()
+             continue
+         ident = _identity(dev)
+         if ident in found:
+             raise exception.LunHotplugConflict()
++        _semantic_address(address)  # Validate before persisting a descriptor.
+         parsed = _occupancy(dev, address)
+         if parsed in addresses:
+             raise exception.LunHotplugConflict()
+         addresses.add(parsed)
+         alias = dev.find('alias')
+         alias = alias.get('name') if alias is not None else None
+         if alias and not alias.startswith('ua-'):
+             alias = None
+         if alias:
+             if alias in aliases:
+@@ -205,38 +236,35 @@ def _snapshot(xml):
+                         'model': dev.get('model'), 'alias': alias,
+                         'shape': _shape(dev)}
+     return info, found, pci_controllers, usb_controllers
+ 
+ 
+ def _same_device(a, b):
+     if a is None or b is None:
+         return False
+     return (a['identity'] == b['identity'] and a['model'] == b['model'] and
+             a['alias'] == b['alias'] and a.get('shape') == b.get('shape') and
+-            _address(etree.Element('address', **a['address'])) ==
+-            _address(etree.Element('address', **b['address'])))
++            _semantic_address(etree.Element('address', **a['address'])) ==
++            _semantic_address(etree.Element('address', **b['address'])))
+ 
+ 
+ def _same_devices(a, b):
+     return a.keys() == b.keys() and all(_same_device(a[k], b[k]) for k in a)
+ 
+ 
+ def _port_signature(xml):
+     node = etree.fromstring(xml.encode())
+     children = []
+     for child in node:
+-        values = _controller_attributes(child)
+-        if child.tag == 'address':
+-            normalized = _address(child)
+-            values = dict(zip(('type', 'domain', 'bus', 'slot', 'function'),
+-                              (str(x) for x in normalized)))
+-        children.append((child.tag, tuple(sorted(values.items()))))
++        values = (_semantic_address(child) if child.tag == 'address' else
++                  tuple(sorted(_controller_attributes(child).items())))
++        children.append((child.tag, values))
+     return (tuple(sorted(_controller_attributes(node).items())),
+             tuple(sorted(children)))
+ 
+ 
+ def _same_ports(a, b):
+     return sorted(_port_signature(x) for x in a) == sorted(
+         _port_signature(x) for x in b)
+ 
+ 
+ def plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid):
+@@ -268,41 +296,45 @@ def plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid):
+     if volume_id in result['allocations']:
+         raise exception.LunHotplugConflict()
+     result['machine'] = dict(live_machine, pci_controllers=ports,
+                              usb_controllers=usb)
+     result['preserved_devices'] = list(live.values())
+     controllers = result['controllers']
+     scsi_indices = {int(k.split(':')[2]) for k in live
+                     if k.startswith('controller:scsi:')}
+     occupied = {_address(etree.Element('address', **d['address']))
+                 for d in live.values()}
++    managed_indices = {c['index'] for c in controllers}
+     for allocation in result['allocations'].values():
+         matching = [d for d in live.values()
+                     if d['identity'].startswith('disk:') and
+                     d['alias'] == allocation['alias']]
+         expected = ('drive',) + tuple(allocation[k] for k in
+                                       ('controller', 'bus', 'target', 'unit'))
+         if (len(matching) != 1 or
++                allocation['controller'] not in managed_indices or
++                matching[0]['shape'].get('device') != 'lun' or
++                matching[0]['shape'].get('target', {}).get('bus') != 'scsi' or
+                 _address(etree.Element('address', **matching[0]['address'])) !=
+                 expected):
+             raise exception.LunHotplugConflict()
+     chosen = None
+     for controller in controllers:
+         ident = 'controller:scsi:%s' % controller['index']
+         actual = live.get(ident)
+         pci = controller.get('pci_address')
+-        expected = ('pci',) + tuple(pci[k] for k in
+-                                    ('domain', 'bus', 'slot', 'function'))
++        expected = _semantic_address(etree.Element(
++            'address', type='pci', **{k: str(v) for k, v in pci.items()}))
+         if (not actual or actual['model'] != 'virtio-scsi' or
+                 actual['alias'] != controller['alias'] or
+-                _address(etree.Element('address', **actual['address'])) !=
+-                expected):
++                _semantic_address(etree.Element(
++                    'address', **actual['address'])) != expected):
+             raise exception.LunHotplugConflict()
+         if chosen is None:
+             chosen = controller
+     if chosen is None:
+         index = 0
+         while index in scsi_indices:
+             index += 1
+         used_pci = {a[1:] for a in occupied if a[0] == 'pci'}
+         if 'i440fx' in live_machine['type']:
+             candidates = [(0, 0, slot, 0) for slot in range(3, 32)]

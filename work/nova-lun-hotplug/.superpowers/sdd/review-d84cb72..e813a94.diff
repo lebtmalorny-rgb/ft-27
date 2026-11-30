@@ -1,0 +1,782 @@
+# Review package: d84cb72a54626d92affae1e593faaee9d20100b5..e813a9406078c574e9f0d0a1eaf65cbfc1a06ea6
+
+## Commits
+e813a94 Fix native worker scope synchronization and USB address roundtrip
+
+## Files changed
+ nova/compute/device_mutation.py                    | 166 ++++++++++++++-------
+ nova/tests/unit/compute/test_device_mutation_v2.py | 161 ++++++++++++++++++++
+ nova/tests/unit/db/main/test_device_mutation_v2.py |  46 +++++-
+ .../unit/virt/libvirt/test_device_mutation.py      |  64 ++++++++
+ nova/virt/libvirt/device_mutation.py               |  22 ++-
+ 5 files changed, 394 insertions(+), 65 deletions(-)
+
+## Diff
+diff --git a/nova/compute/device_mutation.py b/nova/compute/device_mutation.py
+index 99b0880..3baa042 100644
+--- a/nova/compute/device_mutation.py
++++ b/nova/compute/device_mutation.py
+@@ -2,30 +2,34 @@
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Internal ordinary receivers and invocation-only retained helper authority.
+ 
+ No public RPC entrypoint, durable executable continuation, or native adapter.
+ A saved DISPATCHED row can be polled but cannot construct a live scope.
+ """
+ import contextlib
+ import copy
+-import threading
+ 
++from eventlet import patcher
++from eventlet import semaphore
+ from oslo_utils import uuidutils
+ 
+ from nova.compute import device_mutation_contract as contract
+ from nova.compute import device_mutation_repository as repository
+ from nova import objects
+ from nova import utils
+ 
+ 
++_NATIVE_THREAD = patcher.original('_thread')
++
++
+ def owner(record):
+     return dict(role=record['owner_role'], id=record['owner_id'],
+                 host=record['owner_host'],
+                 generation=record['owner_generation'])
+ 
+ 
+ def dispatch_attach(context, token_id, *, instance_uuid, project_id,
+                     expected_revision, owner, phase, intent_hash):
+     repository.require_v2(context)
+     saved = repository.get(context, token_id, instance_uuid=instance_uuid,
+@@ -40,21 +44,27 @@ def dispatch_attach(context, token_id, *, instance_uuid, project_id,
+         contract.conflict()
+     return _AttachInvocation(context, record, owner, grant)
+ 
+ 
+ class _AttachInvocation:
+     def __init__(self, context, record, owner, grant):
+         self._context = context
+         self._record = copy.deepcopy(record)
+         self._owner = copy.deepcopy(owner)
+         self._grant = copy.deepcopy(grant)
+-        self._lock = threading.RLock()
++        # State is shared with original/native threads. Never yield, perform
++        # RPC, invoke a callback or lazily load an OVO while holding this lock.
++        self._lock = _NATIVE_THREAD.allocate_lock()
++        self._owner_thread = _NATIVE_THREAD.get_ident()
++        # RPCful operations stay on the creator's native thread. Greenlets
++        # there serialize cooperatively, without blocking that thread's hub.
++        self._rpc_lock = semaphore.Semaphore(1)
+         self._started = False
+         self._settled = False
+         self._workers = 0
+         self._uncertain = False
+         self._device = None
+ 
+     @property
+     def snapshot(self):
+         with self._lock:
+             return copy.deepcopy(self._record)
+@@ -69,45 +79,64 @@ class _AttachInvocation:
+             return self._uncertain
+ 
+     def _ready(self):
+         if self._uncertain:
+             contract.conflict()
+ 
+     def mark_incomplete(self):
+         with self._lock:
+             self._uncertain = True
+ 
++    @contextlib.contextmanager
++    def _rpc(self):
++        if _NATIVE_THREAD.get_ident() != self._owner_thread:
++            # Native workers marshal RPCful operations to the owner thread.
++            # Reject BEFORE touching the green semaphore or any repository.
++            contract.conflict()
++        with self._rpc_lock:
++            yield
++
+     def poll(self):
+         # Observing a receipt is never permission to restart a helper.
+-        with self._lock:
+-            self._record = repository.get(self._context, self._record['id'],
+-                instance_uuid=self._record['instance_uuid'],
+-                project_id=self._record['project_id'])
+-            return copy.deepcopy(self._record)
++        with self._rpc():
++            with self._lock:
++                record = copy.deepcopy(self._record)
++            current = repository.get(self._context, record['id'],
++                instance_uuid=record['instance_uuid'],
++                project_id=record['project_id'])
++            with self._lock:
++                self._record = current
++                return copy.deepcopy(current)
+ 
+     def run_helper(self, helper):
+-        with self._lock:
+-            self._ready()
+-            if self._started:
+-                contract.conflict()
+-            current = repository.get(self._context, self._record['id'],
+-                instance_uuid=self._record['instance_uuid'],
+-                project_id=self._record['project_id'])
++        with self._rpc():
++            with self._lock:
++                self._ready()
++                if self._started:
++                    contract.conflict()
++                record = copy.deepcopy(self._record)
++            current = repository.get(self._context, record['id'],
++                instance_uuid=record['instance_uuid'],
++                project_id=record['project_id'])
+             phase = current['phases'].get('compute_volume_attach', {})
+-            if (current['status'] != 'open' or owner(current) != self._owner or
+-                    current['revision'] != self._record['revision'] or
+-                    phase.get('state') != 'DISPATCHED' or
+-                    phase.get('grant') != self._grant):
+-                self._uncertain = True
+-                contract.conflict()
+-            self._started = True
+-            self._workers = 1
++            with self._lock:
++                self._ready()
++                if (current['status'] != 'open' or
++                        owner(current) != self._owner or
++                        current['revision'] != record['revision'] or
++                        phase.get('state') != 'DISPATCHED' or
++                        phase.get('grant') != self._grant):
++                    self._uncertain = True
++                    contract.conflict()
++                self._started = True
++                self._workers = 1
++        # Helper and its subcalls can yield freely. Neither lock is retained.
+         try:
+             result = helper()
+         except BaseException:
+             self.mark_incomplete()
+             raise
+         else:
+             with self._lock:
+                 self._settled = True
+             return result
+         finally:
+@@ -125,86 +154,109 @@ class _AttachInvocation:
+             self._workers += 1
+         try:
+             yield self
+         except BaseException:
+             self.mark_incomplete()
+             raise
+         finally:
+             with self._lock:
+                 self._workers -= 1
+ 
+-    def _validate_device(self, device):
+-        args = self._record['phases']['compute_volume_attach'][
++    def _validate_device(self, device, record):
++        # OVO reads may lazy-load: this runs outside the native state lock.
++        args = record['phases']['compute_volume_attach'][
+             'intent']['arguments']
+-        reserved = contract.output(self._record, 'reserve_bdm')
++        reserved = contract.output(record, 'reserve_bdm')
+         bdm = device._bdm_obj
+-        request = self._record['request']
++        request = record['request']
+         if (bdm.uuid != args['bdm_uuid'] or
+-                bdm.instance_uuid != self._record['instance_uuid'] or
++                bdm.instance_uuid != record['instance_uuid'] or
+                 bdm.volume_id != args['volume_id'] or
+                 device['attachment_id'] != args['attachment_id'] or
+                 bdm.attachment_id != args['attachment_id'] or
+                 device['mount_device'] != reserved['device_name'] or
+                 any(device[k] != request[k] for k in (
+                     'disk_bus', 'device_type', 'delete_on_termination')) or
+                 bdm.tag != request['tag']):
+             contract.conflict()
+         return args
+ 
+     def bind_device(self, device):
+-        with self._lock:
+-            self._ready()
+-            if not self._started or self._settled or self._device is not None:
+-                contract.conflict()
+-            self._validate_device(device)
+-            self._device = device
+-            self._bdm_values = copy.deepcopy(dict(device._bdm_obj))
++        with self._rpc():
++            with self._lock:
++                self._ready()
++                if (not self._started or self._settled or
++                        self._device is not None):
++                    contract.conflict()
++                record = copy.deepcopy(self._record)
++            self._validate_device(device, record)
++            values = copy.deepcopy(dict(device._bdm_obj))
++            with self._lock:
++                self._ready()
++                self._device = device
++                self._bdm_values = values
+ 
+     def save(self, device):
+-        with self._lock:
+-            self._ready()
+-            if device is not self._device or not self._workers:
+-                contract.conflict()
+-            args = self._validate_device(device)
+-            if any(v != self._bdm_values.get(k)
++        with self._rpc():
++            with self._lock:
++                self._ready()
++                if device is not self._device or not self._workers:
++                    contract.conflict()
++                record = copy.deepcopy(self._record)
++                before = copy.deepcopy(self._bdm_values)
++            args = self._validate_device(device, record)
++            if any(v != before.get(k)
+                    for k, v in dict(device._bdm_obj).items()
+                    if k != 'volume_size'):
+                 contract.conflict()
++            connection_info = copy.deepcopy(device['connection_info'])
++            volume_size = device.volume_size
++            with self._lock:
++                self._ready()
+             try:
+-                self._record = repository.write_volume_attach_state(
+-                    self._context, self._record['id'],
+-                    expected_revision=self._record['revision'],
++                current = repository.write_volume_attach_state(
++                    self._context, record['id'],
++                    expected_revision=record['revision'],
+                     owner=self._owner, grant=self._grant,
+                     bdm_uuid=args['bdm_uuid'], volume_id=args['volume_id'],
+                     attachment_id=args['attachment_id'],
+-                    connection_info=copy.deepcopy(device['connection_info']),
+-                    volume_size=device.volume_size)
++                    connection_info=connection_info, volume_size=volume_size)
+             except BaseException:
+-                self._uncertain = True
++                self.mark_incomplete()
+                 raise
++            with self._lock:
++                # A worker can poison while the RPC yields. Retain its receipt
++                # but stop the helper before its next subcall or final save.
++                self._record = current
++                self._ready()
+ 
+     def confirm(self, result):
+-        with self._lock:
+-            self._ready()
+-            if not self._settled or self._workers:
+-                contract.conflict()
+-            contract.validate_result(self._record, 'compute_volume_attach',
+-                                     result)
++        with self._rpc():
++            with self._lock:
++                self._ready()
++                if not self._settled or self._workers:
++                    contract.conflict()
++                record = copy.deepcopy(self._record)
++            contract.validate_result(record, 'compute_volume_attach', result)
++            with self._lock:
++                self._ready()
+             try:
+-                self._record = repository.confirm(self._context,
+-                    self._record['id'],
+-                    expected_revision=self._record['revision'],
++                current = repository.confirm(self._context, record['id'],
++                    expected_revision=record['revision'],
+                     owner=self._owner, grant=self._grant, result=result)
+             except BaseException:
+-                self._uncertain = True
++                self.mark_incomplete()
+                 raise
+-            return copy.deepcopy(self._record)
++            with self._lock:
++                self._record = current
++                self._ready()
++                return copy.deepcopy(current)
+ 
+ 
+ def reserve(compute, context, instance, token_id, handoff_generation, step):
+     repository.require_v2(context)
+     if step != 'reserve_bdm' or type(handoff_generation) is not int:
+         contract.conflict()
+     record = repository.get(context, token_id, instance_uuid=instance.uuid,
+                             project_id=instance.project_id)
+     if (record['flow_version'] != 2 or record['kind'] != 'volume_attach' or
+             record['admitted_host'] != compute.host or
+diff --git a/nova/tests/unit/compute/test_device_mutation_v2.py b/nova/tests/unit/compute/test_device_mutation_v2.py
+index 90b2140..1802067 100644
+--- a/nova/tests/unit/compute/test_device_mutation_v2.py
++++ b/nova/tests/unit/compute/test_device_mutation_v2.py
+@@ -469,10 +469,171 @@ class DeviceMutationV2ConductorTest(local.DeviceMutationV2Test):
+         except messaging.MessagingTimeout:
+             busy = self.receive(queued)
+         self.assertTrue(busy['owner_id'])
+         self.assertEqual({}, busy['phase_results'])
+         proceed.send()
+         completed = receiver.wait()
+         self.assertEqual('reserve_attachment',
+                          completed['handoff']['next_step'])
+         self.assertEqual(1, len(db.block_device_mapping_get_all_by_instance(
+             self.context, uuids.instance)))
++
++    def test_native_worker_contends_with_owner_state_and_settles(self):
++        import eventlet
++        from eventlet import patcher
++        native = patcher.original('threading')
++        scope = self.scope()
++        entered, finished = native.Event(), native.Event()
++        errors = []
++
++        def worker():
++            entered.set()
++            try:
++                with scope.worker():
++                    self.assertEqual(uuids.token, scope.snapshot['id'])
++                    scope.mark_incomplete()
++            except BaseException as error:
++                errors.append(error)
++            finally:
++                finished.set()
++
++        def helper():
++            thread = native.Thread(target=worker, daemon=True)
++            scope._lock.acquire()
++            try:
++                thread.start()
++                self.assertTrue(entered.wait(1))
++                self.assertFalse(finished.is_set())
++            finally:
++                scope._lock.release()
++            eventlet.sleep(0)
++            self.assertTrue(finished.wait(1), 'native scope worker stranded')
++            thread.join(1)
++
++        scope.run_helper(helper)
++        self.assertEqual([], errors)
++        self.assertEqual(0, scope._workers)
++        self.assertTrue(scope.uncertain)
++        self.assertRaises(exception.DeviceMutationConflict, scope.confirm, {})
++
++    def test_yielding_checkpoint_serializes_green_saves_and_native_poison(
++            self):
++        import eventlet
++        from eventlet import event
++        from eventlet import patcher
++        native = patcher.original('threading')
++        scope = self.scope()
++        bdm = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, uuids.instance)[0]
++        device = block_device.DriverVolumeBlockDevice(bdm)
++        first_reply, release, attempted = (
++            event.Event(), event.Event(), event.Event())
++        native_finished = native.Event()
++        errors, requests = [], []
++
++        def after(context_data, method, request, response):
++            if jsonutils.loads(request).get('objmethod') == (
++                    'write_volume_attach_state'):
++                requests.append('checkpoint')
++                first_reply.send()
++                release.wait()
++
++        self.wire.after = after
++
++        def native_worker():
++            try:
++                with scope.worker():
++                    self.assertEqual(uuids.token, scope.snapshot['id'])
++                    scope.mark_incomplete()
++            except BaseException as error:
++                errors.append(error)
++            finally:
++                native_finished.set()
++
++        def save(second=False):
++            try:
++                if second:
++                    attempted.send()
++                with scope.worker():
++                    device.save()
++            except exception.DeviceMutationConflict:
++                self.assertTrue(scope.uncertain)
++
++        def helper():
++            scope.bind_device(device)
++            device._device_mutation_scope = scope
++            device['connection_info'] = {'serial': uuids.volume, 'data': {}}
++            device.volume_size = 4
++            first = eventlet.spawn(save)
++            first_reply.wait()
++            second = eventlet.spawn(save, True)
++            attempted.wait()
++            eventlet.sleep(0)
++            thread = native.Thread(target=native_worker, daemon=True)
++            thread.start()
++            try:
++                self.assertTrue(native_finished.wait(1),
++                                'RPC held native state lock while yielding')
++                self.assertEqual(['checkpoint'], requests)
++            finally:
++                release.send()
++            first.wait()
++            second.wait()
++            thread.join(1)
++
++        scope.run_helper(helper)
++        self.assertEqual([], errors)
++        self.assertEqual(scope.grant['revision'] + 1,
++                         scope.snapshot['revision'])
++        self.assertEqual(4, self.bdm().volume_size)
++        self.assertEqual(0, scope._workers)
++        self.assertTrue(scope.uncertain)
++        self.assertRaises(exception.DeviceMutationConflict, scope.confirm,
++                          self.scope_result(scope))
++
++    def test_native_worker_rpc_methods_reject_before_transport(self):
++        from eventlet import patcher
++        native = patcher.original('threading')
++        scope = self.scope()
++        bdm = objects.BlockDeviceMappingList.get_by_instance_uuid(
++            self.context, uuids.instance)[0]
++        device = block_device.DriverVolumeBlockDevice(bdm)
++        finished = native.Event()
++        errors, sent = [], []
++        main_thread = native.get_ident()
++
++        def transport(method, request):
++            if native.get_ident() != main_thread:
++                sent.append(method)
++                raise RuntimeError('native worker reached conductor transport')
++            return request
++
++        self.wire.before = transport
++
++        def worker():
++            try:
++                with scope.worker():
++                    for action in (scope.poll,
++                                   lambda: scope.save(device),
++                                   lambda: scope.confirm({}),
++                                   lambda: scope.bind_device(device),
++                                   lambda: scope.run_helper(lambda: None)):
++                        self.assertRaises(exception.DeviceMutationConflict,
++                                          action)
++                    self.assertEqual(uuids.token, scope.snapshot['id'])
++                    scope.mark_incomplete()
++            except BaseException as error:
++                errors.append(error)
++            finally:
++                finished.set()
++
++        def helper():
++            thread = native.Thread(target=worker, daemon=True)
++            thread.start()
++            self.assertTrue(finished.wait(1))
++            thread.join(1)
++
++        scope.run_helper(helper)
++        self.assertEqual([], sent)
++        self.assertEqual([], errors)
++        self.assertEqual(0, scope._workers)
++        self.assertTrue(scope.uncertain)
+diff --git a/nova/tests/unit/db/main/test_device_mutation_v2.py b/nova/tests/unit/db/main/test_device_mutation_v2.py
+index fd0de27..bf0d0ef 100644
+--- a/nova/tests/unit/db/main/test_device_mutation_v2.py
++++ b/nova/tests/unit/db/main/test_device_mutation_v2.py
+@@ -189,27 +189,37 @@ class DeviceMutationV2Test(test.TestCase):
+ 
+     def test_flow2_missing_reservation_semantics_reject_before_admission(self):
+         for name in ('disk_bus', 'multiattach', 'boot_index', 'guest_format'):
+             request = dict(REQUEST)
+             del request[name]
+             self.assertRaises(exception.DeviceMutationConflict, self.begin,
+                               request=request)
+         self.assertEqual([], self.repo.list_open(
+             self.context, instance_uuid=uuids.instance, project_id='project'))
+ 
+-    def completed(self, managed=False):
++    def completed(self, managed=False, usb_port=None, usb_disk=False):
+         from nova.virt.libvirt import device_mutation as descriptors
+         from nova.tests.unit.virt.libvirt import (
+             test_device_mutation as fixture)
+         from nova.tests.unit.virt.libvirt import (
+             test_lun_topology as xmlfixture)
+         xml = xmlfixture.XML.replace(xmlfixture.UUID, uuids.instance)
++        if usb_port is not None:
++            endpoint = ('<input type="tablet" bus="usb">'
++                        '<address type="usb" bus="0" port="%s"/></input>' %
++                        usb_port)
++            xml = xml.replace('</devices>', endpoint + '</devices>')
++        disk = fixture.DISK
++        if usb_disk:
++            disk = disk.replace('bus="virtio"', 'bus="usb"').replace(
++                'type="pci" domain="0" bus="0" slot="7" function="0"',
++                'type="usb" bus="0" port="2.3"')
+         topology = None
+         if managed:
+             snap = descriptors.snapshot(xml)
+             topology = dict(instance_uuid=uuids.instance, revision=7,
+                 machine=dict(snap['machine'],
+                     pci_controllers=snap['pci_controllers'],
+                     usb_controllers=snap['usb_controllers']),
+                 preserved_devices=list(snap['devices'].values()),
+                 controllers=[], allocations={})
+             with db.get_context_manager(self.context).writer.using(
+@@ -224,21 +234,21 @@ class DeviceMutationV2Test(test.TestCase):
+                                        running=False, topology=topology)
+         with mock.patch.dict(BASELINE, baseline, clear=True):
+             row, grant = self.dispatched()
+         row = self.write(row, grant)
+         binding = dict(fixture.BINDING, volume_id=uuids.volume,
+                        bdm_uuid=uuids.bdm, attachment_id=uuids.attachment,
+                        disk_bus=None, device_type=None,
+                        connection_info_hash=contract.digest(
+                            {'serial': uuids.volume, 'data': {}}))
+         verification = descriptors.disk_attach(baseline,
+-            {'config': xml.replace('</devices>', fixture.DISK + '</devices>')},
++            {'config': xml.replace('</devices>', disk + '</devices>')},
+             binding, fixture.SOURCE)
+         result = dict(volume_id=uuids.volume, bdm_uuid=uuids.bdm,
+                       attachment_id=uuids.attachment, attached=True,
+                       verification=verification)
+         return row, grant, result, topology
+ 
+     def test_confirm_and_managed_finish_update_only_delta_once(self):
+         row, grant, result, topology = self.completed(managed=True)
+         row = self.action(row, 'confirm', grant=grant, result=result)
+         saved = row['phase_results']['compute_volume_attach']
+@@ -354,10 +364,42 @@ class DeviceMutationV2Test(test.TestCase):
+                         if d['identity'].startswith('interface:'))
+         for address in ({}, existing['address']):
+             wrong = copy.deepcopy(result)
+             wrong['verification']['delta']['address'] = address
+             after = copy.deepcopy(baseline['snapshot'])
+             after['devices']['disk:vdb'] = wrong['verification']['delta']
+             wrong['verification']['result_hash'] = contract.digest(after)
+             self.assertRaises(exception.DeviceMutationConflict, self.action,
+                               row, 'confirm', grant=grant, result=wrong)
+         self.assertEqual(row, self.get())
++
++    def test_managed_finish_preserves_usb_endpoint(self):
++        row, grant, result, topology = self.completed(
++            managed=True, usb_port='1')
++        row = self.action(row, 'confirm', grant=grant, result=result)
++        self.action(row, 'finish', outcome='succeeded', completion=result)
++        actual = lun_hotplug.get_topology(self.context, uuids.instance)
++        self.assertEqual(topology['preserved_devices'],
++                         actual['preserved_devices'][:-1])
++        tablet = next(d for d in actual['preserved_devices']
++                      if d['identity'] == 'input:tablet:usb')
++        self.assertEqual('1', tablet['address']['port'])
++        self.assertEqual(8, actual['revision'])
++
++    def test_managed_usb_disk_nested_port_finish_roundtrip(self):
++        from nova.virt.libvirt import device_mutation as descriptors
++        from nova.virt.libvirt import lun_topology as frontend
++        row, grant, result, topology = self.completed(
++            managed=True, usb_port='1.2', usb_disk=True)
++        row = self.action(row, 'confirm', grant=grant, result=result)
++        self.action(row, 'finish', outcome='succeeded', completion=result)
++        actual = lun_hotplug.get_topology(self.context, uuids.instance)
++        restored = descriptors.saved_snapshot(actual)
++        tablet = restored['devices']['input:tablet:usb']
++        disk = restored['devices']['disk:vdb']
++        self.assertEqual('1.2', tablet['address']['port'])
++        self.assertEqual('2.3', disk['address']['port'])
++        self.assertTrue(frontend._same_device(disk,
++                                             result['verification']['delta']))
++        self.assertEqual(topology['preserved_devices'],
++                         actual['preserved_devices'][:-1])
++        self.assertEqual(8, actual['revision'])
+diff --git a/nova/tests/unit/virt/libvirt/test_device_mutation.py b/nova/tests/unit/virt/libvirt/test_device_mutation.py
+index d1727de..d15b90d 100644
+--- a/nova/tests/unit/virt/libvirt/test_device_mutation.py
++++ b/nova/tests/unit/virt/libvirt/test_device_mutation.py
+@@ -144,10 +144,74 @@ function="0"/></interface>'''
+                                   BINDING, SOURCE)
+         for xpath, attribute, value in (
+                 ('./devices/disk/address', 'unit', '2'),
+                 ('./devices/controller[@type="usb"]/address', 'slot', '9')):
+             root = etree.fromstring(after.encode())
+             root.find(xpath).set(attribute, value)
+             changed = etree.tostring(root, encoding='unicode')
+             self.assertRaises(exception.DeviceMutationConflict,
+                 self.subject.disk_attach, baseline,
+                 {'live': changed, 'config': changed}, BINDING, SOURCE)
++
++    def test_usb_endpoint_roundtrip_and_nested_disk_delta(self):
++        from lxml import etree
++        for port in ('1', '1.2'):
++            endpoint = ('<input type="tablet" bus="usb">'
++                        '<address type="usb" bus="0x00" port="%s"/>'
++                        '</input>' % port)
++            xml = fixture.XML.replace('</devices>', endpoint + '</devices>')
++            baseline = self.subject.capture(fixture.UUID,
++                {'live': xml, 'config': xml}, running=True, topology=None)
++            tablet = baseline['snapshot']['devices']['input:tablet:usb']
++            self.assertEqual({'type': 'usb', 'bus': '0', 'port': port},
++                             tablet['address'])
++            self.assertEqual(
++                ('usb', 0, tuple(int(x) for x in port.split('.'))),
++                lun_topology._address(etree.Element(
++                    'address', **tablet['address'])))
++            for disk_port in ('2', '2.3'):
++                disk = DISK.replace('bus="virtio"', 'bus="usb"').replace(
++                    'type="pci" domain="0" bus="0" slot="7" function="0"',
++                    'type="usb" bus="0" port="%s"' % disk_port)
++                after = xml.replace('</devices>', disk + '</devices>')
++                result = self.subject.disk_attach(baseline,
++                    {'live': after, 'config': after},
++                    dict(BINDING, disk_bus='usb'), SOURCE)
++                self.assertEqual(disk_port, result['delta']['address']['port'])
++                self.subject.validate_delta(baseline, result['delta'])
++                machine, devices, pci, usb = lun_topology._snapshot(after)
++                topology = dict(machine=dict(machine, pci_controllers=pci,
++                                              usb_controllers=usb),
++                                preserved_devices=list(devices.values()))
++                self.assertEqual(self.subject.snapshot(after),
++                                 self.subject.saved_snapshot(topology))
++                # Same numeric endpoint spelling remains semantically equal.
++                equivalent = after.replace('bus="0x00"', 'bus="0"')
++                self.subject.disk_attach(baseline,
++                    {'live': equivalent, 'config': after},
++                    dict(BINDING, disk_bus='usb'), SOURCE)
++
++    def test_usb_endpoint_drift_and_collision_reject(self):
++        endpoint = ('<input type="tablet" bus="usb">'
++                    '<address type="usb" bus="0" port="1.2"/></input>')
++        xml = fixture.XML.replace('</devices>', endpoint + '</devices>')
++        baseline = self.subject.capture(fixture.UUID, {'config': xml},
++                                         running=False, topology=None)
++        after = xml.replace('</devices>', DISK + '</devices>')
++        self.assertRaises(exception.DeviceMutationConflict,
++            self.subject.disk_attach, baseline,
++            {'config': after.replace('port="1.2"', 'port="1.3"')},
++            BINDING, SOURCE)
++        collision = DISK.replace('bus="virtio"', 'bus="usb"').replace(
++            'type="pci" domain="0" bus="0" slot="7" function="0"',
++            'type="usb" bus="0" port="1.2"')
++        self.assertRaises(exception.LunHotplugConflict,
++            self.subject.disk_attach, baseline,
++            {'config': xml.replace('</devices>', collision + '</devices>')},
++            dict(BINDING, disk_bus='usb'), SOURCE)
++        delta = copy.deepcopy(baseline['snapshot']['devices'][
++            'input:tablet:usb'])
++        delta.update(identity='disk:vdb',
++                     shape={'device': 'disk',
++                            'target': {'dev': 'vdb', 'bus': 'usb'}})
++        self.assertRaises(exception.DeviceMutationConflict,
++                          self.subject.validate_delta, baseline, delta)
+diff --git a/nova/virt/libvirt/device_mutation.py b/nova/virt/libvirt/device_mutation.py
+index b5242b6..c5eb81d 100644
+--- a/nova/virt/libvirt/device_mutation.py
++++ b/nova/virt/libvirt/device_mutation.py
+@@ -12,39 +12,49 @@ import copy
+ import re
+ 
+ from lxml import etree
+ 
+ from nova.compute import device_mutation_contract as contract
+ from nova.virt.libvirt import lun_topology as lun
+ 
+ conflict = contract.conflict
+ 
+ 
++def _serialized_address(element):
++    """Canonical XML attributes, distinct from the comparison tuple key."""
++    values = dict(lun._semantic_address(element))
++    if values['type'] == 'usb':
++        # _semantic_address represents the dotted endpoint as a tuple string.
++        # Persist actual XML spelling so _address/_same_device can read it.
++        values['port'] = '.'.join(str(n) for n in lun._address(element)[2])
++    return values
++
++
+ def _ports(values):
+     result = []
+     for value in values:
+         node = etree.fromstring(value.encode())
+         for child in [node] + list(node):
+-            attributes = (dict(lun._semantic_address(child))
++            attributes = (_serialized_address(child)
+                           if child.tag == 'address' else
+                           lun._controller_attributes(child))
+             child.attrib.clear()
+             child.attrib.update(sorted(attributes.items()))
+         result.append(etree.tostring(node, encoding='unicode'))
+     return sorted(result)
+ 
+ 
+ def snapshot(xml):
+     machine, devices, pci, usb = lun._snapshot(xml)
+     for desc in devices.values():
+-        desc['address'] = dict(lun._semantic_address(
+-            etree.Element('address', **desc['address'])))
++        desc['address'] = _serialized_address(
++            etree.Element('address', **desc['address']))
+     return dict(machine=machine, devices=devices,
+                 pci_controllers=_ports(pci), usb_controllers=_ports(usb))
+ 
+ 
+ def topology_preimage(topology):
+     return {k: copy.deepcopy(topology[k]) for k in (
+         'machine', 'controllers', 'allocations', 'preserved_devices')}
+ 
+ 
+ def _observations(observations, scopes):
+@@ -184,22 +194,22 @@ def interface_attach(baseline, observations, binding):
+ 
+ def saved_snapshot(topology):
+     machine = copy.deepcopy(topology['machine'])
+     pci = machine.pop('pci_controllers')
+     usb = machine.pop('usb_controllers')
+     devices = {d['identity']: copy.deepcopy(d)
+                for d in topology['preserved_devices']}
+     if len(devices) != len(topology['preserved_devices']):
+         conflict()
+     for desc in devices.values():
+-        desc['address'] = dict(lun._semantic_address(
+-            etree.Element('address', **desc['address'])))
++        desc['address'] = _serialized_address(
++            etree.Element('address', **desc['address']))
+     return dict(machine=machine, devices=devices,
+                 pci_controllers=_ports(pci), usb_controllers=_ports(usb))
+ 
+ 
+ def validate_delta(baseline, delta):
+     """Validate the bounded serialized addition at the repository boundary.
+ 
+     Hash linkage is insufficient: a rehashed malformed descriptor or reused
+     address must never poison durable topology. This does not prove native
+     truth, which still requires disk_attach's actual before/after observations.
+@@ -214,21 +224,21 @@ def validate_delta(baseline, delta):
+     addresses, aliases = set(), set()
+     for identity, desc in devices.items():
+         contract.exact(desc, ('identity', 'address', 'model', 'alias',
+                               'shape'))
+         if (desc['identity'] != identity or
+                 not isinstance(desc['shape'], dict) or
+                 not isinstance(desc['address'], dict)):
+             conflict()
+         try:
+             address = etree.Element('address', **desc['address'])
+-            canonical = dict(lun._semantic_address(address))
++            canonical = _serialized_address(address)
+             occupied = lun._address(address)
+         except (TypeError, ValueError, exception.LunHotplugUnsupported):
+             conflict()
+         if canonical != desc['address']:
+             conflict()
+         if occupied[0] == 'drive':
+             target = desc['shape'].get('target')
+             if not isinstance(target, dict) or not target.get('bus'):
+                 conflict()
+             occupied = (occupied[0], target['bus']) + occupied[1:]

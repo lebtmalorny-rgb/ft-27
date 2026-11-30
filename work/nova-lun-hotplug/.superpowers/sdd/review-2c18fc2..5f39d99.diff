@@ -1,0 +1,1613 @@
+# Review package: 2c18fc299d28bce86c626461162bb5ea2a707307..5f39d993aa560f8894eca7ee9eed28760ec0694a
+
+## Commits
+5f39d99 Bind encryption probes to selected devices and preserve swap API errors
+
+## Files changed
+ .../task-5a2s-report.md                            | 232 ++++++++++++-
+ nova/api/openstack/compute/volumes.py              |  13 +
+ nova/compute/storage_update.py                     |  18 +-
+ nova/tests/unit/compute/test_device_mutation_v2.py | 213 +++++++++++-
+ nova/tests/unit/compute/test_storage_swap.py       | 379 ++++++++++++++++++++-
+ nova/virt/libvirt/storage_adapters.py              |  32 +-
+ 6 files changed, 841 insertions(+), 46 deletions(-)
+
+## Diff
+diff --git a/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5a2s-report.md b/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5a2s-report.md
+index 6cafc70..4b94c88 100644
+--- a/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5a2s-report.md
++++ b/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5a2s-report.md
+@@ -1,39 +1,42 @@
+-# Task5a2s — implemented; pending independent full-package review
++# Task5a2s — review fixes implemented; pending targeted re-review
+ 
+ Review range: `e813a9406078c574e9f0d0a1eaf65cbfc1a06ea6` through the commit
+ containing this final report. Checkpoint1 is `7ab8ab0`; checkpoint2 is `5e7a182`;
+-checkpoint3 contains snapshots and the explicit unmanaged interleaving correction.
++checkpoint3 `2c18fc2` contains snapshots and the explicit unmanaged interleaving
++correction.
+ The package retains the complete attach/detach/offloaded/legacy, PUT+swap, and
+-snapshot scope. The source is ready for the one agreed full-package independent
+-review. This is **scoped local source-test evidence**, not acceptance of actual
++snapshot scope. The independent full-package review found S1/S2 and evidence gaps S3/S4.
++They are addressed in the combined fix round recorded below; targeted re-review
++range is `2c18fc299d28bce86c626461162bb5ea2a707307` through this report’s fix commit. This is **scoped local source-test evidence**, not acceptance of actual
+ RPC rollout, native devices, all storage protocols, or production activation.
+ 
+ ## Final implementation and fixed contracts
+ 
+ * Actual API admission precedes BDM/Cinder mutations; reserve-call/final-cast
+   timing and public return/body behavior remain. Compute claim winners alone
+   capture under the shared external UUID lock, seal and dispatch once, retain
+   one grant through actual helpers and fixed local writes, then verify and
+   atomically finish. Repeated/delayed delivery observes saved state and never
+   constructs an invocation from DISPATCHED/UNKNOWN or a receipt.
+ * Hosted modern/legacy ordinary attach and detach preserve readonly/CD-ROM,
+   multiattach, tagged metadata, encryption and stopped/running/paused scopes.
+   Offloaded flows use actual API-side no-domain contracts, null host/name,
+   modern/legacy Cinder calls and delete-on-termination. Native removal must
+   settle before encryptor/connector/Cinder cleanup. Unknown halts later sends,
+   retries, compensating cleanup, local saves and success.
+ * Attribute PUT and swap keep one token and attributes-first order, exact old
+   and new BDM/attachment/volume identities, migration size/save_volume_id,
+   actual copy/pivot/redefine helpers, and a fixed BDM rebind receipt. Managed
+   LUN swap stays refused. The selected native-LUKS-v1 swap branch is refused
+-  before attributes; the qualified external-LUKS2 branch has a success test.
++  before attributes; the external-LUKS2 branch now has a composed installed FC+encryptor+owned
++  libvirt swap success test added in the review-fix round.
+ * Snapshot create/delete use the actual assisted controller, API, manager,
+   libvirt Guest/block-job and BDM refresh bodies. Create preserves eligible
+   no-agent unquiesced success, with no second snapshot after ambiguous quiesced
+   send. Live pull/commit require exact job completion event plus settled job
+   absence and expected backing chain; stopped rebase uses one invocation-bound
+   qemu-img call. Offline intermediate commit stays refused. Exact Cinder
+   snapshot/volume/status is checked before native effect; the one90% callback
+   follows known native completion, then available/100% or known-callback delete
+   absence is required before exact modern/legacy CI refresh and atomic receipt.
+ * OVO `InstanceDeviceMutation` is **1.4/MIN1.4**; actual fingerprint is
+@@ -1123,10 +1126,229 @@ PYTHONPATH=/Users/dmitry/.cache/uv/archive-v0/b-ozlxJn5cKEUcwSWGElE/lib/python3.
+ COMMAND ['.venv/bin/python', '-m', 'flake8', '--select=E,F,W', '--ignore=E121,E122,E123,E124,E125,E126,E127,E128,E129,E131,E251,W504,E731', 'nova/api/openstack/compute/assisted_volume_snapshots.py', 'nova/api/openstack/compute/volumes.py', 'nova/compute/api.py', 'nova/compute/device_mutation.py', 'nova/compute/device_mutation_contract.py', 'nova/compute/device_mutation_repository.py', 'nova/compute/manager.py', 'nova/compute/storage_contract.py', 'nova/compute/storage_mutation.py', 'nova/compute/storage_snapshot.py', 'nova/compute/storage_snapshot_contract.py', 'nova/compute/storage_update.py', 'nova/compute/storage_update_contract.py', 'nova/db/main/device_mutation.py', 'nova/objects/device_mutation.py', 'nova/privsep/libvirt.py', 'nova/privsep/lun_hotplug.py', 'nova/tests/unit/compute/test_api.py', 'nova/tests/unit/compute/test_compute_mgr.py', 'nova/tests/unit/compute/test_device_mutation_v2.py', 'nova/tests/unit/compute/test_storage_snapshot.py', 'nova/tests/unit/compute/test_storage_swap.py', 'nova/tests/unit/objects/test_objects.py', 'nova/tests/unit/privsep/test_storage_probe.py', 'nova/tests/unit/virt/libvirt/test_device_mutation.py', 'nova/tests/unit/virt/libvirt/test_driver.py', 'nova/tests/unit/virt/test_block_device.py', 'nova/tests/unit/volume/test_cinder.py', 'nova/virt/block_device.py', 'nova/virt/libvirt/device_mutation.py', 'nova/virt/libvirt/driver.py', 'nova/virt/libvirt/storage_adapters.py', 'nova/virt/libvirt/storage_snapshot.py', 'nova/volume/cinder.py']
+ flake8 exit 0
+ AST parsed 34 files
+ COMMAND ['git', 'diff', '--check', 'e813a9406078c574e9f0d0a1eaf65cbfc1a06ea6']
+ diff check exit 0
+ ```
+ 
+ Initial style output is retained in task-5a2s-checkpoint3-style-initial.log and task-5a2s-checkpoint3-style.log; final changed-path style is task-5a2s-checkpoint3-style-final.log, exit0. The package-static log above supersedes them for final status.
+ 
+ Self-review checked every checkpoint3 production path and the retained checkpoint1/2 findings: snapshot IDs/backing inputs and support gates before effects; one winning dispatch; native-thread event accounting without RPC in callbacks; no fallback after ambiguous quiesce/job/status/refresh; exact modern/legacy refreshed CI, unchanged BDM fields, owner/host/binding/revision checks and atomic local/finish rollback; target_v1 schema separation, target-only XML and metadata verification with historical/managed full proofs; no saved-row scope reconstruction, public selector activation, new library dependency or generic ORM writer. The new fixed snapshot writer changes only connection_info plus its own receipt in one transaction. Final full-package independent review remains the next acceptance step, covering the entire approved base→checkpoint3 range.
++
++## Combined review-fix round from2c18fc2 — completed, re-review pending
++
++S1: retain every initial mapping-selected device identity (absent, multipath and crypt), bind selected and resolved paths, and compare the first as well as subsequent raw header observations before open/format. S2: actual controller maps prerequisite missing URI volume to404 and missing body candidate to400; pure attribute validation precedes encryption reads, policy stays first, native-LUKS refusal still precedes attribute writes and admission.
++
++task-5a2s-fix-S1-red.log: Ran 4 tests in 0.485s; FAILED (failures=4)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open']
++```
++
++task-5a2s-fix-S1-green.log: Ran 10 tests in 0.901s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_zero_regions_formats_once_then_creates_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_header_opens_without_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_identity_drift_blocks_format_and_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_zero_regions_preserve_initial_format_success', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_header_success_never_formats', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_mapping_never_reads_decrypted_header']
++```
++
++task-5a2s-fix-S2-red.log: Ran 4 tests in 0.358s; FAILED (errors=3)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads']
++```
++
++task-5a2s-fix-S2-green.log: Ran 7 tests in 0.549s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_native_luks_swap_refuses_before_combined_attribute_save', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_keeps_one_token_from_attributes_through_cast', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_old_receiver_is_bad_request_before_attributes']
++```
++
++### Final review-fix result and evidence boundaries
++
++S1: initial mapping identity is retained for absent/multipath/crypt observations;
++all raw probes must match it, including the first header observation and the
++open after a known successful format. Selected custom link and resolved raw
++path share that immutable invocation identity. Existing crypt mapping opens
++reobserve the exact initial mapping without probing decrypted data. Mapping or
++header drift poisons the scope and blocks subsequent open/format/link/secret
++sends. A separate post-format drift test has one already-known format, then
++zero reopen/link; it is not mislabeled zero-format. Stable existing/new native
++LUKS1 and external LUKS2, custom multipath, and strict close positives remain.
++No generic crypto framework or privileged probe semantics were changed.
++
++S2: actual combined controller tests prove missing URI encryption metadata is
++HTTP404 and missing body candidate is HTTP400, with unchanged BDM/admission.
++Both raw Cinder NotFound and Nova VolumeNotFound are mapped by the controller’s
++purpose-specific lookup. Policy remains before lookups; immutable-attribute
++validation now precedes the read-only encryption prerequisite. Native-LUKS
++refusal still occurs before admission or attribute effects; accepted combined
++requests still use one token and attributes-first order before swap effects.
++
++S3: the original unencrypted swap test did not prove encrypted composition;
++that earlier report claim was too broad. The new selector
++`StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot`
++uses the actual producer, OVO/conductor/DB, manager, owned LibvirtDriver,
++Guest/block-copy/pivot/configuration, installed generic FC connector and LinuxSCSI
++removal bodies, and installed Luks2Encryptor attach/detach. Encryption lookup,
++connect/disconnect and volume configuration helpers are not replaced for this
++branch. Native connection/Guest calls, FC hardware-observation readers,
++privileged device/mapping/header observations, process/filesystem operations,
++key lookup and Cinder transport have deterministic peers; no real syscall,
++SAN, cryptsetup, Linux mapping or hypervisor behavior was qualified. It proves
++new existing-header open/link before copy, exact source switch/redefine, old
++mapping close only after verified switch, exact original custom-link decoding,
++physical-removal proof/unlink, one Cinder chain and exact BDM finish. The test
++does not claim every encryption/protocol combination or native runtime support.
++
++Caller-timeout evidence is now direct final-compute integration, not the earlier
++reserve/repository-only evidence. An actual API call dispatches the final
++receiver on an eventlet worker; the actual claimed/DISPATCHED manager+BDM helper
++pauses at its native peer. A bounded transport timeout returns to the API caller
++while that helper remains active. The test observes retained BDM/admission,
++first-LUN refusal and duplicate delivery with zero additional effects, then
++releases the original helper to one successful terminal result. Later duplicate
++delivery returns that same result. No cleanup/revocation, cancellation or saved
++row reconstruction occurs. Event waits have3-second bounds and the subprocess
++has30-second bound; this is caller transport loss, not a native-effect timeout.
++No production change was needed for this invariant.
++
++The first S3 fixture runs failed on missing old/new flavor fields, then a raw
++symlink-source expectation (os-brick links the resolved raw device), then a
++missing host capability field. These are fixture corrections, retained in the
++raw logs; none was counted as a production defect fixed. The composed path then
++passed; its final fixture additionally models the old encrypted custom link and
++strict unlink, with distinct old/new device identities. No stranded run was
++repeated. The later40-test covering run includes that final composition.
++
++`task-5a2s-fix-S3-composition.log`: Ran 1 test in 0.256s; FAILED (errors=1)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot']
++```
++
++`task-5a2s-fix-S3-composition-b.log`: Ran 1 test in 0.646s; FAILED (errors=1)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot']
++```
++
++`task-5a2s-fix-S3-composition-c.log`: Ran 1 test in 0.617s; FAILED (errors=1)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot']
++```
++
++`task-5a2s-fix-S3-composition-d.log`: Ran 1 test in 0.605s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot']
++```
++
++`task-5a2s-fix-S3-composition-final.log`: Ran 1 test in 0.564s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot']
++```
++
++`task-5a2s-fix-caller-timeout.log`: Ran 1 test in 0.333s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_final_claimed_helper_finishes_once_after_caller_transport_timeout']
++```
++
++`task-5a2s-fix-S1-reopen-red.log`: Ran 1 test in 0.286s; FAILED (failures=1)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_after_format_identity_drift_blocks_reopen_and_link']
++```
++
++`task-5a2s-fix-covering.log`: Ran 39 tests in 2.846s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_zero_regions_formats_once_then_creates_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_header_opens_without_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_identity_drift_blocks_format_and_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_zero_regions_preserve_initial_format_success', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_header_success_never_formats', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_mapping_never_reads_decrypted_header', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_preserves_initial_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_preserves_initial_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_after_format_identity_drift_blocks_reopen_and_link', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_final_claimed_helper_finishes_once_after_caller_transport_timeout', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_mapping_io_failure_is_not_absence', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_existing_crypt_mapping_is_not_blank_raw_device', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_close_preserves_successful_detach', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_wrong_device_close_never_settles', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_native_luks_swap_refuses_before_combined_attribute_save', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_keeps_one_token_from_attributes_through_cast', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_old_receiver_is_bad_request_before_attributes', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_pivot_redefine_and_exact_finish', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_loss_cannot_redefine_or_disconnect', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_readonly_swap_preserves_exact_native_mode', 'nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_uri', 'nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_dest_in_body', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_swap', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_device', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_attachment_id', 'nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest', 'nova.tests.unit.privsep.test_storage_probe.MappingProbeTest']
++```
++
++`task-5a2s-fix-S1-existing-red.log`: Ran 1 test in 0.282s; FAILED (failures=1)
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_existing_luks_mapping_drift_blocks_open_without_raw_probe']
++```
++
++`task-5a2s-fix-covering-final.log`: Ran 40 tests in 2.886s; OK
++
++```text
++COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_zero_regions_formats_once_then_creates_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_header_opens_without_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_identity_drift_blocks_format_and_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_zero_regions_preserve_initial_format_success', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_header_success_never_formats', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_mapping_never_reads_decrypted_header', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_preserves_initial_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_preserves_initial_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_after_format_identity_drift_blocks_reopen_and_link', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_final_claimed_helper_finishes_once_after_caller_transport_timeout', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_mapping_io_failure_is_not_absence', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_existing_crypt_mapping_is_not_blank_raw_device', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_close_preserves_successful_detach', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_wrong_device_close_never_settles', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_native_luks_swap_refuses_before_combined_attribute_save', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_keeps_one_token_from_attributes_through_cast', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_old_receiver_is_bad_request_before_attributes', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_pivot_redefine_and_exact_finish', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_loss_cannot_redefine_or_disconnect', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_readonly_swap_preserves_exact_native_mode', 'nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_uri', 'nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_dest_in_body', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_swap', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_device', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_attachment_id', 'nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest', 'nova.tests.unit.privsep.test_storage_probe.MappingProbeTest', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_existing_luks_mapping_drift_blocks_open_without_raw_probe']
++```
++
++All new runs used the existing `.venv`, PYTHONDONTWRITEBYTECODE=1 and the
++same subprocess supervisor. Timeout30s applies except the two covering runs
++at60s. Final **40 tests/2.886s/OK/exit0** covers the exact changed encryption
++seams, mapping/header reader contract, controller mapping/order, encrypted swap,
++caller-timeout integration and named affected existing API regressions. No
++unchanged207/685 or full repository suite was rerun. No dependencies changed.
++
++### S4 — warning inventory, not pristine output
++
++Raw logs are retained unchanged. No warning was suppressed and no dependency
++was modified. The final40-test log contains these known messages:
++
++| Classification | Count | Meaning |
++| --- | ---: | --- |
++| macOS capabilities shim notice | 1 | Local runner only; native syscalls fail closed |
++| missing storage_client import shim notice | 1 | VSBD cannot run in this environment |
++| pbr/distutils deprecation | 1 | Existing dependency warning |
++| SQLAlchemy Inspector.from_engine deprecation | 2 | Existing API/cell migration fixture sites |
++| oslo.concurrency eventlet deprecation | 30 | Existing lockutils dependency warning repeated across tests |
++
++Failed intermediate logs also expose the existing oslo.policy JSON/redundant
++rule fixture warnings and the installed LUKS helper’s deliberate negative-probe
++warning. The latter reports the controlled zero-region exception seam; it does
++not mean the cryptsetup isLuks binary was executed or its exit alone authorized
++format. Expected defect/fixture traces are separately identified above.
++Classification of warning/notice lines across every new raw fix log found
++**zero unclassified lines**; that is a bounded output inventory, not a claim
++that output is pristine or a blanket waiver of future warnings.
++
++```text
++Raw logs retained unchanged; no warnings suppressed.
++task-5a2s-fix-S1-existing-red.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1, 'oslo.policy JSON fixture deprecation': 2, 'oslo.policy redundant fixture rules': 1}
++task-5a2s-fix-S1-green.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 10}
++task-5a2s-fix-S1-red.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 4, 'oslo.policy JSON fixture deprecation': 8, 'oslo.policy redundant fixture rules': 4, 'installed LUKS deliberate negative probe log': 1}
++task-5a2s-fix-S1-reopen-red.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1, 'oslo.policy JSON fixture deprecation': 2, 'oslo.policy redundant fixture rules': 1, 'installed LUKS deliberate negative probe log': 1}
++task-5a2s-fix-S2-green.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 7}
++task-5a2s-fix-S2-red.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 4, 'oslo.policy JSON fixture deprecation': 6, 'oslo.policy redundant fixture rules': 3}
++task-5a2s-fix-S3-composition-b.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1, 'oslo.policy JSON fixture deprecation': 2, 'oslo.policy redundant fixture rules': 1}
++task-5a2s-fix-S3-composition-c.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1, 'oslo.policy JSON fixture deprecation': 2, 'oslo.policy redundant fixture rules': 1}
++task-5a2s-fix-S3-composition-d.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1}
++task-5a2s-fix-S3-composition-final.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1}
++task-5a2s-fix-S3-composition.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1, 'oslo.policy JSON fixture deprecation': 2, 'oslo.policy redundant fixture rules': 1}
++task-5a2s-fix-caller-timeout.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 1}
++task-5a2s-fix-covering-final.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 30}
++task-5a2s-fix-covering.log: {'macOS capability shim': 1, 'storage_client import shim': 1, 'pbr distutils deprecation': 1, 'SQLAlchemy inspector deprecation': 2, 'oslo.concurrency eventlet deprecation': 29}
++Unclassified warning/notice lines: 0
++```
++
++Changed production files are limited to the encryption executor/mapping seam,
++combined update ordering and controller metadata error mapping. New tests are
++limited to existing storage conductor and swap test modules. Self-review checked
++that no provider fallback, retry, cleanup, public selector, wire advertisement,
++downstream LUN integration or generic writer was introduced. Review scope
++remains the targeted2c18fc2→fix commit; all previously documented runtime/wire,
++NIC, LUN connector and activation limits remain in force.
++
++Final changed-file verification (raw `task-5a2s-fix-static-final.log`):
++
++```text
++COMMAND ['.venv/bin/python', '-m', 'flake8', '--select=E,F,W', '--ignore=E121,E122,E123,E124,E125,E126,E127,E128,E129,E131,E251,W504,E731', 'nova/api/openstack/compute/volumes.py', 'nova/compute/storage_update.py', 'nova/tests/unit/compute/test_device_mutation_v2.py', 'nova/tests/unit/compute/test_storage_swap.py', 'nova/virt/libvirt/storage_adapters.py']
++flake8 exit 0
++AST parsed 5 files
++COMMAND ['git', 'diff', '--check', '2c18fc2']
++diff check exit 0
++```
++
++The initial static pass found only an extra report EOF blank line; it was
++removed before the clean final diff check. The cached flake8 environment used
++`PYTHONPATH=/Users/dmitry/.cache/uv/archive-v0/b-ozlxJn5cKEUcwSWGElE/lib/python3.11/site-packages`;
++no dependency was installed or changed. AST parsing used the local Python
++parser on the same five changed Python files. The scoped review-fix commit is
++the commit containing this updated report. Independent targeted re-review
++remains pending.
+diff --git a/nova/api/openstack/compute/volumes.py b/nova/api/openstack/compute/volumes.py
+index 76a3ff4..8db2c19 100644
+--- a/nova/api/openstack/compute/volumes.py
++++ b/nova/api/openstack/compute/volumes.py
+@@ -10,20 +10,21 @@
+ #    Unless required by applicable law or agreed to in writing, software
+ #    distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ #    WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ #    License for the specific language governing permissions and limitations
+ #    under the License.
+ 
+ """The volumes extension."""
+ 
+ import uuid
+ 
++from cinderclient import exceptions as cinder_exception
+ from oslo_utils import strutils
+ from webob import exc
+ 
+ from nova.api.openstack import api_version_request
+ from nova.api.openstack.api_version_request \
+     import MAX_PROXY_API_SUPPORT_VERSION
+ from nova.api.openstack import common
+ from nova.api.openstack.compute.schemas import volume_attachment as volume_attachment_schema  # noqa: E501
+ from nova.api.openstack.compute.schemas import volumes as volumes_schema
+ from nova.api.openstack.compute.views import lun_hotplug as lun_view
+@@ -581,20 +582,32 @@ class VolumeAttachmentController(wsgi.Controller):
+             attachment['tag'] = tag
+ 
+         if api_version_request.is_supported(req, '2.79'):
+             attachment['delete_on_termination'] = delete_on_termination
+ 
+         if api_version_request.is_supported(req, '2.107'):
+             attachment['device_type'] = device_type or 'disk'
+ 
+         return {'volumeAttachment': attachment}
+ 
++    def _get_swap_encryption_metadata(self, context, volume_id, old_volume_id):
++        # Qualification precedes effects, but retains the URI/body distinction
++        # used by the existing swap volume lookups below.
++        try:
++            return self.compute_api.volume_api.get_volume_encryption_metadata(
++                context, volume_id)
++        except (cinder_exception.NotFound, exception.VolumeNotFound):
++            error = exception.VolumeNotFound(volume_id=volume_id)
++            response = (exc.HTTPNotFound if volume_id == old_volume_id else
++                        exc.HTTPBadRequest)
++            raise response(explanation=error.format_message())
++
+     def _update_volume_swap(self, req, instance, id, body, *, swap=None):
+         context = req.environ['nova.context']
+         old_volume_id = id
+         try:
+             old_volume = self.volume_api.get(context, old_volume_id)
+         except exception.VolumeNotFound as e:
+             raise exc.HTTPNotFound(explanation=e.format_message())
+ 
+         if ('migration_status' not in old_volume or
+             old_volume['migration_status'] in (None, '')):
+diff --git a/nova/compute/storage_update.py b/nova/compute/storage_update.py
+index 8060ad8..fe5f695 100644
+--- a/nova/compute/storage_update.py
++++ b/nova/compute/storage_update.py
+@@ -63,29 +63,30 @@ def _begin(context, instance, bdm, values, transport, new_volume_id=None):
+         context, record, 'seal', phase='attributes', intent=intent
+     )
+     record = storage_mutation._action(
+         context, record, 'apply_local', phase='attributes', intent=intent
+     )
+     return record
+ 
+ 
+ def combined(controller, req, instance, volume_id, body, transport):
+     context = req.environ['nova.context']
++    bdm, values = controller._volume_attachment_attributes(
++        req, instance, volume_id, body
++    )
+     _qualify_swap_encryption(
+-        controller.compute_api.volume_api,
++        lambda ctxt, selected: controller._get_swap_encryption_metadata(
++            ctxt, selected, volume_id),
+         context,
+         volume_id,
+         body['volumeAttachment']['volumeId'],
+     )
+-    bdm, values = controller._volume_attachment_attributes(
+-        req, instance, volume_id, body
+-    )
+     record = _begin(
+         context,
+         instance,
+         bdm,
+         values,
+         transport,
+         new_volume_id=body['volumeAttachment']['volumeId'],
+     )
+ 
+     def swap(context, instance, old, new):
+@@ -99,40 +100,39 @@ def combined(controller, req, instance, volume_id, body, transport):
+ 
+ 
+ class _PrepareSwapInvocation(mutation._AttachInvocation):
+     _phase = 'prepare_swap'
+ 
+ 
+ def swap(api, context, instance, old_volume, new_volume, transport):
+     from nova import objects
+ 
+     _qualify_swap_encryption(
+-        api.volume_api, context, old_volume['id'], new_volume['id']
++        api.volume_api.get_volume_encryption_metadata, context,
++        old_volume['id'], new_volume['id']
+     )
+     bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
+         context, old_volume['id'], instance.uuid
+     )
+     record = _begin(
+         context, instance, bdm, {}, transport, new_volume_id=new_volume['id']
+     )
+     return prepare_swap(
+         api, context, instance, old_volume, new_volume, record, transport
+     )
+ 
+ 
+-def _qualify_swap_encryption(volume_api, context, old_id, new_id):
++def _qualify_swap_encryption(get_metadata, context, old_id, new_id):
+     from os_brick import encryptors
+ 
+     for volume_id in (old_id, new_id):
+-        encryption = volume_api.get_volume_encryption_metadata(
+-            context, volume_id
+-        )
++        encryption = get_metadata(context, volume_id)
+         if not isinstance(encryption, dict):
+             raise exception.DeviceMutationUnsupported()
+         provider = encryption.get('provider')
+         provider = encryptors.LEGACY_PROVIDER_CLASS_TO_FORMAT_MAP.get(
+             provider, provider
+         )
+         if encryption and (
+             provider != 'luks2' or
+             encryption.get('control_location') != 'front-end'
+         ):
+diff --git a/nova/tests/unit/compute/test_device_mutation_v2.py b/nova/tests/unit/compute/test_device_mutation_v2.py
+index 13c3f44..070c5a0 100644
+--- a/nova/tests/unit/compute/test_device_mutation_v2.py
++++ b/nova/tests/unit/compute/test_device_mutation_v2.py
+@@ -1829,45 +1829,57 @@ class DeviceMutationV2ConductorTest(local.DeviceMutationV2Test):
+ 
+     def test_independent_unmanaged_tokens_capture_after_preceding_completion(
+         self):
+         self._delayed_attach(independent=True)
+ 
+     def test_tagged_attach_preserves_concurrent_nic_xml_and_metadata(self):
+         self._metadata_nic_peer('write_volume_device_metadata')
+         self._delayed_attach(nic_change=True, tagged=True)
+         self._assert_nic_metadata()
+ 
++    def test_final_claimed_helper_finishes_once_after_caller_transport_timeout(
++        self,
++    ):
++        self._delayed_attach(caller_timeout=True)
++
+     def _delayed_attach(self, independent=False, nic_change=False,
+-                        tagged=False):
++                        tagged=False, caller_timeout=False):
+         from nova.compute import api as compute_api
+         from nova.compute import storage_mutation
+         from nova.compute import utils as compute_utils
+         from nova.tests.unit.virt.libvirt import (
+             test_device_mutation as fixture)
+         from nova.tests.unit.virt.libvirt import (
+             test_lun_topology as xmlfixture)
+         from nova.virt.libvirt import storage_adapters
+         self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
+                    group='oslo_concurrency')
+         db.instance_update(self.context, uuids.instance,
+                            {'vm_state': 'stopped'})
+         events, queue = [], []
++        if caller_timeout:
++            import eventlet
++            entered, resume = eventlet.event.Event(), eventlet.event.Event()
++            workers = []
+         xml = [xmlfixture.XML.replace(xmlfixture.UUID, uuids.instance)]
+         guest = SimpleNamespace(get_power_state=lambda host: 4,
+             get_xml_desc=lambda **kwargs: xml[0])
+         compute = self.manager()
+         driver = compute.driver
+         driver._host = SimpleNamespace(get_guest=lambda instance: guest)
+         driver.get_volume_connector = lambda instance: {'host': 'compute1'}
+ 
+         def native(context, ci, instance, mountpoint, **kwargs):
+             events.append('native')
++            if caller_timeout:
++                entered.send(True)
++                resume.wait()
+             second = mountpoint == '/dev/vdc'
+             ci['data']['device_path'] = '/dev/sdc' if second else '/dev/sdb'
+             disk = fixture.DISK.replace('type="file"', 'type="block"').replace(
+                 'file="/fake/volume"', 'dev="%s"' % ci['data']['device_path'])
+             if second:
+                 disk = disk.replace('vdb', 'vdc').replace('slot="7"',
+                     'slot="8"').replace(
+                     'ua-ordinary', 'ua-second')
+             xml[0] = xml[0].replace('</devices>', disk + '</devices>')
+             if nic_change:
+@@ -1912,25 +1924,72 @@ class DeviceMutationV2ConductorTest(local.DeviceMutationV2Test):
+             def require_storage_contract(peer, context, host, version):
+                 return version
+ 
+             def reserve(peer, context, instance, token, generation, step):
+                 return compute._reserve_device_mutation(context, instance,
+                                                         token, generation,
+                                                             step)
+ 
+             def cast(peer, context, instance, token, generation, step):
+                 queue.append((token, generation, step))
++                if caller_timeout:
++                    workers.append(eventlet.spawn(storage_mutation.receive,
++                        compute, context, instance, token, generation, step))
++                    with eventlet.Timeout(3):
++                        entered.wait()
++                    raise messaging.MessagingTimeout(
++                        'caller transport lost while final helper '
++                        'remains active')
+         api = object.__new__(compute_api.API)
+         api._storage_mutation_transport = Peer()
+         api.volume_api = compute.volume_api
+         api._record_action_start = lambda *args: None
+         instance = self.instance_object()
++        if caller_timeout:
++            self.useFixture(fixtures.MockPatchObject(
++                storage_adapters, 'driver_for_attach', return_value=driver))
++            self.useFixture(fixtures.MockPatchObject(
++                compute_utils, 'notify_about_volume_attach_detach'))
++            try:
++                self.assertRaises(messaging.MessagingTimeout,
++                    api._attach_volume, self.context, instance,
++                    dict(id=uuids.volume, multiattach=False), None, None, None)
++                self.assertEqual(['create', 'update', 'native'], events)
++                pending = repository.get(self.context, queue[0][0],
++                    instance_uuid=uuids.instance, project_id='project')
++                self.assertIsNotNone(pending['owner_id'])
++                self.assertEqual('DISPATCHED', pending['phases'][
++                    'compute_volume_attach']['state'])
++                self.assertEqual('open', pending['status'])
++                self.assertEqual(1, len(objects.BlockDeviceMappingList.
++                    get_by_instance_uuid(self.context, uuids.instance)))
++                self.assertRaises(exception.LunHotplugConflict, self.lun)
++                duplicate = storage_mutation.receive(compute, self.context,
++                                                      instance, *queue[0])
++                self.assertEqual(pending, duplicate)
++                self.assertEqual(['create', 'update', 'native'], events)
++            finally:
++                if workers:
++                    resume.send(True)
++                    with eventlet.Timeout(3):
++                        completed = workers[0].wait()
++            self.assertEqual('succeeded', completed['status'])
++            self.assertEqual(completed, storage_mutation.receive(compute,
++                self.context, instance, *queue[0]))
++            self.assertEqual(
++                ['create', 'update', 'native', 'complete'], events)
++            self.assertEqual([], repository.list_open(self.context,
++                instance_uuid=uuids.instance, project_id='project'))
++            self.assertEqual(1, len(objects.BlockDeviceMappingList.
++                get_by_instance_uuid(self.context, uuids.instance)))
++            self.assertIn('completion', completed['phase_results'])
++            return
+         name = api._attach_volume(self.context, instance,
+             dict(id=uuids.volume, multiattach=False), None, None, None,
+             tag='data' if tagged else None)
+         self.assertEqual('/dev/vdb', name)
+         self.assertEqual(['create'], events)
+         if independent:
+             second = api._attach_volume(self.context, instance,
+                 dict(id=uuids.volume2, multiattach=False), None, None, None)
+             self.assertEqual('/dev/vdc', second)
+             self.assertEqual(2, len(repository.list_open(self.context,
+@@ -1961,57 +2020,85 @@ class DeviceMutationV2ConductorTest(local.DeviceMutationV2Test):
+         self.assertEqual('succeeded', result['status'])
+         self.assertEqual(result, duplicate)
+         self.assertEqual(['create'] * (2 if independent else 1) +
+                          ['update', 'native', 'complete'] *
+                          (2 if independent else 1), events)
+         attached = objects.BlockDeviceMapping.get_by_volume_and_instance(
+             self.context, uuids.volume, uuids.instance)
+         self.assertEqual('/dev/sdb', jsonutils.loads(
+             attached.connection_info)['data']['device_path'])
+ 
+-    def _installed_luks2(self, outcome, fail_open=True, mapping='absent'):
++    def _installed_luks2(self, outcome, fail_open=True, mapping='absent',
++                         header_id=3, custom_multipath=False,
++                         mapping_ids=None):
+         from oslo_concurrency import processutils
+         from nova.privsep import libvirt as privileged
+         from nova.virt.libvirt import storage_adapters
+         scope = self.scope()
+         calls = []
+ 
+         def execute(*args, **kwargs):
+             calls.append((args, kwargs['attempts']))
+             if args[:2] == ('cryptsetup', 'luksOpen') and len(calls) == 1:
+                 if fail_open:
+                     raise processutils.ProcessExecutionError(exit_code=1)
+             return '', ''
+         probe = dict(version=1, device_id=dict(dev=1, ino=2, rdev=3),
+                      result=outcome, read_offsets=[0, 0x4000, 0x8000,
+                         0x10000, 0x20000, 0x40000, 0x80000, 0x100000,
+                         0x200000, 0x400000])
+         key = SimpleNamespace(managed_type=lambda: 'symmetric',
+                                get_encoded=lambda: b'synthetic-key')
+ 
++        selected = ('/dev/disk/by-id/custom-link' if custom_multipath
++                    else '/dev/fake-luks')
++        raw = '/dev/dm-9' if custom_multipath else selected
++
++        identities = iter(header_id) if isinstance(header_id, list) else None
++        mapping_identities = iter(mapping_ids) if mapping_ids else None
++
++        def observe_mapping(path, name):
++            self.assertEqual(selected, path)
++            if isinstance(mapping, Exception):
++                raise mapping
++            return dict(version=1, kind=mapping, device_id=dict(
++                dev=1, ino=2, rdev=next(mapping_identities)
++                if mapping_identities is not None else 3))
++
++        def observe(path):
++            self.assertEqual(raw, path)
++            if isinstance(outcome, Exception):
++                raise outcome
++            return dict(probe, device_id=dict(dev=1, ino=2,
++                rdev=next(identities) if identities is not None
++                else header_id))
++
+         def helper():
+             encryptor = storage_adapters.volume_encryptor(scope,
+-                dict(driver_volume_type='iscsi', data={
+-                    'device_path': '/dev/fake-luks'}),
++                dict(driver_volume_type='iscsi', data=dict(
++                    device_path=selected, **(
++                    dict(multipath_id='mpath-selected')
++                    if custom_multipath else {}))),
+                 dict(encryption_key_id=uuids.key, provider='luks2',
+                      control_location='front-end'),
+                 SimpleNamespace(get=lambda *args: key))
+             encryptor.attach_volume(self.context)
+         self.crypto_scope, self.crypto_calls = scope, calls
+-        with mock.patch.object(privileged, 'probe_luks_header_regions',
+-                side_effect=outcome if isinstance(outcome, Exception)
+-                else None, return_value=probe), mock.patch.object(
++        original_realpath = storage_adapters.os.path.realpath
++        with mock.patch.object(storage_adapters.os.path, 'realpath',
++                side_effect=lambda path, **kwargs: raw if path == selected
++                else original_realpath(path, **kwargs)), mock.patch.object(
++                privileged, 'probe_luks_header_regions',
++                side_effect=observe), mock.patch.object(
+                 storage_adapters.rootwrap, 'execute', side_effect=execute), \
+                 mock.patch.object(privileged, 'inspect_encryption_mapping',
+-                    side_effect=mapping if isinstance(mapping, Exception)
+-                    else None, return_value=dict(version=1, kind=mapping,
+-                        device_id=dict(dev=1, ino=2, rdev=3))):
++                    side_effect=observe_mapping):
+             return scope.run_helper(helper)
+ 
+     def test_installed_luks2_zero_regions_preserve_initial_format_success(
+         self):
+         self._installed_luks2('zero_regions')
+         commands = [args for args, attempts in self.crypto_calls]
+         self.assertEqual(['luksOpen', '--batch-mode', 'luksOpen'],
+                          [args[1] for args in commands[:3]])
+         self.assertEqual('luks2', commands[1][4])
+         self.assertEqual('ln', commands[3][0])
+@@ -2043,55 +2130,155 @@ class DeviceMutationV2ConductorTest(local.DeviceMutationV2Test):
+         self.assertEqual('fake-luks', self.crypto_calls[0][0][-1])
+         self.assertEqual(['cryptsetup', 'ln'],
+                          [args[0] for args, attempts in self.crypto_calls])
+ 
+     def test_installed_luks2_mapping_io_failure_is_not_absence(self):
+         self.assertRaises(OSError, self._installed_luks2, 'zero_regions',
+                           mapping=OSError('synthetic mapping lookup failure'))
+         self.assertEqual([], self.crypto_calls)
+         self.assertTrue(self.crypto_scope.uncertain)
+ 
+-    def _native_luks1(self, results, mapping='absent'):
++    def _native_luks1(self, results, mapping='absent', custom_multipath=False):
+         from nova.privsep import libvirt as privileged
+         from nova.virt.libvirt import driver as libvirt_driver
+         from nova.virt.libvirt import storage_adapters
+         scope = self.scope()
+         sends = []
+         driver = object.__new__(libvirt_driver.LibvirtDriver)
+         driver._volume_api = object()
+         driver._host = SimpleNamespace(find_secret=lambda *args: None,
+             create_secret=lambda *args, **kwargs: sends.append('secret'))
+         key = SimpleNamespace(get_encoded=lambda: b'synthetic-key')
++        selected = ('/dev/disk/by-id/custom-link' if custom_multipath
++                    else '/dev/fake-luks')
++        raw = '/dev/dm-9' if custom_multipath else selected
+         ci = dict(driver_volume_type='iscsi', serial=uuids.volume,
+-                  data=dict(device_path='/dev/fake-luks'))
++                  data=dict(device_path=selected, **(
++                      dict(multipath_id='mpath-selected')
++                      if custom_multipath else {})))
+         encryption = dict(provider='luks', control_location='front-end',
+                           encryption_key_id=uuids.key)
+         proof = dict(version=1, device_id=dict(dev=1, ino=2, rdev=3),
+                      result='zero_regions', read_offsets=[0, 0x4000, 0x8000,
+                         0x10000, 0x20000, 0x40000, 0x80000, 0x100000,
+                         0x200000, 0x400000])
+         observations = [dict(proof, result=result, device_id=dict(
+             dev=1, ino=2, rdev=number)) for result, number in results]
+         self.native_luks_sends, self.native_luks_scope = sends, scope
+-        with mock.patch.object(privileged, 'probe_luks_header_regions',
++        original_realpath = storage_adapters.os.path.realpath
++        with mock.patch.object(storage_adapters.os.path, 'realpath',
++                side_effect=lambda path, **kwargs: raw if path == selected
++                else original_realpath(path, **kwargs)), mock.patch.object(
++                privileged, 'probe_luks_header_regions',
+                 side_effect=observations), mock.patch.object(privileged,
+                 'inspect_encryption_mapping', return_value=dict(version=1,
+                     kind=mapping, device_id=dict(dev=1, ino=2, rdev=3))), \
+                 mock.patch.object(libvirt_driver.key_manager, 'API',
+                     return_value=SimpleNamespace(get=lambda *args: key)), \
+                 mock.patch.object(storage_adapters.rootwrap, 'execute',
+                     side_effect=lambda *args, **kwargs: (
+                         sends.append(args), ('', ''))[1]):
+             owned = storage_adapters.driver_for_attach(driver, scope)
+             scope.run_helper(lambda: owned._attach_encryptor(
+                 self.context, ci, encryption))
+ 
++    def test_native_luks_mapping_to_first_header_drift_blocks_all_sends(self):
++        self.assertRaises(
++            exception.DeviceMutationConflict,
++            self._native_luks1,
++            [('zero_regions', 4), ('zero_regions', 4)],
++        )
++        self.assertEqual([], self.native_luks_sends)
++        self.assertTrue(self.native_luks_scope.uncertain)
++
++    def test_native_luks_custom_multipath_first_header_drift_blocks_secret(
++        self,
++    ):
++        self.assertRaises(
++            exception.DeviceMutationConflict,
++            self._native_luks1,
++            [('header_present', 4)],
++            mapping='multipath',
++            custom_multipath=True,
++        )
++        self.assertEqual([], self.native_luks_sends)
++        self.assertTrue(self.native_luks_scope.uncertain)
++
++    def test_external_luks_mapping_to_first_header_drift_blocks_all_sends(
++        self,
++    ):
++        self.assertRaises(
++            exception.DeviceMutationConflict,
++            self._installed_luks2,
++            'zero_regions',
++            header_id=4,
++        )
++        self.assertEqual([], self.crypto_calls)
++        self.assertTrue(self.crypto_scope.uncertain)
++
++    def test_external_luks_custom_multipath_first_header_drift_blocks_open(
++        self,
++    ):
++        self.assertRaises(
++            exception.DeviceMutationConflict,
++            self._installed_luks2,
++            'header_present',
++            fail_open=False,
++            header_id=4,
++            mapping='multipath',
++            custom_multipath=True,
++        )
++        self.assertEqual([], self.crypto_calls)
++        self.assertTrue(self.crypto_scope.uncertain)
++
++    def test_native_luks_custom_multipath_preserves_initial_format(self):
++        self._native_luks1(
++            [('zero_regions', 3), ('zero_regions', 3)],
++            mapping='multipath',
++            custom_multipath=True,
++        )
++        self.assertEqual('/dev/dm-9', self.native_luks_sends[0][-1])
++        self.assertEqual('secret', self.native_luks_sends[1])
++        self.assertEqual(2, len(self.native_luks_sends))
++
++    def test_external_luks_custom_multipath_preserves_initial_format(self):
++        self._installed_luks2(
++            'zero_regions', mapping='multipath', custom_multipath=True
++        )
++        commands = [args for args, attempts in self.crypto_calls]
++        self.assertEqual('/dev/dm-9', commands[0][-2])
++        self.assertEqual('/dev/dm-9', commands[1][-1])
++        self.assertEqual('/dev/disk/by-id/custom-link', commands[-1][-1])
++        self.assertEqual(4, len(commands))
++
++    def test_external_luks_after_format_identity_drift_blocks_reopen_and_link(
++        self,
++    ):
++        self.assertRaises(
++            exception.DeviceMutationConflict,
++            self._installed_luks2,
++            'zero_regions',
++            header_id=[3, 3, 3, 4],
++        )
++        self.assertEqual(
++            ['luksOpen', '--batch-mode'],
++            [args[1] for args, attempts in self.crypto_calls],
++        )
++        self.assertTrue(self.crypto_scope.uncertain)
++
++    def test_existing_luks_mapping_drift_blocks_open_without_raw_probe(self):
++        self.assertRaises(exception.DeviceMutationConflict,
++            self._installed_luks2, AssertionError('no decrypted header probe'),
++            fail_open=False, mapping='crypt', mapping_ids=[3, 4])
++        self.assertEqual([], self.crypto_calls)
++        self.assertTrue(self.crypto_scope.uncertain)
++
+     def test_native_luks1_zero_regions_formats_once_then_creates_secret(self):
+         self._native_luks1([('zero_regions', 3), ('zero_regions', 3)])
+         self.assertEqual('luks1', self.native_luks_sends[0][4])
+         self.assertEqual('secret', self.native_luks_sends[1])
+         self.assertEqual(2, len(self.native_luks_sends))
+ 
+     def test_native_luks1_header_opens_without_format(self):
+         self._native_luks1([('header_present', 3)])
+         self.assertEqual(['secret'], self.native_luks_sends)
+ 
+diff --git a/nova/tests/unit/compute/test_storage_swap.py b/nova/tests/unit/compute/test_storage_swap.py
+index 3a60588..5ef0abc 100644
+--- a/nova/tests/unit/compute/test_storage_swap.py
++++ b/nova/tests/unit/compute/test_storage_swap.py
+@@ -154,20 +154,121 @@ class StorageSwapTest(test.TestCase):
+             uuids.volume,
+             body,
+             self.api._storage_mutation_transport,
+         )
+         self.assertEqual([], self.records())
+         bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
+             self.context, uuids.volume, uuids.instance
+         )
+         self.assertFalse(bdm.delete_on_termination)
+ 
++    def _combined_missing_encryption(
++        self, missing, invalid_attribute=False, deny_policy=False
++    ):
++        from cinderclient import exceptions as cinder_exception
++        from nova import exception
++
++        events = []
++
++        def metadata(context, volume_id):
++            events.append(volume_id)
++            if volume_id == missing:
++                raise cinder_exception.NotFound(404)
++            return {}
++
++        self.api.volume_api = self.controller.volume_api = SimpleNamespace(
++            get_volume_encryption_metadata=metadata
++        )
++        req = fakes.HTTPRequest.blank(
++            '/servers/%s/os-volume_attachments/%s'
++            % (uuids.instance, uuids.volume),
++            version='2.85',
++        )
++        req.environ['nova.context'] = self.context
++        body = {
++            'volumeAttachment': dict(
++                volumeId=uuids.volume2, delete_on_termination=True
++            )
++        }
++        if invalid_attribute:
++            body['volumeAttachment']['device'] = '/dev/wrong'
++        expected = (
++            exception.PolicyNotAuthorized
++            if deny_policy
++            else (
++                exc.HTTPBadRequest
++                if invalid_attribute or missing == uuids.volume2
++                else exc.HTTPNotFound
++            )
++        )
++        with mock.patch(
++            'nova.api.openstack.common.get_instance',
++            return_value=self.instance,
++        ):
++            if deny_policy:
++                with mock.patch.object(
++                    self.context,
++                    'can',
++                    side_effect=exception.PolicyNotAuthorized(action='swap'),
++                ):
++                    self.assertRaises(
++                        expected,
++                        self.controller.update,
++                        req,
++                        uuids.instance,
++                        uuids.volume,
++                        body=body,
++                    )
++            else:
++                self.assertRaises(
++                    expected,
++                    self.controller.update,
++                    req,
++                    uuids.instance,
++                    uuids.volume,
++                    body=body,
++                )
++        self.assertEqual(
++            (
++                []
++                if invalid_attribute or deny_policy
++                else (
++                    [uuids.volume]
++                    if missing == uuids.volume
++                    else [uuids.volume, uuids.volume2]
++                )
++            ),
++            events,
++        )
++        self.assertEqual([], self.records())
++        current = objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.context, uuids.volume, uuids.instance
++        )
++        self.assertFalse(current.delete_on_termination)
++        self.assertEqual(uuids.attachment, current.attachment_id)
++
++    def test_combined_missing_old_encryption_is_http404_before_effects(self):
++        self._combined_missing_encryption(uuids.volume)
++
++    def test_combined_missing_candidate_encryption_is_http400_before_effects(
++        self,
++    ):
++        self._combined_missing_encryption(uuids.volume2)
++
++    def test_combined_attribute_validation_precedes_encryption_reads(self):
++        self._combined_missing_encryption(
++            uuids.volume2, invalid_attribute=True
++        )
++
++    def test_combined_policy_denial_precedes_encryption_reads(self):
++        self._combined_missing_encryption(uuids.volume2, deny_policy=True)
++
+     def test_attribute_put_lost_local_reply_keeps_receipt_and_admission(self):
+         def lose(context_data, method, request, response):
+             value = jsonutils.loads(request)
+             if value.get('objmethod') == 'apply_local':
+                 self.wire.after = None
+                 raise messaging.MessagingTimeout('attribute reply lost')
+ 
+         self.wire.after = lose
+         self.assertRaises(messaging.MessagingTimeout, self.update)
+         self.bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
+@@ -404,21 +505,23 @@ class StorageSwapTest(test.TestCase):
+             self.bdm.attachment_id = None
+             self.bdm.save()
+         self.swap_events, self.swap_queue = events, queue
+         self.api._record_action_start = lambda *args: None
+         self.api._storage_mutation_transport.cast = (
+             lambda context, instance, *args: queue.append(args)
+         )
+ 
+         class Cinder:
+             def get_volume_encryption_metadata(peer, context, volume_id):
+-                return {}
++                return (dict(provider='luks2', control_location='front-end',
++                             encryption_key_id=uuids.key)
++                        if getattr(self, 'swap_encrypted', False) else {})
+ 
+             def get(peer, context, volume_id):
+                 bdm = objects.BlockDeviceMapping.get_by_volume_and_instance(
+                     context, uuids.volume, uuids.instance
+                 )
+                 self.assertTrue(bdm.delete_on_termination)
+                 rows = repository.list_open(
+                     context, instance_uuid=uuids.instance, project_id='project'
+                 )
+                 self.assertEqual(1, len(rows))
+@@ -448,23 +551,27 @@ class StorageSwapTest(test.TestCase):
+             def reserve_volume_once(peer, context, volume_id):
+                 self.assertEqual(uuids.volume2, volume_id)
+                 events.append('reserve')
+ 
+             def initialize_connection_once(
+                 peer, context, volume_id, connector
+             ):
+                 self.assertEqual(uuids.volume2, volume_id)
+                 events.append('initialize')
+                 return dict(
+-                    driver_volume_type='iscsi',
++                    driver_volume_type=('fibre_channel' if getattr(
++                        self, 'swap_encrypted', False) else 'iscsi'),
+                     serial=uuids.volume2,
+                     data=(
++                        dict(encrypted=True, target_wwn='5006016843e00abc',
++                                 target_lun=1)
++                        if getattr(self, 'swap_encrypted', False) else
+                         {'access_mode': 'ro'}
+                         if getattr(self, 'swap_readonly', False)
+                         else {}
+                     ),
+                 )
+ 
+             def terminate_connection_once(peer, context, volume_id, connector):
+                 self.assertEqual(uuids.volume, volume_id)
+                 events.append('terminate-old')
+ 
+@@ -474,24 +581,28 @@ class StorageSwapTest(test.TestCase):
+                 events.append('create')
+                 return {'id': uuids.attachment2}
+ 
+             def attachment_update_once(
+                 peer, context, attachment, connector, mountpoint
+             ):
+                 self.assertEqual(uuids.attachment2, attachment)
+                 events.append('update')
+                 return {
+                     'connection_info': dict(
+-                        driver_volume_type='iscsi',
++                        driver_volume_type=('fibre_channel' if getattr(
++                        self, 'swap_encrypted', False) else 'iscsi'),
+                         serial=uuids.volume2,
+                         data=(
+-                            {'access_mode': 'ro'}
++                            dict(encrypted=True, target_wwn='5006016843e00abc',
++                                 target_lun=1)
++                        if getattr(self, 'swap_encrypted', False) else
++                        {'access_mode': 'ro'}
+                             if getattr(self, 'swap_readonly', False)
+                             else {}
+                         ),
+                     )
+                 }
+ 
+             def attachment_complete_once(peer, context, attachment):
+                 self.assertEqual(uuids.attachment2, attachment)
+                 events.append('complete')
+                 if getattr(self, 'swap_failure', None) == 'complete':
+@@ -555,20 +666,228 @@ class StorageSwapTest(test.TestCase):
+     def test_swap_complete_loss_stops_delete_old_migration_and_save(self):
+         self.assertRaises(TimeoutError, self._swap_helper, failure='complete')
+         self.assertEqual(
+             ['begin', 'create', 'update', 'native', 'complete'],
+             self.swap_events,
+         )
+ 
+     def test_unmanaged_real_swap_allows_independent_nic_native_peer(self):
+         self._swap_helper(real=True, nic_change=True)
+ 
++    def test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot(
++        self,
++    ):
++        self._swap_helper(real=True, encrypted=True)
++        self.assertEqual(
++            ['open-new', 'link-new', 'close-old', 'unlink-old'],
++            self.crypto_events,
++        )
++
++    def _encrypted_swap_io(self, stack, fc_path, selected_path, old_selected):
++        import os
++        from os_brick.initiator import linuxfc
++        from os_brick.initiator import linuxscsi
++        from nova.privsep import libvirt as privileged
++        from nova.virt.libvirt import driver as libvirt_driver
++        from nova.virt.libvirt import storage_adapters
++
++        self.crypto_events = []
++        removed = []
++        old_fc = fc_path.replace('5006016843e00abc', '5006016843e00def')
++        old_name = os.path.basename(old_selected)
++        original_realpath = storage_adapters.os.path.realpath
++        original_exists = storage_adapters.os.path.exists
++        stack.enter_context(
++            mock.patch.object(
++                storage_adapters.os.path,
++                'realpath',
++                side_effect=lambda path, **kwargs: (
++                    '/dev/sdc'
++                    if path in (fc_path, selected_path)
++                    else (
++                        '/dev/sdb'
++                        if path == old_fc
++                        else (
++                            '/dev/dm-1'
++                            if path == old_selected
++                            else original_realpath(path, **kwargs)
++                        )
++                    )
++                ),
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(
++                storage_adapters.os.path,
++                'exists',
++                side_effect=lambda path: (
++                    not removed
++                    if path
++                    in (old_fc, '/dev/sdb', '/sys/block/sdb/device/delete')
++                    else (
++                        True
++                        if path in (fc_path, selected_path, '/dev/sdc')
++                        else original_exists(path)
++                    )
++                ),
++            )
++        )
++
++        def execute(*args, **kwargs):
++            if args[:2] == ('cryptsetup', 'luksOpen'):
++                self.assertEqual('/dev/sdc', args[-2])
++                self.assertNotIn('copy', self.swap_events)
++                self.crypto_events.append('open-new')
++            elif args[0] == 'ln':
++                self.assertEqual(selected_path, args[-1])
++                self.crypto_events.append('link-new')
++            elif args[:2] == ('cryptsetup', 'luksClose'):
++                self.assertEqual(old_name, args[-1])
++                self.assertIn('redefine', self.swap_events)
++                self.crypto_events.append('close-old')
++            elif 'luksFormat' in args:
++                self.fail('Existing LUKS2 header must not be formatted')
++            elif args[0] == 'tee':
++                self.assertIn('close-old', self.crypto_events)
++                removed.append('sdb')
++                self.swap_events.append('disconnect')
++            return '', ''
++
++        stack.enter_context(
++            mock.patch.object(
++                storage_adapters.rootwrap, 'execute', side_effect=execute
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(
++                storage_adapters.brick_utils.priv_rootwrap,
++                'link_root',
++                side_effect=lambda source, link, **kwargs: self.assertEqual(
++                    ('/dev/sdc', selected_path), (source, link)
++                ),
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(
++                linuxfc.LinuxFibreChannel,
++                'get_fc_hbas_info',
++                return_value=[
++                    dict(
++                        port_name='1234',
++                        node_name='5678',
++                        host_device='host1',
++                        device_path=(
++                            '/sys/devices/pci0000:00/0000:00:01.0/'
++                            'host1/fc_host/host1'
++                        ),
++                    )
++                ],
++            )
++        )
++
++        def wwn(path):
++            self.assertEqual(fc_path, path)
++            self.swap_events.append('connect')
++            return 'ordinary-fc-identity'
++
++        stack.enter_context(
++            mock.patch.object(
++                linuxscsi.LinuxSCSI, 'get_scsi_wwn', side_effect=wwn
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(linuxscsi.glob, 'glob', return_value=[])
++        )
++
++        def unlink(path):
++            self.assertEqual(old_selected, path)
++            self.assertEqual(['sdb'], removed)
++            self.crypto_events.append('unlink-old')
++
++        stack.enter_context(
++            mock.patch.object(
++                storage_adapters.rootwrap, 'unlink_root', side_effect=unlink
++            )
++        )
++        identity = dict(dev=1, ino=2, rdev=3)
++
++        def mapping(path, name):
++            self.assertIn(path, (selected_path, old_selected))
++            return dict(
++                version=1,
++                kind='crypt' if path == old_selected else 'absent',
++                device_id=(
++                    dict(identity, rdev=4)
++                    if path == old_selected
++                    else identity
++                ),
++            )
++
++        stack.enter_context(
++            mock.patch.object(
++                privileged, 'inspect_encryption_mapping', side_effect=mapping
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(
++                privileged,
++                'probe_luks_header_regions',
++                side_effect=lambda path: (
++                    self.assertEqual('/dev/sdc', path),
++                    dict(
++                        version=1,
++                        device_id=identity,
++                        result='header_present',
++                        read_offsets=[0],
++                    ),
++                )[1],
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(
++                privileged,
++                'encryption_mapping_absent',
++                side_effect=lambda name: self.assertEqual(old_name, name) or
++                True,
++            )
++        )
++
++        def bind(path, names):
++            self.assertEqual(old_fc, path)
++            self.assertEqual(['sdb'], names)
++            return dict(version=1, names=names)
++
++        stack.enter_context(
++            mock.patch.object(
++                privileged, 'inspect_connection_devices', side_effect=bind
++            )
++        )
++        stack.enter_context(
++            mock.patch.object(
++                privileged,
++                'connection_devices_absent',
++                side_effect=lambda proof: self.assertEqual(['sdb'], removed) or
++                True,
++            )
++        )
++        key = SimpleNamespace(
++            managed_type=lambda: 'symmetric',
++            get_encoded=lambda: b'synthetic-key',
++        )
++        stack.enter_context(
++            mock.patch.object(
++                libvirt_driver.key_manager,
++                'API',
++                return_value=SimpleNamespace(get=lambda *args: key),
++            )
++        )
++
+     def test_real_swap_copy_pivot_redefine_and_exact_finish(self):
+         self._swap_helper(real=True)
+ 
+     def test_real_swap_copy_loss_cannot_redefine_or_disconnect(self):
+         from nova import exception
+ 
+         self.assertRaises(
+             exception.VolumeRebaseFailed,
+             self._swap_helper,
+             real=True,
+@@ -735,44 +1054,67 @@ class StorageSwapTest(test.TestCase):
+         self,
+         failure=None,
+         real=False,
+         legacy=False,
+         migration=True,
+         new_size=4,
+         managed=False,
+         readonly=False,
+         device_type=None,
+         nic_change=False,
++        encrypted=False,
+     ):
+         from nova.compute import storage_update
+         from nova.compute import utils as compute_utils
+         from nova.tests.unit.virt.libvirt import test_device_mutation as disks
+         from nova.tests.unit.virt.libvirt import test_lun_topology as fixture
+         from nova.virt.libvirt import storage_adapters
+ 
+         self.flags(
+             lock_path=self.useFixture(fixtures.TempDir()).path,
+             group='oslo_concurrency',
+         )
++        self.swap_encrypted = encrypted
++        old_path, new_path = '/dev/old', '/dev/new'
++        if encrypted:
++            from os_brick import utils as brick_utils
++            fc_path = ('/dev/disk/by-path/pci-0000:00:01.0-fc-'
++                       '0x5006016843e00abc-lun-1')
++            new_path = brick_utils._symlink_name_from_device_path(fc_path)
++            old_path = brick_utils._symlink_name_from_device_path(
++                fc_path.replace('5006016843e00abc', '5006016843e00def'))
++            self.instance.flavor = objects.Flavor(memory_mb=512, vcpus=1,
++                root_gb=1, ephemeral_gb=0, swap=0, extra_specs={})
++            self.instance.old_flavor = None
++            self.instance.new_flavor = None
++            self.instance.save()
++            self.flags(volume_use_multipath=False, group='libvirt')
++            self.flags(lock_path=self.useFixture(fixtures.TempDir()).path,
++                       group='os_brick')
++            ci = jsonutils.loads(self.bdm.connection_info)
++            ci['driver_volume_type'] = 'fibre_channel'
++            ci['data'].update(encrypted=True, device_path=old_path,
++                target_wwn='5006016843e00def', target_lun=1)
++            self.bdm.connection_info = jsonutils.dumps(ci)
+         self.swap_failure = failure
+         self.swap_readonly = readonly
+         self.bdm.device_type = device_type
+         if readonly:
+             ci = jsonutils.loads(self.bdm.connection_info)
+             ci['data']['access_mode'] = 'ro'
+             self.bdm.connection_info = jsonutils.dumps(ci)
+         self.bdm.save()
+         xml = [
+             fixture.XML.replace(fixture.UUID, uuids.instance).replace(
+                 '</devices>',
+                 disks.DISK.replace('type="file"', 'type="block"').replace(
+-                    'file="/fake/volume"', 'dev="/dev/old"'
++                    'file="/fake/volume"', 'dev="%s"' % old_path
+                 ) +
+                 '</devices>',
+             )
+         ]
+         if device_type == 'cdrom':
+             xml[0] = xml[0].replace(
+                 'device="disk"><source dev="/dev/old"',
+                 'device="cdrom"><source dev="/dev/old"',
+             )
+         if readonly or device_type == 'cdrom':
+@@ -837,37 +1179,37 @@ class StorageSwapTest(test.TestCase):
+                 copying[0] = True
+                 if failure == 'copy':
+                     raise TimeoutError('copy reply lost')
+ 
+             def abort(target, flags):
+                 if (
+                     flags &
+                     libvirt_driver.libvirt.VIR_DOMAIN_BLOCK_JOB_ABORT_PIVOT
+                 ):
+                     self.swap_events.append('pivot')
+-                    xml[0] = xml[0].replace('/dev/old', '/dev/new')
++                    xml[0] = xml[0].replace(old_path, new_path)
+                     if nic_change:
+                         xml[0] = xml[0].replace(
+                             '52:54:00:00:00:01', '52:54:00:00:00:02')
+                     copying[0] = False
+                     if failure == 'pivot':
+                         raise TimeoutError('pivot reply lost')
+                 else:
+                     self.swap_events.append('abort-unowned')
+ 
+             def read_xml(flags=0):
+                 if flags & libvirt_driver.libvirt.VIR_DOMAIN_XML_INACTIVE:
+                     return configured[0]
+                 if copying[0]:
+                     mirror = (
+                         '<mirror type="block" job="copy" ready="yes">'
+-                        '<source dev="/dev/new"/></mirror>'
++                        '<source dev="%s"/></mirror>' % new_path
+                     )
+                     return xml[0].replace(
+                         '<target dev="vdb"', mirror + '<target dev="vdb"'
+                     )
+                 return xml[0]
+ 
+             def redefine(value):
+                 self.swap_events.append('redefine')
+                 configured[0] = value
+                 if failure == 'redefine':
+@@ -901,63 +1243,70 @@ class StorageSwapTest(test.TestCase):
+                             failure != 'missing-job'
+                         )
+                         else {}
+                     ),
+                 )
+             )
+             driver = object.__new__(libvirt_driver.LibvirtDriver)
+             driver._host = SimpleNamespace(
+                 get_guest=lambda instance: native_guest,
+                 write_instance_config=redefine,
++                find_secret=lambda *args: None,
++                supports_amd_sev=False,
+             )
+             driver._volume_api = self.api.volume_api
+             driver.get_volume_connector = lambda instance: dict(
+                 host='compute1'
+             )
+-            driver._get_volume_encryption = lambda *args: {}
++            driver.disk_cachemodes = {}
++            if not encrypted:
++                driver._get_volume_encryption = lambda *args: {}
+ 
+             def connect(context, ci, instance):
+                 self.swap_events.append('connect')
+                 ci['data']['device_path'] = '/dev/new'
+ 
+-            driver._connect_volume = connect
+-            driver._disconnect_volume = lambda *args: self.swap_events.append(
+-                'disconnect'
+-            )
++            if not encrypted:
++                driver._connect_volume = connect
++                driver._disconnect_volume = (
++                    lambda *args: self.swap_events.append('disconnect'))
+ 
+             def config(instance, ci, disk_info):
+                 conf = vconfig.LibvirtConfigGuestDisk()
+                 conf.source_type = 'block'
+                 conf.source_path = ci['data']['device_path']
+                 conf.target_dev = 'vdb'
+                 conf.target_bus = 'virtio'
+                 return conf
+ 
+-            driver._get_volume_config = config
++            if not encrypted:
++                driver._get_volume_config = config
+             compute.driver = driver
+ 
+         def driver_factory(driver, scope):
+             def native(context, old, new, instance, mountpoint, resize_to):
+                 self.swap_events.append('native')
+                 new['data']['device_path'] = '/dev/new'
+-                xml[0] = xml[0].replace('/dev/old', '/dev/new')
++                xml[0] = xml[0].replace(old_path, new_path)
+                 if failure == 'native':
+                     raise TimeoutError('native pivot reply lost')
+                 scope.record_switch({'live': xml[0], 'config': xml[0]}, new)
+ 
+             return SimpleNamespace(
+                 capabilities={},
+                 swap_volume=native,
+                 get_volume_connector=driver.get_volume_connector,
+             )
+ 
+         with contextlib.ExitStack() as stack:
++            if encrypted:
++                self._encrypted_swap_io(stack, fc_path, new_path, old_path)
+             if not real:
+                 stack.enter_context(
+                     mock.patch.object(
+                         storage_adapters,
+                         'driver_for_swap',
+                         side_effect=driver_factory,
+                     )
+                 )
+             stack.enter_context(
+                 mock.patch.object(compute_utils, 'notify_about_volume_swap')
+@@ -976,21 +1325,21 @@ class StorageSwapTest(test.TestCase):
+         )
+         self.assertEqual(
+             None if legacy else uuids.attachment2, bdm.attachment_id
+         )
+         self.assertEqual(new_size, bdm.volume_size)
+         self.assertTrue(bdm.delete_on_termination)
+         ci = jsonutils.loads(bdm.connection_info)
+         self.assertEqual(save_id, ci['serial'])
+         self.assertEqual(save_id, ci['volume_id'])
+         self.assertEqual(save_id, ci['data']['volume_id'])
+-        self.assertEqual('/dev/new', ci['data']['device_path'])
++        self.assertEqual(new_path, ci['data']['device_path'])
+         native_events = (
+             ['connect', 'undefine', 'copy', 'pivot'] +
+             (['resize'] if new_size > 4 else []) +
+             ['redefine', 'disconnect']
+             if real
+             else ['native']
+         )
+         expected = (
+             ['begin', 'reserve', 'initialize']
+             if legacy
+diff --git a/nova/virt/libvirt/storage_adapters.py b/nova/virt/libvirt/storage_adapters.py
+index 17901b3..789fa50 100644
+--- a/nova/virt/libvirt/storage_adapters.py
++++ b/nova/virt/libvirt/storage_adapters.py
+@@ -113,20 +113,21 @@ class _OwnedHelper:
+             return functools.partial(self._scope.native_call, value)
+         return value
+ 
+ 
+ class _EncryptionExecutor(_Executor):
+     """Keep installed LUKS helpers while replacing their unsafe probe seam."""
+ 
+     def __init__(self, scope, execute):
+         super().__init__(scope, execute)
+         self._negative = {}
++        self._selected = {}
+         self._opened = set()
+         self._formatted = set()
+         self._existing = set()
+         self._close_paths = {}
+         self._mappings = {}
+ 
+     def probe_native_header(self, path):
+         if self._existing:
+             # An existing external crypt mapping is decrypted data, not the
+             # raw input qualified for QEMU's native LUKS formatting branch.
+@@ -134,21 +135,22 @@ class _EncryptionExecutor(_Executor):
+             raise exception.DeviceMutationUnsupported()
+         return self._probe(path)
+ 
+     def _probe(self, path):
+         proof = self.scope.native_call(privileged.probe_luks_header_regions,
+                                         path)
+         contract.exact(proof, ('version', 'device_id',
+                        'result', 'read_offsets'))
+         contract.exact(proof['device_id'], ('rdev', 'dev', 'ino'))
+         if (proof['version'] != 1 or proof['result'] not in
+-                ('header_present', 'zero_regions')):
++                ('header_present', 'zero_regions') or
++                self._selected.get(path) != proof['device_id']):
+             self.scope.mark_incomplete()
+             contract.conflict()
+         if proof['result'] == 'zero_regions':
+             if proof['read_offsets'] != [0, 0x4000, 0x8000, 0x10000, 0x20000,
+                     0x40000, 0x80000, 0x100000, 0x200000, 0x400000]:
+                 self.scope.mark_incomplete()
+                 contract.conflict()
+             previous = self._negative.get(path)
+             if previous is not None and previous != proof['device_id']:
+                 self.scope.mark_incomplete()
+@@ -187,22 +189,34 @@ class _EncryptionExecutor(_Executor):
+             # Existing mapper-name qualification is added with its dedicated
+             # identity/sysfs tests. A CLI exit cannot safely choose a name.
+             raise exception.DeviceMutationUnsupported()
+         if args[:2] == ('cryptsetup', 'luksOpen'):
+             path = args[-2]
+             if path in self._opened and path not in self._formatted:
+                 self.scope.mark_incomplete()
+                 contract.conflict()
+             first = path not in self._opened
+             self._opened.add(path)
+-            negative = (first and args[-1] not in self._existing and
+-                        self._probe(path) == 'zero_regions')
++            # Recheck the same selected raw identity even for the open after
++            # a known successful format; it cannot inherit a replacement path.
++            if args[-1] in self._existing:
++                name = args[-1]
++                observed = self.scope.native_call(
++                    privileged.inspect_encryption_mapping,
++                    self._close_paths[name], name)
++                if observed != self._mappings[name]:
++                    self.scope.mark_incomplete()
++                    contract.conflict()
++                header = None
++            else:
++                header = self._probe(path)
++            negative = first and header == 'zero_regions'
+             kwargs.update(attempts=1, raise_timeout=True)
+ 
+             def open_once():
+                 try:
+                     return self.execute(*args, **kwargs), None
+                 except processutils.ProcessExecutionError as exc:
+                     if negative and exc.exit_code == 1:
+                         # Header evidence already proved no supported LUKS
+                         # header for this exact input. Preserve the installed
+                         # no-header→format→open branch without a blind retry.
+@@ -228,34 +242,44 @@ def encryption_executor(scope, execute):
+     storage_mutation.qualify_dependencies()
+     return _EncryptionExecutor(scope, execute)
+ 
+ 
+ class _MappingObservation:
+     def __init__(self, root_helper, connection_info,
+                  keymgr, execute, **kwargs):
+         self._mutation_executor = execute
+         super().__init__(root_helper, connection_info, keymgr,
+                          execute=execute, **kwargs)
++        # Installed helpers use both the connector-selected symlink and its
++        # resolved raw path. The first read cannot establish a new identity.
++        execute._selected[self.dev_path] = copy.deepcopy(
++            execute._selected[self.symlink_path])
+         execute._close_paths[self.dev_name] = self.symlink_path
+ 
+     def _is_crypt_device_available(self, dev_name):
+         executor = self._mutation_executor
+         proof = executor.scope.native_call(
+             privileged.inspect_encryption_mapping, self.symlink_path, dev_name)
+         contract.exact(proof, ('version', 'kind', 'device_id'))
+         contract.exact(proof['device_id'], ('rdev', 'dev', 'ino'))
+         if proof['version'] != 1 or proof['kind'] not in (
+                 'absent', 'multipath', 'crypt'):
+             contract.conflict()
++        previous = executor._selected.get(self.symlink_path)
++        if previous is not None and previous != proof['device_id']:
++            executor.scope.mark_incomplete()
++            contract.conflict()
++        executor._selected[self.symlink_path] = copy.deepcopy(
++            proof['device_id'])
+         if proof['kind'] == 'crypt':
+             executor._existing.add(dev_name)
+-            executor._mappings[dev_name] = proof
++            executor._mappings[dev_name] = copy.deepcopy(proof)
+             return True
+         return False
+ 
+ 
+ class _LuksEncryptor(_MappingObservation, luks.LuksEncryptor):
+     pass
+ 
+ 
+ class _Luks2Encryptor(_MappingObservation, luks.Luks2Encryptor):
+     pass

@@ -1,0 +1,1329 @@
+# Review package: dd45f57..3eda2a7
+
+## Commits
+3eda2a7 Add strict native LUN adapter and read-only block identity checks
+
+## Files changed
+ nova/privsep/lun_hotplug.py                      | 224 +++++++++++++
+ nova/tests/unit/privsep/test_lun_hotplug.py      | 238 ++++++++++++++
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py | 361 +++++++++++++++++++++
+ nova/virt/libvirt/driver.py                      |  14 +-
+ nova/virt/libvirt/lun_hotplug.py                 | 389 +++++++++++++++++++++++
+ nova/virt/libvirt/lun_topology.py                |  14 +
+ 6 files changed, 1227 insertions(+), 13 deletions(-)
+
+## Diff
+diff --git a/nova/privsep/lun_hotplug.py b/nova/privsep/lun_hotplug.py
+new file mode 100644
+index 0000000..b153248
+--- /dev/null
++++ b/nova/privsep/lun_hotplug.py
+@@ -0,0 +1,224 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
++# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
++# License for the specific language governing permissions and limitations
++# under the License.
++
++"""Read-only identity of internally connected whole FC/iSCSI block LUNs.
++
++No block data is read and no command or sysfs write is issued. A single
++read-only DM_TABLE_STATUS ioctl verifies active multipath target type.
++The caller supplies os-brick's protected BDM path, never a tenant path.
++Unsupported, missing or unreadable metadata raises a fixed, path-free error.
++"""
++
++import fcntl
++import os
++from pathlib import Path
++import re
++import stat
++import struct
++
++from nova import exception
++import nova.privsep
++
++
++def normalize_wwid(value):
++    """Normalize supported page-83 NAA/EUI sysfs and udev identifiers.
++
++    os-brick LinuxSCSI.get_sysfs_wwid maps naa. to 3 and eui. to 2.
++    Unknown/T10 representations are deliberately unsupported, not guessed.
++    """
++    if not isinstance(value, str):
++        raise exception.LunHotplugUnsupported()
++    value = value.strip().lower()
++    if value.startswith('mpath-'):
++        value = value[6:]
++    if value.startswith('naa.'):
++        value = '3' + value[4:]
++    elif value.startswith('eui.'):
++        value = '2' + value[4:]
++    if (not re.fullmatch('[23][0-9a-f]+', value) or
++            len(value) not in (17, 25, 33)):
++        raise exception.LunHotplugUnsupported()
++    return value
++
++
++def normalize_target(protocol, value):
++    if not isinstance(value, str):
++        raise exception.LunHotplugUnsupported()
++    if protocol == 'fibre_channel':
++        value = value.lower().removeprefix('0x').replace(':', '')
++        if re.fullmatch('[0-9a-f]{16}', value):
++            return value
++    elif protocol == 'iscsi':
++        if (value.startswith(('iqn.', 'eui.', 'naa.')) and
++                re.fullmatch(r'[\w.:-]+', value, re.ASCII)):
++            return value
++    raise exception.LunHotplugUnsupported()
++
++
++def _read(path):
++    value = path.read_text().strip()
++    if not value:
++        raise exception.LunHotplugUnsupported()
++    return value
++
++
++def _number(path):
++    value = _read(path)
++    if not re.fullmatch(r'\d+:\d+', value):
++        raise exception.LunHotplugUnsupported()
++    return tuple(int(x) for x in value.split(':'))
++
++
++def _whole(node, root):
++    # Listing, unlike exists(), does not turn permission errors into absence.
++    entries = {p.name for p in node.iterdir()}
++    if 'partition' in entries or node.name.startswith('loop'):
++        raise exception.LunHotplugUnsupported()
++    number = _number(node / 'dev')
++    if (root / 'dev/block' / ('%s:%s' % number)).resolve() != node.resolve():
++        raise exception.LunHotplugUnsupported()
++    return entries, number
++
++
++def _scsi(node, expected, root):
++    entries, number = _whole(node, root)
++    if 'dm' in entries or list((node / 'slaves').iterdir()):
++        raise exception.LunHotplugUnsupported()
++    device = (node / 'device').resolve(strict=True)
++    if (device / 'subsystem').resolve() != root / 'bus/scsi':
++        raise exception.LunHotplugUnsupported()
++    if _read(device / 'type') != '0':
++        raise exception.LunHotplugUnsupported()
++    if not re.fullmatch(r'\d+:\d+:\d+:\d+', device.name):
++        raise exception.LunHotplugUnsupported()
++    host, channel, target, lun = map(int, device.name.split(':'))
++    sessions = [p.name for p in device.parents
++                if re.fullmatch('session[0-9]+', p.name)]
++    protocol = expected['protocol']
++    if protocol == 'fibre_channel':
++        if sessions:
++            raise exception.LunHotplugUnsupported()
++        transport = root / 'class/fc_transport' / (
++            'target%s:%s:%s' % (host, channel, target))
++        target_id = normalize_target(protocol, _read(transport / 'port_name'))
++    elif protocol == 'iscsi' and len(sessions) == 1:
++        target_id = normalize_target(protocol, _read(
++            root / 'class/iscsi_session' / sessions[0] / 'targetname'))
++    else:
++        raise exception.LunHotplugUnsupported()
++    path = {'target': target_id, 'lun': lun}
++    if path not in expected['paths']:
++        raise exception.LunHotplugConflict()
++    return normalize_wwid(_read(device / 'wwid')), path, number
++
++
++def _multipath_target(dm_uuid, number):
++    """Inspect the active DM target, never its table (which may hold keys).
++
++    Linux uapi/linux/dm-ioctl.h: dm_ioctl=312 bytes, target_spec=40,
++    DM_TABLE_STATUS command=12. NOFLUSH avoids flushing target state; neither
++    STATUS_TABLE nor QUERY_INACTIVE_TABLE is set. Only one multipath segment
++    is supported. The fixed buffer is never logged or returned to the caller.
++    """
++    buffer = bytearray(16384)
++    encoded = dm_uuid.encode('ascii')
++    if len(encoded) > 128:
++        raise exception.LunHotplugUnsupported()
++    struct.pack_into('=3I3IiI', buffer, 0,
++                     4, 0, 0, len(buffer), 312, 0, 0, 1 << 11)
++    buffer[176:176 + len(encoded)] = encoded
++    fd = os.open('/dev/mapper/control', os.O_RDONLY | os.O_CLOEXEC)
++    try:
++        fcntl.ioctl(fd, 0xc138fd0c, buffer, True)
++    finally:
++        os.close(fd)
++    major, _, _, size, start, count, _, flags = struct.unpack_from(
++        '=3I3IiI', buffer)
++    dev = struct.unpack_from('=Q', buffer, 40)[0]
++    expected_dev = (number[0] << 8 | (number[1] & 0xff) |
++                    ((number[1] & ~0xff) << 12))
++    if (major != 4 or not 353 <= size <= len(buffer) or start != 312 or
++            count != 1 or dev != expected_dev or
++            not flags & (1 << 5) or flags & ((1 << 8) | (1 << 4)) or
++            bytes(buffer[176:305]).split(b'\0')[0] != encoded):
++        raise exception.LunHotplugUnsupported()
++    sector, length, status, next_offset, target = struct.unpack_from(
++        '=QQiI16s', buffer, start)
++    if (sector != 0 or length == 0 or status != 0 or
++            next_offset != (size - start + 7) & ~7 or
++            0 not in buffer[start + 40:size] or
++            target.split(b'\0')[0] != b'multipath'):
++        raise exception.LunHotplugUnsupported()
++
++
++def _inspect(device_path, expected, saved_wwid, root):
++    """Implementation with an injectable sysfs root for metadata-only tests."""
++    try:
++        root = Path(root)
++        before = os.stat(device_path)
++        if not stat.S_ISBLK(before.st_mode):
++            raise exception.LunHotplugUnsupported()
++        number = (os.major(before.st_rdev), os.minor(before.st_rdev))
++        node = (root / 'dev/block' / ('%s:%s' % number)).resolve(strict=True)
++        entries, actual = _whole(node, root)
++        if actual != number:
++            raise exception.LunHotplugUnsupported()
++        slaves = []
++        if 'dm' in entries:
++            dm_uuid = _read(node / 'dm/uuid')
++            if not dm_uuid.startswith('mpath-'):
++                raise exception.LunHotplugUnsupported()
++            _multipath_target(dm_uuid, number)
++            wwid = normalize_wwid(dm_uuid)
++            slaves = sorted((node / 'slaves').iterdir())
++            if not slaves:
++                raise exception.LunHotplugUnsupported()
++            identities = [_scsi(slave.resolve(strict=True), expected, root)
++                          for slave in slaves]
++            if any(identity[0] != wwid for identity in identities):
++                raise exception.LunHotplugUnsupported()
++        else:
++            identity = _scsi(node, expected, root)
++            wwid, identities = identity[0], [identity]
++        if saved_wwid is not None and normalize_wwid(saved_wwid) != wwid:
++            raise exception.LunHotplugConflict()
++        after = os.stat(device_path)
++        if (not stat.S_ISBLK(after.st_mode) or
++                after.st_rdev != before.st_rdev or
++                _number(node / 'dev') != number or
++                (root / 'dev/block' / ('%s:%s' % number)).resolve() != node):
++            raise exception.LunHotplugUnsupported()
++        if slaves and slaves != sorted((node / 'slaves').iterdir()):
++            raise exception.LunHotplugUnsupported()
++        checked = [_scsi(p.resolve(strict=True), expected, root)
++                   for p in (slaves or [node])]
++        if checked != identities:
++            raise exception.LunHotplugUnsupported()
++        # Return only allocation-safe facts. Local major/minor is not a
++        # durable identity and the host device path must remain in the BDM.
++        paths = [dict(target=t, lun=l) for t, l in sorted(
++            {(i[1]['target'], i[1]['lun']) for i in identities})]
++        return {'protocol': expected['protocol'], 'wwid': wwid,
++                'paths': paths, 'multipath': bool(slaves)}
++    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
++        raise exception.LunHotplugUnsupported() from None
++
++
++@nova.privsep.sys_admin_pctxt.entrypoint
++def inspect_device(device_path, expected, saved_wwid=None):
++    """Read trusted os-brick path against normalized target/LUN allowlist.
++
++    ``expected`` is {protocol, paths: [{target, lun}]}; no credentials.
++    Returns {protocol, wwid, paths, multipath}, or raises Unsupported. The
++    caller must persist the derived WWID and require it on every reconnect.
++    """
++    return _inspect(device_path, expected, saved_wwid, Path('/sys'))
+diff --git a/nova/tests/unit/privsep/test_lun_hotplug.py b/nova/tests/unit/privsep/test_lun_hotplug.py
+new file mode 100644
+index 0000000..3140d97
+--- /dev/null
++++ b/nova/tests/unit/privsep/test_lun_hotplug.py
+@@ -0,0 +1,238 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
++# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
++# License for the specific language governing permissions and limitations
++# under the License.
++
++import os
++from pathlib import Path
++import stat
++import tempfile
++from types import SimpleNamespace
++from unittest import mock
++
++from nova import exception
++from nova.privsep import lun_hotplug
++from nova import test
++
++WWID = '6006016094602800a4ba5c89b8c3e011'
++WWPN = '5006016843e00abc'
++IQN = 'iqn.2000-01.com.example:array'
++
++
++class IdentityTest(test.NoDBTestCase):
++    def setUp(self):
++        super().setUp()
++        self.temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name).resolve()
++        self.devices = {}
++        original = os.stat
++
++        def block_stat(path, *args, **kwargs):
++            if str(path) in self.devices:
++                return self.devices[str(path)]
++            return original(path, *args, **kwargs)
++        patcher = mock.patch('nova.privsep.lun_hotplug.os.stat', block_stat)
++        patcher.start()
++        self.addCleanup(patcher.stop)
++        dm_check = mock.patch.object(lun_hotplug, '_multipath_target')
++        self.dm_check = dm_check.start()
++        self.addCleanup(dm_check.stop)
++        self.expected = {'protocol': 'fibre_channel',
++                         'paths': [{'target': WWPN, 'lun': 7}]}
++
++    def write(self, path, value):
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_text(value)
++
++    def link(self, path, target):
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.symlink_to(target)
++
++    def scsi(self, name='sda', minor=0, target=WWPN, lun=7,
++             wwid=WWID, protocol='fibre_channel', host=3):
++        prefix = self.root / 'devices' / ('host%s' % host)
++        if protocol == 'iscsi':
++            prefix /= 'session5'
++            self.write(self.root / 'class/iscsi_session/session5/targetname',
++                       target)
++        address = '%s:0:2:%s' % (host, lun)
++        device = prefix / ('target%s:0:2' % host) / address
++        block = device / 'block' / name
++        self.write(block / 'dev', '8:%s' % minor)
++        (block / 'slaves').mkdir()
++        self.write(device / 'type', '0')
++        self.write(device / 'wwid', 'naa.' + wwid)
++        (device / 'subsystem').symlink_to(self.root / 'bus/scsi')
++        self.link(block / 'device', device)
++        self.link(self.root / ('dev/block/8:%s' % minor), block)
++        self.link(self.root / 'class/block' / name, block)
++        if protocol == 'fibre_channel':
++            self.write(self.root / ('class/fc_transport/target%s:0:2/'
++                                    'port_name' % host), '0x' + target)
++        path = '/dev/' + name
++        self.devices[path] = SimpleNamespace(st_mode=stat.S_IFBLK,
++                                            st_rdev=os.makedev(8, minor))
++        return path, block
++
++    def inspect(self, path, saved=None):
++        return lun_hotplug._inspect(path, self.expected, saved, self.root)
++
++    def test_fc_whole_lun_derives_wwid_without_declared_identifier(self):
++        path, _ = self.scsi()
++        result = self.inspect(path)
++        self.assertEqual('3' + WWID, result['wwid'])
++        self.assertEqual([{'target': WWPN, 'lun': 7}], result['paths'])
++        self.assertNotIn('/dev', str(result))
++
++    def test_iscsi_whole_lun(self):
++        self.expected = {'protocol': 'iscsi',
++                         'paths': [{'target': IQN, 'lun': 7}]}
++        path, _ = self.scsi(protocol='iscsi', target=IQN)
++        self.assertEqual('3' + WWID, self.inspect(path)['wwid'])
++
++    def test_wrong_target_lun_and_saved_wwid_fail_closed(self):
++        path, _ = self.scsi()
++        for expected in [dict(target='5006016843e00def', lun=7),
++                         dict(target=WWPN, lun=8)]:
++            self.expected['paths'] = [expected]
++            self.assertRaises(exception.LunHotplugConflict,
++                              self.inspect, path)
++        self.expected['paths'] = [{'target': WWPN, 'lun': 7}]
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.inspect, path, '3' + 'a' * 32)
++
++    def test_partition_nonblock_dev_number_and_non_scsi_rejected(self):
++        path, block = self.scsi()
++        self.write(block / 'partition', '1')
++        self.assertRaises(exception.LunHotplugUnsupported, self.inspect, path)
++        (block / 'partition').unlink()
++        self.devices[path].st_mode = stat.S_IFREG
++        self.assertRaises(exception.LunHotplugUnsupported, self.inspect, path)
++        self.devices[path].st_mode = stat.S_IFBLK
++        self.write(block / 'dev', '8:1')
++        self.assertRaises(exception.LunHotplugUnsupported, self.inspect, path)
++        self.write(block / 'dev', '8:0')
++        (block / 'device/subsystem').unlink()
++        self.assertRaises(exception.LunHotplugUnsupported, self.inspect, path)
++
++    def multipath(self):
++        _, a = self.scsi()
++        _, b = self.scsi(name='sdb', minor=16, host=4)
++        dm = self.root / 'devices/virtual/block/dm-0'
++        self.write(dm / 'dev', '253:0')
++        self.write(dm / 'dm/uuid', 'mpath-3' + WWID)
++        self.link(dm / 'slaves/sda', a)
++        self.link(dm / 'slaves/sdb', b)
++        self.link(self.root / 'dev/block/253:0', dm)
++        self.devices['/dev/dm-0'] = SimpleNamespace(
++            st_mode=stat.S_IFBLK, st_rdev=os.makedev(253, 0) & 0xffffffff)
++        return dm, b
++
++    def test_multipath_normalizes_wwid_and_verifies_every_slave(self):
++        self.multipath()
++        self.assertEqual('3' + WWID, self.inspect('/dev/dm-0')['wwid'])
++        self.assertEqual('3' + WWID,
++                         self.inspect('/dev/dm-0', 'naa.' + WWID)['wwid'])
++
++    def test_other_dm_targets_empty_or_mixed_slaves_rejected(self):
++        dm, b = self.multipath()
++        for uuid in ['LVM-' + WWID, 'CRYPT-' + WWID, 'part1-mpath-3' + WWID]:
++            self.write(dm / 'dm/uuid', uuid)
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.inspect, '/dev/dm-0')
++        self.write(dm / 'dm/uuid', 'mpath-3' + WWID)
++        self.write(b / 'device/wwid', 'naa.' + 'a' * 32)
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.inspect, '/dev/dm-0')
++        for slave in (dm / 'slaves').iterdir():
++            slave.unlink()
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.inspect, '/dev/dm-0')
++
++    def test_missing_unreadable_or_disappearing_identity_is_unknown(self):
++        path, block = self.scsi()
++        with mock.patch.object(Path, 'read_text', side_effect=PermissionError):
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.inspect, path)
++        (block / 'device/wwid').unlink()
++        self.assertRaises(exception.LunHotplugUnsupported, self.inspect, path)
++
++    def test_unknown_wwid_representation_is_not_guessed(self):
++        for value in ['volume-uuid', '', 'naa.nothex', 'mpath-xxx']:
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              lun_hotplug.normalize_wwid, value)
++
++    def test_dm_target_type_is_verified_not_inferred_from_uuid(self):
++        self.multipath()
++        self.dm_check.side_effect = exception.LunHotplugUnsupported
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.inspect, '/dev/dm-0')
++
++    def test_identity_disappearing_during_validation_is_unknown(self):
++        path, block = self.scsi()
++        original = os.stat
++        count = 0
++
++        def disappearing(name, *args, **kwargs):
++            nonlocal count
++            if str(name) == path:
++                count += 1
++                if count == 2:
++                    (block / 'device/wwid').unlink()
++            return original(name, *args, **kwargs)
++        with mock.patch.object(lun_hotplug.os, 'stat', disappearing):
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.inspect, path)
++
++
++class DmStatusTest(test.NoDBTestCase):
++    def test_only_active_multipath_status_query_without_table_or_flush(self):
++        import struct
++
++        def status(fd, command, buffer, mutate):
++            self.assertEqual(0xc138fd0c, command)
++            self.assertEqual(1 << 11, struct.unpack_from('=I', buffer, 28)[0])
++            self.assertEqual(b'mpath-3' + WWID.encode(),
++                             bytes(buffer[176:305]).split(b'\0')[0])
++            struct.pack_into('=I', buffer, 12, 353)
++            struct.pack_into('=I', buffer, 20, 1)
++            struct.pack_into('=I', buffer, 28, (1 << 5) | (1 << 11))
++            struct.pack_into('=Q', buffer, 40, (253 << 8))
++            struct.pack_into('=QQiI16s', buffer, 312,
++                             0, 1024, 0, 48, b'multipath')
++        with mock.patch.object(lun_hotplug.os, 'open', return_value=5) as op:
++            with mock.patch.object(lun_hotplug.os, 'close'):
++                with mock.patch.object(lun_hotplug.fcntl, 'ioctl', status):
++                    lun_hotplug._multipath_target('mpath-3' + WWID, (253, 0))
++            self.assertEqual('/dev/mapper/control', op.call_args.args[0])
++            self.assertEqual(os.O_RDONLY | os.O_CLOEXEC, op.call_args.args[1])
++
++    def test_wrong_target_truncated_or_inactive_status_rejected(self):
++        import struct
++
++        for mode in ('crypt', 'mixed', 'truncated', 'inactive', 'wrong_dev'):
++            def status(fd, command, buffer, mutate):
++                struct.pack_into('=I', buffer, 12, 360)
++                struct.pack_into('=I', buffer, 20, 2 if mode == 'mixed' else 1)
++                flags = 0 if mode == 'inactive' else 1 << 5
++                if mode == 'truncated':
++                    flags |= 1 << 8
++                struct.pack_into('=I', buffer, 28, flags)
++                struct.pack_into('=Q', buffer, 40,
++                                 (252 if mode == 'wrong_dev' else 253) << 8)
++                struct.pack_into('=QQiI16s', buffer, 312, 0, 1024, 0, 48,
++                                 b'crypt' if mode == 'crypt' else b'multipath')
++            with mock.patch.object(lun_hotplug.os, 'open', return_value=5):
++                with mock.patch.object(lun_hotplug.os, 'close'):
++                    with mock.patch.object(lun_hotplug.fcntl, 'ioctl', status):
++                        self.assertRaises(exception.LunHotplugUnsupported,
++                                          lun_hotplug._multipath_target,
++                                          'mpath-3' + WWID, (253, 0))
+diff --git a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+new file mode 100644
+index 0000000..b272a6c
+--- /dev/null
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -0,0 +1,361 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
++# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
++# License for the specific language governing permissions and limitations
++# under the License.
++
++import copy
++from types import SimpleNamespace
++from unittest import mock
++
++from lxml import etree
++
++from nova import exception
++from nova import objects
++from nova import test
++from nova.tests import fixtures as nova_fixtures
++from nova.tests.fixtures import libvirt as fakelibvirt
++from nova.tests.unit.virt.libvirt import test_lun_topology as topology_test
++from nova.virt.libvirt import guest
++from nova.virt.libvirt import lun_hotplug
++from nova.virt.libvirt.volume import fibrechannel
++
++UUID = topology_test.UUID
++VOLUME = topology_test.VOLUME
++BDM = topology_test.BDM
++XML = topology_test.XML
++WWID = '36006016094602800a4ba5c89b8c3e011'
++WWPN = '5006016843e00abc'
++
++
++class NativeAdapterTest(test.NoDBTestCase):
++    def setUp(self):
++        super().setUp()
++        self.useFixture(nova_fixtures.LibvirtFixture())
++        self.domain = mock.Mock(spec=fakelibvirt.virDomain)
++        self.domain.UUIDString.return_value = UUID
++        self.domain.info.return_value = (1, 0, 0, 0, 0)
++        self.domain.isPersistent.return_value = 1
++        self.domain.XMLDesc.return_value = XML
++        self.driver = mock.Mock()
++        self.driver._host.get_guest.return_value = guest.Guest(self.domain)
++        self.instance = SimpleNamespace(
++            uuid=UUID, image_meta=objects.ImageMeta(
++                properties=objects.ImageMetaProps(hw_machine_type='pc')))
++        self.adapter = lun_hotplug.NativeAdapter(self.driver, self.instance)
++        self.connection = {'driver_volume_type': 'fibre_channel',
++                           'serial': VOLUME, 'data': {
++                               'target_wwn': [WWPN], 'target_lun': 7,
++                               'device_path': '/dev/mapper/private-path'}}
++        self.identity = {'protocol': 'fibre_channel', 'wwid': WWID,
++                         'paths': [{'target': WWPN, 'lun': 7}],
++                         'multipath': True}
++        self.backend = object.__new__(
++            fibrechannel.LibvirtFibreChannelVolumeDriver)
++        self.backend.host = mock.Mock()
++        self.backend.host.find_secret.return_value = None
++        self.driver._get_volume_config.side_effect = (
++            lambda instance, ci, di, image_meta=None:
++                self.backend.get_config(ci, di))
++        patcher = mock.patch.object(lun_hotplug.identity, 'inspect_device',
++                                    return_value=self.identity)
++        self.inspect = patcher.start()
++        self.addCleanup(patcher.stop)
++
++    def plan(self):
++        return self.adapter.preflight(topology_test.empty(), VOLUME, BDM)
++
++    def disk(self):
++        topology, allocation, meta = self.plan()
++        config, identity = self.adapter.disk_config(
++            self.connection, allocation, 'sdb', meta)
++        return config, identity
++
++    def test_preflight_strict_uuid_running_persistent_and_canonical_meta(self):
++        topology, allocation, meta = self.plan()
++        self.assertEqual('pc-i440fx-8.2', meta.properties.hw_machine_type)
++        self.assertEqual(
++            'pc', self.instance.image_meta.properties.hw_machine_type)
++        self.driver._host._check_machine_type.assert_called_once_with(
++            self.driver._host.get_capabilities.return_value, 'pc-i440fx-8.2')
++        self.assertEqual([mock.call(flags=0), mock.call(flags=2)],
++                         self.domain.XMLDesc.call_args_list)
++        self.driver._get_volume_driver.assert_not_called()
++        for attr, value in [('UUIDString', 'wrong'), ('info', (3, 0, 0, 0, 0)),
++                            ('isPersistent', 0)]:
++            method = getattr(self.domain, attr)
++            previous = method.return_value
++            method.return_value = value
++            self.assertRaises(exception.LunHotplugUnsupported, self.plan)
++            method.return_value = previous
++
++    def test_preflight_read_and_machine_errors_do_not_connect(self):
++        for xml in ('<domain>', XML.replace('x86_64', 'aarch64'),
++                    XML.replace('type="kvm"', 'type="qemu"')):
++            self.domain.XMLDesc.return_value = xml
++            self.assertRaises(exception.LunHotplugUnsupported, self.plan)
++        self.domain.XMLDesc.side_effect = RuntimeError('secret xml error')
++        self.assertRaises(RuntimeError, self.plan)
++        self.driver._get_volume_driver.assert_not_called()
++
++    def test_disk_is_raw_block_lun_saved_tuple_alias_no_serial(self):
++        config, _ = self.disk()
++        node = etree.fromstring(config.to_xml().encode())
++        self.assertEqual('block', node.get('type'))
++        self.assertEqual('lun', node.get('device'))
++        self.assertEqual('raw', node.find('driver').get('type'))
++        self.assertEqual('none', node.find('driver').get('cache'))
++        self.assertEqual('ua-' + VOLUME, node.find('alias').get('name'))
++        self.assertEqual('1', node.find('address').get('controller'))
++        self.assertIsNone(node.find('serial'))
++        self.assertIsNone(node.find('blockio'))
++        self.inspect.assert_called_with(
++            self.connection['data']['device_path'],
++            {'protocol': 'fibre_channel',
++             'paths': [{'target': WWPN, 'lun': 7}]}, None)
++
++    def test_sealed_payload_safe_and_exact_mutations_single(self):
++        config, identity = self.disk()
++        for scope, flag in [('live', 1), ('config', 2)]:
++            for action in ('attach', 'detach'):
++                intent = self.adapter.device_intent(action, scope, config,
++                                                    identity)
++                self.assertNotIn('/dev/', str(intent))
++                self.assertNotIn('<disk', str(intent))
++                self.adapter.execute_device(intent, config)
++                method = getattr(self.domain, action + 'DeviceFlags')
++                method.assert_called_with(config.to_xml(), flags=flag)
++        self.assertEqual(2, self.domain.attachDeviceFlags.call_count)
++        self.assertEqual(2, self.domain.detachDeviceFlags.call_count)
++        self.domain.destroy.assert_not_called()
++        self.domain.reset.assert_not_called()
++
++    def test_tampered_device_arguments_and_controller_detach_rejected(self):
++        config, identity = self.disk()
++        intent = self.adapter.device_intent('attach', 'live', config, identity)
++        config.source_path = '/dev/other'
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.adapter.execute_device, intent, config)
++        topology, _, _ = self.plan()
++        controller = self.adapter.controller_config(topology['controllers'][0])
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          self.adapter.device_intent, 'detach', 'live',
++                          controller)
++        self.domain.attachDeviceFlags.assert_not_called()
++        self.domain.detachDeviceFlags.assert_not_called()
++
++    def test_native_error_propagates_once_without_disconnect_or_retry(self):
++        config, identity = self.disk()
++        intent = self.adapter.device_intent('detach', 'live', config, identity)
++        self.domain.detachDeviceFlags.side_effect = RuntimeError('ambiguous')
++        self.assertRaises(RuntimeError, self.adapter.execute_device,
++                          intent, config)
++        self.assertEqual(1, self.domain.detachDeviceFlags.call_count)
++        self.driver._get_volume_driver.assert_not_called()
++
++    def test_observation_absence_mismatch_match_and_unknown(self):
++        config, identity = self.disk()
++        intent = self.adapter.device_intent('attach', 'live', config, identity)
++        self.assertEqual(
++            'ABSENT', self.adapter.observe_device(intent)['state'])
++        disk_xml = config.to_xml()
++        live = XML.replace('</devices>', disk_xml + '</devices>')
++        self.domain.XMLDesc.return_value = live
++        self.assertEqual('MATCH', self.adapter.observe_device(intent)['state'])
++        for wrong in [live.replace('device="lun"', 'device="disk"'),
++                      live.replace('unit="0"', 'unit="2"'),
++                      live.replace('ua-' + VOLUME, 'ua-other')]:
++            self.domain.XMLDesc.return_value = wrong
++            self.assertEqual('MISMATCH',
++                             self.adapter.observe_device(intent)['state'])
++        self.domain.XMLDesc.side_effect = RuntimeError('credentials')
++        result = self.adapter.observe_device(intent)
++        self.assertEqual({'state': 'UNKNOWN'}, result)
++
++    def test_persistent_observation_really_uses_inactive_xml(self):
++        config, identity = self.disk()
++        live = XML.replace('</devices>', config.to_xml() + '</devices>')
++        self.domain.XMLDesc.side_effect = (
++            lambda flags: live if flags == 0 else XML)
++        intent = self.adapter.device_intent(
++            'attach', 'config', config, identity)
++        self.assertEqual(
++            'ABSENT', self.adapter.observe_device(intent)['state'])
++        intent = self.adapter.device_intent('attach', 'live', config, identity)
++        self.assertEqual('MATCH', self.adapter.observe_device(intent)['state'])
++
++    def test_wait_only_reads_until_absent_and_never_reissues_detach(self):
++        config, identity = self.disk()
++        intent = self.adapter.device_intent('detach', 'live', config, identity)
++        live = XML.replace('</devices>', config.to_xml() + '</devices>')
++        self.domain.XMLDesc.side_effect = [live, XML]
++        self.assertEqual({'state': 'ABSENT'}, self.adapter.wait_live_absent(
++            intent, timeout=1, interval=0.001))
++        self.domain.detachDeviceFlags.assert_not_called()
++        self.domain.XMLDesc.side_effect = RuntimeError('gone')
++        self.assertEqual({'state': 'UNKNOWN'}, self.adapter.wait_live_absent(
++            intent, timeout=1))
++
++    def test_connection_intent_verifies_bdm_then_one_call(self):
++        original = copy.deepcopy(self.connection)
++        for action in ('connect', 'disconnect'):
++            intent = self.adapter.connection_intent(
++                action, BDM, 'attachment-id', self.connection,
++                encrypted=False, multiattach=False)
++            self.assertNotIn('/dev/', str(intent))
++            self.adapter.execute_connection(
++                intent, self.connection, bdm_uuid=BDM,
++                attachment_id='attachment-id')
++            method = getattr(self.driver._get_volume_driver.return_value,
++                             action + '_volume')
++            self.assertEqual(1, method.call_count)
++        self.assertEqual(original, self.connection)
++        self.connection['data']['target_lun'] = 9
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.adapter.execute_connection,
++                          intent, self.connection, bdm_uuid=BDM,
++                          attachment_id='attachment-id')
++
++    def test_rejects_protocol_encryption_multiattach_before_connection(self):
++        for field, value in [('driver_volume_type', 'rbd'),
++                             ('encrypted', True), ('multiattach', True)]:
++            ci = dict(self.connection, **{field: value})
++            self.assertRaises(exception.LunHotplugUnsupported,
++                              self.adapter.connection_intent, 'connect', BDM,
++                              'attachment-id', ci, encrypted=False,
++                              multiattach=False)
++        self.driver._get_volume_driver.assert_not_called()
++
++    def test_parallel_targets_pair_with_luns_without_cross_product(self):
++        ci = {'driver_volume_type': 'iscsi', 'serial': VOLUME, 'data': {
++            'target_iqns': ['iqn.example:a', 'iqn.example:b'],
++            'target_luns': [7, 9], 'target_portals': ['a:3260', 'b:3260']}}
++        self.assertEqual({'protocol': 'iscsi', 'paths': [
++            {'target': 'iqn.example:a', 'lun': 7},
++            {'target': 'iqn.example:b', 'lun': 9}]},
++            lun_hotplug.connection_identity(ci))
++        ci['data']['target_luns'] = [7]
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          lun_hotplug.connection_identity, ci)
++
++    def test_wrong_source_is_mismatch_but_unreadable_source_is_unknown(self):
++        config, verified = self.disk()
++        intent = self.adapter.device_intent('attach', 'live', config, verified)
++        self.domain.XMLDesc.return_value = XML.replace(
++            '</devices>', config.to_xml() + '</devices>')
++        self.inspect.side_effect = exception.LunHotplugConflict()
++        self.assertEqual(
++            'MISMATCH', self.adapter.observe_device(intent)['state'])
++        self.inspect.side_effect = exception.LunHotplugUnsupported()
++        self.assertEqual(
++            'UNKNOWN', self.adapter.observe_device(intent)['state'])
++
++    def test_backend_cannot_change_saved_scsi_address(self):
++        config, _ = self.disk()
++        config.device_addr.controller = 8
++        self.driver._get_volume_config.side_effect = None
++        self.driver._get_volume_config.return_value = config
++        self.assertRaises(exception.LunHotplugConflict, self.disk)
++
++    def test_controller_observation_checks_model_index_alias_and_address(self):
++        topology, _, _ = self.plan()
++        config = self.adapter.controller_config(topology['controllers'][0])
++        intent = self.adapter.device_intent('attach', 'config', config)
++        self.adapter.execute_device(intent, config)
++        self.domain.attachDeviceFlags.assert_called_once_with(config.to_xml(),
++                                                              flags=2)
++        xml = XML.replace('</devices>', config.to_xml() + '</devices>')
++        self.domain.XMLDesc.return_value = xml
++        self.assertEqual('MATCH', self.adapter.observe_device(intent)['state'])
++        self.domain.XMLDesc.return_value = xml.replace(
++            'model="virtio-scsi"', 'model="lsilogic"')
++        self.assertEqual(
++            'MISMATCH', self.adapter.observe_device(intent)['state'])
++
++    def test_connect_error_never_disconnects_and_timeout_only_observes(self):
++        intent = self.adapter.connection_intent(
++            'connect', BDM, 'attachment-id', self.connection,
++            encrypted=False, multiattach=False)
++        backend = self.driver._get_volume_driver.return_value
++        backend.connect_volume.side_effect = RuntimeError('ambiguous')
++        self.assertRaises(RuntimeError, self.adapter.execute_connection,
++                          intent, self.connection, bdm_uuid=BDM,
++                          attachment_id='attachment-id')
++        backend.disconnect_volume.assert_not_called()
++        config, verified = self.disk()
++        intent = self.adapter.device_intent('detach', 'live', config, verified)
++        self.domain.XMLDesc.return_value = XML.replace(
++            '</devices>', config.to_xml() + '</devices>')
++        self.assertEqual('MATCH', self.adapter.wait_live_absent(
++            intent, timeout=0)['state'])
++        self.domain.detachDeviceFlags.assert_not_called()
++
++    def test_connection_execution_verifies_actual_bdm_references(self):
++        intent = self.adapter.connection_intent(
++            'connect', BDM, 'attachment-id', self.connection,
++            encrypted=False, multiattach=False)
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.adapter.execute_connection,
++                          intent, self.connection, bdm_uuid='wrong',
++                          attachment_id='attachment-id')
++        self.driver._get_volume_driver.assert_not_called()
++
++    def test_declared_connection_wwid_cannot_disagree_with_saved_wwid(self):
++        self.connection['data']['multipath_id'] = '3' + 'a' * 32
++        topology, allocation, meta = self.plan()
++        self.assertRaises(exception.LunHotplugConflict,
++                          self.adapter.disk_config, self.connection,
++                          allocation, 'sdb', meta, saved_wwid=WWID)
++
++    def test_connection_lun_uses_same_addressing_as_os_brick(self):
++        self.connection['data'].update(target_lun=256, addressing_mode='SAM2')
++        expected = lun_hotplug.connection_identity(self.connection)
++        self.assertEqual(16640, expected['paths'][0]['lun'])
++        self.connection['data'].update(
++            target_lun=7, addressing_mode='SAM3-flat')
++        expected = lun_hotplug.connection_identity(self.connection)
++        self.assertEqual(16391, expected['paths'][0]['lun'])
++        self.connection['data']['addressing_mode'] = 'guess'
++        self.assertRaises(exception.LunHotplugUnsupported,
++                          lun_hotplug.connection_identity, self.connection)
++
++    def test_fc_plural_wwns_follow_os_brick_target_lun_pairing(self):
++        self.connection['data'] = {
++            'target_wwns': [WWPN, '5006016843e00def'],
++            'target_luns': [7, 9]}
++        expected = lun_hotplug.connection_identity(self.connection)
++        self.assertEqual([{'target': WWPN, 'lun': 7},
++                          {'target': '5006016843e00def', 'lun': 9}],
++                         expected['paths'])
++        self.connection['data']['target_luns'] = [7]
++        expected = lun_hotplug.connection_identity(self.connection)
++        self.assertEqual([7, 7], [p['lun'] for p in expected['paths']])
++
++    def test_execute_uses_single_immutable_xml_snapshot(self):
++        config, verified = self.disk()
++        intent = self.adapter.device_intent('attach', 'live', config, verified)
++        xml = config.to_xml()
++        other = xml.replace('/dev/mapper/private-path', '/dev/changed')
++        with mock.patch.object(
++                config, 'to_xml', side_effect=[xml, other]) as fmt:
++            self.adapter.execute_device(intent, config)
++            self.domain.attachDeviceFlags.assert_called_once_with(xml, flags=1)
++            self.assertEqual(1, fmt.call_count)
++
++    def test_device_intent_survives_durable_json_roundtrip(self):
++        from oslo_serialization import jsonutils
++
++        config, verified = self.disk()
++        intent = self.adapter.device_intent('attach', 'live', config, verified)
++        saved = jsonutils.loads(jsonutils.dumps(intent))
++        self.assertEqual(intent, saved)
++        self.adapter.execute_device(saved, config)
++        self.domain.XMLDesc.return_value = XML.replace(
++            '</devices>', config.to_xml() + '</devices>')
++        self.assertEqual('MATCH', self.adapter.observe_device(saved)['state'])
+diff --git a/nova/virt/libvirt/driver.py b/nova/virt/libvirt/driver.py
+index 0f37425..1d63614 100644
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -7635,33 +7635,21 @@ class LibvirtDriver(driver.ComputeDriver):
+ 
+         try:
+             topology = objects.InstanceLunTopology.get_by_instance_uuid(
+                 (context or instance._context or
+                  nova_context.get_admin_context()),
+                 instance.uuid)
+         except exception.LunHotplugNotFound:
+             topology = None
+         managed = topology is not None and bool(topology['machine'])
+         if managed:
+-            canonical = topology['machine']['type']
+-            requested = image_meta.properties.get('hw_machine_type')
+-            aliases = {'pc': 'pc-i440fx-', 'q35': 'pc-q35-'}
+-            if (requested is not None and requested != canonical and
+-                    (requested not in aliases or
+-                     not canonical.startswith(aliases[requested]))):
+-                raise exception.LunHotplugConflict()
+-            # The durable type is the existing guest ABI. Never resolve an
+-            # alias against a target host's newer default or mutate caller
+-            # image metadata. The existing configure path validates this exact
+-            # canonical type against target capabilities before storage setup.
+-            image_meta = copy.deepcopy(image_meta)
+-            image_meta.properties.hw_machine_type = canonical
++            image_meta = lun_topology.pin_image_meta(image_meta, topology)
+         deferred_volumes = [] if managed else None
+         guest = (lun_topology.ManagedGuest(topology) if managed else
+                  vconfig.LibvirtConfigGuest())
+         guest.virt_type = CONF.libvirt.virt_type
+         guest.name = instance.name
+         guest.uuid = instance.uuid
+         # We are using default unit for memory: KiB
+         guest.memory = flavor.memory_mb * units.Ki
+         guest.vcpus = flavor.vcpus
+ 
+diff --git a/nova/virt/libvirt/lun_hotplug.py b/nova/virt/libvirt/lun_hotplug.py
+new file mode 100644
+index 0000000..aef2c43
+--- /dev/null
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -0,0 +1,389 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
++# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
++# License for the specific language governing permissions and limitations
++# under the License.
++
++"""Internal, single-call LUN primitives for the durable coordinator.
++
++These methods do not authorize, dispatch, retry or clean up an operation. The
++coordinator must seal an intent, win its durable dispatch CAS, then invoke it
++once. DISPATCHED/UNKNOWN phases may only be observed. A returned native call
++is not proof of effect. Disconnect requires separately proved live AND config
++absence and coordinator ownership; no exception path here disconnects storage.
++
++XML/config objects and connection_info are protected local/BDM data. Only safe
++intent dictionaries and observation states may enter topology/public results.
++"""
++
++import copy
++import hashlib
++import math
++import re
++import time
++
++from lxml import etree
++from os_brick import exception as brick_exception
++from os_brick.initiator import linuxscsi
++from oslo_serialization import jsonutils
++
++from nova import exception
++from nova.privsep import lun_hotplug as identity
++from nova.virt import block_device
++from nova.virt.libvirt import guest as libvirt_guest
++from nova.virt.libvirt import lun_topology
++
++
++def _hash(value):
++    return hashlib.sha256(jsonutils.dumps(
++        value, sort_keys=True, separators=(',', ':'), allow_nan=False,
++        default=None).encode('utf-8')).hexdigest()
++
++
++def connection_identity(connection_info):
++    """Extract target/LUN pairs, never credentials or host paths.
++
++    Cinder plural target_luns are parallel to target_wwn/target_iqns, never a
++    Cartesian product. A scalar target_lun can describe several target ports.
++    """
++    try:
++        protocol = connection_info['driver_volume_type']
++        if protocol not in ('fibre_channel', 'iscsi'):
++            raise exception.LunHotplugUnsupported()
++        data = connection_info['data']
++        for source in (connection_info, data):
++            if any(source.get(key) for key in (
++                    'encrypted', 'encryption', 'multiattach', 'reservations',
++                    'pr', 'encryption_key_id')):
++                raise exception.LunHotplugUnsupported()
++        if protocol == 'fibre_channel':
++            targets = data.get('target_wwns') or data.get('target_wwn')
++        else:
++            targets = data.get('target_iqns') or data.get('target_iqn')
++        if isinstance(targets, str):
++            targets = [targets]
++        if not isinstance(targets, list) or not targets:
++            raise exception.LunHotplugUnsupported()
++        luns = data.get('target_luns')
++        if luns is None:
++            luns = [data['target_lun']] * len(targets)
++        if protocol == 'fibre_channel' and isinstance(luns, list) and (
++                len(luns) == 1):
++            luns = luns * len(targets)
++        if not isinstance(luns, list) or len(luns) != len(targets):
++            raise exception.LunHotplugUnsupported()
++        paths = []
++        for target, lun in zip(targets, luns):
++            if isinstance(lun, bool) or not re.fullmatch(r'\d+', str(lun)):
++                raise exception.LunHotplugUnsupported()
++            lun = linuxscsi.LinuxSCSI.lun_for_addressing(
++                int(lun), data.get('addressing_mode'))
++            if not 0 <= lun < 2 ** 64:
++                raise exception.LunHotplugUnsupported()
++            path = {'target': identity.normalize_target(protocol, target),
++                    'lun': lun}
++            if path not in paths:
++                paths.append(path)
++        return {'protocol': protocol, 'paths': paths}
++    except (KeyError, TypeError, ValueError,
++            brick_exception.InvalidParameterValue):
++        raise exception.LunHotplugUnsupported() from None
++
++
++def _parse(xml):
++    # No network, entity expansion or recovery of malformed XML.
++    return etree.fromstring(xml.encode() if isinstance(xml, str) else xml,
++                            etree.XMLParser(resolve_entities=False,
++                                            no_network=True))
++
++
++def _descriptor(node):
++    alias = node.find('alias')
++    alias = None if alias is None else alias.get('name')
++    if not alias or not re.fullmatch('ua-[0-9a-f-]{36}', alias):
++        raise exception.LunHotplugUnsupported()
++    address = node.find('address')
++    if address is None:
++        raise exception.LunHotplugUnsupported()
++    result = {'kind': node.tag, 'alias': alias,
++              'address': dict(lun_topology._semantic_address(address))}
++    if node.tag == 'controller':
++        if (node.get('type') != 'scsi' or
++                node.get('model') != 'virtio-scsi' or
++                address.get('type') != 'pci'):
++            raise exception.LunHotplugUnsupported()
++        result.update(model='virtio-scsi', index=int(node.get('index')))
++    elif node.tag == 'disk':
++        driver, target, source = (node.find(key) for key in
++                                  ('driver', 'target', 'source'))
++        if (node.get('device') != 'lun' or node.get('type') != 'block' or
++                address.get('type') != 'drive' or driver is None or
++                driver.get('type') != 'raw' or target is None or
++                target.get('bus') != 'scsi' or
++                not re.fullmatch('sd[a-z]+', target.get('dev', '')) or
++                source is None or set(source.attrib) != {'dev'} or
++                not source.get('dev') or len(source) or
++                any(node.find(key) is not None for key in
++                    ('serial', 'blockio', 'encryption', 'shareable'))):
++            raise exception.LunHotplugUnsupported()
++        result.update(target=target.get('dev'), bus='scsi', type='block',
++                      device='lun', format='raw')
++    else:
++        raise exception.LunHotplugUnsupported()
++    return result
++
++
++def _safe_identity(value):
++    if not isinstance(value, dict) or set(value) != {
++            'protocol', 'wwid', 'paths', 'multipath'}:
++        raise exception.LunHotplugUnsupported()
++    if value['protocol'] not in ('fibre_channel', 'iscsi') or not isinstance(
++            value['multipath'], bool) or not value['paths']:
++        raise exception.LunHotplugUnsupported()
++    for path in value['paths']:
++        if (set(path) != {'target', 'lun'} or type(path['lun']) is not int or
++                path['lun'] < 0 or identity.normalize_target(
++                    value['protocol'], path['target']) != path['target']):
++            raise exception.LunHotplugUnsupported()
++    if identity.normalize_wwid(value['wwid']) != value['wwid']:
++        raise exception.LunHotplugUnsupported()
++    return copy.deepcopy(value)
++
++
++class NativeAdapter:
++    """Trusted internal adapter; no public attach/detach workflow."""
++
++    def __init__(self, driver, instance):
++        self.driver = driver
++        self.instance = instance
++
++    def _guest(self):
++        guest = self.driver._host.get_guest(self.instance)
++        if (guest.uuid != self.instance.uuid or
++                not guest.has_persistent_configuration() or
++                guest._domain.info()[0] !=
++                libvirt_guest.libvirt.VIR_DOMAIN_RUNNING):
++            raise exception.LunHotplugUnsupported()
++        return guest
++
++    def preflight(self, topology, volume_id, bdm_uuid):
++        """Return planned topology, allocation, pinned image metadata.
++
++        Read existing domain XML once per scope, before any storage connect.
++        This never rebuilds a running VM or allocates console resources.
++        """
++        guest = self._guest()
++        live = guest.get_xml_desc()
++        inactive = guest.get_xml_desc(dump_inactive=True)
++        planned, allocation = lun_topology.plan(
++            live, inactive, topology, volume_id, bdm_uuid)
++        meta = lun_topology.pin_image_meta(self.instance.image_meta, planned)
++        self.driver._host._check_machine_type(
++            self.driver._host.get_capabilities(),
++            planned['machine']['type'])
++        return planned, allocation, meta
++
++    def controller_config(self, controller):
++        """Build exactly the durable controller alias/index/PCI address."""
++        devices = []
++        lun_topology.apply_config(devices, {'controllers': [controller],
++                                           'allocations': {}}, [])
++        _descriptor(devices[0].format_dom())
++        return devices[0]
++
++    def disk_config(self, connection_info, allocation, target_dev, image_meta,
++                    saved_wwid=None):
++        """Return (protected config, safe identity), with no storage effects.
++
++        Use the metadata returned by preflight. Persist the returned WWID in
++        allocation metadata and supply it for subsequent connections.
++        """
++        expected = connection_identity(connection_info)
++        if (block_device.get_volume_id(connection_info) !=
++                allocation['volume_id'] or
++                not re.fullmatch('sd[a-z]+', target_dev)):
++            raise exception.LunHotplugConflict()
++        identifiers = [saved_wwid, allocation.get('wwid'),
++                       connection_info['data'].get('multipath_id')]
++        identifiers = {identity.normalize_wwid(value)
++                       for value in identifiers if value is not None}
++        if len(identifiers) > 1:
++            raise exception.LunHotplugConflict()
++        verified = identity.inspect_device(
++            connection_info['data']['device_path'], expected,
++            next(iter(identifiers), None))
++        disk_info = {'type': 'lun', 'bus': 'scsi', 'dev': target_dev,
++                     'scsi_address': {k: allocation[k] for k in
++                                      ('controller', 'bus', 'target', 'unit')}}
++        config = self.driver._get_volume_config(
++            self.instance, connection_info, disk_info, image_meta=image_meta)
++        if (config.alias != allocation['alias'] or
++                any(getattr(config.device_addr, k, None) != allocation[k]
++                    for k in ('controller', 'bus', 'target', 'unit'))):
++            raise exception.LunHotplugConflict()
++        _descriptor(config.format_dom())
++        return config, _safe_identity(verified)
++
++    def device_intent(self, action, scope, config, verified_identity=None):
++        """Return JSON-safe native intent; XML itself remains protected."""
++        return self._device_intent_xml(action, scope, config.to_xml(),
++                                       verified_identity)
++
++    def _device_intent_xml(self, action, scope, xml, verified_identity):
++        if (action not in ('attach', 'detach') or
++                scope not in ('live', 'config')):
++            raise exception.LunHotplugUnsupported()
++        descriptor = _descriptor(_parse(xml))
++        if descriptor['kind'] == 'controller' and action != 'attach':
++            raise exception.LunHotplugUnsupported()
++        result = {'version': 1, 'instance_uuid': self.instance.uuid,
++                  'action': action, 'scope': scope, 'device': descriptor,
++                  'xml_sha256': _hash(xml)}
++        if descriptor['kind'] == 'disk':
++            result['identity'] = _safe_identity(verified_identity)
++        elif verified_identity is not None:
++            raise exception.LunHotplugUnsupported()
++        return result
++
++    def execute_device(self, intent, config):
++        """Verify sealed arguments and issue one native effect, never retry.
++
++        The coordinator MUST have committed DISPATCHED immediately before
++        calling. Direct Guest._domain access deliberately avoids Guest's XML
++        debug logging and the legacy driver's automatic disconnect/retries.
++        """
++        xml = config.to_xml()
++        candidate = self._device_intent_xml(
++            intent['action'], intent['scope'], xml, intent.get('identity'))
++        if candidate != intent:
++            raise exception.LunHotplugConflict()
++        guest = self._guest()
++        if intent['device']['kind'] == 'disk':
++            expected = intent['identity']
++            source_path = _parse(xml).find('source').get('dev')
++            identity.inspect_device(source_path, {
++                'protocol': expected['protocol'], 'paths': expected['paths']},
++                expected['wwid'])
++        flags = (libvirt_guest.libvirt.VIR_DOMAIN_AFFECT_LIVE
++                 if intent['scope'] == 'live' else
++                 libvirt_guest.libvirt.VIR_DOMAIN_AFFECT_CONFIG)
++        method = (guest._domain.attachDeviceFlags
++                  if intent['action'] == 'attach' else
++                  guest._domain.detachDeviceFlags)
++        method(xml, flags=flags)
++
++    def observe_device(self, intent):
++        """Return only {state: ABSENT|MATCH|MISMATCH|UNKNOWN}.
++
++        A source read failure is UNKNOWN. Native errors are never evidence of
++        absence. Colliding aliases, addresses or disk targets are MISMATCH.
++        """
++        try:
++            if (intent['instance_uuid'] != self.instance.uuid or
++                    intent['scope'] not in ('live', 'config')):
++                return {'state': 'MISMATCH'}
++            guest = self._guest()
++            root = _parse(guest.get_xml_desc(
++                dump_inactive=intent['scope'] == 'config'))
++            if root.findtext('uuid') != self.instance.uuid:
++                return {'state': 'MISMATCH'}
++            devices = root.find('devices')
++            if devices is None:
++                return {'state': 'UNKNOWN'}
++            wanted = intent['device']
++            candidates = []
++            for node in devices:
++                alias, address, target = (node.find(key) for key in
++                                          ('alias', 'address', 'target'))
++                same_address = address is not None and dict(
++                    lun_topology._semantic_address(address)) == wanted[
++                        'address']
++                if ((alias is not None and alias.get('name') == wanted[
++                        'alias']) or same_address or
++                        (node.tag == 'disk' and target is not None and
++                         target.get('dev') == wanted.get('target'))):
++                    candidates.append(node)
++            if not candidates:
++                return {'state': 'ABSENT'}
++            if len(candidates) != 1:
++                return {'state': 'MISMATCH'}
++            try:
++                actual = _descriptor(candidates[0])
++            except (exception.LunHotplugUnsupported, ValueError, TypeError):
++                return {'state': 'MISMATCH'}
++            if actual != wanted:
++                return {'state': 'MISMATCH'}
++            if actual['kind'] == 'disk':
++                expected = intent['identity']
++                identity.inspect_device(candidates[0].find('source').get(
++                    'dev'), {'protocol': expected['protocol'],
++                             'paths': expected['paths']}, expected['wwid'])
++            return {'state': 'MATCH'}
++        except exception.LunHotplugConflict:
++            return {'state': 'MISMATCH'}
++        except Exception:
++            # Includes libvirt transport/read errors. Do not retain exception
++            # text: native exceptions may contain XML, paths or credentials.
++            return {'state': 'UNKNOWN'}
++
++    def wait_live_absent(self, intent, timeout=30, interval=0.1):
++        """Read-only bounded polling; no detach retry or event dependency."""
++        if (intent['scope'] != 'live' or
++                intent['device']['kind'] != 'disk' or
++                not math.isfinite(timeout) or not 0 <= timeout <= 300 or
++                not math.isfinite(interval) or not 0 < interval <= 5):
++            raise exception.LunHotplugUnsupported()
++        deadline = time.monotonic() + timeout
++        while True:
++            result = self.observe_device(intent)
++            if (result['state'] != 'MATCH' or
++                    time.monotonic() >= deadline):
++                return result
++            time.sleep(min(interval, max(0, deadline - time.monotonic())))
++
++    def connection_intent(self, action, bdm_uuid, attachment_id,
++                          connection_info, *, encrypted, multiattach):
++        """Seal protected BDM reference plus exact connection-info hash.
++
++        Booleans come from strict Cinder admission. The protected BDM must be
++        durably saved before dispatch, and freshly loaded for verification.
++        """
++        if (action not in ('connect', 'disconnect') or
++                encrypted is not False or multiattach is not False or
++                not bdm_uuid or not attachment_id):
++            raise exception.LunHotplugUnsupported()
++        expected = connection_identity(connection_info)
++        volume_id = block_device.get_volume_id(connection_info)
++        if not volume_id:
++            raise exception.LunHotplugUnsupported()
++        return {'version': 1, 'instance_uuid': self.instance.uuid,
++                'action': action, 'bdm_uuid': bdm_uuid,
++                'attachment_id': attachment_id, 'volume_id': volume_id,
++                'connection_sha256': _hash(connection_info),
++                'connection_identity': expected}
++
++    def execute_connection(self, intent, connection_info, *, bdm_uuid,
++                           attachment_id):
++        """Single Nova volume-driver call; no automatic rollback/cleanup.
++
++        Connect mutates connection_info with os-brick's device path: save this
++        in the protected BDM, then call disk_config to validate identity. A
++        failed identity check must NOT trigger disconnect while use is unknown.
++        """
++        candidate = self.connection_intent(
++            intent['action'], bdm_uuid, attachment_id, connection_info,
++            encrypted=False, multiattach=False)
++        if candidate != intent:
++            raise exception.LunHotplugConflict()
++        driver = self.driver._get_volume_driver(connection_info)
++        if intent['action'] == 'connect':
++            driver.connect_volume(connection_info, self.instance)
++        else:
++            driver.disconnect_volume(connection_info, self.instance,
++                                     force=False)
+diff --git a/nova/virt/libvirt/lun_topology.py b/nova/virt/libvirt/lun_topology.py
+index bab371e..92d663e 100644
+--- a/nova/virt/libvirt/lun_topology.py
++++ b/nova/virt/libvirt/lun_topology.py
+@@ -260,20 +260,34 @@ def _port_signature(xml):
+         children.append((child.tag, values))
+     return (tuple(sorted(_controller_attributes(node).items())),
+             tuple(sorted(children)))
+ 
+ 
+ def _same_ports(a, b):
+     return sorted(_port_signature(x) for x in a) == sorted(
+         _port_signature(x) for x in b)
+ 
+ 
++def pin_image_meta(image_meta, topology):
++    """Use the saved canonical machine without changing caller metadata."""
++    canonical = topology['machine']['type']
++    requested = image_meta.properties.get('hw_machine_type')
++    aliases = {'pc': 'pc-i440fx-', 'q35': 'pc-q35-'}
++    if (requested is not None and requested != canonical and
++            (requested not in aliases or
++             not canonical.startswith(aliases[requested]))):
++        raise exception.LunHotplugConflict()
++    pinned = copy.deepcopy(image_meta)
++    pinned.properties.hw_machine_type = canonical
++    return pinned
++
++
+ def plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid):
+     live_machine, live, ports, usb = _snapshot(live_xml)
+     inactive_machine, inactive, inactive_ports, inactive_usb = _snapshot(
+         persistent_xml)
+     if live_machine != inactive_machine or not _same_devices(live, inactive):
+         raise exception.LunHotplugConflict()
+     # PCI descriptors include target topology which addresses alone omit.
+     if (not _same_ports(ports, inactive_ports) or
+             not _same_ports(usb, inactive_usb)):
+         raise exception.LunHotplugConflict()

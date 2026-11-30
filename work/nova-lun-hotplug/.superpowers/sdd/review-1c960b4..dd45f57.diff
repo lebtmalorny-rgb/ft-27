@@ -1,0 +1,334 @@
+# Review package: 1c960b4..dd45f57
+
+## Commits
+dd45f57 Pin managed LUN guest regeneration to its canonical machine
+
+## Files changed
+ nova/tests/unit/virt/libvirt/test_driver.py | 153 +++++++++++++++++++++++++++-
+ nova/virt/libvirt/driver.py                 |  24 ++++-
+ 2 files changed, 172 insertions(+), 5 deletions(-)
+
+## Diff
+diff --git a/nova/tests/unit/virt/libvirt/test_driver.py b/nova/tests/unit/virt/libvirt/test_driver.py
+index 3f86220..f74ec30 100644
+--- a/nova/tests/unit/virt/libvirt/test_driver.py
++++ b/nova/tests/unit/virt/libvirt/test_driver.py
+@@ -2816,31 +2816,31 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+         self.assertEqual(meta.ports.ports[1].uuid, getattr(uuids, 'vif2'))
+         self.assertEqual(len(meta.ports.ports[0].ips), 2)
+         self.assertEqual(meta.ports.ports[1].ips[0].address, '192.168.2.100')
+         self.assertEqual(meta.ports.ports[1].ips[0].ip_type, 'fixed')
+         self.assertEqual(meta.ports.ports[1].ips[0].ip_version, 4)
+         self.assertEqual(meta.ports.ports[1].ips[1].address,
+                          '2001:db8:0:2:dcad:beff:feef:1')
+         self.assertEqual(meta.ports.ports[1].ips[1].ip_type, 'fixed')
+         self.assertEqual(meta.ports.ports[1].ips[1].ip_version, 6)
+ 
+-    def _managed_guest_fixture(self):
++    def _managed_guest_fixture(self, machine='pc-i440fx-2.11'):
+         from nova.tests.unit.virt.libvirt import test_lun_topology
+         from nova.virt.libvirt import lun_topology
+ 
+         drvr = libvirt_driver.LibvirtDriver(fake.FakeVirtAPI(), True)
+         instance = objects.Instance(**copy.deepcopy(self.test_instance))
+         instance.flavor = objects.Flavor(
+             id=1, name='small', memory_mb=512, vcpus=1, root_gb=1,
+             ephemeral_gb=0, swap=0, extra_specs={})
+         image = objects.ImageMeta.from_dict(self.test_image_meta)
+-        image.properties.hw_machine_type = 'pc-i440fx-2.11'
++        image.properties.hw_machine_type = machine
+         image.properties.hw_scsi_model = 'virtio-scsi'
+         disk_info = blockinfo.get_disk_info('kvm', instance, image)
+         with mock.patch.object(objects.InstanceLunTopology,
+                 'get_by_instance_uuid',
+                 side_effect=exception.LunHotplugNotFound(
+                     resource_id=instance.uuid)):
+             guest = drvr._get_guest_config(instance, _fake_network_info(self),
+                 image, copy.deepcopy(disk_info), context=self.context)
+         root = guest.format_dom()
+         # Model addresses which libvirt assigns on the initial ordinary boot.
+@@ -2848,20 +2848,36 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+         pci_devices = ('disk', 'interface', 'video', 'rng', 'memballoon')
+         for dev in root.find('devices'):
+             if (dev.tag in pci_devices or
+                     (dev.tag == 'controller' and dev.get('type') == 'scsi')):
+                 old = dev.find('address')
+                 if old is not None:
+                     dev.remove(old)
+                 dev.append(etree.Element('address', type='pci', domain='0',
+                     bus='0', slot=str(slot), function='0'))
+                 slot += 1
++        if 'q35' in machine:
++            devices = root.find('devices')
++            if not devices.findall('controller[@type="pci"]'):
++                devices.append(etree.Element('controller', type='pci',
++                    index='0', model='pcie-root'))
++                devices.append(etree.Element('controller', type='pci',
++                    index='1', model='pcie-root-port'))
++            for index, dev in enumerate(devices.findall(
++                    'controller[@type="pci"]')):
++                dev.set('index', str(index))
++                if dev.get('model') == 'pcie-root-port':
++                    dev.append(etree.Element('target', chassis=str(index),
++                                             port=hex(16 + index)))
++                    dev.append(etree.Element('address', type='pci', domain='0',
++                        bus='0', slot=str(slot), function='0'))
++                    slot += 1
+         topology = dict(test_lun_topology.empty(), instance_uuid=instance.uuid)
+         topology, allocation = lun_topology.plan(
+             etree.tostring(root), etree.tostring(root), topology,
+             test_lun_topology.VOLUME, test_lun_topology.BDM)
+         # Retain an empty controller (the disk has already been detached).
+         topology['allocations'] = {}
+         return drvr, instance, image, disk_info, topology
+ 
+     def test_managed_guest_restores_empty_controller_once(self):
+         drvr, instance, image, disk_info, topology = (
+@@ -2970,20 +2986,153 @@ class LibvirtConnTestCase(test.NoDBTestCase,
+                 self.assertEqual('2', xml.find(
+                     './devices/disk[@device="lun"]/boot').get('order'))
+                 self.assertIn(backend, guest.devices)
+                 self.assertEqual(expected_image, image.obj_to_primitive())
+                 self.assertEqual('none', backend.driver_cache)
+                 address = xml.find('./devices/disk[@device="lun"]/address')
+                 self.assertEqual('2', address.get('unit'))
+                 self.assertEqual(str(allocation['controller']),
+                                  address.get('controller'))
+ 
++    def test_managed_guest_pins_default_machine(self):
++        self._check_managed_machine(requested=None)
++
++    def test_managed_guest_pins_pc_alias(self):
++        self._check_managed_machine(requested='pc')
++
++    def test_managed_guest_pins_q35_alias(self):
++        self._check_managed_machine(requested='q35', family='q35')
++
++    def test_managed_guest_pins_q35_without_image_machine(self):
++        self._check_managed_machine(requested=None, family='q35')
++
++    def test_managed_guest_ignores_new_target_default_version(self):
++        self.flags(hw_machine_type=['x86_64=pc-i440fx-2.10'], group='libvirt')
++        self._check_managed_machine(requested=None)
++
++    def test_managed_guest_rejects_explicit_machine_version(self):
++        self._check_managed_machine(requested='pc-i440fx-2.10', reject=True)
++
++    def test_managed_guest_rejects_explicit_machine_family(self):
++        self._check_managed_machine(requested='q35', reject=True)
++
++    def test_managed_guest_rejects_pc_alias_for_q35(self):
++        self._check_managed_machine(requested='pc', family='q35', reject=True)
++
++    def test_managed_guest_checks_saved_machine_target_support(self):
++        self._check_managed_machine(requested='pc', unsupported=True)
++
++    def _check_managed_machine(self, requested, family='i440fx', reject=False,
++                               unsupported=False):
++        from nova.tests.unit.virt.libvirt import test_lun_topology
++        saved_machine = 'pc-%s-2.11' % family
++        drvr, instance, image, disk_info, topology = (
++            self._managed_guest_fixture(machine=saved_machine))
++        if requested is None:
++            del image.properties.hw_machine_type
++        else:
++            image.properties.hw_machine_type = requested
++        if unsupported:
++            topology['machine']['type'] = 'pc-i440fx-99.0'
++        expected_image = image.obj_to_primitive()
++        expected_metadata = copy.deepcopy(instance.system_metadata)
++
++        class Volume(dict):
++            save = mock.Mock()
++
++        vol = Volume(connection_info={'serial': test_lun_topology.VOLUME},
++            mount_device='/dev/sdb', volume_id=test_lun_topology.VOLUME,
++            uuid=test_lun_topology.BDM, boot_index=-1)
++        disk_info['mapping']['/dev/sdb'] = {
++            'type': 'lun', 'bus': 'scsi', 'dev': 'sdb'}
++        allocation = dict(volume_id=vol['volume_id'], bdm_uuid=vol['uuid'],
++            alias=vconfig.make_libvirt_device_alias(vol['volume_id']),
++            controller=topology['controllers'][0]['index'],
++            bus=0, target=0, unit=2)
++        topology['allocations'] = {vol['volume_id']: allocation}
++        backend = vconfig.LibvirtConfigGuestDisk()
++        backend.source_device = 'lun'
++        backend.source_type = 'block'
++        backend.source_path = '/dev/test-lun'
++        backend.target_dev = 'sdb'
++        backend.target_bus = 'scsi'
++        backend.alias = allocation['alias']
++        with test.nested(
++            mock.patch.object(objects.InstanceLunTopology,
++                'get_by_instance_uuid', return_value=topology),
++            mock.patch.object(drvr, '_connect_volume'),
++            mock.patch.object(drvr, '_get_volume_config',
++                              return_value=backend),
++        ) as (get_topology, connect, get_config):
++            if reject or unsupported:
++                error = (exception.InvalidMachineType if unsupported else
++                         exception.LunHotplugConflict)
++                self.assertRaises(error, drvr._get_guest_config, instance,
++                    _fake_network_info(self), image, disk_info,
++                    block_device_info={'block_device_mapping': [vol]},
++                    context=self.context)
++                connect.assert_not_called()
++                get_config.assert_not_called()
++                vol.save.assert_not_called()
++            else:
++                guest = drvr._get_guest_config(instance,
++                    _fake_network_info(self), image, disk_info,
++                    block_device_info={'block_device_mapping': [vol]},
++                    context=self.context)
++                self.assertEqual(saved_machine,
++                                 guest.format_dom().find('./os/type').get(
++                                     'machine'))
++                self.assertEqual(1, connect.call_count)
++                self.assertEqual(1, get_config.call_count)
++                self.assertEqual(1, vol.save.call_count)
++                backend_image = get_config.call_args.kwargs.get('image_meta')
++                self.assertIsNotNone(backend_image)
++                self.assertEqual(saved_machine,
++                                 backend_image.properties.hw_machine_type)
++                self.assertIsNot(image, backend_image)
++            self.assertEqual(expected_image, image.obj_to_primitive())
++            self.assertEqual(expected_metadata, instance.system_metadata)
++
++    def test_get_volume_config_uses_pinned_machine_for_sev(self):
++        drvr, instance, image, disk_info, topology = (
++            self._managed_guest_fixture())
++        instance.system_metadata.update({
++            'image_hw_mem_encryption': 'True',
++            'image_hw_firmware_type': 'uefi'})
++        instance.system_metadata.pop('image_hw_machine_type', None)
++        caller = objects.ImageMeta.from_dict({'properties': {
++            'hw_mem_encryption': True, 'hw_firmware_type': 'uefi'}})
++        expected_caller = caller.obj_to_primitive()
++        expected_metadata = copy.deepcopy(instance.system_metadata)
++        pinned = copy.deepcopy(caller)
++        pinned.properties.hw_machine_type = 'pc-q35-2.11'
++        backend = vconfig.LibvirtConfigGuestDisk()
++        backend.target_bus = 'virtio'
++        backend.target_dev = 'vdb'
++        backend.source_path = '/dev/test-lun'
++        volume_driver = mock.Mock()
++        volume_driver.get_config.return_value = backend
++        with test.nested(
++            mock.patch.object(host.Host, 'supports_amd_sev',
++                new_callable=mock.PropertyMock, return_value=True),
++            mock.patch.object(drvr, '_get_volume_driver',
++                              return_value=volume_driver),
++        ):
++            configured = drvr._get_volume_config(instance, {}, {},
++                                                 image_meta=pinned)
++            self.assertTrue(configured.driver_iommu)
++            # Legacy callers still use their original instance metadata.
++            self.assertRaises(exception.InvalidMachineType,
++                              drvr._get_volume_config, instance, {}, {})
++        self.assertEqual(expected_caller, caller.obj_to_primitive())
++        self.assertEqual(expected_metadata, instance.system_metadata)
++
+     @mock.patch.object(time, "time")
+     def test_get_guest_config(self, time_mock):
+         """Generate a "standard" guest with minimal configuration.
+ 
+         This uses i440fx by default since that's our default machine type and
+         x86 is our default architecture (in our test env, anyway).
+         """
+         time_mock.return_value = 1234567.89
+ 
+         drvr = libvirt_driver.LibvirtDriver(fake.FakeVirtAPI(), True)
+diff --git a/nova/virt/libvirt/driver.py b/nova/virt/libvirt/driver.py
+index 49a36c6..0f37425 100644
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -2198,25 +2198,29 @@ class LibvirtDriver(driver.ComputeDriver):
+         """Check if QEMU's native LUKSv1 decryption should be used.
+         """
+         # NOTE(lyarwood): Ensure the LUKSv1 provider is used.
+         provider = None
+         if encryption:
+             provider = encryption.get('provider', None)
+         if provider in encryptors.LEGACY_PROVIDER_CLASS_TO_FORMAT_MAP:
+             provider = encryptors.LEGACY_PROVIDER_CLASS_TO_FORMAT_MAP[provider]
+         return provider == encryptors.LUKS
+ 
+-    def _get_volume_config(self, instance, connection_info, disk_info):
++    def _get_volume_config(self, instance, connection_info, disk_info,
++                           image_meta=None):
++        """Use the guest preflight image snapshot when one is supplied."""
+         vol_driver = self._get_volume_driver(connection_info)
+         conf = vol_driver.get_config(connection_info, disk_info)
+ 
+-        if self._sev_enabled(instance.flavor, instance.image_meta):
++        if image_meta is None:
++            image_meta = instance.image_meta
++        if self._sev_enabled(instance.flavor, image_meta):
+             designer.set_driver_iommu_for_device(conf)
+ 
+         self._set_cache_mode(conf)
+         return conf
+ 
+     def _get_volume_encryptor(self, connection_info, encryption):
+         root_helper = utils.get_root_helper()
+         return encryptors.get_volume_encryptor(root_helper=root_helper,
+                                                keymgr=key_manager.API(CONF),
+                                                connection_info=connection_info,
+@@ -7630,20 +7634,34 @@ class LibvirtDriver(driver.ComputeDriver):
+         vpmems = self._get_ordered_vpmems(instance, flavor)
+ 
+         try:
+             topology = objects.InstanceLunTopology.get_by_instance_uuid(
+                 (context or instance._context or
+                  nova_context.get_admin_context()),
+                 instance.uuid)
+         except exception.LunHotplugNotFound:
+             topology = None
+         managed = topology is not None and bool(topology['machine'])
++        if managed:
++            canonical = topology['machine']['type']
++            requested = image_meta.properties.get('hw_machine_type')
++            aliases = {'pc': 'pc-i440fx-', 'q35': 'pc-q35-'}
++            if (requested is not None and requested != canonical and
++                    (requested not in aliases or
++                     not canonical.startswith(aliases[requested]))):
++                raise exception.LunHotplugConflict()
++            # The durable type is the existing guest ABI. Never resolve an
++            # alias against a target host's newer default or mutate caller
++            # image metadata. The existing configure path validates this exact
++            # canonical type against target capabilities before storage setup.
++            image_meta = copy.deepcopy(image_meta)
++            image_meta.properties.hw_machine_type = canonical
+         deferred_volumes = [] if managed else None
+         guest = (lun_topology.ManagedGuest(topology) if managed else
+                  vconfig.LibvirtConfigGuest())
+         guest.virt_type = CONF.libvirt.virt_type
+         guest.name = instance.name
+         guest.uuid = instance.uuid
+         # We are using default unit for memory: KiB
+         guest.memory = flavor.memory_mb * units.Ki
+         guest.vcpus = flavor.vcpus
+ 
+@@ -7796,21 +7814,21 @@ class LibvirtDriver(driver.ComputeDriver):
+         self._guest_add_iommu_device(guest, image_meta, flavor)
+ 
+         if managed:
+             # format_dom validates all saved identities, machine and addresses
+             # after every device is present, before the first storage effect.
+             guest.to_xml()
+             for vol, info, placeholder in deferred_volumes:
+                 connection_info = vol['connection_info']
+                 self._connect_volume(context, connection_info, instance)
+                 actual = self._get_volume_config(
+-                    instance, connection_info, info)
++                    instance, connection_info, info, image_meta=image_meta)
+                 actual.boot_order = placeholder.boot_order
+                 actual.device_addr = placeholder.device_addr
+                 actual.driver_iommu |= placeholder.driver_iommu
+                 guest.devices[guest.devices.index(placeholder)] = actual
+                 vol['connection_info'] = connection_info
+                 vol.save()
+             lun_topology.apply_config(guest.devices, topology,
+                 driver.block_device_info_get_mapping(block_device_info))
+             if any(isinstance(d, lun_topology.DeferredVolume)
+                    for d in guest.devices):
