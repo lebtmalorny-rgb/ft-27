@@ -1,0 +1,113 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 12:27:04,905 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 12:27:04,920 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 12:27:04,928 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 12:27:05,003 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 12:27:05,023 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 12:27:05,023 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 12:27:05,023 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 12:27:05,334 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-20 12:27:05,405 INFO [nova.virt.libvirt.driver] Ignoring supplied device name: /dev/vdb
+2026-11-20 12:27:05,512 INFO [nova.compute.manager] Attaching volume 5b6817b8-eed3-4652-b4f8-5fe33ad5c773 to /dev/vdb
+2026-11-20 12:27:05,943 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 871, in test_modern_scoped_nvme_running_receiver_finishes_and_retires_md_once
+    self._modern_scoped_receiver_case(incoming_running=True, protocol='nvmeof')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 501, in _modern_scoped_receiver_case
+    return self._receiver_attach_case(incoming_native=True, modern=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 843, in _receiver_attach_case
+    self.assertEqual({}, self.incoming_foundation_state.pending)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {}
+actual    = {('compute1', '2846d971-63ac-49e1-8a94-b82d4ece87ab'): {'grant': {'id': '2846d971-63ac-49e1-8a94-b82d4ece87ab',
+                                                                  'owner_generation': 3,
+                                                                  'phase': 'compute_volume_attach',
+                                                                  'revision': 15,
+                                                                  'seal_hash': '31ea51f5fd60bba40e570f2d8401d1bebc9db892bd5b16aed165e270116716fe',
+                                                                  'token_id': '47796c1b-87df-426b-b72d-17263b3b2c78'},
+                                                        'host': 'compute1',
+                                                        'intent': {'arguments': {'attachment_id': '8a590e80-9712-4e63-91d3-c1e69da6eef6',
+                                                                                 'baseline': {'instance_uuid': 'aa6a7297-12a2-4f2c-9d51-e319d28824d7',
+                                                                                              'scopes': ['live',
+                                                                                                         'config'],
+                                                                                              'snapshot': {'devices': {},
+                                                                                                           'machine': {'uuid': 'aa6a7297-12a2-4f2c-9d51-e319d28824d7'},
+                                                                                                           'ordinary': {'disk_targets': ['sda'],
+                                                                                                                        'domain_hashes': {'config': '735770acb14865a2e234a8f0f66dbe1337ad9483c4c3d3ad4ed1559a8605c4de',
+                                                                                                                                          'live': '735770acb14865a2e234a8f0f66dbe1337ad9483c4c3d3ad4ed1559a8605c4de'},
+                                                                                                                        'proof_mode': 'target_v1',
+                                                                                                                        'scope_hashes': {'config': '5571c6eba5f24617dc6bf896089fd9093686f2071630ac21c612d652fd7c9df6',
+                                                                                                                                         'live': '5571c6eba5f24617dc6bf896089fd9093686f2071630ac21c612d652fd7c9df6'},
+                                                                                                                        'target_hashes': {}},
+                                                                                                           'pci_controllers': [],
+                                                                                                           'usb_controllers': []},
+                                                                                              'topology_hash': None,
+                                                                                              'topology_revision': None,
+                                                                                              'version': 1},
+                                                                                 'bdm_before': {'connection_info': None,
+                                                                                                'volume_size': None},
+                                                                                 'bdm_uuid': '1c72decf-af2e-4e7d-95b9-33b418e80a91',
+                                                                                 'ordinary_incoming': {'binding_sha256': '91565ab88e5ecaca23e02b8c88075bc0935f2f21140ddf398c94cf66aca701da',
+                                                                                                       'source_cell_uuid': '6d79e2e5-3614-4348-b997-5f87636d7a56',
+                                                                                                       'version': 1},
+                                                                                 'volume_id': '5b6817b8-eed3-4652-b4f8-5fe33ad5c773'},
+                                                                   'kind': 'volume_attach',
+                                                                   'phase': 'compute_volume_attach',
+                                                                   'predecessors': {'bind_attachment': 'ecbeb6f35be43d0028fc3d2695aa56fb6516bcd1c8d0b6d58f069f0eed7e6b9f'},
+                                                                   'request_hash': '964fea3981fe1226e3708972d7a96513b3ba47b50357ce3693d3f04d122d812b',
+                                                                   'token_id': '47796c1b-87df-426b-b72d-17263b3b2c78',
+                                                                   'topology_revision': None,
+                                                                   'version': 1},
+                                                        'invocation': <nova.compute.device_mutation._AttachInvocation object at 0x10ff78b50>,
+                                                        'pid': 5019,
+                                                        'projections': [{'grants': [{'id': '2846d971-63ac-49e1-8a94-b82d4ece87ab',
+                                                                                     'owner_generation': 3,
+                                                                                     'phase': 'compute_volume_attach',
+                                                                                     'revision': 15,
+                                                                                     'seal_hash': '31ea51f5fd60bba40e570f2d8401d1bebc9db892bd5b16aed165e270116716fe',
+                                                                                     'token_id': '47796c1b-87df-426b-b72d-17263b3b2c78'}],
+                                                                         'host': 'compute1',
+                                                                         'instance_uuid': 'aa6a7297-12a2-4f2c-9d51-e319d28824d7',
+                                                                         'keys': [['all_host',
+                                                                                   '*'],
+                                                                                  ['md_parent',
+                                                                                   '/dev/md'],
+                                                                                  ['volume',
+                                                                                   '5b6817b8-eed3-4652-b4f8-5fe33ad5c773']],
+                                                                         'kind': 'volume_attach',
+                                                                         'operation_id': '47796c1b-87df-426b-b72d-17263b3b2c78',
+                                                                         'owner_generation': 3,
+                                                                         'plan_sha256': '31ea51f5fd60bba40e570f2d8401d1bebc9db892bd5b16aed165e270116716fe',
+                                                                         'slot': 'compute_volume_attach',
+                                                                         'version': 6}],
+                                                        'thread': 8397431168}}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.195s
+
+FAILED (failures=1)

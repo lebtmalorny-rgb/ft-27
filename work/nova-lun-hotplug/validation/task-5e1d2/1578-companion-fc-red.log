@@ -1,0 +1,25 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_absent_fc_class_is_empty_but_error_cannot_be_empty (os_brick.tests.privileged.test_ordinary_connector_fc.FibreChannelTest.test_absent_fc_class_is_empty_but_error_cannot_be_empty) ... ERROR
+test_fixed_compute_ww_readers_match_original_order_duplicates_and_online_filter (os_brick.tests.privileged.test_ordinary_connector_fc.FibreChannelTest.test_fixed_compute_ww_readers_match_original_order_duplicates_and_online_filter) ... ERROR
+
+======================================================================
+ERROR: test_absent_fc_class_is_empty_but_error_cannot_be_empty (os_brick.tests.privileged.test_ordinary_connector_fc.FibreChannelTest.test_absent_fc_class_is_empty_but_error_cannot_be_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_fc.py", line 63, in test_absent_fc_class_is_empty_but_error_cannot_be_empty
+    from os_brick.privileged import ordinary_connector_fc as native
+ImportError: cannot import name 'ordinary_connector_fc' from 'os_brick.privileged' (/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/__init__.py)
+
+======================================================================
+ERROR: test_fixed_compute_ww_readers_match_original_order_duplicates_and_online_filter (os_brick.tests.privileged.test_ordinary_connector_fc.FibreChannelTest.test_fixed_compute_ww_readers_match_original_order_duplicates_and_online_filter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_fc.py", line 47, in test_fixed_compute_ww_readers_match_original_order_duplicates_and_online_filter
+    from os_brick.privileged import ordinary_connector_fc as native
+ImportError: cannot import name 'ordinary_connector_fc' from 'os_brick.privileged' (/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/__init__.py)
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (errors=2)

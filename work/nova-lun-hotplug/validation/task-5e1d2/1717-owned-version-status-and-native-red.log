@@ -1,0 +1,49 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_malformed_waitpid_results_never_become_exit_zero (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_malformed_waitpid_results_never_become_exit_zero) ... 
+  test_malformed_waitpid_results_never_become_exit_zero (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_malformed_waitpid_results_never_become_exit_zero) (reply=(878, 65536)) ... FAIL
+test_native_modules_are_original_not_eventlet_patched (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_native_modules_are_original_not_eventlet_patched) ... FAIL
+test_foreign_incarnation_unknown_does_not_touch_inherited_scope_lock (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_foreign_incarnation_unknown_does_not_touch_inherited_scope_lock) ... FAIL
+
+======================================================================
+FAIL: test_malformed_waitpid_results_never_become_exit_zero (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_malformed_waitpid_results_never_become_exit_zero) (reply=(878, 65536))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 172, in test_malformed_waitpid_results_never_become_exit_zero
+    self.assertEqual([True], refused)
+AssertionError: Lists differ: [True] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+True
+
+- [True]
++ []
+
+======================================================================
+FAIL: test_native_modules_are_original_not_eventlet_patched (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_native_modules_are_original_not_eventlet_patched)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 206, in test_native_modules_are_original_not_eventlet_patched
+    self.assertIs(patcher.original('os'), native.os)
+AssertionError: <module 'os' (frozen)> is not <module 'os' (frozen)>
+
+======================================================================
+FAIL: test_foreign_incarnation_unknown_does_not_touch_inherited_scope_lock (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_foreign_incarnation_unknown_does_not_touch_inherited_scope_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 222, in test_foreign_incarnation_unknown_does_not_touch_inherited_scope_lock
+    self.assertEqual([], touched)
+AssertionError: Lists differ: [] != [True]
+
+Second list contains 1 additional elements.
+First extra element 0:
+True
+
+- []
++ [True]
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.646s
+
+FAILED (failures=3)

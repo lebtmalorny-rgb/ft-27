@@ -1,0 +1,275 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_ordinary_legacy_tap_repair (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_legacy_tap_repair)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_legacy_tap_repair ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_actual_ordinary_midonet_repair (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_midonet_repair)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_midonet_repair ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_actual_ordinary_legacy_tap_repair (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_legacy_tap_repair)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_legacy_tap_repair
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 04:56:58,901 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 04:56:58,917 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 04:56:58,924 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 04:56:59,040 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 04:56:59,060 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 04:56:59,061 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 04:56:59,061 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 04:56:59,275 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-16 04:56:59,434 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 04:56:59,511 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 228, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 218, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3572, in start_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 223, in receive_start\n    return compute.driver.power_on(context, owned, network,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4762, in power_on\n    return local_power_native.execute()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 753, in execute\n    outcome = self.session.native(phase, intent, helper, self.instance)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native\n    return self._native(phase, intent, helper, instance)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native\n    result = invocation.run(lambda: helper(invocation))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run\n    result = self._run_native_helper(helper)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper\n    result = helper()\n             ^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>\n    result = invocation.run(lambda: helper(invocation))\n                                    ^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 641, in vifs\n    driver.unplug_vifs(self.instance, self.network)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1571, in unplug_vifs\n    self._unplug_vifs(instance, network_info, False)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1565, in _unplug_vifs\n    self.vif_driver.unplug(instance, vif)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 926, in unplug\n    self.unplug_tap(instance, vif)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 851, in unplug_tap\n    return scope.native_call(network_mutation.legacy_tap,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/network_mutation.py", line 491, in legacy_tap\n    raise exception.DeviceMutationUnsupported()\n', 'nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 531, in test_actual_ordinary_legacy_tap_repair
+    self.producer.start(self.context, self.instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 258, in inner
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 248, in wrapped
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 184, in inner
+    return f(self, context, instance, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 2844, in start
+    return lun_local_power.produce_start(self, context, instance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 176, in produce_start
+    return api.compute_rpcapi.start_instance(context, instance, **args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 1478, in start_instance
+    return self._local_start_cast(ctxt, instance, 'start_instance',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 1505, in _local_start_cast
+    return client.prepare(server=_compute_host(None, instance),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 554, in deliver
+    return getattr(self.compute, method)(context, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 65, in wrapped
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 63, in wrapped
+    return f(self, context, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 228, in decorated_function
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 218, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3572, in start_instance
+    return lun_local_power.receive_start(self, context, instance,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 223, in receive_start
+    return compute.driver.power_on(context, owned, network,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4762, in power_on
+    return local_power_native.execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 753, in execute
+    outcome = self.session.native(phase, intent, helper, self.instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native
+    return self._native(phase, intent, helper, instance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native
+    result = invocation.run(lambda: helper(invocation))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run
+    result = self._run_native_helper(helper)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>
+    result = invocation.run(lambda: helper(invocation))
+                                    ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 641, in vifs
+    driver.unplug_vifs(self.instance, self.network)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1571, in unplug_vifs
+    self._unplug_vifs(instance, network_info, False)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1565, in _unplug_vifs
+    self.vif_driver.unplug(instance, vif)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 926, in unplug
+    self.unplug_tap(instance, vif)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 851, in unplug_tap
+    return scope.native_call(network_mutation.legacy_tap,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/network_mutation.py", line 491, in legacy_tap
+    raise exception.DeviceMutationUnsupported()
+nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.
+
+
+======================================================================
+ERROR: test_actual_ordinary_midonet_repair (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_midonet_repair)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_ordinary_midonet_repair
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 04:56:59,549 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 04:56:59,549 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 04:56:59,550 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 04:56:59,611 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 04:56:59,695 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 228, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 218, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3572, in start_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 223, in receive_start\n    return compute.driver.power_on(context, owned, network,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4762, in power_on\n    return local_power_native.execute()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 753, in execute\n    outcome = self.session.native(phase, intent, helper, self.instance)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native\n    return self._native(phase, intent, helper, instance)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native\n    result = invocation.run(lambda: helper(invocation))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run\n    result = self._run_native_helper(helper)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper\n    result = helper()\n             ^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>\n    result = invocation.run(lambda: helper(invocation))\n                                    ^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 641, in vifs\n    driver.unplug_vifs(self.instance, self.network)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1571, in unplug_vifs\n    self._unplug_vifs(instance, network_info, False)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1565, in _unplug_vifs\n    self.vif_driver.unplug(instance, vif)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 922, in unplug\n    self.unplug_midonet(instance, vif)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 833, in unplug_midonet\n    return scope.native_call(network_mutation.legacy_tap,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/network_mutation.py", line 491, in legacy_tap\n    raise exception.DeviceMutationUnsupported()\n', 'nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 541, in test_actual_ordinary_midonet_repair
+    self.producer.start(self.context, self.instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 258, in inner
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 248, in wrapped
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 184, in inner
+    return f(self, context, instance, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 2844, in start
+    return lun_local_power.produce_start(self, context, instance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 176, in produce_start
+    return api.compute_rpcapi.start_instance(context, instance, **args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 1478, in start_instance
+    return self._local_start_cast(ctxt, instance, 'start_instance',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 1505, in _local_start_cast
+    return client.prepare(server=_compute_host(None, instance),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 554, in deliver
+    return getattr(self.compute, method)(context, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 65, in wrapped
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 63, in wrapped
+    return f(self, context, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 228, in decorated_function
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 218, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3572, in start_instance
+    return lun_local_power.receive_start(self, context, instance,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 223, in receive_start
+    return compute.driver.power_on(context, owned, network,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4762, in power_on
+    return local_power_native.execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 753, in execute
+    outcome = self.session.native(phase, intent, helper, self.instance)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native
+    return self._native(phase, intent, helper, instance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native
+    result = invocation.run(lambda: helper(invocation))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run
+    result = self._run_native_helper(helper)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>
+    result = invocation.run(lambda: helper(invocation))
+                                    ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 641, in vifs
+    driver.unplug_vifs(self.instance, self.network)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1571, in unplug_vifs
+    self._unplug_vifs(instance, network_info, False)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1565, in _unplug_vifs
+    self.vif_driver.unplug(instance, vif)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 922, in unplug
+    self.unplug_midonet(instance, vif)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 833, in unplug_midonet
+    return scope.native_call(network_mutation.legacy_tap,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/network_mutation.py", line 491, in legacy_tap
+    raise exception.DeviceMutationUnsupported()
+nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.852s
+
+FAILED (errors=2)

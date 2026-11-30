@@ -1,0 +1,120 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 11:52:07.402 29165 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_crosscell_prep_source_task_checks_target_before_metadata_and_image (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_task_checks_target_before_metadata_and_image)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_task_checks_target_before_metadata_and_image ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_crosscell_prep_source_receiver_checks_target_before_network_and_power (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_receiver_checks_target_before_network_and_power)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_receiver_checks_target_before_network_and_power ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_crosscell_prep_source_task_checks_target_before_metadata_and_image (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_task_checks_target_before_metadata_and_image)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_task_checks_target_before_metadata_and_image
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 11:52:07,624 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 11:52:07,641 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 11:52:07,650 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 11:52:07,730 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 11:52:07,758 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 11:52:07,758 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 11:52:07,759 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 11:52:07,874 ERROR [stevedore.extension] Could not load 'oslo_cache.memcache_pool': No module named 'memcache'
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_crosscell.py", line 533, in test_crosscell_prep_source_task_checks_target_before_metadata_and_image
+    task, instance, migration, copied, selected, bdm, nodes = self.claimed_fixture()
+                                                              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_crosscell.py", line 528, in claimed_fixture
+    instance.save()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 226, in wrapper
+    return fn(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 829, in save
+    getattr(self, '_save_%s' % field)(context)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 749, in _save_flavor
+    'old': (self.old_flavor and
+            ^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 67, in getter
+    self.obj_load_attr(name)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/base.py", line 130, in wrapper
+    return fn(self, attrname)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 1148, in obj_load_attr
+    self._obj_load_attr(attrname)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 1194, in _obj_load_attr
+    self._load_flavor()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 986, in _load_flavor
+    self.flavor = instance.flavor
+                  ^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 67, in getter
+    self.obj_load_attr(name)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/base.py", line 130, in wrapper
+    return fn(self, attrname)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 1134, in obj_load_attr
+    raise exception.OrphanedObjectError(method='obj_load_attr',
+nova.exception.OrphanedObjectError: Cannot call obj_load_attr on orphaned Instance object
+
+
+======================================================================
+ERROR: test_crosscell_prep_source_receiver_checks_target_before_network_and_power (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_receiver_checks_target_before_network_and_power)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_prep_source_receiver_checks_target_before_network_and_power
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 11:52:07,931 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 11:52:07,932 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 11:52:07,932 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_crosscell.py", line 547, in test_crosscell_prep_source_receiver_checks_target_before_network_and_power
+    task, instance, migration, copied, selected, bdm, nodes = self.claimed_fixture()
+                                                              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_crosscell.py", line 528, in claimed_fixture
+    instance.save()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 226, in wrapper
+    return fn(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 829, in save
+    getattr(self, '_save_%s' % field)(context)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 749, in _save_flavor
+    'old': (self.old_flavor and
+            ^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 67, in getter
+    self.obj_load_attr(name)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/base.py", line 130, in wrapper
+    return fn(self, attrname)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 1148, in obj_load_attr
+    self._obj_load_attr(attrname)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 1194, in _obj_load_attr
+    self._load_flavor()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 986, in _load_flavor
+    self.flavor = instance.flavor
+                  ^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 67, in getter
+    self.obj_load_attr(name)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/base.py", line 130, in wrapper
+    return fn(self, attrname)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/instance.py", line 1134, in obj_load_attr
+    raise exception.OrphanedObjectError(method='obj_load_attr',
+nova.exception.OrphanedObjectError: Cannot call obj_load_attr on orphaned Instance object
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.409s
+
+FAILED (errors=2)

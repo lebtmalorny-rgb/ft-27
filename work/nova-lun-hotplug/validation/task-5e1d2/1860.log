@@ -1,0 +1,145 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_scoped_actual_guest_indexed_live_and_config_before_cinder (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_indexed_live_and_config_before_cinder)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_indexed_live_and_config_before_cinder ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_scoped_actual_guest_committed_reply_loss_retains_original_scope (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_committed_reply_loss_retains_original_scope)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_committed_reply_loss_retains_original_scope ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+ERROR: test_scoped_actual_guest_indexed_live_and_config_before_cinder (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_indexed_live_and_config_before_cinder)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_indexed_live_and_config_before_cinder
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:13:26,949 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 11:13:26,964 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 11:13:26,972 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 11:13:27,048 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 11:13:27,072 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:13:27,072 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:13:27,072 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 11:13:27,107 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+2026-11-20 11:13:27,398 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+scoped-guest-failure-1: {{{
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 252, in attach_from_bdm
+    self.bdm._volume_attach(context, volume, self._bdm_connector,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 798, in _volume_attach
+    virt_driver.attach_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2561, in attach_volume
+    conf = self._get_volume_config(instance, connection_info, disk_info)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2347, in _get_volume_config
+    if self._sev_enabled(flavor or instance.flavor, image_meta):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 8509, in _sev_enabled
+    if not self._host.supports_amd_sev:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/mutation_native.py", line 16, in __getattr__
+    value = getattr(self._helper, name)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 1961, in supports_amd_sev
+    if self._supports_amd_sev is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Host' object has no attribute '_supports_amd_sev'
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1449, in test_scoped_actual_guest_indexed_live_and_config_before_cinder
+    self.scoped_guest_attach()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1444, in scoped_guest_attach
+    self.scoped_discovery(after_discovery=attach, before_seal=running_fixture)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 945, in scoped_discovery
+    scope.run_helper(helper)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 219, in run_helper
+    return self._run_native_helper(helper)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 915, in helper
+    after_discovery(call, self.scoped_owned_driver, self.scoped_owned_api)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1428, in attach
+    call.bdm._do_attach(*args)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 875, in _do_attach
+    return incoming.attach_from_bdm(context, instance, volume, volume_api,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 260, in attach_from_bdm
+    self._failed()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1375, in diagnostic_failure
+    failed()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 138, in _failed
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+
+
+======================================================================
+FAIL: test_scoped_actual_guest_committed_reply_loss_retains_original_scope (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_committed_reply_loss_retains_original_scope)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_actual_guest_committed_reply_loss_retains_original_scope
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:13:27,997 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:13:27,997 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:13:27,997 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+scoped-guest-failure-1: {{{
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 252, in attach_from_bdm
+    self.bdm._volume_attach(context, volume, self._bdm_connector,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 798, in _volume_attach
+    virt_driver.attach_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2561, in attach_volume
+    conf = self._get_volume_config(instance, connection_info, disk_info)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2347, in _get_volume_config
+    if self._sev_enabled(flavor or instance.flavor, image_meta):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 8509, in _sev_enabled
+    if not self._host.supports_amd_sev:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/mutation_native.py", line 16, in __getattr__
+    value = getattr(self._helper, name)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 1961, in supports_amd_sev
+    if self._supports_amd_sev is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Host' object has no attribute '_supports_amd_sev'
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1452, in test_scoped_actual_guest_committed_reply_loss_retains_original_scope
+    self.scoped_guest_attach(failure='guest-loss')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1445, in scoped_guest_attach
+    self.assertEqual(['lower', 'guest'] if failure else ['lower', 'guest', 'cinder'], reached)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: ['lower', 'guest'] != ['lower']
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.620s
+
+FAILED (failures=1, errors=1)

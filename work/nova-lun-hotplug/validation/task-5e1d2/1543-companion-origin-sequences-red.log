@@ -1,0 +1,20 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_installed_wire_sequence_shape_preserves_closed_origin (os_brick.tests.privileged.test_ordinary_connector.OriginTest.test_installed_wire_sequence_shape_preserves_closed_origin) ... ERROR
+
+======================================================================
+ERROR: test_installed_wire_sequence_shape_preserves_closed_origin (os_brick.tests.privileged.test_ordinary_connector.OriginTest.test_installed_wire_sequence_shape_preserves_closed_origin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector.py", line 176, in test_installed_wire_sequence_shape_preserves_closed_origin
+    native.validate_origin(received)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 129, in validate_origin
+    _fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

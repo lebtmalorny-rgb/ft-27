@@ -1,0 +1,728 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:39:48,649 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 11:39:48,664 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 11:39:48,672 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 11:39:48,747 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 11:39:48,768 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:48,768 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:48,769 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 11:39:49,073 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-20 11:39:49,206 INFO [nova.compute.manager] Attaching volume 0eddf7f3-2ff6-4312-8c42-1dadb10435d6 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 769, in test_legacy_scoped_running_receiver_guest_bdm_cinder_confirm_finish_and_duplicate
+    self._legacy_attach_case(incoming_native=True, incoming_running=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 745, in _legacy_attach_case
+    result = receive(compute, self.context,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 658, in receive
+    return wire.deliver(wire.queue[0])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_wire.py", line 124, in deliver
+    result = getattr(self.compute, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8452, in execute_device_mutation
+    return device_mutation_wire.receive(self, context, instance, token_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 205, in receive
+    return receiver(compute, context, instance, token_id, generation, step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 507, in receive
+    result = dict(ids, attached=True, verification=verify(
+                                                   ^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/device_mutation.py", line 307, in disk_attach_legacy
+    return _disk_attach(baseline, observations, binding, expected_source,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/device_mutation.py", line 352, in _disk_attach
+    conflict()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 94, in conflict
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:39:50,748 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:50,748 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:50,748 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 11:39:50,830 INFO [nova.compute.manager] Attaching volume 0eddf7f3-2ff6-4312-8c42-1dadb10435d6 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 819, in test_legacy_scoped_confirm_committed_loss_preserves_result_without_replay
+    self.legacy_scoped_terminal_loss('confirm')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 804, in legacy_scoped_terminal_loss
+    self.assertRaises(messaging.MessagingTimeout, self._legacy_attach_case,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+    mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+    mismatch = self.exception_matcher.match(exc_info)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+    reraise(*matchee)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+    raise exc_obj.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 745, in _legacy_attach_case
+    result = receive(compute, self.context,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 658, in receive
+    return wire.deliver(wire.queue[0])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_wire.py", line 124, in deliver
+    result = getattr(self.compute, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8452, in execute_device_mutation
+    return device_mutation_wire.receive(self, context, instance, token_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 205, in receive
+    return receiver(compute, context, instance, token_id, generation, step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 507, in receive
+    result = dict(ids, attached=True, verification=verify(
+                                                   ^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/device_mutation.py", line 307, in disk_attach_legacy
+    return _disk_attach(baseline, observations, binding, expected_source,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/device_mutation.py", line 352, in _disk_attach
+    conflict()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 94, in conflict
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:39:51,269 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:51,270 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:51,270 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 11:39:51,424 INFO [nova.compute.manager] Attaching volume 0eddf7f3-2ff6-4312-8c42-1dadb10435d6 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 822, in test_legacy_scoped_finish_committed_loss_duplicate_returns_completed_result
+    self.legacy_scoped_terminal_loss('finish')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 804, in legacy_scoped_terminal_loss
+    self.assertRaises(messaging.MessagingTimeout, self._legacy_attach_case,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+    mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+    mismatch = self.exception_matcher.match(exc_info)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+    reraise(*matchee)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+    raise exc_obj.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 745, in _legacy_attach_case
+    result = receive(compute, self.context,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 658, in receive
+    return wire.deliver(wire.queue[0])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_wire.py", line 124, in deliver
+    result = getattr(self.compute, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8452, in execute_device_mutation
+    return device_mutation_wire.receive(self, context, instance, token_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 205, in receive
+    return receiver(compute, context, instance, token_id, generation, step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 507, in receive
+    result = dict(ids, attached=True, verification=verify(
+                                                   ^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/device_mutation.py", line 307, in disk_attach_legacy
+    return _disk_attach(baseline, observations, binding, expected_source,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/device_mutation.py", line 352, in _disk_attach
+    conflict()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 94, in conflict
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+======================================================================
+FAIL: test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:39:49,696 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:49,697 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:49,697 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 11:39:49,779 INFO [nova.compute.manager] Attaching volume 0eddf7f3-2ff6-4312-8c42-1dadb10435d6 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 791, in test_legacy_scoped_running_guest_loss_never_saves_cinder_or_replays
+    self.legacy_scoped_native_loss('native')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 786, in legacy_scoped_native_loss
+    self.assertEqual(current, self.incoming_native_replay())
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'action_receipts': {},
+ 'admission_generation': 4,
+ 'admitted_host': 'compute1',
+ 'closed_at': None,
+ 'created_at': datetime.datetime(2026, 11, 20, 8, 39, 49, tzinfo=datetime.timezone.utc),
+ 'flow_version': 1,
+ 'handoff': {'generation': 1,
+             'next_step': 'attach_legacy',
+             'to_host': 'compute1',
+             'to_role': 'compute'},
+ 'id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77',
+ 'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+ 'kind': 'volume_attach_legacy',
+ 'owner_generation': 1,
+ 'owner_host': 'compute1',
+ 'owner_id': 'bd269615-4f29-47c7-80f2-84e38fe1a4e0',
+ 'owner_role': 'compute',
+ 'phase_results': {},
+ 'phases': {'compute_volume_attach_legacy': {'grant': {'id': '5f0d9a16-7f12-47f0-882a-afa11e19c577',
+                                                       'owner_generation': 1,
+                                                       'phase': 'compute_volume_attach_legacy',
+                                                       'revision': 4,
+                                                       'seal_hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                                       'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77'},
+                                             'hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                             'intent': {'arguments': {'attachment_id': None,
+                                                                      'baseline': {'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                                                                                   'scopes': ['live',
+                                                                                              'config'],
+                                                                                   'snapshot': {'devices': {},
+                                                                                                'machine': {'uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a'},
+                                                                                                'ordinary': {'disk_targets': ['sda'],
+                                                                                                             'domain_hashes': {'config': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d',
+                                                                                                                               'live': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d'},
+                                                                                                             'proof_mode': 'target_v1',
+                                                                                                             'scope_hashes': {'config': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a',
+                                                                                                                              'live': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a'},
+                                                                                                             'target_hashes': {}},
+                                                                                                'pci_controllers': [],
+                                                                                                'usb_controllers': []},
+                                                                                   'topology_hash': None,
+                                                                                   'topology_revision': None,
+                                                                                   'version': 1},
+                                                                      'bdm_before': {'connection_info': None,
+                                                                                     'volume_size': None},
+                                                                      'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                      'ordinary_incoming': {'binding_sha256': '7baa59bf975b99f7593e6359cab0957e4180fd8fbfa92c12a2e2893deb6c008c',
+                                                                                            'source_cell_uuid': '590249f9-1def-4f82-af95-e8bbf3a92b09',
+                                                                                            'version': 1},
+                                                                      'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                        'kind': 'volume_attach_legacy',
+                                                        'phase': 'compute_volume_attach_legacy',
+                                                        'predecessors': {},
+                                                        'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+                                                        'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77',
+                                                        'topology_revision': None,
+                                                        'version': 1},
+                                             'local_receipts': {'connector_selected': {'before_revision': 4,
+                                                                                       'checkpoint': 'connector_selected',
+                                                                                       'committed_revision': 5,
+                                                                                       'grant': {'id': '5f0d9a16-7f12-47f0-882a-afa11e19c577',
+                                                                                                 'owner_generation': 1,
+                                                                                                 'phase': 'compute_volume_attach_legacy',
+                                                                                                 'revision': 4,
+                                                                                                 'seal_hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                                                                                 'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77'},
+                                                                                       'hash': 'c4b16fa7f108bbb617c5a46e345da68c6e60d623736628ad87c702910d79c1bc',
+                                                                                       'input_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'output': {'attachment_id': None,
+                                                                                                  'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                                                  'connection_info_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'protocol': 'iscsi',
+                                                                                                  'stable_ci_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'version': 1,
+                                                                                                  'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                                                       'output_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'owner_generation': 1,
+                                                                                       'phase': 'compute_volume_attach_legacy',
+                                                                                       'seal_hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                                                                       'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77'}},
+                                             'state': 'UNKNOWN'}},
+ 'project_id': 'project',
+ 'reason_code': 'storage_helper_incomplete',
+ 'request': {'attachment_mode': 'legacy',
+             'binding': {'attachment_id': None,
+                         'boot_index': None,
+                         'connection_info': None,
+                         'delete_on_termination': False,
+                         'destination_type': 'volume',
+                         'device_name': '/dev/vdb',
+                         'device_type': None,
+                         'disk_bus': None,
+                         'guest_format': None,
+                         'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                         'snapshot_id': None,
+                         'source_type': 'volume',
+                         'tag': None,
+                         'uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                         'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6',
+                         'volume_size': None},
+             'version': 1,
+             'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+ 'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+ 'revision': 6,
+ 'status': 'needs_reconciliation',
+ 'updated_at': datetime.datetime(2026, 11, 20, 8, 39, 50, tzinfo=datetime.timezone.utc)}
+actual    = {'action_receipts': {},
+ 'admission_generation': 4,
+ 'admitted_host': 'compute1',
+ 'closed_at': None,
+ 'created_at': '2026-11-20T08:39:49.000000',
+ 'flow_version': 1,
+ 'handoff': {'generation': 1,
+             'next_step': 'attach_legacy',
+             'to_host': 'compute1',
+             'to_role': 'compute'},
+ 'id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77',
+ 'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+ 'kind': 'volume_attach_legacy',
+ 'owner_generation': 1,
+ 'owner_host': 'compute1',
+ 'owner_id': 'bd269615-4f29-47c7-80f2-84e38fe1a4e0',
+ 'owner_role': 'compute',
+ 'phase_results': {},
+ 'phases': {'compute_volume_attach_legacy': {'grant': {'id': '5f0d9a16-7f12-47f0-882a-afa11e19c577',
+                                                       'owner_generation': 1,
+                                                       'phase': 'compute_volume_attach_legacy',
+                                                       'revision': 4,
+                                                       'seal_hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                                       'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77'},
+                                             'hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                             'intent': {'arguments': {'attachment_id': None,
+                                                                      'baseline': {'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                                                                                   'scopes': ['live',
+                                                                                              'config'],
+                                                                                   'snapshot': {'devices': {},
+                                                                                                'machine': {'uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a'},
+                                                                                                'ordinary': {'disk_targets': ['sda'],
+                                                                                                             'domain_hashes': {'config': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d',
+                                                                                                                               'live': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d'},
+                                                                                                             'proof_mode': 'target_v1',
+                                                                                                             'scope_hashes': {'config': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a',
+                                                                                                                              'live': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a'},
+                                                                                                             'target_hashes': {}},
+                                                                                                'pci_controllers': [],
+                                                                                                'usb_controllers': []},
+                                                                                   'topology_hash': None,
+                                                                                   'topology_revision': None,
+                                                                                   'version': 1},
+                                                                      'bdm_before': {'connection_info': None,
+                                                                                     'volume_size': None},
+                                                                      'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                      'ordinary_incoming': {'binding_sha256': '7baa59bf975b99f7593e6359cab0957e4180fd8fbfa92c12a2e2893deb6c008c',
+                                                                                            'source_cell_uuid': '590249f9-1def-4f82-af95-e8bbf3a92b09',
+                                                                                            'version': 1},
+                                                                      'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                        'kind': 'volume_attach_legacy',
+                                                        'phase': 'compute_volume_attach_legacy',
+                                                        'predecessors': {},
+                                                        'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+                                                        'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77',
+                                                        'topology_revision': None,
+                                                        'version': 1},
+                                             'local_receipts': {'connector_selected': {'before_revision': 4,
+                                                                                       'checkpoint': 'connector_selected',
+                                                                                       'committed_revision': 5,
+                                                                                       'grant': {'id': '5f0d9a16-7f12-47f0-882a-afa11e19c577',
+                                                                                                 'owner_generation': 1,
+                                                                                                 'phase': 'compute_volume_attach_legacy',
+                                                                                                 'revision': 4,
+                                                                                                 'seal_hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                                                                                 'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77'},
+                                                                                       'hash': 'c4b16fa7f108bbb617c5a46e345da68c6e60d623736628ad87c702910d79c1bc',
+                                                                                       'input_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'output': {'attachment_id': None,
+                                                                                                  'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                                                  'connection_info_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'protocol': 'iscsi',
+                                                                                                  'stable_ci_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'version': 1,
+                                                                                                  'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                                                       'output_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'owner_generation': 1,
+                                                                                       'phase': 'compute_volume_attach_legacy',
+                                                                                       'seal_hash': '8ad2279ca31161aa3687a862831b0cf3194e3913963405dc0a7b57fef34843eb',
+                                                                                       'token_id': '505fe7c9-7c2c-4f35-82b0-6413fc2e2f77'}},
+                                             'state': 'UNKNOWN'}},
+ 'project_id': 'project',
+ 'reason_code': 'storage_helper_incomplete',
+ 'request': {'attachment_mode': 'legacy',
+             'binding': {'attachment_id': None,
+                         'boot_index': None,
+                         'connection_info': None,
+                         'delete_on_termination': False,
+                         'destination_type': 'volume',
+                         'device_name': '/dev/vdb',
+                         'device_type': None,
+                         'disk_bus': None,
+                         'guest_format': None,
+                         'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                         'snapshot_id': None,
+                         'source_type': 'volume',
+                         'tag': None,
+                         'uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                         'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6',
+                         'volume_size': None},
+             'version': 1,
+             'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+ 'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+ 'revision': 6,
+ 'status': 'needs_reconciliation',
+ 'updated_at': '2026-11-20T08:39:50.000000'}
+
+
+======================================================================
+FAIL: test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 11:39:50,175 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:50,175 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 11:39:50,175 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 11:39:50,257 INFO [nova.compute.manager] Attaching volume 0eddf7f3-2ff6-4312-8c42-1dadb10435d6 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 794, in test_legacy_scoped_running_cinder_loss_keeps_bdm_without_replay
+    self.legacy_scoped_native_loss('attach')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 786, in legacy_scoped_native_loss
+    self.assertEqual(current, self.incoming_native_replay())
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'action_receipts': {},
+ 'admission_generation': 4,
+ 'admitted_host': 'compute1',
+ 'closed_at': None,
+ 'created_at': datetime.datetime(2026, 11, 20, 8, 39, 50, tzinfo=datetime.timezone.utc),
+ 'flow_version': 1,
+ 'handoff': {'generation': 1,
+             'next_step': 'attach_legacy',
+             'to_host': 'compute1',
+             'to_role': 'compute'},
+ 'id': '8dd43e4c-49db-481a-87f9-8ee74292873c',
+ 'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+ 'kind': 'volume_attach_legacy',
+ 'owner_generation': 1,
+ 'owner_host': 'compute1',
+ 'owner_id': 'a8a70896-89cf-4d98-99fa-54a9d1cc1ec4',
+ 'owner_role': 'compute',
+ 'phase_results': {},
+ 'phases': {'compute_volume_attach_legacy': {'grant': {'id': '31e5333a-b670-4848-a57d-14610f365faf',
+                                                       'owner_generation': 1,
+                                                       'phase': 'compute_volume_attach_legacy',
+                                                       'revision': 4,
+                                                       'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                       'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                             'hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                             'intent': {'arguments': {'attachment_id': None,
+                                                                      'baseline': {'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                                                                                   'scopes': ['live',
+                                                                                              'config'],
+                                                                                   'snapshot': {'devices': {},
+                                                                                                'machine': {'uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a'},
+                                                                                                'ordinary': {'disk_targets': ['sda'],
+                                                                                                             'domain_hashes': {'config': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d',
+                                                                                                                               'live': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d'},
+                                                                                                             'proof_mode': 'target_v1',
+                                                                                                             'scope_hashes': {'config': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a',
+                                                                                                                              'live': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a'},
+                                                                                                             'target_hashes': {}},
+                                                                                                'pci_controllers': [],
+                                                                                                'usb_controllers': []},
+                                                                                   'topology_hash': None,
+                                                                                   'topology_revision': None,
+                                                                                   'version': 1},
+                                                                      'bdm_before': {'connection_info': None,
+                                                                                     'volume_size': None},
+                                                                      'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                      'ordinary_incoming': {'binding_sha256': '7baa59bf975b99f7593e6359cab0957e4180fd8fbfa92c12a2e2893deb6c008c',
+                                                                                            'source_cell_uuid': '590249f9-1def-4f82-af95-e8bbf3a92b09',
+                                                                                            'version': 1},
+                                                                      'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                        'kind': 'volume_attach_legacy',
+                                                        'phase': 'compute_volume_attach_legacy',
+                                                        'predecessors': {},
+                                                        'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+                                                        'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c',
+                                                        'topology_revision': None,
+                                                        'version': 1},
+                                             'local_receipts': {'bdm_connected': {'before_revision': 5,
+                                                                                  'checkpoint': 'bdm_connected',
+                                                                                  'committed_revision': 6,
+                                                                                  'grant': {'id': '31e5333a-b670-4848-a57d-14610f365faf',
+                                                                                            'owner_generation': 1,
+                                                                                            'phase': 'compute_volume_attach_legacy',
+                                                                                            'revision': 4,
+                                                                                            'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                            'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                                                                  'hash': 'd675d11401d5cdb98716d97985174348f311bb146502c69a065bd29a452c8b0d',
+                                                                                  'input_hash': 'c3958c9010416bedc964a75e87f91e03f65a4365e64630d390f65537cab1c218',
+                                                                                  'output': {'attachment_id': None,
+                                                                                             'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                                             'connection_info_hash': '617a8f46ac56f055a975f883cb72809e8046ec170f384ed49267fb7931e29951',
+                                                                                             'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6',
+                                                                                             'volume_size': 4},
+                                                                                  'output_hash': 'c3958c9010416bedc964a75e87f91e03f65a4365e64630d390f65537cab1c218',
+                                                                                  'owner_generation': 1,
+                                                                                  'phase': 'compute_volume_attach_legacy',
+                                                                                  'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                  'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                                                'connector_selected': {'before_revision': 4,
+                                                                                       'checkpoint': 'connector_selected',
+                                                                                       'committed_revision': 5,
+                                                                                       'grant': {'id': '31e5333a-b670-4848-a57d-14610f365faf',
+                                                                                                 'owner_generation': 1,
+                                                                                                 'phase': 'compute_volume_attach_legacy',
+                                                                                                 'revision': 4,
+                                                                                                 'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                                 'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                                                                       'hash': 'cd7c7c3f4df7ed962c400b6c36340c9953756731c71f1da27a105a60536713c8',
+                                                                                       'input_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'output': {'attachment_id': None,
+                                                                                                  'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                                                  'connection_info_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'protocol': 'iscsi',
+                                                                                                  'stable_ci_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'version': 1,
+                                                                                                  'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                                                       'output_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'owner_generation': 1,
+                                                                                       'phase': 'compute_volume_attach_legacy',
+                                                                                       'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                       'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'}},
+                                             'state': 'UNKNOWN'}},
+ 'project_id': 'project',
+ 'reason_code': 'storage_helper_incomplete',
+ 'request': {'attachment_mode': 'legacy',
+             'binding': {'attachment_id': None,
+                         'boot_index': None,
+                         'connection_info': None,
+                         'delete_on_termination': False,
+                         'destination_type': 'volume',
+                         'device_name': '/dev/vdb',
+                         'device_type': None,
+                         'disk_bus': None,
+                         'guest_format': None,
+                         'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                         'snapshot_id': None,
+                         'source_type': 'volume',
+                         'tag': None,
+                         'uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                         'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6',
+                         'volume_size': None},
+             'version': 1,
+             'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+ 'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+ 'revision': 7,
+ 'status': 'needs_reconciliation',
+ 'updated_at': datetime.datetime(2026, 11, 20, 8, 39, 50, tzinfo=datetime.timezone.utc)}
+actual    = {'action_receipts': {},
+ 'admission_generation': 4,
+ 'admitted_host': 'compute1',
+ 'closed_at': None,
+ 'created_at': '2026-11-20T08:39:50.000000',
+ 'flow_version': 1,
+ 'handoff': {'generation': 1,
+             'next_step': 'attach_legacy',
+             'to_host': 'compute1',
+             'to_role': 'compute'},
+ 'id': '8dd43e4c-49db-481a-87f9-8ee74292873c',
+ 'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+ 'kind': 'volume_attach_legacy',
+ 'owner_generation': 1,
+ 'owner_host': 'compute1',
+ 'owner_id': 'a8a70896-89cf-4d98-99fa-54a9d1cc1ec4',
+ 'owner_role': 'compute',
+ 'phase_results': {},
+ 'phases': {'compute_volume_attach_legacy': {'grant': {'id': '31e5333a-b670-4848-a57d-14610f365faf',
+                                                       'owner_generation': 1,
+                                                       'phase': 'compute_volume_attach_legacy',
+                                                       'revision': 4,
+                                                       'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                       'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                             'hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                             'intent': {'arguments': {'attachment_id': None,
+                                                                      'baseline': {'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                                                                                   'scopes': ['live',
+                                                                                              'config'],
+                                                                                   'snapshot': {'devices': {},
+                                                                                                'machine': {'uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a'},
+                                                                                                'ordinary': {'disk_targets': ['sda'],
+                                                                                                             'domain_hashes': {'config': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d',
+                                                                                                                               'live': '85c1b6648011c5147ce251216a17fb484d58f1d3a027d8af9b81ec64c6ec6c8d'},
+                                                                                                             'proof_mode': 'target_v1',
+                                                                                                             'scope_hashes': {'config': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a',
+                                                                                                                              'live': '8451158e1a0fb6d236f04ec46a70f0613029af90c36cc206b214d73312da005a'},
+                                                                                                             'target_hashes': {}},
+                                                                                                'pci_controllers': [],
+                                                                                                'usb_controllers': []},
+                                                                                   'topology_hash': None,
+                                                                                   'topology_revision': None,
+                                                                                   'version': 1},
+                                                                      'bdm_before': {'connection_info': None,
+                                                                                     'volume_size': None},
+                                                                      'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                      'ordinary_incoming': {'binding_sha256': '7baa59bf975b99f7593e6359cab0957e4180fd8fbfa92c12a2e2893deb6c008c',
+                                                                                            'source_cell_uuid': '590249f9-1def-4f82-af95-e8bbf3a92b09',
+                                                                                            'version': 1},
+                                                                      'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                        'kind': 'volume_attach_legacy',
+                                                        'phase': 'compute_volume_attach_legacy',
+                                                        'predecessors': {},
+                                                        'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+                                                        'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c',
+                                                        'topology_revision': None,
+                                                        'version': 1},
+                                             'local_receipts': {'bdm_connected': {'before_revision': 5,
+                                                                                  'checkpoint': 'bdm_connected',
+                                                                                  'committed_revision': 6,
+                                                                                  'grant': {'id': '31e5333a-b670-4848-a57d-14610f365faf',
+                                                                                            'owner_generation': 1,
+                                                                                            'phase': 'compute_volume_attach_legacy',
+                                                                                            'revision': 4,
+                                                                                            'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                            'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                                                                  'hash': 'd675d11401d5cdb98716d97985174348f311bb146502c69a065bd29a452c8b0d',
+                                                                                  'input_hash': 'c3958c9010416bedc964a75e87f91e03f65a4365e64630d390f65537cab1c218',
+                                                                                  'output': {'attachment_id': None,
+                                                                                             'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                                             'connection_info_hash': '617a8f46ac56f055a975f883cb72809e8046ec170f384ed49267fb7931e29951',
+                                                                                             'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6',
+                                                                                             'volume_size': 4},
+                                                                                  'output_hash': 'c3958c9010416bedc964a75e87f91e03f65a4365e64630d390f65537cab1c218',
+                                                                                  'owner_generation': 1,
+                                                                                  'phase': 'compute_volume_attach_legacy',
+                                                                                  'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                  'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                                                'connector_selected': {'before_revision': 4,
+                                                                                       'checkpoint': 'connector_selected',
+                                                                                       'committed_revision': 5,
+                                                                                       'grant': {'id': '31e5333a-b670-4848-a57d-14610f365faf',
+                                                                                                 'owner_generation': 1,
+                                                                                                 'phase': 'compute_volume_attach_legacy',
+                                                                                                 'revision': 4,
+                                                                                                 'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                                 'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'},
+                                                                                       'hash': 'cd7c7c3f4df7ed962c400b6c36340c9953756731c71f1da27a105a60536713c8',
+                                                                                       'input_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'output': {'attachment_id': None,
+                                                                                                  'bdm_uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                                                                                                  'connection_info_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'protocol': 'iscsi',
+                                                                                                  'stable_ci_hash': '618516f30b32ea0aa2e5c99f68b5e06ec3ee4be6441edf73aa6e6ef9a0ba2ffa',
+                                                                                                  'version': 1,
+                                                                                                  'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+                                                                                       'output_hash': '7c3161231dd2e5dfc7244728d7e4561aa5b55e8b4f6a113c3f9e8c0f923626a6',
+                                                                                       'owner_generation': 1,
+                                                                                       'phase': 'compute_volume_attach_legacy',
+                                                                                       'seal_hash': '263922e30ced16b4fd61506d6ff57430c45c101cee7e5763c25e3069ad916603',
+                                                                                       'token_id': '8dd43e4c-49db-481a-87f9-8ee74292873c'}},
+                                             'state': 'UNKNOWN'}},
+ 'project_id': 'project',
+ 'reason_code': 'storage_helper_incomplete',
+ 'request': {'attachment_mode': 'legacy',
+             'binding': {'attachment_id': None,
+                         'boot_index': None,
+                         'connection_info': None,
+                         'delete_on_termination': False,
+                         'destination_type': 'volume',
+                         'device_name': '/dev/vdb',
+                         'device_type': None,
+                         'disk_bus': None,
+                         'guest_format': None,
+                         'instance_uuid': '503562e0-0f16-4b3a-b553-c7d7d462639a',
+                         'snapshot_id': None,
+                         'source_type': 'volume',
+                         'tag': None,
+                         'uuid': '73aa65e5-b34d-4d64-9d44-263b0092a758',
+                         'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6',
+                         'volume_size': None},
+             'version': 1,
+             'volume_id': '0eddf7f3-2ff6-4312-8c42-1dadb10435d6'},
+ 'request_hash': '739bc3c980324fea41b6b20263e4489184f8446aeb7b58aedf8759a0b3c77347',
+ 'revision': 7,
+ 'status': 'needs_reconciliation',
+ 'updated_at': '2026-11-20T08:39:50.000000'}
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.249s
+
+FAILED (failures=2, errors=3)

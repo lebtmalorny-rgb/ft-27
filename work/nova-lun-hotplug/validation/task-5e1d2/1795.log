@@ -1,0 +1,60 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_closed_nvme_requires_actual_confirm_and_finish_proof (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_closed_nvme_requires_actual_confirm_and_finish_proof)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_closed_nvme_requires_actual_confirm_and_finish_proof ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_closed_nvme_requires_actual_confirm_and_finish_proof (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_closed_nvme_requires_actual_confirm_and_finish_proof)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_closed_nvme_requires_actual_confirm_and_finish_proof
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 06:50:52,475 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 06:50:52,490 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 06:50:52,497 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 06:50:52,570 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 06:50:52,590 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 06:50:52,590 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 06:50:52,591 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 06:50:52,621 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 319, in test_closed_nvme_requires_actual_confirm_and_finish_proof
+    self.assertEqual([], resources.pending(final))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = []
+actual    = [{'grants': [{'id': '0abb85b6-e56c-4b7d-81da-21b76a2139e6',
+              'owner_generation': 3,
+              'phase': 'compute_volume_attach',
+              'revision': 15,
+              'seal_hash': '1bf97f0fab7f932e776463e87f61db2d724fa3cfedb310d49b64eeeddde72fed',
+              'token_id': '25afd5cf-ec21-4441-9266-0ccb614afa01'}],
+  'host': 'compute1',
+  'instance_uuid': '22dbc814-a1e3-41a1-9a47-3db6038dd6bc',
+  'keys': [['all_host', '*'],
+           ['md_parent', '/dev/md'],
+           ['volume', '473bfa33-66f7-4d5d-a447-748079a6a225']],
+  'kind': 'volume_attach',
+  'operation_id': '25afd5cf-ec21-4441-9266-0ccb614afa01',
+  'owner_generation': 3,
+  'plan_sha256': '1bf97f0fab7f932e776463e87f61db2d724fa3cfedb310d49b64eeeddde72fed',
+  'slot': 'compute_volume_attach',
+  'version': 6}]
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.426s
+
+FAILED (failures=1)

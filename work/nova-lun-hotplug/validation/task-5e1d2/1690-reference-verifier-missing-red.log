@@ -1,0 +1,23 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_small_known_digest_mechanics_and_equal_length_substitution (os_brick.tests.privileged.test_ordinary_connector_reference.ReferenceTest.test_small_known_digest_mechanics_and_equal_length_substitution) ... ERROR
+
+======================================================================
+ERROR: test_small_known_digest_mechanics_and_equal_length_substitution (os_brick.tests.privileged.test_ordinary_connector_reference.ReferenceTest.test_small_known_digest_mechanics_and_equal_length_substitution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_reference.py", line 13, in test_small_known_digest_mechanics_and_equal_length_substitution
+    native = importlib.import_module('os_brick.privileged.ordinary_connector_reference')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'os_brick.privileged.ordinary_connector_reference'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

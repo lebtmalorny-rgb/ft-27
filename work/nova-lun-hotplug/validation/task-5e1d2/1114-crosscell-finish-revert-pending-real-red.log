@@ -1,0 +1,70 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 12:03:19.664 30118 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_crosscell_finish_revert_absent_target_retains_its_pending_journal (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_finish_revert_absent_target_retains_its_pending_journal)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_finish_revert_absent_target_retains_its_pending_journal ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+FAIL: test_crosscell_finish_revert_absent_target_retains_its_pending_journal (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_finish_revert_absent_target_retains_its_pending_journal)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_finish_revert_absent_target_retains_its_pending_journal
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 12:03:19,895 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 12:03:19,912 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 12:03:19,921 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 12:03:20,001 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 12:03:20,027 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:03:20,027 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:03:20,027 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 12:03:20,137 ERROR [stevedore.extension] Could not load 'oslo_cache.memcache_pool': No module named 'memcache'
+2026-11-18 12:03:20,241 INFO [nova.compute.manager] Reverting resize on source host.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_crosscell.py", line 918, in test_crosscell_finish_revert_absent_target_retains_its_pending_journal
+    source._revert_instance_flavor_host_node.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call(Instance(access_ip_v4=None,access_ip_v6=None,architecture=None,auto_disk_config=False,availability_zone=None,cell_name=None,cleaned=False,compute_id=1,config_drive=None,created_at=2026-11-18T09:03:20Z,default_ephemeral_device=None,default_swap_device=None,deleted=False,deleted_at=None,device_metadata=None,disable_terminate=False,display_description=None,display_name=None,ec2_ids=EC2Ids,ephemeral_gb=None,ephemeral_key_uuid=None,fault=<?>,flavor=Flavor(1),hidden=False,host='source',hostname=None,id=1,image_ref=None,info_cache=<?>,instance_type_id=None,kernel_id=None,key_data=None,key_name=None,keypairs=<?>,launch_index=None,launched_at=None,launched_on=None,locked=False,locked_by=None,memory_mb=None,metadata=<?>,migration_context=None,new_flavor=None,node='source-node',numa_topology=None,old_flavor=None,os_type=None,pci_devices=None,pci_requests=InstancePCIRequests,power_state=None,progress=None,project_id='project',ramdisk_id=None,reservation_id=None,resources=None,root_device_name=None,root_gb=None,security_groups=<?>,services=<?>,shutdown_terminate=False,system_metadata={},tags=<?>,task_state='resize_reverting',terminated_at=None,trusted_certs=None,updated_at=2026-11-18T09:03:20Z,user_data=None,user_id='user',uuid=64e968f2-8cff-40f6-9429-1d49933b9bf9,vcpu_model=None,vcpus=None,vm_mode=None,vm_state='active'), Migration(created_at=2026-11-18T09:03:20Z,cross_cell_move=True,deleted=False,deleted_at=None,dest_compute='target',dest_compute_id=2,dest_host='192.0.2.2',dest_node='target-node',disk_processed=None,disk_remaining=None,disk_total=None,hidden=False,id=1,instance_uuid='64e968f2-8cff-40f6-9429-1d49933b9bf9',memory_processed=None,memory_remaining=None,memory_total=None,migration_type='resize',new_instance_type_id=2,old_instance_type_id=1,project_id='project',source_compute='source',source_node='source-node',status='reverting',updated_at=2026-11-18T09:03:20Z,user_id=None,uuid=e14d1103-cc8a-43a9-85ac-f10dda1d017f))].
+
+
+======================================================================
+FAIL: test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion (nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion)
+nova.tests.unit.compute.test_ordinary_nvme_crosscell.CrossCellReadinessTest.test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 12:03:20,269 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:03:20,269 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:03:20,270 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 12:03:20,497 INFO [nova.compute.manager] Reverting resize on destination host.
+2026-11-18 12:03:20,507 INFO [nova.conductor.tasks.cross_cell_migrate] Deleting instance record from target cell bec8ffb6-02fe-4388-bc98-51809eb336ba
+2026-11-18 12:03:20,520 INFO [nova.compute.manager] Reverting resize on source host.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_crosscell.py", line 944, in test_crosscell_revert_task_rechecks_target_lost_ack_after_actual_target_deletion
+    source._revert_instance_flavor_host_node.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call(Instance(access_ip_v4=None,access_ip_v6=None,architecture=None,auto_disk_config=False,availability_zone=None,cell_name=None,cleaned=False,compute_id=1,config_drive=None,created_at=2026-11-18T09:03:20Z,default_ephemeral_device=None,default_swap_device=None,deleted=False,deleted_at=None,device_metadata=<?>,disable_terminate=False,display_description=None,display_name=None,ec2_ids=<?>,ephemeral_gb=None,ephemeral_key_uuid=None,fault=<?>,flavor=Flavor(1),hidden=False,host='source',hostname=None,id=1,image_ref=None,info_cache=InstanceInfoCache,instance_type_id=None,kernel_id=None,key_data=None,key_name=None,keypairs=<?>,launch_index=None,launched_at=None,launched_on=None,locked=False,locked_by=None,memory_mb=None,metadata=<?>,migration_context=<?>,new_flavor=None,node='source-node',numa_topology=<?>,old_flavor=None,os_type=None,pci_devices=<?>,pci_requests=<?>,power_state=None,progress=None,project_id='project',ramdisk_id=None,reservation_id=None,resources=<?>,root_device_name=None,root_gb=None,security_groups=<?>,services=<?>,shutdown_terminate=False,system_metadata={old_vm_state=None},tags=<?>,task_state='resize_reverting',terminated_at=None,trusted_certs=<?>,updated_at=2026-11-18T09:03:20Z,user_data=None,user_id='user',uuid=64e968f2-8cff-40f6-9429-1d49933b9bf9,vcpu_model=<?>,vcpus=None,vm_mode=None,vm_state='active'), Migration(created_at=2026-11-18T09:03:20Z,cross_cell_move=True,deleted=False,deleted_at=None,dest_compute='target',dest_compute_id=2,dest_host='192.0.2.2',dest_node='target-node',disk_processed=None,disk_remaining=None,disk_total=None,hidden=False,id=1,instance_uuid='64e968f2-8cff-40f6-9429-1d49933b9bf9',memory_processed=None,memory_remaining=None,memory_total=None,migration_type='resize',new_instance_type_id=2,old_instance_type_id=1,project_id='project',source_compute='source',source_node='source-node',status='reverting',updated_at=2026-11-18T09:03:20Z,user_id=None,uuid=e14d1103-cc8a-43a9-85ac-f10dda1d017f))].
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.680s
+
+FAILED (failures=2)

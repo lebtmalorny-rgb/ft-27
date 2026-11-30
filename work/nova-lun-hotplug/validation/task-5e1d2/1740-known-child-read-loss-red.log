@@ -1,0 +1,16 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_read_error_keeps_known_live_child_in_original_worker_until_own_reap (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_read_error_keeps_known_live_child_in_original_worker_until_own_reap) ... FAIL
+
+======================================================================
+FAIL: test_read_error_keeps_known_live_child_in_original_worker_until_own_reap (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_read_error_keeps_known_live_child_in_original_worker_until_own_reap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 545, in test_read_error_keeps_known_live_child_in_original_worker_until_own_reap
+    self.assertTrue(entry.thread.is_alive())
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 0.288s
+
+FAILED (failures=1)

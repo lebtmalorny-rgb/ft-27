@@ -1,0 +1,26 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_empty_fork_does_not_consume_capacity_and_quarantine_counts_entries (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_empty_fork_does_not_consume_capacity_and_quarantine_counts_entries) ... FAIL
+test_child_raw_close_error_is_recorded_once_with_known_graph_retained (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_child_raw_close_error_is_recorded_once_with_known_graph_retained) ... ERROR
+
+======================================================================
+ERROR: test_child_raw_close_error_is_recorded_once_with_known_graph_retained (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_child_raw_close_error_is_recorded_once_with_known_graph_retained)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 516, in test_child_raw_close_error_is_recorded_once_with_known_graph_retained
+    snapshot = entry.fork_snapshot
+               ^^^^^^^^^^^^^^^^^^^
+AttributeError: '_Entry' object has no attribute 'fork_snapshot'
+
+======================================================================
+FAIL: test_empty_fork_does_not_consume_capacity_and_quarantine_counts_entries (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_empty_fork_does_not_consume_capacity_and_quarantine_counts_entries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 497, in test_empty_fork_does_not_consume_capacity_and_quarantine_counts_entries
+    self.assertEqual(number, count)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.238s
+
+FAILED (failures=1, errors=1)

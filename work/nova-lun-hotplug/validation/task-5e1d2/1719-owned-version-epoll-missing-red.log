@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_fixed_selector_binds_original_epoll_without_selectors_reimport (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_fixed_selector_binds_original_epoll_without_selectors_reimport) ... ERROR
+
+======================================================================
+ERROR: test_fixed_selector_binds_original_epoll_without_selectors_reimport (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_fixed_selector_binds_original_epoll_without_selectors_reimport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 227, in test_fixed_selector_binds_original_epoll_without_selectors_reimport
+    self.assertIs(patcher.original('select'), native.select)
+                                              ^^^^^^^^^^^^^
+AttributeError: module 'nova.virt.libvirt.ordinary_connector_process' has no attribute 'select'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.215s
+
+FAILED (errors=1)

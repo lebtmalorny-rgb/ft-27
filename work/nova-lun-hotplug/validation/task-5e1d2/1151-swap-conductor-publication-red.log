@@ -1,0 +1,39 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 13:02:54.800 34710 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_conductor_publication_precedes_discovery_and_reader_keeps_unknown (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_conductor_publication_precedes_discovery_and_reader_keeps_unknown)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_conductor_publication_precedes_discovery_and_reader_keeps_unknown ... ERROR
+test_actual_not_nvme_confirmation_releases_without_changing_old_bdm (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_not_nvme_confirmation_releases_without_changing_old_bdm)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_not_nvme_confirmation_releases_without_changing_old_bdm ... ERROR
+
+======================================================================
+ERROR: test_actual_conductor_publication_precedes_discovery_and_reader_keeps_unknown (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_conductor_publication_precedes_discovery_and_reader_keeps_unknown)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_conductor_publication_precedes_discovery_and_reader_keeps_unknown
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 21, in setUp
+    LegacyDBTest.setUp(self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 24, in setUp
+    super().setUp()
+    ^^^^^^^
+TypeError: super(type, obj): obj must be an instance or subtype of type
+
+
+======================================================================
+ERROR: test_actual_not_nvme_confirmation_releases_without_changing_old_bdm (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_not_nvme_confirmation_releases_without_changing_old_bdm)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_not_nvme_confirmation_releases_without_changing_old_bdm
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 21, in setUp
+    LegacyDBTest.setUp(self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 24, in setUp
+    super().setUp()
+    ^^^^^^^
+TypeError: super(type, obj): obj must be an instance or subtype of type
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (errors=2)

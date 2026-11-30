@@ -1,0 +1,138 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 17:48:43.541 56518 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_original_auth_producer_precedence_and_both_locations (nova.tests.unit.virt.libvirt.test_ordinary_rbd_resize.RbdResizeRelationTest.test_original_auth_producer_precedence_and_both_locations)
+nova.tests.unit.virt.libvirt.test_ordinary_rbd_resize.RbdResizeRelationTest.test_original_auth_producer_precedence_and_both_locations ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_specialized_capture_keeps_actual_scope_hashes_generic_stays_strict (nova.tests.unit.virt.libvirt.test_ordinary_rbd_resize.RbdResizeRelationTest.test_specialized_capture_keeps_actual_scope_hashes_generic_stays_strict)
+nova.tests.unit.virt.libvirt.test_ordinary_rbd_resize.RbdResizeRelationTest.test_specialized_capture_keeps_actual_scope_hashes_generic_stays_strict ... ok
+test_wrong_auth_deep_secret_hosts_name_and_indices_refuse (nova.tests.unit.virt.libvirt.test_ordinary_rbd_resize.RbdResizeRelationTest.test_wrong_auth_deep_secret_hosts_name_and_indices_refuse)
+nova.tests.unit.virt.libvirt.test_ordinary_rbd_resize.RbdResizeRelationTest.test_wrong_auth_deep_secret_hosts_name_and_indices_refuse ... ok
+test_actual_rbd_next_extend_wrong_auth_refuses_before_effect (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_wrong_auth_refuses_before_effect)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_wrong_auth_refuses_before_effect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_actual_rbd_next_extend_duplicate_target_refuses_before_effect (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_duplicate_target_refuses_before_effect)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_duplicate_target_refuses_before_effect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+FAIL: test_actual_rbd_next_extend_wrong_auth_refuses_before_effect (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_wrong_auth_refuses_before_effect)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_wrong_auth_refuses_before_effect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:48:43,630 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 17:48:43,645 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 17:48:43,653 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 17:48:43,729 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 17:48:43,753 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:43,753 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:43,754 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:48:44,043 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-18 17:48:44,219 INFO [nova.compute.manager] Swapping volume e3dd7d23-5774-49b6-a608-249834ea8984 for 2298c920-e944-4b73-a90b-98368a76ea3a
+2026-11-18 17:48:44,254 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 849, in test_actual_rbd_next_extend_wrong_auth_refuses_before_effect
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='rbd', frontend_serial=True, next_pvs='bad_auth')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2233, in _fixed_connect_step
+    self.assertEqual(1, current.volume_size)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != None
+
+
+======================================================================
+FAIL: test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:48:44,322 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:44,322 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:44,322 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:48:44,411 INFO [nova.compute.manager] Swapping volume e3dd7d23-5774-49b6-a608-249834ea8984 for 2298c920-e944-4b73-a90b-98368a76ea3a
+2026-11-18 17:48:44,432 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 852, in test_actual_rbd_next_extend_post_effect_auth_drift_keeps_unknown
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='rbd', frontend_serial=True, next_pvs='auth_drift')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2233, in _fixed_connect_step
+    self.assertEqual(1, current.volume_size)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != None
+
+
+======================================================================
+FAIL: test_actual_rbd_next_extend_duplicate_target_refuses_before_effect (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_duplicate_target_refuses_before_effect)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_duplicate_target_refuses_before_effect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:48:44,505 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:44,505 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:44,505 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:48:44,532 INFO [nova.compute.manager] Swapping volume e3dd7d23-5774-49b6-a608-249834ea8984 for 2298c920-e944-4b73-a90b-98368a76ea3a
+2026-11-18 17:48:44,547 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 843, in test_actual_rbd_next_extend_duplicate_target_refuses_before_effect
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='rbd', frontend_serial=True, next_pvs='duplicate_target')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2233, in _fixed_connect_step
+    self.assertEqual(1, current.volume_size)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != None
+
+
+======================================================================
+FAIL: test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:48:44,598 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:44,598 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:48:44,599 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:48:44,626 INFO [nova.compute.manager] Swapping volume e3dd7d23-5774-49b6-a608-249834ea8984 for 2298c920-e944-4b73-a90b-98368a76ea3a
+2026-11-18 17:48:44,698 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 846, in test_actual_rbd_next_extend_post_effect_index_drift_keeps_unknown
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='rbd', frontend_serial=True, next_pvs='index_drift')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2233, in _fixed_connect_step
+    self.assertEqual(1, current.volume_size)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != None
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.182s
+
+FAILED (failures=4)

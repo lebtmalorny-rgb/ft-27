@@ -1,0 +1,25 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_unknown_between_final_check_and_publication_cannot_store_late_result (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_unknown_between_final_check_and_publication_cannot_store_late_result) ... FAIL
+test_unknown_after_completed_worker_clears_unconsumed_private_result (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_unknown_after_completed_worker_clears_unconsumed_private_result) ... FAIL
+
+======================================================================
+FAIL: test_unknown_between_final_check_and_publication_cannot_store_late_result (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_unknown_between_final_check_and_publication_cannot_store_late_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 425, in test_unknown_between_final_check_and_publication_cannot_store_late_result
+    self.assertIsNone(entry.result)
+AssertionError: {'version': 1, 'origin': {'version': 1, 'origin': 'compute', 'incarnation': '75fb54c5-0240-469e-9d0c-770f50b949ca', 'pid': 4242, 'boot_id': '9d98f846-676c-446e-bc06-23c97dfd26fb', 'root': {'dev': 11, 'ino': 2, 'mode': 16877, 'uid': 0, 'gid': 0, 'mount_id': 77}, 'namespaces': {'mnt': {'dev': 4, 'ino': 51}, 'net': {'dev': 4, 'ino': 52}}, 'credentials': {'uid': (1001, 1001, 1001, 1001), 'gid': (1002, 1002, 1002, 1002), 'groups': (1002, 1003), 'umask': 18, 'capabilities': {'inheritable': '0000000000000000', 'permitted': '0000000000000000', 'effective': '0000000000000000', 'bounding': '000001ffffffffff', 'ambient': '0000000000000000'}, 'no_new_privs': 0, 'seccomp': 0}, 'path': '/early:/usr/sbin:/usr/bin', 'default_path': '/bin:/usr/bin'}, 'present': True} is not None
+
+======================================================================
+FAIL: test_unknown_after_completed_worker_clears_unconsumed_private_result (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_unknown_after_completed_worker_clears_unconsumed_private_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 437, in test_unknown_after_completed_worker_clears_unconsumed_private_result
+    self.assertIsNone(entry.result)
+AssertionError: {'version': 1, 'origin': {'version': 1, 'origin': 'compute', 'incarnation': '75fb54c5-0240-469e-9d0c-770f50b949ca', 'pid': 4242, 'boot_id': '9d98f846-676c-446e-bc06-23c97dfd26fb', 'root': {'dev': 11, 'ino': 2, 'mode': 16877, 'uid': 0, 'gid': 0, 'mount_id': 77}, 'namespaces': {'mnt': {'dev': 4, 'ino': 51}, 'net': {'dev': 4, 'ino': 52}}, 'credentials': {'uid': (1001, 1001, 1001, 1001), 'gid': (1002, 1002, 1002, 1002), 'groups': (1002, 1003), 'umask': 18, 'capabilities': {'inheritable': '0000000000000000', 'permitted': '0000000000000000', 'effective': '0000000000000000', 'bounding': '000001ffffffffff', 'ambient': '0000000000000000'}, 'no_new_privs': 0, 'seccomp': 0}, 'path': '/early:/usr/sbin:/usr/bin', 'default_path': '/bin:/usr/bin'}, 'present': True} is not None
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.397s
+
+FAILED (failures=2)

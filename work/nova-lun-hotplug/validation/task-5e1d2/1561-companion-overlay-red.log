@@ -1,0 +1,37 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_actual_worker_origin_overlay_without_any_executable (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_actual_worker_origin_overlay_without_any_executable) ... ERROR
+test_table_or_context_change_after_first_complete_read_refuses (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_table_or_context_change_after_first_complete_read_refuses) ... ERROR
+test_wrong_origin_unsupported_table_or_wrong_root_never_optional_none (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_wrong_origin_unsupported_table_or_wrong_root_never_optional_none) ... ERROR
+
+======================================================================
+ERROR: test_actual_worker_origin_overlay_without_any_executable (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_actual_worker_origin_overlay_without_any_executable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 27, in test_actual_worker_origin_overlay_without_any_executable
+    result = origin.root_overlay(expected)
+             ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector' has no attribute 'root_overlay'
+
+======================================================================
+ERROR: test_table_or_context_change_after_first_complete_read_refuses (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_table_or_context_change_after_first_complete_read_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 59, in test_table_or_context_change_after_first_complete_read_refuses
+    self.assertRaises(origin.ObservationIncomplete, origin.root_overlay, expected)
+                                                    ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector' has no attribute 'root_overlay'
+
+======================================================================
+ERROR: test_wrong_origin_unsupported_table_or_wrong_root_never_optional_none (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_wrong_origin_unsupported_table_or_wrong_root_never_optional_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 38, in test_wrong_origin_unsupported_table_or_wrong_root_never_optional_none
+    self.assertRaises(origin.ObservationIncomplete, origin.root_overlay, bad)
+                                                    ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector' has no attribute 'root_overlay'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (errors=3)

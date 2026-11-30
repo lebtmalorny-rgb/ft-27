@@ -1,0 +1,148 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_saved_frontend_detach_removes_exact_historical_pci_metadata (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_saved_frontend_detach_removes_exact_historical_pci_metadata)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_saved_frontend_detach_removes_exact_historical_pci_metadata ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_fixed_frontend_detach_seal_and_selected_metadata_commit (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_fixed_frontend_detach_seal_and_selected_metadata_commit)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_fixed_frontend_detach_seal_and_selected_metadata_commit ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_tagged_detach_preserves_concurrent_nic_xml_and_metadata (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_tagged_detach_preserves_concurrent_nic_xml_and_metadata)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_tagged_detach_preserves_concurrent_nic_xml_and_metadata ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_fixed_frontend_detach_seal_and_selected_metadata_commit (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_fixed_frontend_detach_seal_and_selected_metadata_commit)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_fixed_frontend_detach_seal_and_selected_metadata_commit
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:11:32,677 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:11:32,677 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:11:32,678 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:11:32,795 ERROR [nova.db.main.api] No DB access allowed in nova-compute:   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/validation/run-unit.py", line 66, in <module>
+    unittest.main(module=None, verbosity=2)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/main.py", line 102, in __init__
+    self.runTests()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/main.py", line 274, in runTests
+    self.result = testRunner.run(self.test)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/runner.py", line 217, in run
+    test(result)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 692, in run
+    return run_test.run(result)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 80, in run
+    return self._run_one(actual_result)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 94, in _run_one
+    return self._run_prepared_result(ExtendedToOriginalDecorator(result))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 107, in _run_prepared_result
+    self._run_core()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 146, in _run_core
+    if self.exception_caught == self._run_user(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 197, in _run_user
+    return fn(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 756, in _run_test_method
+    return self._get_test_method()()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2147, in test_fixed_frontend_detach_seal_and_selected_metadata_commit
+    self.assertEqual([], db.block_device_mapping_get_all_by_instance(self.context, uuids.instance))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/utils.py", line 35, in wrapper
+    return f(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 238, in wrapper
+    _check_db_access()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 188, in _check_db_access
+    stacktrace = ''.join(traceback.format_stack())
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2147, in test_fixed_frontend_detach_seal_and_selected_metadata_commit
+    self.assertEqual([], db.block_device_mapping_get_all_by_instance(self.context, uuids.instance))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/utils.py", line 35, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 238, in wrapper
+    _check_db_access()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 192, in _check_db_access
+    raise exception.DBNotAllowed(binary=service_name)
+nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy
+
+
+======================================================================
+ERROR: test_tagged_detach_preserves_concurrent_nic_xml_and_metadata (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_tagged_detach_preserves_concurrent_nic_xml_and_metadata)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_tagged_detach_preserves_concurrent_nic_xml_and_metadata
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:11:32,817 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:11:32,818 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:11:32,818 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1537, in test_tagged_detach_preserves_concurrent_nic_xml_and_metadata
+    self._detach_case(real=True, nic_change=True, tagged=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1173, in _detach_case
+    api._detach_volume(self.context, instance, dict(id=uuids.volume,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 248, in wrapped
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 5369, in _detach_volume
+    return storage_mutation.detach(self, context, instance, volume,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 342, in detach
+    preflight(context, transport, instance.host, secret=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 82, in preflight
+    raise exception.DeviceMutationUnsupported()
+nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.
+
+
+======================================================================
+FAIL: test_saved_frontend_detach_removes_exact_historical_pci_metadata (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_saved_frontend_detach_removes_exact_historical_pci_metadata)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_saved_frontend_detach_removes_exact_historical_pci_metadata
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:11:32,102 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 17:11:32,119 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 17:11:32,127 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 17:11:32,203 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 17:11:32,224 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:11:32,224 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:11:32,225 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:11:32,559 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-18 17:11:32,625 INFO [nova.compute.manager] Detaching volume cd84e6bb-ebc6-4f3d-97fe-c9407684dd21
+2026-11-18 17:11:32,625 INFO [nova.virt.block_device] Attempting to driver detach volume cd84e6bb-ebc6-4f3d-97fe-c9407684dd21 from mountpoint /dev/vdb
+2026-11-18 17:11:32,626 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance a0d640c1-b692-4bd7-b608-865ab0c93b0d from the persistent domain config.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 2868, in test_saved_frontend_detach_removes_exact_historical_pci_metadata
+    self.assertEqual([], metadata.devices)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = []
+actual    = [DiskMetadata(bus=PCIDeviceBus,path=<?>,serial='9b11ba1e-af94-40ac-ab8d-cc23b60c06d3',tags=['data'])]
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.800s
+
+FAILED (failures=1, errors=2)

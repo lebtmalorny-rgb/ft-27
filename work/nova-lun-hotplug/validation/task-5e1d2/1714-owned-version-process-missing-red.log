@@ -1,0 +1,26 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll) ... ERROR
+
+======================================================================
+ERROR: test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 75, in test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll
+    native, security, env, nodes, fds, calls, expected, scope, state, process = self.fixture()
+                                                                                ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 20, in fixture
+    native = importlib.import_module('nova.virt.libvirt.ordinary_connector_process')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'nova.virt.libvirt.ordinary_connector_process'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.277s
+
+FAILED (errors=1)

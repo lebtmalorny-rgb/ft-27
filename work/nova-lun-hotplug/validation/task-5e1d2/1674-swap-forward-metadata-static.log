@@ -1,0 +1,10 @@
+compile 7
+nova/tests/unit/db/main/test_ordinary_nvme_swap.py:388:9: F841 local variable 'saved' is assigned to but never used
+nova/tests/unit/db/main/test_ordinary_nvme_swap.py:1363:9: F841 local variable 'old_attachment' is assigned to but never used
+nova/tests/unit/db/main/test_ordinary_nvme_swap.py:2555:17: F811 redefinition of unused 'lv_event' from line 2395
+nova/tests/unit/db/main/test_ordinary_nvme_swap.py:2708:13: F811 redefinition of unused 'contextlib' from line 2552
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['.venv/bin/python', '-m', 'flake8', '--isolated', '--select', 'F,E9,W6', 'nova/compute/ordinary_swap_metadata.py', 'nova/compute/ordinary_frontend_metadata.py', 'nova/compute/ordinary_nvme_swap.py', 'nova/db/main/ordinary_nvme_swap.py', 'nova/virt/libvirt/ordinary_nvme_swap.py', 'nova/tests/unit/db/main/test_ordinary_nvme_swap.py', 'nova/tests/unit/virt/libvirt/test_ordinary_nvme_swap.py']' returned non-zero exit status 1.

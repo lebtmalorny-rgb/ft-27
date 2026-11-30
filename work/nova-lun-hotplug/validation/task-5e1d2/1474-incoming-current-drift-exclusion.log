@@ -1,0 +1,63 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-19 02:51:48.917 62760 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_all_journal_reads_precede_current_bdm_lock (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_all_journal_reads_precede_current_bdm_lock)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_all_journal_reads_precede_current_bdm_lock ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_attach_first_excludes_first_lun_at_actual_admission (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_attach_first_excludes_first_lun_at_actual_admission)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_attach_first_excludes_first_lun_at_actual_admission ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_first_lun_first_excludes_attach_before_discovery (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_first_lun_first_excludes_attach_before_discovery)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_first_lun_first_excludes_attach_before_discovery ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_incoming_first_blocks_secret_until_exact_non_nvme_release (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_incoming_first_blocks_secret_until_exact_non_nvme_release)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_incoming_first_blocks_secret_until_exact_non_nvme_release ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_incoming_missing_moved_deleted_instance_refuses_before_publication (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_incoming_missing_moved_deleted_instance_refuses_before_publication)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_incoming_missing_moved_deleted_instance_refuses_before_publication ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_incoming_requires_current_exact_bdm_not_call_only (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_incoming_requires_current_exact_bdm_not_call_only)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_incoming_requires_current_exact_bdm_not_call_only ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_secret_first_blocks_incoming_before_discovery (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_secret_first_blocks_incoming_before_discovery)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_secret_first_blocks_incoming_before_discovery ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_serialized_incoming_publish_and_not_nvme_leave_bdm_unchanged (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_serialized_incoming_publish_and_not_nvme_leave_bdm_unchanged)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_serialized_incoming_publish_and_not_nvme_leave_bdm_unchanged ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_stage_and_final_confirmation_require_current_generation (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_stage_and_final_confirmation_require_current_generation)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_stage_and_final_confirmation_require_current_generation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_stage_loss_or_unknown_never_releases_or_restages (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_stage_loss_or_unknown_never_releases_or_restages)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_stage_loss_or_unknown_never_releases_or_restages ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_staged_ci_is_private_and_keeps_owner_until_exact_final_binding (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_staged_ci_is_private_and_keeps_owner_until_exact_final_binding)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_staged_ci_is_private_and_keeps_owner_until_exact_final_binding ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_stale_current_ci_before_stage_and_after_stage_never_confirms (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_stale_current_ci_before_stage_and_after_stage_never_confirms)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_stale_current_ci_before_stage_and_after_stage_never_confirms ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.252s
+
+OK

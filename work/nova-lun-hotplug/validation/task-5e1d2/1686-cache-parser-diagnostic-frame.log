@@ -1,0 +1,22 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_diagnostic_frame (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_diagnostic_frame) ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/daemon.py:97: DeprecationWarning: Eventlet support is deprecated and will be removed
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_diagnostic_frame (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_diagnostic_frame)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 205, in test_diagnostic_frame
+    native._parse(table())
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_cache.py", line 126, in _parse
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (errors=1)

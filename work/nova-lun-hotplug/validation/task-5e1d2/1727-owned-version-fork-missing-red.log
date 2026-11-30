@@ -1,0 +1,27 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_fork_quarantines_known_graph_and_closes_only_recorded_open_raw_fds (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_fork_quarantines_known_graph_and_closes_only_recorded_open_raw_fds) ... ERROR
+test_fork_parent_only_unlocks_and_keeps_every_descriptor (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_fork_parent_only_unlocks_and_keeps_every_descriptor) ... ERROR
+
+======================================================================
+ERROR: test_fork_quarantines_known_graph_and_closes_only_recorded_open_raw_fds (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_fork_quarantines_known_graph_and_closes_only_recorded_open_raw_fds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 454, in test_fork_quarantines_known_graph_and_closes_only_recorded_open_raw_fds
+    native._before_fork()
+    ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.virt.libvirt.ordinary_connector_process' has no attribute '_before_fork'
+
+======================================================================
+ERROR: test_fork_parent_only_unlocks_and_keeps_every_descriptor (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_fork_parent_only_unlocks_and_keeps_every_descriptor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 474, in test_fork_parent_only_unlocks_and_keeps_every_descriptor
+    native._before_fork()
+    ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.virt.libvirt.ordinary_connector_process' has no attribute '_before_fork'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.219s
+
+FAILED (errors=2)

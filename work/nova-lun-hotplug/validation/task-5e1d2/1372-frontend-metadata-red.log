@@ -1,0 +1,115 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial ... ERROR
+test_untagged_absent_address_preserves_metadata_but_checks_frontend (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_untagged_absent_address_preserves_metadata_but_checks_frontend)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_untagged_absent_address_preserves_metadata_but_checks_frontend ... ERROR
+test_committed_discovery_release_needs_exact_original_owner_local_ack (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_committed_discovery_release_needs_exact_original_owner_local_ack)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_committed_discovery_release_needs_exact_original_owner_local_ack ... ok
+test_confirmed_ack_validation_retains_local_exclusion_until_retirement (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_confirmed_ack_validation_retains_local_exclusion_until_retirement)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_confirmed_ack_validation_retains_local_exclusion_until_retirement ... ok
+test_discovery_and_closed_unknown_keep_both_secrets_and_host_exclusion (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_discovery_and_closed_unknown_keep_both_secrets_and_host_exclusion)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_discovery_and_closed_unknown_keep_both_secrets_and_host_exclusion ... ok
+test_frontend_disk_requires_unique_target_and_present_serial (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_disk_requires_unique_target_and_present_serial)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_disk_requires_unique_target_and_present_serial ... ok
+test_frontend_v3_is_closed_current_binding_association (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_v3_is_closed_current_binding_association)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_v3_is_closed_current_binding_association ... ok
+test_mount_local_override_requires_exact_active_registered_invocation (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_local_override_requires_exact_active_registered_invocation)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_local_override_requires_exact_active_registered_invocation ... ok
+test_mount_refresh_retains_swap_local_lost_ack_after_durable_confirmation (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_refresh_retains_swap_local_lost_ack_after_durable_confirmation)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_refresh_retains_swap_local_lost_ack_after_durable_confirmation ... ok
+test_only_positive_known_protocols_and_exact_grant_release_not_nvme (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_only_positive_known_protocols_and_exact_grant_release_not_nvme)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_only_positive_known_protocols_and_exact_grant_release_not_nvme ... ok
+test_optional_nfs_output_keeps_original_serial_and_exact_current_binding (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_optional_nfs_output_keeps_original_serial_and_exact_current_binding)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_optional_nfs_output_keeps_original_serial_and_exact_current_binding ... ok
+test_unresolved_swap_excludes_mount_consumers_without_fabricated_path (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_unresolved_swap_excludes_mount_consumers_without_fabricated_path)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_unresolved_swap_excludes_mount_consumers_without_fabricated_path ... ok
+
+======================================================================
+ERROR: test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 16:57:51,748 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 16:57:51,748 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 16:57:51,748 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 16:57:51,781 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_frontend_metadata.py", line 32, in test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial
+    native, reference, binding, observed, before = self.candidate()
+                                                   ^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_frontend_metadata.py", line 16, in candidate
+    native = importlib.import_module('nova.compute.ordinary_frontend_metadata')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'nova.compute.ordinary_frontend_metadata'
+
+
+======================================================================
+ERROR: test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 16:57:51,788 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 16:57:51,788 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 16:57:51,789 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_frontend_metadata.py", line 60, in test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial
+    native, reference, binding, observed, before = self.candidate()
+                                                   ^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_frontend_metadata.py", line 16, in candidate
+    native = importlib.import_module('nova.compute.ordinary_frontend_metadata')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'nova.compute.ordinary_frontend_metadata'
+
+
+======================================================================
+ERROR: test_untagged_absent_address_preserves_metadata_but_checks_frontend (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_untagged_absent_address_preserves_metadata_but_checks_frontend)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_untagged_absent_address_preserves_metadata_but_checks_frontend
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 16:57:51,794 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 16:57:51,794 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 16:57:51,794 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_frontend_metadata.py", line 52, in test_untagged_absent_address_preserves_metadata_but_checks_frontend
+    native, reference, binding, observed, before = self.candidate()
+                                                   ^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_frontend_metadata.py", line 16, in candidate
+    native = importlib.import_module('nova.compute.ordinary_frontend_metadata')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'nova.compute.ordinary_frontend_metadata'
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.226s
+
+FAILED (errors=3)

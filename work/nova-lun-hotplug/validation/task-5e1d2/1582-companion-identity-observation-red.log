@@ -1,0 +1,25 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_file_absence_directory_absence_and_unreadable_are_distinct (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_file_absence_directory_absence_and_unreadable_are_distinct) ... ERROR
+test_original_compute_read_does_not_touch_unrequested_hostid (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_original_compute_read_does_not_touch_unrequested_hostid) ... ERROR
+
+======================================================================
+ERROR: test_file_absence_directory_absence_and_unreadable_are_distinct (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_file_absence_directory_absence_and_unreadable_are_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_identity.py", line 42, in test_file_absence_directory_absence_and_unreadable_are_distinct
+    from os_brick.privileged import ordinary_connector_identity as native
+ImportError: cannot import name 'ordinary_connector_identity' from 'os_brick.privileged' (/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/__init__.py)
+
+======================================================================
+ERROR: test_original_compute_read_does_not_touch_unrequested_hostid (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_original_compute_read_does_not_touch_unrequested_hostid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_identity.py", line 26, in test_original_compute_read_does_not_touch_unrequested_hostid
+    from os_brick.privileged import ordinary_connector_identity as native
+ImportError: cannot import name 'ordinary_connector_identity' from 'os_brick.privileged' (/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/__init__.py)
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (errors=2)

@@ -1,0 +1,67 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_missing_block_leaf_retains_literal_nonroot_source_projection (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_missing_block_leaf_retains_literal_nonroot_source_projection) ... ERROR
+test_missing_intermediate_source_never_descends_nonexistent_remainder (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_missing_intermediate_source_never_descends_nonexistent_remainder) ... ERROR
+test_exact_mapper_link_with_missing_canonical_target_is_nonroot (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_exact_mapper_link_with_missing_canonical_target_is_nonroot) ... ERROR
+
+======================================================================
+ERROR: test_missing_block_leaf_retains_literal_nonroot_source_projection (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_missing_block_leaf_retains_literal_nonroot_source_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 420, in test_missing_block_leaf_retains_literal_nonroot_source_projection
+    result = origin.root_overlay(expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 291, in root_overlay
+    return _PrivateReply(ordinary_connector_overlay.observe(expected_origin))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_overlay.py", line 194, in observe
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+======================================================================
+ERROR: test_missing_intermediate_source_never_descends_nonexistent_remainder (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_missing_intermediate_source_never_descends_nonexistent_remainder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 428, in test_missing_intermediate_source_never_descends_nonexistent_remainder
+    result = origin.root_overlay(expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 291, in root_overlay
+    return _PrivateReply(ordinary_connector_overlay.observe(expected_origin))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_overlay.py", line 194, in observe
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+======================================================================
+ERROR: test_exact_mapper_link_with_missing_canonical_target_is_nonroot (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_exact_mapper_link_with_missing_canonical_target_is_nonroot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 438, in test_exact_mapper_link_with_missing_canonical_target_is_nonroot
+    result = origin.root_overlay(expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 291, in root_overlay
+    return _PrivateReply(ordinary_connector_overlay.observe(expected_origin))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_overlay.py", line 194, in observe
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+FAILED (errors=3)

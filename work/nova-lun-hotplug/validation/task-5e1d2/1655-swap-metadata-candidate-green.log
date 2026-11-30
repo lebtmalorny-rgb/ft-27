@@ -1,0 +1,43 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-19 13:56:31.829 75046 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_swap_publication_seals_actual_current_addressless_metadata_candidate (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_swap_publication_seals_actual_current_addressless_metadata_candidate)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_swap_publication_seals_actual_current_addressless_metadata_candidate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_captured_metadata_does_not_change_positive_non_nvme_completion (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_captured_metadata_does_not_change_positive_non_nvme_completion)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_captured_metadata_does_not_change_positive_non_nvme_completion ... ok
+test_captured_metadata_requires_v4_and_cannot_downgrade_or_forge_source_hash (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_captured_metadata_requires_v4_and_cannot_downgrade_or_forge_source_hash)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_captured_metadata_requires_v4_and_cannot_downgrade_or_forge_source_hash ... ok
+test_committed_discovery_release_needs_exact_original_owner_local_ack (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_committed_discovery_release_needs_exact_original_owner_local_ack)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_committed_discovery_release_needs_exact_original_owner_local_ack ... ok
+test_confirmed_ack_validation_retains_local_exclusion_until_retirement (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_confirmed_ack_validation_retains_local_exclusion_until_retirement)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_confirmed_ack_validation_retains_local_exclusion_until_retirement ... ok
+test_discovery_and_closed_unknown_keep_both_secrets_and_host_exclusion (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_discovery_and_closed_unknown_keep_both_secrets_and_host_exclusion)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_discovery_and_closed_unknown_keep_both_secrets_and_host_exclusion ... ok
+test_frontend_disk_requires_unique_target_and_present_serial (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_disk_requires_unique_target_and_present_serial)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_disk_requires_unique_target_and_present_serial ... ok
+test_frontend_v3_is_closed_current_binding_association (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_v3_is_closed_current_binding_association)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_frontend_v3_is_closed_current_binding_association ... ok
+test_mount_local_override_requires_exact_active_registered_invocation (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_local_override_requires_exact_active_registered_invocation)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_local_override_requires_exact_active_registered_invocation ... ok
+test_mount_refresh_retains_swap_local_lost_ack_after_durable_confirmation (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_refresh_retains_swap_local_lost_ack_after_durable_confirmation)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_mount_refresh_retains_swap_local_lost_ack_after_durable_confirmation ... ok
+test_only_positive_known_protocols_and_exact_grant_release_not_nvme (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_only_positive_known_protocols_and_exact_grant_release_not_nvme)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_only_positive_known_protocols_and_exact_grant_release_not_nvme ... ok
+test_optional_nfs_output_keeps_original_serial_and_exact_current_binding (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_optional_nfs_output_keeps_original_serial_and_exact_current_binding)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_optional_nfs_output_keeps_original_serial_and_exact_current_binding ... ok
+test_unresolved_swap_excludes_mount_consumers_without_fabricated_path (nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_unresolved_swap_excludes_mount_consumers_without_fabricated_path)
+nova.tests.unit.virt.libvirt.test_ordinary_nvme_swap.SwapContractTest.test_unresolved_swap_excludes_mount_consumers_without_fabricated_path ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.502s
+
+OK

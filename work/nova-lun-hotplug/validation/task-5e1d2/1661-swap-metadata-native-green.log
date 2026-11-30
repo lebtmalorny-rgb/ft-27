@@ -1,0 +1,83 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-19 14:07:13.416 75797 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_actual_manager_swap_owns_guest_cinder_and_atomic_bdm (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_manager_swap_owns_guest_cinder_and_atomic_bdm)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_manager_swap_owns_guest_cinder_and_atomic_bdm ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_contract_rejects_truthful_other_metadata_address (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_contract_rejects_truthful_other_metadata_address)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_contract_rejects_truthful_other_metadata_address ... ok
+test_current_ide_full_contract_rejects_tampered_selector_and_baseline (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_full_contract_rejects_tampered_selector_and_baseline)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_full_contract_rejects_tampered_selector_and_baseline ... ok
+test_current_ide_usb_metadata_requires_unique_current_uuid_before_kind_tag (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_metadata_requires_unique_current_uuid_before_kind_tag)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_metadata_requires_unique_current_uuid_before_kind_tag ... ok
+test_current_ide_usb_requires_actual_address_bus_and_equal_scopes (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_requires_actual_address_bus_and_equal_scopes)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_requires_actual_address_bus_and_equal_scopes ... ok
+test_current_ide_usb_selector_preserves_peers_and_full_selected_entry (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_selector_preserves_peers_and_full_selected_entry)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_selector_preserves_peers_and_full_selected_entry ... ok
+test_current_ide_usb_version_and_baseline_cannot_substitute_bus_or_uuid (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_version_and_baseline_cannot_substitute_bus_or_uuid)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_ide_usb_version_and_baseline_cannot_substitute_bus_or_uuid ... ok
+test_current_scsi_contract_rejects_tampered_selector_and_baseline (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_contract_rejects_tampered_selector_and_baseline)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_contract_rejects_tampered_selector_and_baseline ... ok
+test_current_scsi_duplicate_uuid_and_wrong_bus_never_select_by_tag (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_duplicate_uuid_and_wrong_bus_never_select_by_tag)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_duplicate_uuid_and_wrong_bus_never_select_by_tag ... ok
+test_current_scsi_selector_binds_protected_uuid_and_drive_baseline (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_selector_binds_protected_uuid_and_drive_baseline)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_selector_binds_protected_uuid_and_drive_baseline ... ok
+test_current_scsi_uuid_is_independent_of_guest_serial_and_cas_preserves_peers (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_uuid_is_independent_of_guest_serial_and_cas_preserves_peers)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_scsi_uuid_is_independent_of_guest_serial_and_cas_preserves_peers ... ok
+test_current_usb_full_contract_rejects_tampered_selector_and_baseline (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_usb_full_contract_rejects_tampered_selector_and_baseline)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_current_usb_full_contract_rejects_tampered_selector_and_baseline ... ok
+test_detach_descriptor_and_contract_bind_original_frontend (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_detach_descriptor_and_contract_bind_original_frontend)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_detach_descriptor_and_contract_bind_original_frontend ... ok
+test_empty_tag_and_present_original_serial_remain_untagged (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_empty_tag_and_present_original_serial_remain_untagged)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_empty_tag_and_present_original_serial_remain_untagged ... ok
+test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_pci_selection_uses_bus_tag_not_guest_or_current_volume_serial ... ok
+test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_tagged_missing_address_duplicate_bus_or_metadata_never_uses_serial ... ok
+test_untagged_absent_address_preserves_metadata_but_checks_frontend (nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_untagged_absent_address_preserves_metadata_but_checks_frontend)
+nova.tests.unit.compute.test_ordinary_frontend_metadata.FrontendMetadataTest.test_untagged_absent_address_preserves_metadata_but_checks_frontend ... ok
+
+======================================================================
+FAIL: test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-19 14:07:13,490 INFO [nova.db.migration] Applying migration(s)
+2026-11-19 14:07:13,506 INFO [nova.db.migration] Migration(s) applied
+2026-11-19 14:07:13,515 INFO [nova.db.migration] Applying migration(s)
+2026-11-19 14:07:13,592 INFO [nova.db.migration] Migration(s) applied
+2026-11-19 14:07:13,620 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 14:07:13,620 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 14:07:13,620 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-19 14:07:13,940 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-19 14:07:14,130 INFO [nova.compute.manager] Swapping volume 393569bc-6eca-4418-9781-b37e861df6d9 for bdaff8a1-d123-47ac-b3b8-74aa5e2e7eed
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 684, in test_actual_manager_swap_refreshes_current_scsi_metadata_keeps_guest_serial
+    self._fixed_connect_step(guest_mode='complete', manager=True,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2166, in _fixed_connect_step
+    self.assertEqual(['connected', 'switched', 'completed'], reached, str(effects))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: ['connected', 'switched', 'completed'] != ['incomplete']: ['fc-connect']
+
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.001s
+
+FAILED (failures=1)

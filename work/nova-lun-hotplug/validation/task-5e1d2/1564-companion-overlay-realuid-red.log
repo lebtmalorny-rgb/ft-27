@@ -1,0 +1,16 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_original_access_profile_requires_zero_real_effective_saved_fs_uids (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_original_access_profile_requires_zero_real_effective_saved_fs_uids) ... FAIL
+
+======================================================================
+FAIL: test_original_access_profile_requires_zero_real_effective_saved_fs_uids (os_brick.tests.privileged.test_ordinary_connector_overlay.OverlayTest.test_original_access_profile_requires_zero_real_effective_saved_fs_uids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 158, in test_original_access_profile_requires_zero_real_effective_saved_fs_uids
+    self.assertRaises(origin.ObservationIncomplete, origin.root_overlay, current)
+AssertionError: ObservationIncomplete not raised by functools.partial(<bound method PrivContext._wrap of PrivContext(cfg_section=privsep_osbrick)>, <function root_overlay at 0x10b941300>)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

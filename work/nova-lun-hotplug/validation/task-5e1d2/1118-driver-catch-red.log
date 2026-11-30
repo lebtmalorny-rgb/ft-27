@@ -1,0 +1,107 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 12:14:20.763 31024 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_attach_fixed_incomplete_cannot_start_disconnect_compensation (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_fixed_incomplete_cannot_start_disconnect_compensation)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_fixed_incomplete_cannot_start_disconnect_compensation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_attach_ordinary_failure_keeps_disconnect_compensation (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_ordinary_failure_keeps_disconnect_compensation)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_ordinary_failure_keeps_disconnect_compensation ... ERROR
+test_lxc_root_connect_incomplete_cannot_start_guest_cleanup (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_lxc_root_connect_incomplete_cannot_start_guest_cleanup)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_lxc_root_connect_incomplete_cannot_start_guest_cleanup ... FAIL
+test_lxc_root_connect_ordinary_error_keeps_guest_cleanup (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_lxc_root_connect_ordinary_error_keeps_guest_cleanup)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_lxc_root_connect_ordinary_error_keeps_guest_cleanup ... ok
+
+======================================================================
+ERROR: test_attach_fixed_incomplete_cannot_start_disconnect_compensation (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_fixed_incomplete_cannot_start_disconnect_compensation)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_fixed_incomplete_cannot_start_disconnect_compensation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 12:14:20,861 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:14:20,862 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:14:20,862 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 12:14:20,864 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-18 12:14:20,864 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 114, in test_attach_fixed_incomplete_cannot_start_disconnect_compensation
+    self.attach_consequence(True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 102, in attach_consequence
+    side_effect=exception.LunHotplugNotFound()), \
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_attach_ordinary_failure_keeps_disconnect_compensation (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_ordinary_failure_keeps_disconnect_compensation)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_attach_ordinary_failure_keeps_disconnect_compensation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 12:14:20,869 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:14:20,869 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:14:20,870 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 12:14:20,871 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-18 12:14:20,871 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 117, in test_attach_ordinary_failure_keeps_disconnect_compensation
+    self.attach_consequence(False)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 102, in attach_consequence
+    side_effect=exception.LunHotplugNotFound()), \
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+FAIL: test_lxc_root_connect_incomplete_cannot_start_guest_cleanup (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_lxc_root_connect_incomplete_cannot_start_guest_cleanup)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.DriverUncertaintyTest.test_lxc_root_connect_incomplete_cannot_start_guest_cleanup
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 12:14:20,876 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:14:20,876 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 12:14:20,876 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 12:14:20,877 ERROR [nova.virt.libvirt.driver] Failed to start libvirt guest
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 149, in test_lxc_root_connect_incomplete_cannot_start_guest_cleanup
+    self.lxc_connect_consequence(True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 144, in lxc_connect_consequence
+    driver._cleanup.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call(<nova.context.RequestContext object at 0x110151790>, namespace(uuid='4027a942-b2a5-4cc4-a018-d4a869b590c3', image_meta={}), [], {'block_device_mapping': [{'boot_index': 0, 'connection_info': {'driver_volume_type': 'nvmeof', 'data': {}}}]}, destroy_vifs=True, cleanup_instance_dir=False, cleanup_instance_disks=False)].
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.119s
+
+FAILED (failures=1, errors=2)

@@ -1,0 +1,16 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_sources_remain_current_through_outer_namespace_exit (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_sources_remain_current_through_outer_namespace_exit) ... FAIL
+
+======================================================================
+FAIL: test_sources_remain_current_through_outer_namespace_exit (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_sources_remain_current_through_outer_namespace_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 344, in test_sources_remain_current_through_outer_namespace_exit
+    self.assertIsInstance(failure, origin.ObservationIncomplete)
+AssertionError: None is not an instance of <class 'os_brick.privileged.ordinary_connector.ObservationIncomplete'>
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)

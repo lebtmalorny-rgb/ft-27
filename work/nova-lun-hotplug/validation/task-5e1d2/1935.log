@@ -1,0 +1,163 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_scoped_fc_external_plain_uses_same_raw_graph_and_link (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_fc_external_plain_uses_same_raw_graph_and_link)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_fc_external_plain_uses_same_raw_graph_and_link ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_scoped_scsi_native_header_drift_never_defines_secret (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_header_drift_never_defines_secret)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_header_drift_never_defines_secret ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_scoped_scsi_native_key_loss_never_defines_secret (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_key_loss_never_defines_secret)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_key_loss_never_defines_secret ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_scoped_scsi_native_define_loss_never_sets_value_or_cleans (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_define_loss_never_sets_value_or_cleans)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_define_loss_never_sets_value_or_cleans ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_scoped_scsi_native_value_loss_never_repeats_or_cleans (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_value_loss_never_repeats_or_cleans)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_scsi_native_value_loss_never_repeats_or_cleans ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+ERROR: test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 18:41:04,597 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 18:41:04,612 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 18:41:04,620 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 18:41:04,700 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 18:41:04,721 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 18:41:04,721 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 18:41:04,721 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 18:41:04,732 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+2026-11-20 18:41:05,034 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+scsi-first-error: {{{
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 746, in attach_scsi_crypto
+    return ordinary_nvme_crypto.attach(driver, context, instance, ci, encryption, permit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_crypto.py", line 451, in attach
+    return _external_attach(driver, context, instance, ci, encryption, permit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_crypto.py", line 349, in _external_attach
+    profile, name, before, names, existing = _selection(scope, ci, kind)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_crypto.py", line 114, in _selection
+    before = native._leaf(scope, observe_paths, path, names)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_native.py", line 157, in _leaf
+    raise Uncertain() from None
+nova.virt.libvirt.ordinary_nvme_native.Uncertain: ordinary NVMe effect is unresolved
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1835, in test_scoped_iscsi_external_luks2_uses_same_raw_graph_and_link
+    self.scoped_scsi_crypto(kind='external-luks2')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1794, in scoped_scsi_crypto
+    self.scoped_discovery(protocol=protocol, after_discovery=connect)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 946, in scoped_discovery
+    scope.run_helper(helper)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 219, in run_helper
+    return self._run_native_helper(helper)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 916, in helper
+    after_discovery(call, self.scoped_owned_driver, self.scoped_owned_api)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1790, in connect
+    perform()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1777, in perform
+    driver._connect_volume(call.context, ci, call.instance, encryption=None)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2211, in _connect_volume
+    incoming.attach_scsi_crypto(self, context, connection_info, instance, encryption)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 748, in attach_scsi_crypto
+    self._failed()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1634, in failed
+    return original_failed()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 214, in _failed
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+
+
+======================================================================
+ERROR: test_scoped_fc_external_plain_uses_same_raw_graph_and_link (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_fc_external_plain_uses_same_raw_graph_and_link)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_scoped_fc_external_plain_uses_same_raw_graph_and_link
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 18:41:05,519 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 18:41:05,520 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 18:41:05,520 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+scsi-first-error: {{{
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 746, in attach_scsi_crypto
+    return ordinary_nvme_crypto.attach(driver, context, instance, ci, encryption, permit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_crypto.py", line 451, in attach
+    return _external_attach(driver, context, instance, ci, encryption, permit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_crypto.py", line 349, in _external_attach
+    profile, name, before, names, existing = _selection(scope, ci, kind)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_crypto.py", line 114, in _selection
+    before = native._leaf(scope, observe_paths, path, names)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_native.py", line 157, in _leaf
+    raise Uncertain() from None
+nova.virt.libvirt.ordinary_nvme_native.Uncertain: ordinary NVMe effect is unresolved
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1838, in test_scoped_fc_external_plain_uses_same_raw_graph_and_link
+    self.scoped_scsi_crypto('fibre_channel', kind='external-plain')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1794, in scoped_scsi_crypto
+    self.scoped_discovery(protocol=protocol, after_discovery=connect)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 946, in scoped_discovery
+    scope.run_helper(helper)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 219, in run_helper
+    return self._run_native_helper(helper)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 916, in helper
+    after_discovery(call, self.scoped_owned_driver, self.scoped_owned_api)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1790, in connect
+    perform()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1777, in perform
+    driver._connect_volume(call.context, ci, call.instance, encryption=None)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2211, in _connect_volume
+    incoming.attach_scsi_crypto(self, context, connection_info, instance, encryption)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 748, in attach_scsi_crypto
+    self._failed()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 1634, in failed
+    return original_failed()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_scoped_attach.py", line 214, in _failed
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.218s
+
+FAILED (errors=2)

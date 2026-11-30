@@ -1,0 +1,61 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 18:04:26.177 57743 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_restored_nfs_duplicate_receipt_before_publication_refuses (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_restored_nfs_duplicate_receipt_before_publication_refuses)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_restored_nfs_duplicate_receipt_before_publication_refuses ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_restored_nfs_duplicate_receipt_before_publication_refuses (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_restored_nfs_duplicate_receipt_before_publication_refuses)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_restored_nfs_duplicate_receipt_before_publication_refuses
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 18:04:26,244 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 18:04:26,259 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 18:04:26,268 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 18:04:26,343 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 18:04:26,368 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 18:04:26,368 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 18:04:26,368 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 18:04:26,652 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-18 18:04:26,813 INFO [nova.compute.manager] Swapping volume be883142-ae79-48f4-9432-4fb4697bce68 for 00aa77e0-26ea-4d7e-871a-6cd25c3aff54
+2026-11-18 18:04:26,848 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+2026-11-18 18:04:26,919 WARNING [oslo_db.sqlalchemy.exc_filters] DB exception wrapped.
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1817, in _execute_context
+    context = constructor(
+              ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 1494, in _init_compiled
+    l_param: List[Any] = [
+                         ^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 1496, in <listcomp>
+    flattened_processors[key](compiled_params[key])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/sqlite/base.py", line 1204, in process
+    raise TypeError(
+TypeError: SQLite DateTime type only accepts Python datetime and date objects as input.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 837, in test_restored_nfs_duplicate_receipt_before_publication_refuses
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='nfs', frontend_serial=True, next_nfs_detach='duplicate')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2262, in _fixed_connect_step
+    self.assertEqual(['inserted'], duplicate_stage, str(failure_frames))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: ['inserted'] != []: [('test_ordinary_nvme_swap.py', 2257, '_fixed_connect_step'), ('test_device_mutation_wire.py', 124, 'deliver'), ('manager.py', 8452, 'execute_device_mutation'), ('device_mutation_wire.py', 205, 'receive'), ('storage_mutation.py', 415, 'receive'), ('storage_mutation.py', 745, '_receive_detach'), ('test_ordinary_nvme_swap.py', 2234, 'duplicate_before_seal'), ('contextlib.py', 144, '__exit__'), ('enginefacade.py', 1199, '_transaction_scope'), ('contextlib.py', 144, '__exit__'), ('enginefacade.py', 850, '_session'), ('excutils.py', 227, '__exit__'), ('excutils.py', 200, 'force_reraise'), ('enginefacade.py', 848, '_session'), ('enginefacade.py', 761, '_end_session_transaction'), ('session.py', 2035, 'commit'), ('<string>', 2, 'commit'), ('state_changes.py', 137, '_go'), ('session.py', 1316, 'commit'), ('<string>', 2, '_prepare_impl'), ('state_changes.py', 137, '_go'), ('session.py', 1290, '_prepare_impl'), ('session.py', 4353, 'flush'), ('session.py', 4488, '_flush'), ('langhelpers.py', 122, '__exit__'), ('session.py', 4449, '_flush'), ('unitofwork.py', 465, 'execute'), ('unitofwork.py', 641, 'execute'), ('persistence.py', 94, 'save_obj'), ('persistence.py', 1049, '_emit_insert_statements'), ('base.py', 1421, 'execute'), ('elements.py', 526, '_execute_on_connection'), ('base.py', 1643, '_execute_clauseelement'), ('base.py', 1823, '_execute_context'), ('base.py', 2362, '_handle_dbapi_exception'), ('base.py', 1817, '_execute_context'), ('default.py', 1494, '_init_compiled'), ('default.py', 1496, '<listcomp>'), ('base.py', 1204, 'process')]
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.733s
+
+FAILED (failures=1)

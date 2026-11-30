@@ -1,0 +1,139 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 15:01:33.104 45731 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_swap_first_excludes_peer_share_preparation_from_current_reader (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_swap_first_excludes_peer_share_preparation_from_current_reader)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_swap_first_excludes_peer_share_preparation_from_current_reader ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_peer_share_first_excludes_swap_publication_before_discovery (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_peer_share_first_excludes_swap_publication_before_discovery)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_peer_share_first_excludes_swap_publication_before_discovery ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+ERROR: test_swap_first_excludes_peer_share_preparation_from_current_reader (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_swap_first_excludes_peer_share_preparation_from_current_reader)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_swap_first_excludes_peer_share_preparation_from_current_reader
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 15:01:33,170 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 15:01:33,185 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 15:01:33,193 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 15:01:33,267 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 15:01:33,291 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 15:01:33,292 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 15:01:33,292 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 15:01:33,327 INFO [nova.objects.share_mapping] Attaching share 'd529e110-91ab-44f6-af4c-f5f77ede57c8' to instance 'c4287d4b-f1d9-498a-a0dc-4e3ec92cb482'.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug_conductor.py", line 85, in deliver
+    result = getattr(self.server, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/manager.py", line 151, in object_class_action_versions
+    result = self._object_dispatch(objclass, objmethod, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/manager.py", line 144, in _object_dispatch
+    raise messaging.ExpectedException()
+oslo_messaging.rpc.dispatcher.ExpectedException
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 110, in test_swap_first_excludes_peer_share_preparation_from_current_reader
+    self.assertRaises(exception.DeviceMutationConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+    mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+    mismatch = self.exception_matcher.match(exc_info)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+    reraise(*matchee)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+    raise exc_obj.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 175, in wrapper
+    result = cls.indirection_api.object_class_action_versions(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/rpcapi.py", line 240, in object_class_action_versions
+    return cctxt.call(context, 'object_class_action_versions',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug_conductor.py", line 102, in call
+    response = self.deliver(context_data, method, request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug_conductor.py", line 88, in deliver
+    raise error.exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/manager.py", line 142, in _object_dispatch
+    return getattr(target, method)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/device_mutation.py", line 559, in startup_prepare_shares
+    return startup.prepare_shares(context, token_id, revision, owner, templates)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/startup.py", line 90, in checked
+    return write(verified, engine, initial, token_id, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 207, in wrapper
+    return f(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/startup.py", line 67, in write
+    return function(context, token_id, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/startup.py", line 124, in prepare_shares
+    share_reservations.check(context, record, templates)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/share_reservations.py", line 113, in check
+    if any(contract.overlap(existing['path'], value['path']) for value in requested):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/share_reservations.py", line 113, in <genexpr>
+    if any(contract.overlap(existing['path'], value['path']) for value in requested):
+                            ~~~~~~~~^^^^^^^^
+KeyError: 'path'
+
+
+======================================================================
+FAIL: test_peer_share_first_excludes_swap_publication_before_discovery (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_peer_share_first_excludes_swap_publication_before_discovery)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_peer_share_first_excludes_swap_publication_before_discovery
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 15:01:33,568 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 15:01:33,568 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 15:01:33,568 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 15:01:33,577 INFO [nova.objects.share_mapping] Attaching share 'd529e110-91ab-44f6-af4c-f5f77ede57c8' to instance 'c4287d4b-f1d9-498a-a0dc-4e3ec92cb482'.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 123, in test_peer_share_first_excludes_swap_publication_before_discovery
+    self.assertRaises(exception.DeviceMutationConflict, self.publish)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method SwapDBTest.publish of <nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_peer_share_first_excludes_swap_publication_before_discovery id=0x1109c5f50>> returned {'id': 'c4c3de7f-abf8-4f21-bc3c-2e0751c0c5f0', 'instance_uuid': 'abe0626f-495c-4103-bbed-d334d004b62e', 'project_id': 'project', 'kind': 'ordinary_nvme_swap', 'flow_version': 1, 'request': {'action': 'swap', 'arguments': {'is_cinder_migration': False, 'mountpoint': '/dev/vdb', 'new_attachment_id': 'fb4ebb6e-2c16-4cea-a19c-73e9bd408b19', 'resize_to': 0}, 'consumer': {'bdm_uuid': '9eababd3-8670-4883-b4e2-7ef4fbce5c5b', 'instance_uuid': 'abe0626f-495c-4103-bbed-d334d004b62e', 'new_volume_id': '64f61dcf-7f6c-491d-b23a-daec3a6ea2f0', 'old_volume_id': '339087a4-e8f6-4cb0-8594-6ce9881ca702', 'project_id': 'project'}, 'footprint': {'keys': [['all_host', '*'], ['md_parent', '/dev/md'], ['volume', '339087a4-e8f6-4cb0-8594-6ce9881ca702'], ['volume', '64f61dcf-7f6c-491d-b23a-daec3a6ea2f0']], 'version': 1}, 'source_cell_uuid': '7cc60714-1ddb-45a6-b51c-a205b744bd95', 'version': 1}, 'request_hash': '644e5437db722943dc8eced5e82e63f4cf9aa341bd6bdfd88e52646d8e20daff', 'admitted_host': 'compute1', 'admission_generation': 1, 'revision': 1, 'owner_generation': 1, 'owner_role': 'compute', 'owner_id': 'eb26b2de-3312-4b98-b2bd-74cc8c3974ec', 'owner_host': 'compute1', 'status': 'running', 'handoff': None, 'phases': {'legacy_nvme_swap': {'grant': {'id': 'dfe4e754-7d2a-4377-b7c8-6622ef0355c5', 'owner_generation': 1, 'phase': 'legacy_nvme_swap', 'revision': 1, 'seal_hash': 'bae1482c2fc7a12c26dfb58ffd3bbae7bfea082a8b8ef949b8162ebc1681bc56', 'token_id': 'c4c3de7f-abf8-4f21-bc3c-2e0751c0c5f0'}, 'hash': 'bae1482c2fc7a12c26dfb58ffd3bbae7bfea082a8b8ef949b8162ebc1681bc56', 'intent': {'action': 'swap', 'correlation': {'bdm_uuid': '9eababd3-8670-4883-b4e2-7ef4fbce5c5b', 'kind': 'swap_call', 'old_attachment_id': '08c4cc23-51c0-443b-a794-dc262bb444f9', 'old_protocol': 'fibre_channel', 'old_volume_id': '339087a4-e8f6-4cb0-8594-6ce9881ca702', 'version': 1}, 'request': {'action': 'swap', 'arguments': {'is_cinder_migration': False, 'mountpoint': '/dev/vdb', 'new_attachment_id': 'fb4ebb6e-2c16-4cea-a19c-73e9bd408b19', 'resize_to': 0}, 'consumer': {'bdm_uuid': '9eababd3-8670-4883-b4e2-7ef4fbce5c5b', 'instance_uuid': 'abe0626f-495c-4103-bbed-d334d004b62e', 'new_volume_id': '64f61dcf-7f6c-491d-b23a-daec3a6ea2f0', 'old_volume_id': '339087a4-e8f6-4cb0-8594-6ce9881ca702', 'project_id': 'project'}, 'footprint': {'keys': [['all_host', '*'], ['md_parent', '/dev/md'], ['volume', '339087a4-e8f6-4cb0-8594-6ce9881ca702'], ['volume', '64f61dcf-7f6c-491d-b23a-daec3a6ea2f0']], 'version': 1}, 'source_cell_uuid': '7cc60714-1ddb-45a6-b51c-a205b744bd95', 'version': 1}, 'version': 1}, 'state': 'DISPATCHED'}}, 'phase_results': {}, 'action_receipts': {'ordinary_nvme_swap': {'bdm_uuid': '9eababd3-8670-4883-b4e2-7ef4fbce5c5b', 'kind': 'swap_call', 'old_attachment_id': '08c4cc23-51c0-443b-a794-dc262bb444f9', 'old_protocol': 'fibre_channel', 'old_volume_id': '339087a4-e8f6-4cb0-8594-6ce9881ca702', 'version': 1}}, 'reason_code': None, 'closed_at': None, 'created_at': '2026-11-18T12:01:33.599047', 'updated_at': None}
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.481s
+
+FAILED (failures=1, errors=1)

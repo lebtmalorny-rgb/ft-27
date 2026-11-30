@@ -1,0 +1,15 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 15:35:32.812 48047 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_manager_old_nfs_qcow_backing_uses_real_qualified_graph (unittest.loader._FailedTest.test_actual_manager_old_nfs_qcow_backing_uses_real_qualified_graph) ... ERROR
+
+======================================================================
+ERROR: test_actual_manager_old_nfs_qcow_backing_uses_real_qualified_graph (unittest.loader._FailedTest.test_actual_manager_old_nfs_qcow_backing_uses_real_qualified_graph)
+----------------------------------------------------------------------
+AttributeError: type object 'SwapDBTest' has no attribute 'test_actual_manager_old_nfs_qcow_backing_uses_real_qualified_graph'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

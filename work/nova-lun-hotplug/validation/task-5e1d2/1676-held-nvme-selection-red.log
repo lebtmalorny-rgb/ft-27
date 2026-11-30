@@ -1,0 +1,106 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_absence_is_observation_not_a_file_to_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_absence_is_observation_not_a_file_to_take) ... ERROR
+test_actual_search_yields_same_readable_fd_without_program_reopen (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_actual_search_yields_same_readable_fd_without_program_reopen) ... ERROR
+test_copied_or_forged_object_and_foreign_origin_cannot_take_fd (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_copied_or_forged_object_and_foreign_origin_cannot_take_fd) ... ERROR
+test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) ... 
+  test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) (changed='pid') ... ERROR
+  test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) (changed='incarnation') ... ERROR
+  test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) (changed='thread') ... ERROR
+test_repeated_take_and_mutated_current_name_never_reuse_selection (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_repeated_take_and_mutated_current_name_never_reuse_selection) ... ERROR
+
+======================================================================
+ERROR: test_absence_is_observation_not_a_file_to_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_absence_is_observation_not_a_file_to_take)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 41, in test_absence_is_observation_not_a_file_to_take
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+======================================================================
+ERROR: test_actual_search_yields_same_readable_fd_without_program_reopen (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_actual_search_yields_same_readable_fd_without_program_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 19, in test_actual_search_yields_same_readable_fd_without_program_reopen
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+======================================================================
+ERROR: test_copied_or_forged_object_and_foreign_origin_cannot_take_fd (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_copied_or_forged_object_and_foreign_origin_cannot_take_fd)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 56, in test_copied_or_forged_object_and_foreign_origin_cannot_take_fd
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+======================================================================
+ERROR: test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) (changed='pid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 116, in test_fork_incarnation_and_native_thread_mismatch_refuse_before_take
+    self.assertRaises(origin.ObservationIncomplete, rejected)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 766, in assertRaises
+    return context.handle('assertRaises', args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 237, in handle
+    callable_obj(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 103, in rejected
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+======================================================================
+ERROR: test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) (changed='incarnation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 116, in test_fork_incarnation_and_native_thread_mismatch_refuse_before_take
+    self.assertRaises(origin.ObservationIncomplete, rejected)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 766, in assertRaises
+    return context.handle('assertRaises', args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 237, in handle
+    callable_obj(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 103, in rejected
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+======================================================================
+ERROR: test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) (changed='thread')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 116, in test_fork_incarnation_and_native_thread_mismatch_refuse_before_take
+    self.assertRaises(origin.ObservationIncomplete, rejected)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 766, in assertRaises
+    return context.handle('assertRaises', args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 237, in handle
+    callable_obj(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 103, in rejected
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+======================================================================
+ERROR: test_repeated_take_and_mutated_current_name_never_reuse_selection (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_repeated_take_and_mutated_current_name_never_reuse_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 84, in test_repeated_take_and_mutated_current_name_never_reuse_selection
+    self.assertRaises(origin.ObservationIncomplete, repeated)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 766, in assertRaises
+    return context.handle('assertRaises', args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 237, in handle
+    callable_obj(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 81, in repeated
+    with native.selected_nvme(expected) as selected:
+         ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector_search' has no attribute 'selected_nvme'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+FAILED (errors=7)

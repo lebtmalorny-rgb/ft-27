@@ -1,0 +1,55 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 18:11:29.699 58347 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_restored_indexed_nfs_detach_completes_fixed_removal (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_restored_indexed_nfs_detach_completes_fixed_removal)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_restored_indexed_nfs_detach_completes_fixed_removal ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_actual_restored_indexed_nfs_detach_completes_fixed_removal (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_restored_indexed_nfs_detach_completes_fixed_removal)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_restored_indexed_nfs_detach_completes_fixed_removal
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 18:11:29,766 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 18:11:29,781 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 18:11:29,789 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 18:11:29,866 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 18:11:29,890 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 18:11:29,890 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 18:11:29,891 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 18:11:30,178 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-18 18:11:30,340 INFO [nova.compute.manager] Swapping volume 9033dd4c-413f-473f-8919-e763c1d7d735 for f99da9a4-f6ec-410a-9ad6-4dde3227e2a4
+2026-11-18 18:11:30,377 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+2026-11-18 18:11:30,462 INFO [nova.compute.manager] Detaching volume f99da9a4-f6ec-410a-9ad6-4dde3227e2a4
+2026-11-18 18:11:30,462 INFO [nova.virt.block_device] Attempting to driver detach volume f99da9a4-f6ec-410a-9ad6-4dde3227e2a4 from mountpoint /dev/vdb
+2026-11-18 18:11:30,463 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance 7118268a-8c0c-4f90-9a67-a7fe21fb0763 from the persistent domain config.
+2026-11-18 18:11:30,464 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance 7118268a-8c0c-4f90-9a67-a7fe21fb0763 from the live domain config.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 837, in test_actual_restored_indexed_nfs_detach_completes_fixed_removal
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='nfs', frontend_serial=True, next_nfs_detach='complete', indexed_source=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2329, in _fixed_connect_step
+    self.assertEqual(['begin', 'detach-config', 'detach-live', 'nfs-umount', 'cinder-delete'], next_events, str(failure_frames))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = ['begin', 'detach-config', 'detach-live', 'nfs-umount', 'cinder-delete']
+actual    = ['begin', 'detach-config', 'detach-live']
+: ['DeviceMutationConflict', ('test_ordinary_nvme_swap.py', 2320, '_fixed_connect_step'), ('test_device_mutation_wire.py', 124, 'deliver'), ('manager.py', 8452, 'execute_device_mutation'), ('device_mutation_wire.py', 205, 'receive'), ('storage_mutation.py', 415, 'receive'), ('storage_mutation.py', 767, '_receive_detach'), ('device_mutation.py', 118, 'run_helper'), ('mutation_native.py', 52, '_run_native_helper'), ('storage_mutation.py', 767, '<lambda>'), ('manager.py', 8655, '_detach_volume'), ('block_device.py', 630, 'detach'), ('block_device.py', 540, '_do_detach'), ('block_device.py', 445, 'driver_detach'), ('driver.py', 3206, 'detach_volume'), ('driver.py', 2306, '_disconnect_volume'), ('storage_adapters.py', 811, 'disconnect_volume'), ('fs.py', 138, 'disconnect_volume'), ('mount.py', 1160, 'umount'), ('mount.py', 784, 'umount'), ('mount.py', 1011, '_umount_bdm_owned'), ('mount.py', 1014, '_release_owned'), ('mount.py', 525, 'require_reference')]
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.759s
+
+FAILED (failures=1)

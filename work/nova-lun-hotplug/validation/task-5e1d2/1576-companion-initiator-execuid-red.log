@@ -1,0 +1,16 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_initiator_exec_equivalence_rejects_mixed_uid_but_dmi_keeps_direct_reader (os_brick.tests.privileged.test_ordinary_connector_files.FixedFilesTest.test_initiator_exec_equivalence_rejects_mixed_uid_but_dmi_keeps_direct_reader) ... FAIL
+
+======================================================================
+FAIL: test_initiator_exec_equivalence_rejects_mixed_uid_but_dmi_keeps_direct_reader (os_brick.tests.privileged.test_ordinary_connector_files.FixedFilesTest.test_initiator_exec_equivalence_rejects_mixed_uid_but_dmi_keeps_direct_reader)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_files.py", line 231, in test_initiator_exec_equivalence_rejects_mixed_uid_but_dmi_keeps_direct_reader
+    self.assertRaises(origin.ObservationIncomplete, origin.read_initiator, current)
+AssertionError: ObservationIncomplete not raised by functools.partial(<bound method PrivContext._wrap of PrivContext(cfg_section=privsep_osbrick)>, <function read_initiator at 0x1097f4400>)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

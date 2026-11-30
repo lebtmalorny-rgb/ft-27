@@ -1,0 +1,79 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_actual_non_nvme_selection_remains_known_after_later_unknown (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_actual_non_nvme_selection_remains_known_after_later_unknown)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_actual_non_nvme_selection_remains_known_after_later_unknown ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_actual_nvme_selection_stays_pending_with_same_grant (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_actual_nvme_selection_stays_pending_with_same_grant)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_actual_nvme_selection_stays_pending_with_same_grant ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_fixed_serving_seal_publishes_original_parent_before_dispatch (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_fixed_serving_seal_publishes_original_parent_before_dispatch)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_fixed_serving_seal_publishes_original_parent_before_dispatch ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_marked_original_parent_is_hostwide_potential_before_discovery (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_marked_original_parent_is_hostwide_potential_before_discovery)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_marked_original_parent_is_hostwide_potential_before_discovery ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_unknown_without_selection_retains_original_potential (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_unknown_without_selection_retains_original_potential)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_unknown_without_selection_retains_original_potential ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+ERROR: test_actual_non_nvme_selection_remains_known_after_later_unknown (nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_actual_non_nvme_selection_remains_known_after_later_unknown)
+nova.tests.unit.db.main.test_ordinary_scoped_attach.ScopedAttachDBTest.test_actual_non_nvme_selection_remains_known_after_later_unknown
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-20 05:40:16,473 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 05:40:16,487 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 05:40:16,495 INFO [nova.db.migration] Applying migration(s)
+2026-11-20 05:40:16,572 INFO [nova.db.migration] Migration(s) applied
+2026-11-20 05:40:16,595 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 05:40:16,595 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-20 05:40:16,595 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-20 05:40:16,626 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 99, in canonical
+    return jsonutils.dumps(value, sort_keys=True, separators=(',', ':'),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_serialization/jsonutils.py", line 203, in dumps
+    return json.dumps(obj, default=default, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type datetime is not JSON serializable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_scoped_attach.py", line 118, in test_actual_non_nvme_selection_remains_known_after_later_unknown
+    self.assertNotIn('private-canary', common.canonical(saved))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 102, in canonical
+    raise exception.DeviceMutationUnsupported()
+nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.659s
+
+FAILED (errors=1)

@@ -1,0 +1,43 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_absence_is_observation_not_a_file_to_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_absence_is_observation_not_a_file_to_take) ... ok
+test_actual_search_yields_same_readable_fd_without_program_reopen (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_actual_search_yields_same_readable_fd_without_program_reopen) ... ok
+test_copied_or_forged_object_and_foreign_origin_cannot_take_fd (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_copied_or_forged_object_and_foreign_origin_cannot_take_fd) ... ok
+test_failed_check_is_sticky_even_if_current_file_is_restored (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_failed_check_is_sticky_even_if_current_file_is_restored) ... ok
+test_foreign_origin_rejects_before_yield_and_close_loss_is_not_success (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_foreign_origin_rejects_before_yield_and_close_loss_is_not_success) ... FAIL
+test_fork_incarnation_and_native_thread_mismatch_refuse_before_take (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_fork_incarnation_and_native_thread_mismatch_refuse_before_take) ... ok
+test_mutable_observation_cannot_replace_private_selected_file (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_mutable_observation_cannot_replace_private_selected_file) ... ok
+test_repeated_take_and_mutated_current_name_never_reuse_selection (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_repeated_take_and_mutated_current_name_never_reuse_selection) ... ok
+test_absolute_link_uses_held_root_and_replacement_is_not_adopted (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_absolute_link_uses_held_root_and_replacement_is_not_adopted) ... ok
+test_access_nonexec_autofs_and_dotdot_are_unknown_not_absent (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_access_nonexec_autofs_and_dotdot_are_unknown_not_absent) ... ok
+test_caller_mutation_after_origin_snapshot_cannot_change_search_path (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_caller_mutation_after_origin_snapshot_cannot_change_search_path) ... ok
+test_earlier_absences_do_not_hide_later_existing_executable (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_earlier_absences_do_not_hide_later_existing_executable) ... ok
+test_full_absence_is_held_and_late_earlier_candidate_refuses (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_full_absence_is_held_and_late_earlier_candidate_refuses) ... ok
+test_relative_alias_and_unset_path_use_original_candidate_order (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_relative_alias_and_unset_path_use_original_candidate_order) ... ok
+test_selected_program_mutation_and_origin_drift_never_finish (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_selected_program_mutation_and_origin_drift_never_finish) ... ok
+test_symlink_loop_or_partial_program_read_is_not_optional_absence (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_symlink_loop_or_partial_program_read_is_not_optional_absence) ... ok
+test_unqualified_path_or_wrong_origin_purpose_refuses_without_yield (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_unqualified_path_or_wrong_origin_purpose_refuses_without_yield) ... ok
+test_actual_path_search_keeps_selected_fd_until_settled_reply_and_close (nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_actual_path_search_keeps_selected_fd_until_settled_reply_and_close)
+nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_actual_path_search_keeps_selected_fd_until_settled_reply_and_close ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_complete_absence_and_settled_nonzero_are_distinct_from_loss (nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_complete_absence_and_settled_nonzero_are_distinct_from_loss)
+nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_complete_absence_and_settled_nonzero_are_distinct_from_loss ... ok
+test_malformed_reply_or_post_dispatch_file_change_never_returns_presence (nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_malformed_reply_or_post_dispatch_file_change_never_returns_presence)
+nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_malformed_reply_or_post_dispatch_file_change_never_returns_presence ... ok
+test_post_dispatch_origin_change_and_unqualified_real_leaf_refuse (nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_post_dispatch_origin_change_and_unqualified_real_leaf_refuse)
+nova.tests.unit.virt.libvirt.test_ordinary_connector_program.ProgramTest.test_post_dispatch_origin_change_and_unqualified_real_leaf_refuse ... ok
+
+======================================================================
+FAIL: test_foreign_origin_rejects_before_yield_and_close_loss_is_not_success (os_brick.tests.privileged.test_ordinary_connector_selection.SelectionTest.test_foreign_origin_rejects_before_yield_and_close_loss_is_not_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_selection.py", line 186, in test_foreign_origin_rejects_before_yield_and_close_loss_is_not_success
+    error = self.assertRaises(origin.ObservationIncomplete, close_loss)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ObservationIncomplete not raised by close_loss
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.231s
+
+FAILED (failures=1)

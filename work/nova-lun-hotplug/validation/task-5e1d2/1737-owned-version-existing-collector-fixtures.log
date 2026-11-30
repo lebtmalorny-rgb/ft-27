@@ -1,0 +1,121 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-19 20:15:53.863 87980 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_owned_full_collector_preserves_actual_linux_fields_and_original_order (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_preserves_actual_linux_fields_and_original_order)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_preserves_actual_linux_fields_and_original_order ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+ERROR: test_owned_full_collector_preserves_actual_linux_fields_and_original_order (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_preserves_actual_linux_fields_and_original_order)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_preserves_actual_linux_fields_and_original_order
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-19 20:15:53,931 INFO [nova.db.migration] Applying migration(s)
+2026-11-19 20:15:53,946 INFO [nova.db.migration] Migration(s) applied
+2026-11-19 20:15:53,954 INFO [nova.db.migration] Applying migration(s)
+2026-11-19 20:15:54,028 INFO [nova.db.migration] Migration(s) applied
+2026-11-19 20:15:54,053 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 20:15:54,053 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 20:15:54,053 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 1031, in test_owned_full_collector_preserves_actual_linux_fields_and_original_order
+    call, reached, effects, files = self.identity_bridge(collection=True)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 846, in identity_bridge
+    stack.enter_context(mock.patch.object(connector.platform, 'machine', return_value='x86_64'))
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 517, in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 178, in __enter__
+    _lazy_autospec_method(mocked_method, original_attr, eat_self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 27, in _lazy_autospec_method
+    _lazy_autospec = mock.create_autospec(original_method)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 2685, in create_autospec
+    raise InvalidSpecError(f'Cannot autospec a Mock object. '
+unittest.mock.InvalidSpecError: Cannot autospec a Mock object. [object=<_AutospecMagicMock name='machine' id='4549908112'>]
+
+
+======================================================================
+ERROR: test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-19 20:15:54,311 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 20:15:54,311 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 20:15:54,311 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 1060, in test_owned_full_collector_complete_nvme_absence_preserves_lightos_fields
+    call, reached, effects, files = self.identity_bridge(collection=True, program=False)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 846, in identity_bridge
+    stack.enter_context(mock.patch.object(connector.platform, 'machine', return_value='x86_64'))
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 517, in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 178, in __enter__
+    _lazy_autospec_method(mocked_method, original_attr, eat_self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 27, in _lazy_autospec_method
+    _lazy_autospec = mock.create_autospec(original_method)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 2685, in create_autospec
+    raise InvalidSpecError(f'Cannot autospec a Mock object. '
+unittest.mock.InvalidSpecError: Cannot autospec a Mock object. [object=<_AutospecMagicMock name='machine' id='4555203344'>]
+
+
+======================================================================
+FAIL: test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder (nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder)
+nova.tests.unit.db.main.test_ordinary_nvme_attach.IncomingDBTest.test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-19 20:15:54,353 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 20:15:54,353 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 20:15:54,354 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-19 20:15:54,613 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 563, in native_attach
+    try: run()
+         ^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 513, in run
+    with call:
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_attach.py", line 412, in __exit__
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 582, in test_private_incoming_actual_guest_config_and_live_then_bdm_and_cinder
+    self.native_attach()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_attach.py", line 570, in native_attach
+    self.fail(str(frames))
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 703, in fail
+    raise self.failureException(msg)
+AssertionError: [('OrdinaryNVMeConsumerIncomplete', [('native_attach', 563), ('run', 513), ('__exit__', 412)]), ('OrdinaryNVMeConsumerIncomplete', [('run', 516), ('discover', 132), ('_failed', 203)]), ('OrdinaryNVMeConsumerIncomplete', [('discover', 128), ('collect', 319), ('_fail', 60)]), ('OrdinaryNVMeConsumerIncomplete', [('collect', 285), ('nvme_present', 166), ('_fail', 60)]), ('DeviceMutationConflict', [('nvme_present', 158), ('_invoke', 121), ('native_call', 45), ('_version_on_owner', 107), ('nvme_version', 14), ('execute', 516), ('conflict', 94)]), ('MismatchError', [('execute', 455), ('_current', 195), ('__call__', 1124), ('_mock_call', 1128), ('_execute_mock_call', 1189), ('current', 470), ('assertEqual', 419), ('assertThat', 509)])]
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.854s
+
+FAILED (failures=1, errors=2)

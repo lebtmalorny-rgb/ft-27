@@ -1,0 +1,23 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_block_sources_never_data_open_and_modes_missing_aliases_refuse (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_block_sources_never_data_open_and_modes_missing_aliases_refuse) ... ok
+test_close_loss_after_completed_observation_is_not_success (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_close_loss_after_completed_observation_is_not_success) ... ok
+test_each_parent_autofs_is_rejected_before_next_child_lookup (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_each_parent_autofs_is_rejected_before_next_child_lookup) ... ok
+test_overlay_with_current_block_bind_source_is_not_a_root_source_alias (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_overlay_with_current_block_bind_source_is_not_a_root_source_alias) ... ok
+test_overlay_with_exact_mapper_alias_and_distinct_mount_device (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_overlay_with_exact_mapper_alias_and_distinct_mount_device) ... ok
+test_pure_parser_never_admits_block_source_without_held_observer (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_pure_parser_never_admits_block_source_without_held_observer) ... ok
+test_source_link_parent_table_or_origin_drift_after_resolution_refuses (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_source_link_parent_table_or_origin_drift_after_resolution_refuses) ... ok
+test_sources_remain_current_through_outer_namespace_exit (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_sources_remain_current_through_outer_namespace_exit) ... FAIL
+
+======================================================================
+FAIL: test_sources_remain_current_through_outer_namespace_exit (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_sources_remain_current_through_outer_namespace_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 335, in test_sources_remain_current_through_outer_namespace_exit
+    self.assertRaises(origin.ObservationIncomplete, origin.root_overlay, expected)
+AssertionError: ObservationIncomplete not raised by functools.partial(<bound method PrivContext._wrap of PrivContext(cfg_section=privsep_osbrick)>, <function root_overlay at 0x10795d8a0>)
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.025s
+
+FAILED (failures=1)

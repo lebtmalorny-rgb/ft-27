@@ -1,0 +1,21 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_ordinary_connector_search (unittest.loader._FailedTest.test_ordinary_connector_search) ... ERROR
+
+======================================================================
+ERROR: test_ordinary_connector_search (unittest.loader._FailedTest.test_ordinary_connector_search)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ordinary_connector_search
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_search.py", line 10, in <module>
+    from os_brick.privileged import ordinary_connector_search as native
+ImportError: cannot import name 'ordinary_connector_search' from 'os_brick.privileged' (/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

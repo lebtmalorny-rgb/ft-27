@@ -1,0 +1,28 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once) ... 
+  test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once) (name='hostnqn') ... ERROR
+  test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once) (name='hostid') ... ERROR
+
+======================================================================
+ERROR: test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once) (name='hostnqn')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_identity.py", line 199, in test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once
+    result = origin.create_identity(worker_origin, compute, worker, identifier)
+             ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector' has no attribute 'create_identity'
+
+======================================================================
+ERROR: test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once (os_brick.tests.privileged.test_ordinary_connector_identity.IdentityTest.test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once) (name='hostid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_identity.py", line 199, in test_fixed_worker_creator_uses_original_hostid_newline_and_nqn_bytes_once
+    result = origin.create_identity(worker_origin, compute, worker, identifier)
+             ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os_brick.privileged.ordinary_connector' has no attribute 'create_identity'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (errors=2)

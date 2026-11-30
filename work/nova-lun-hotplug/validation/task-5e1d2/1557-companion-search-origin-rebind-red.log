@@ -1,0 +1,22 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_caller_mutation_after_origin_snapshot_cannot_change_search_path (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_caller_mutation_after_origin_snapshot_cannot_change_search_path) ... ERROR
+
+======================================================================
+ERROR: test_caller_mutation_after_origin_snapshot_cannot_change_search_path (os_brick.tests.privileged.test_ordinary_connector_search.SearchTest.test_caller_mutation_after_origin_snapshot_cannot_change_search_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_search.py", line 110, in test_caller_mutation_after_origin_snapshot_cannot_change_search_path
+    with native.search('nvme', expected) as value:
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_search.py", line 201, in search
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (errors=1)

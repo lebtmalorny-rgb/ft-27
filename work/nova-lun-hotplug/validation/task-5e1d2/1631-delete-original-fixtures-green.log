@@ -1,0 +1,58 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_delete (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_delete_soft (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_soft)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_soft ... ok
+test_delete_forced (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_forced)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_forced ... ok
+test_delete_with_down_host (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_with_down_host)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_with_down_host ... ok
+test_delete_shelved (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_shelved)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_shelved ... ok
+test_delete_shelved_offloaded (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_shelved_offloaded)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_shelved_offloaded ... ok
+test_delete_instance_from_cell0 (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_instance_from_cell0)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_instance_from_cell0 ... ERROR
+test_attempt_delete_of_buildrequest_success (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_attempt_delete_of_buildrequest_success)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_attempt_delete_of_buildrequest_success ... ok
+test_delete_fast_if_host_not_set (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_fast_if_host_not_set)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_fast_if_host_not_set ... ok
+test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions ... ok
+
+======================================================================
+ERROR: test_delete_instance_from_cell0 (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_instance_from_cell0)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_delete_instance_from_cell0
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-19 13:12:21,485 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 13:12:21,485 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-19 13:12:21,485 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-19 13:12:21,489 WARNING [nova.scheduler.client.report] No authentication information found for placement API.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_api.py", line 1726, in test_delete_instance_from_cell0
+    self.compute_api._delete(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 2473, in _delete
+    self._local_delete_cleanup(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 2403, in _local_delete_cleanup
+    self._update_queued_for_deletion(context, instance_uuid, True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 2730, in _update_queued_for_deletion
+    im.save()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 206, in wrapper
+    raise exception.OrphanedObjectError(method=fn.__name__,
+oslo_versionedobjects.exception.OrphanedObjectError: Cannot call save on orphaned InstanceMapping object
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.308s
+
+FAILED (errors=1)

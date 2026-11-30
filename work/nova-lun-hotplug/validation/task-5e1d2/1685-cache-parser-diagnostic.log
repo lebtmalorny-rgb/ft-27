@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/__init__.py", line 15, in <module>
+    from oslo_privsep import capabilities as c
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/capabilities.py", line 117, in <module>
+    _prctl = crt.prctl
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/cffi/api.py", line 907, in __getattr__
+    make_accessor(name)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/cffi/api.py", line 903, in make_accessor
+    accessors[name](name)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/cffi/api.py", line 833, in accessor_function
+    value = backendlib.load_function(BType, name)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: function/symbol 'prctl' not found in library '<None>': dlsym(RTLD_DEFAULT, prctl): symbol not found

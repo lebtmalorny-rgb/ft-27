@@ -1,0 +1,8 @@
+COMPILE_OK=5
+nova/tests/unit/compute/test_ordinary_frontend_metadata.py:218:9: F401 'nova.compute.storage_contract' imported but unused
+nova/tests/unit/compute/test_ordinary_frontend_metadata.py:248:13: F841 local variable 'selector' is assigned to but never used
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['.venv/bin/python', '-m', 'flake8', '--isolated', '--select', 'F,E9,W6', 'nova/compute/ordinary_frontend_metadata.py', 'nova/virt/libvirt/ordinary_usb_detach.py', 'nova/virt/libvirt/driver.py', 'nova/tests/unit/compute/test_device_mutation_v2.py', 'nova/tests/unit/compute/test_ordinary_frontend_metadata.py']' returned non-zero exit status 1.

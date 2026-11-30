@@ -1,0 +1,32 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_actual_held_contexts_fixed_args_and_own_waitpid_not_popen_poll) ... ok
+test_echild_is_unknown_without_popen_synthetic_success (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_echild_is_unknown_without_popen_synthetic_success) ... ok
+test_malformed_waitpid_results_never_become_exit_zero (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_malformed_waitpid_results_never_become_exit_zero) ... 
+  test_malformed_waitpid_results_never_become_exit_zero (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_malformed_waitpid_results_never_become_exit_zero) (reply=(878, 65536)) ... ERROR
+test_pipe_and_selector_close_loss_never_retry_or_publish (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_pipe_and_selector_close_loss_never_retry_or_publish) ... ok
+test_settled_nonzero_and_signal_are_distinct (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_settled_nonzero_and_signal_are_distinct) ... ok
+test_stdout_and_stderr_overflow_drain_but_never_publish (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_stdout_and_stderr_overflow_drain_but_never_publish) ... ok
+
+======================================================================
+ERROR: test_malformed_waitpid_results_never_become_exit_zero (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_malformed_waitpid_results_never_become_exit_zero) (reply=(878, 65536))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 163, in test_malformed_waitpid_results_never_become_exit_zero
+    with self.subTest(reply=reply), self.prepared() as values:
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 118, in prepared
+    with paths.selected_nvme(expected) as selected:
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_search.py", line 287, in selected_nvme
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.191s
+
+FAILED (errors=1)

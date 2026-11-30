@@ -1,0 +1,82 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 17:40:53.188 56035 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:40:53,256 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 17:40:53,271 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 17:40:53,279 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 17:40:53,355 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 17:40:53,379 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:40:53,379 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:40:53,380 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:40:53,699 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-18 17:40:53,863 INFO [nova.compute.manager] Swapping volume c9dd0e8b-7348-42e0-aa16-586ec77705d5 for 96bb3056-a750-44a6-9d32-a875c0aeb865
+2026-11-18 17:40:53,900 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 834, in test_actual_swap_to_nfs_then_fresh_pvs_extend_preserves_serial
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='nfs', frontend_serial=True, next_pvs=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2151, in _fixed_connect_step
+    with mock.patch.object(api, 'get', return_value=dict(id=save_id, size=2)), mock.patch.object(api, 'get_volume_encryption_metadata', return_value={}), mock.patch.object(native._host, 'get_guest', return_value=guest):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 178, in __enter__
+    _lazy_autospec_method(mocked_method, original_attr, eat_self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 27, in _lazy_autospec_method
+    _lazy_autospec = mock.create_autospec(original_method)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 2685, in create_autospec
+    raise InvalidSpecError(f'Cannot autospec a Mock object. '
+unittest.mock.InvalidSpecError: Cannot autospec a Mock object. [object=<_AutospecMagicMock name='get' id='4562341520'>]
+
+
+======================================================================
+ERROR: test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial (nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial)
+nova.tests.unit.db.main.test_ordinary_nvme_swap.SwapDBTest.test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 17:40:53,934 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:40:53,934 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 17:40:53,934 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 17:40:54,009 INFO [nova.compute.manager] Swapping volume c9dd0e8b-7348-42e0-aa16-586ec77705d5 for 96bb3056-a750-44a6-9d32-a875c0aeb865
+2026-11-18 17:40:54,025 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 837, in test_actual_swap_to_rbd_then_fresh_pvs_extend_preserves_serial
+    self._fixed_connect_step(guest_mode='complete', manager=True, new_protocol='rbd', frontend_serial=True, next_pvs=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_swap.py", line 2151, in _fixed_connect_step
+    with mock.patch.object(api, 'get', return_value=dict(id=save_id, size=2)), mock.patch.object(api, 'get_volume_encryption_metadata', return_value={}), mock.patch.object(native._host, 'get_guest', return_value=guest):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 178, in __enter__
+    _lazy_autospec_method(mocked_method, original_attr, eat_self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 27, in _lazy_autospec_method
+    _lazy_autospec = mock.create_autospec(original_method)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 2685, in create_autospec
+    raise InvalidSpecError(f'Cannot autospec a Mock object. '
+unittest.mock.InvalidSpecError: Cannot autospec a Mock object. [object=<_AutospecMagicMock name='get' id='4538503056'>]
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.828s
+
+FAILED (errors=2)

@@ -1,0 +1,79 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_duplicate_missing_and_required_hwcaps_or_osversion_refuse (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_duplicate_missing_and_required_hwcaps_or_osversion_refuse) ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/daemon.py:97: DeprecationWarning: Eventlet support is deprecated and will be removed
+  debtcollector.deprecate(
+ERROR
+test_extension_framing_overlap_and_unknown_sections_refuse (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_extension_framing_overlap_and_unknown_sections_refuse) ... ok
+test_extension_indices_and_generator_bytes_are_not_trusted (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_extension_indices_and_generator_bytes_are_not_trusted) ... ERROR
+test_header_and_integer_bounds_are_strict (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_header_and_integer_bounds_are_strict) ... ok
+test_invalid_path_key_numeric_overflow_and_sort_refuse (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_invalid_path_key_numeric_overflow_and_sort_refuse) ... ok
+test_offsets_must_name_terminated_strings_inside_declared_table (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_offsets_must_name_terminated_strings_inside_declared_table) ... ok
+test_required_numeric_alias_cannot_hide_beside_exact_or_replace_it (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_required_numeric_alias_cannot_hide_beside_exact_or_replace_it) ... ok
+test_unrelated_numeric_sort_and_hwcaps_do_not_replace_required_path (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_unrelated_numeric_sort_and_hwcaps_do_not_replace_required_path) ... ERROR
+test_writer_table_preserves_suffix_keys_and_raw_generator (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_writer_table_preserves_suffix_keys_and_raw_generator) ... ERROR
+
+======================================================================
+ERROR: test_duplicate_missing_and_required_hwcaps_or_osversion_refuse (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_duplicate_missing_and_required_hwcaps_or_osversion_refuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 117, in test_duplicate_missing_and_required_hwcaps_or_osversion_refuse
+    self.assertEqual('/usr/lib64/libnvme.so.1', self.parse(table(rows))['libnvme.so.1'])
+                                                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 70, in parse
+    return native.nvme_libraries(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_cache.py", line 177, in nvme_libraries
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+======================================================================
+ERROR: test_extension_indices_and_generator_bytes_are_not_trusted (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_extension_indices_and_generator_bytes_are_not_trusted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 200, in test_extension_indices_and_generator_bytes_are_not_trusted
+    self.assertEqual(self.parse(good), self.parse(bytes(bad)))
+                     ^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 70, in parse
+    return native.nvme_libraries(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_cache.py", line 177, in nvme_libraries
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+======================================================================
+ERROR: test_unrelated_numeric_sort_and_hwcaps_do_not_replace_required_path (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_unrelated_numeric_sort_and_hwcaps_do_not_replace_required_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 89, in test_unrelated_numeric_sort_and_hwcaps_do_not_replace_required_path
+    self.parse(table(all_rows, hwcaps=(b'x86-64-v3',)))['libnvme.so.1'])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 70, in parse
+    return native.nvme_libraries(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_cache.py", line 177, in nvme_libraries
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+======================================================================
+ERROR: test_writer_table_preserves_suffix_keys_and_raw_generator (os_brick.tests.privileged.test_ordinary_connector_cache.CacheTest.test_writer_table_preserves_suffix_keys_and_raw_generator)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_cache.py", line 66, in test_writer_table_preserves_suffix_keys_and_raw_generator
+    for name in _NAMES}, native.nvme_libraries(raw))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_cache.py", line 177, in nvme_libraries
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+FAILED (errors=4)

@@ -1,0 +1,47 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_overlay_with_current_block_bind_source_is_not_a_root_source_alias (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_overlay_with_current_block_bind_source_is_not_a_root_source_alias) ... ERROR
+test_overlay_with_exact_mapper_alias_and_distinct_mount_device (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_overlay_with_exact_mapper_alias_and_distinct_mount_device) ... ERROR
+
+======================================================================
+ERROR: test_overlay_with_current_block_bind_source_is_not_a_root_source_alias (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_overlay_with_current_block_bind_source_is_not_a_root_source_alias)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 191, in test_overlay_with_current_block_bind_source_is_not_a_root_source_alias
+    result = origin.root_overlay(expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 291, in root_overlay
+    return _PrivateReply(ordinary_connector_overlay.observe(expected_origin))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_overlay.py", line 110, in observe
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+======================================================================
+ERROR: test_overlay_with_exact_mapper_alias_and_distinct_mount_device (os_brick.tests.privileged.test_ordinary_connector_overlay.BlockOverlayTest.test_overlay_with_exact_mapper_alias_and_distinct_mount_device)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_overlay.py", line 199, in test_overlay_with_exact_mapper_alias_and_distinct_mount_device
+    result = origin.root_overlay(expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 291, in root_overlay
+    return _PrivateReply(ordinary_connector_overlay.observe(expected_origin))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector_overlay.py", line 110, in observe
+    origin._fail()
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/privileged/ordinary_connector.py", line 31, in _fail
+    raise ObservationIncomplete() from None
+os_brick.privileged.ordinary_connector.ObservationIncomplete: Connector origin observation incomplete
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+FAILED (errors=2)

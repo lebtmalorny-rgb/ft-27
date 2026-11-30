@@ -1,0 +1,102 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 15:45:51.236 48584 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_pending_mount_reconstructed_before_host_up (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_pending_mount_reconstructed_before_host_up)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_pending_mount_reconstructed_before_host_up ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_init (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_init)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_init ... ok
+test_share_mount_confirm_failure_keeps_local_and_durable_exclusion (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_share_mount_confirm_failure_keeps_local_and_durable_exclusion)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_share_mount_confirm_failure_keeps_local_and_durable_exclusion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_share_mount_committed_lost_confirm_keeps_only_local_exclusion (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_share_mount_committed_lost_confirm_keeps_only_local_exclusion)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_share_mount_committed_lost_confirm_keeps_only_local_exclusion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_current_mount_history_excludes_completed_later_umount (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_current_mount_history_excludes_completed_later_umount)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_current_mount_history_excludes_completed_later_umount ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_unknown_last_umount_restores_exclusion_before_host_up (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_unknown_last_umount_restores_exclusion_before_host_up)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_unknown_last_umount_restores_exclusion_before_host_up ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+FAIL: test_pending_mount_reconstructed_before_host_up (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_pending_mount_reconstructed_before_host_up)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_pending_mount_reconstructed_before_host_up
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 15:45:51,333 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 15:45:51,348 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 15:45:51,356 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 15:45:51,431 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 15:45:51,452 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 15:45:51,452 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 15:45:51,452 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 15:45:51,485 INFO [nova.objects.share_mapping] Attaching share 'b97110ca-e592-4098-b6fa-59aa61bd5b73' to instance 'd858aac4-1368-483c-b1f3-81d6e07f550e'.
+2026-11-18 15:45:51,568 WARNING [nova.virt.libvirt.driver] Cannot update service status on host "compute1" since it is not registered.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 508, in test_pending_mount_reconstructed_before_host_up
+    self.assertEqual(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'/mnt/share': {'action': 'mount',
+                'export': 'server:/share',
+                'fstype': 'nfs',
+                'host': 'compute1',
+                'instance_uuid': 'd858aac4-1368-483c-b1f3-81d6e07f550e',
+                'mapping_before': {'export_location': 'server:/share',
+                                   'instance_uuid': 'd858aac4-1368-483c-b1f3-81d6e07f550e',
+                                   'share_id': 'b97110ca-e592-4098-b6fa-59aa61bd5b73',
+                                   'share_proto': 'NFS',
+                                   'status': 'inactive',
+                                   'tag': 'data',
+                                   'uuid': 'c2193dfd-c9dc-411b-a307-e57c3795978f'},
+                'mapping_uuid': 'c2193dfd-c9dc-411b-a307-e57c3795978f',
+                'mountpoint': '/mnt/share',
+                'share_id': 'b97110ca-e592-4098-b6fa-59aa61bd5b73',
+                'version': 1}}
+actual    = {'/mnt/share': [{'grant': {'id': 'dd385154-a9d2-40a3-9632-c329a67267e1',
+                           'owner_generation': 1,
+                           'phase': 'mount:c2193dfd-c9dc-411b-a307-e57c3795978f',
+                           'revision': 2,
+                           'seal_hash': '9d90dbe44367da2dd43e303768e19e69f9b08d46786cc90545bdf55ad8f42441',
+                           'token_id': '8b6847d3-39d0-4a4f-bdfd-2575f21af6d3'},
+                 'reference': {'action': 'mount',
+                               'export': 'server:/share',
+                               'fstype': 'nfs',
+                               'host': 'compute1',
+                               'instance_uuid': 'd858aac4-1368-483c-b1f3-81d6e07f550e',
+                               'mapping_before': {'export_location': 'server:/share',
+                                                  'instance_uuid': 'd858aac4-1368-483c-b1f3-81d6e07f550e',
+                                                  'share_id': 'b97110ca-e592-4098-b6fa-59aa61bd5b73',
+                                                  'share_proto': 'NFS',
+                                                  'status': 'inactive',
+                                                  'tag': 'data',
+                                                  'uuid': 'c2193dfd-c9dc-411b-a307-e57c3795978f'},
+                               'mapping_uuid': 'c2193dfd-c9dc-411b-a307-e57c3795978f',
+                               'mountpoint': '/mnt/share',
+                               'share_id': 'b97110ca-e592-4098-b6fa-59aa61bd5b73',
+                               'version': 1},
+                 'version': 1}]}
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.105s
+
+FAILED (failures=1)

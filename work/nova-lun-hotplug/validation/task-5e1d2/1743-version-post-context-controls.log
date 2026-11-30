@@ -1,0 +1,18 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_post_child_current_program_dependency_and_origin_drift_prevent_result (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_post_child_current_program_dependency_and_origin_drift_prevent_result) ... ok
+test_security_recheck_after_ready_blocks_child_when_capability_appears (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_security_recheck_after_ready_blocks_child_when_capability_appears) ... ok
+test_post_child_main_close_reply_loss_cannot_publish_or_release_registration (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_post_child_main_close_reply_loss_cannot_publish_or_release_registration) ... FAIL
+
+======================================================================
+FAIL: test_post_child_main_close_reply_loss_cannot_publish_or_release_registration (nova.tests.unit.virt.libvirt.test_ordinary_connector_process.ProcessTest.test_post_child_main_close_reply_loss_cannot_publish_or_release_registration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 667, in test_post_child_main_close_reply_loss_cannot_publish_or_release_registration
+    self.assertEqual(1, len(closed))
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.485s
+
+FAILED (failures=1)

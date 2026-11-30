@@ -1,0 +1,23 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_actual_selection_same_main_fd_and_readable_nonexec_dependencies (os_brick.tests.privileged.test_ordinary_connector_loader.LoaderTest.test_actual_selection_same_main_fd_and_readable_nonexec_dependencies) ... ERROR
+
+======================================================================
+ERROR: test_actual_selection_same_main_fd_and_readable_nonexec_dependencies (os_brick.tests.privileged.test_ordinary_connector_loader.LoaderTest.test_actual_selection_same_main_fd_and_readable_nonexec_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_loader.py", line 46, in test_actual_selection_same_main_fd_and_readable_nonexec_dependencies
+    native = importlib.import_module('os_brick.privileged.ordinary_connector_loader')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'os_brick.privileged.ordinary_connector_loader'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

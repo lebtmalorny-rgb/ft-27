@@ -1,0 +1,35 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 11:16:27.908 26486 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_local_initial_build_old_service_refuses_before_create_or_claim (nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_initial_build_old_service_refuses_before_create_or_claim)
+nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_initial_build_old_service_refuses_before_create_or_claim ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_local_extend_old_service_refuses_before_volume_read_or_bdm_save (nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_extend_old_service_refuses_before_volume_read_or_bdm_save)
+nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_extend_old_service_refuses_before_volume_read_or_bdm_save ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_local_unshelve_old_service_refuses_before_state_or_block_prep (nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_unshelve_old_service_refuses_before_state_or_block_prep)
+nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_unshelve_old_service_refuses_before_state_or_block_prep ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_local_shutdown_old_service_refuses_before_network_or_destroy (nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_shutdown_old_service_refuses_before_network_or_destroy)
+nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_shutdown_old_service_refuses_before_network_or_destroy ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_local_delete_old_service_refuses_before_event_clear (nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_delete_old_service_refuses_before_event_clear)
+nova.tests.unit.compute.test_ordinary_nvme_readiness.ReadinessWireTest.test_local_delete_old_service_refuses_before_event_clear ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.448s
+
+OK
