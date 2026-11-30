@@ -1,0 +1,13 @@
+# Preserve delivered source, patches, archives and evidence byte-for-byte.
+* -text
+work/** -whitespace
+delivery/** -whitespace
+lab/** -whitespace
+docs/** -whitespace
+*.log -whitespace
+openstack_*.md -whitespace
+# RST heading underlines are not unresolved merge markers.
+*.rst conflict-marker-size=1000
+*.zip binary
+*.gz binary
+*.whl binary

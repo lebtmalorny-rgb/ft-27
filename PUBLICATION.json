@@ -1,0 +1,111 @@
+{
+  "repository": "https://github.com/lebtmalorny-rgb/ft-27",
+  "branch": "main",
+  "publication_date": "2026-11-30",
+  "runtime_evidence_date": "2026-11-27",
+  "source_snapshot_entries": 9775,
+  "source_snapshot_bytes": 218158597,
+  "source_heads": {
+    "nova": "93c65ceaac3219aeb50f73fcd85bb6bff8150045",
+    "os-brick": "eb1854e64363ebf9f6e435b3702182c693b7bf5a"
+  },
+  "working_changes_included": true,
+  "git_history_included": false,
+  "sealed_archive_sha256": "3ffe292c11d389fe672095cc36cd6c2f4353717665bf84a3d02886dd1352d61b",
+  "status": {
+    "aio_ordinary_iscsi_baseline": "PASS",
+    "managed_lun_runtime": "BLOCKED",
+    "candidate_blocker": "Missing PVS storage_client>=1.3; Nova Service68/83 upgrade compatibility requires qualification",
+    "feature_enabled": false
+  },
+  "excluded": [
+    ".private and real lab SSH/cloud credentials",
+    "nested .git metadata",
+    "virtualenvs and dependency caches",
+    "Python bytecode and test caches",
+    "Serena indexes",
+    "OS desktop metadata"
+  ],
+  "transformations": [
+    {
+      "path": "openstack_lun_passthrough_summary.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "cd6828dd96210b28df1dcad6af251c8bcc93f7863d13befa649b6c5451ce576b",
+      "published_sha256": "700b6bbb7dd7e6f622d8e1f74d8e11d45f91fab50ee248200546005c186e912d"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5fg-preparation.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "a2a6dad16da2afaf5e95fcf9044795c3e18557a5fc272a55ee6e6fd71d5d336c",
+      "published_sha256": "63e7e16b36448bb9886597eedb98fab8d8c52c05a97a83e54dc4509595f7c400"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5g-brief.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "dfe2b774788a847ddce14ac938b4411a2381315b83b314f598b74b57d30f8a07",
+      "published_sha256": "584eb392ac843eac0766cb4142fba59200930e083a037a40535148e2b8a570d2"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5f-brief.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "230c91ceee396f95333e8984e6422123fd650a5e2a9f32461efbbe09748f9a4b",
+      "published_sha256": "9591fbe9700df7bca6cca9c818c88ebc905a7e8120057a78ca381d21746f9fc3"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5c-brief.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "a2ddf386c8cce9a99e9546950bf172c6575950424edde635ed818c1bb3b8b1fb",
+      "published_sha256": "c45a967de1b8dcec42f308f1fbd9f949a367ab169c5fcf5a3e09bf28a7a6926c"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5h-brief.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "48160bdd259141abf15e3d034331b176beea86fee029251abf5f9099039c98a8",
+      "published_sha256": "668340d99d6c929ed9db83feaa97625ac802453d8af27e30fdb18762f4b3ef7a"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5c-preparation.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "2300dd59389bd492ef5295e26cf0da6b63a7e5e506d7df3213763268f5c4cb8f",
+      "published_sha256": "04c582bb44c7f3e4cf3f2746fc010c64973c1976b6e87fa98f295db4dc564d62"
+    },
+    {
+      "path": "work/nova-lun-hotplug/.superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5e-brief.md",
+      "reason": "Rebased original-input and local-workspace Markdown links",
+      "source_sha256": "d045455436299e14d840ccb10dd54a5e68ec0c8943121305813fa52700d48932",
+      "published_sha256": "7d8b4ad6ccb62f63b9c5c33c153d7805a0424d4d2b352c317bf12316f400e6d1"
+    }
+  ],
+  "symlinks": {
+    "work/nova-lun-hotplug/nova/tests/functional/api_sample_tests/api_samples/os-server-shares/v2.97/server-shares-delete-req.json.tpl": "server-shares-create-req.json.tpl",
+    "work/nova-lun-hotplug/tools/hooks/post_test_hook.sh": "../../gate/post_test_hook.sh"
+  },
+  "security_review": {
+    "method": "Recursive pattern scan including zip, wheel and nested tar.gz; review of every finding and exact private host-key fragment check",
+    "streams_scanned": 33412,
+    "bytes_scanned": 460086696,
+    "patterns_found": {
+      "secret-assignment": 85,
+      "url-credential": 12,
+      "private-key": 50
+    },
+    "reviewed_findings": 147,
+    "classifications": {
+      "unit_or_functional_test_fixture": 105,
+      "reviewed_configuration_or_docstring_example": 2,
+      "upstream_documentation_example": 23,
+      "test_fixture_in_delivery_patch": 14,
+      "test_fixture_in_historical_review_diff": 3
+    },
+    "unresolved_findings": 0,
+    "actual_lab_private_key_matches": 0,
+    "public_test_fixtures_preserved": true,
+    "limitation": "Pattern scan and manual classification, not a formal guarantee of absence of every possible secret"
+  },
+  "checksum_manifest_exclusions": [
+    "SHA256SUMS (self)",
+    "VERIFICATION.json (verification result)",
+    "Symlinks (targets verified separately via PUBLICATION.json)",
+    "Git metadata"
+  ]
+}
