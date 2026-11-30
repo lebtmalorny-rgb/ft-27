@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful) ... FAIL
+
+======================================================================
+FAIL: test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 97, in test_real_provider_missing_domain_stateless_and_stateful
+    self.assertTrue(hasattr(p, 'Observer'), 'actual provider missing')
+AssertionError: False is not true : actual provider missing
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

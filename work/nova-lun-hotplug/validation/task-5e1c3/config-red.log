@@ -1,0 +1,45 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_exact_loader_nvram_features_roundtrip (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_exact_loader_nvram_features_roundtrip) ... FAIL
+test_smm_serializes_single_state_element (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_smm_serializes_single_state_element) ... FAIL
+test_stateless_serialization_has_no_nvram (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_stateless_serialization_has_no_nvram) ... ERROR
+
+======================================================================
+ERROR: test_stateless_serialization_has_no_nvram (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_stateless_serialization_has_no_nvram)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 39, in test_stateless_serialization_has_no_nvram
+    self.assertIsNone(guest.format_dom().find('./os/nvram'))
+                      ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 3291, in format_dom
+    root.set("type", self.virt_type)
+  File "src/lxml/etree.pyx", line 954, in lxml.etree._Element.set
+  File "src/lxml/apihelpers.pxi", line 609, in lxml.etree._setAttributeValue
+  File "src/lxml/apihelpers.pxi", line 1554, in lxml.etree._utf8
+TypeError: Argument must be bytes or unicode, got 'NoneType'
+
+======================================================================
+FAIL: test_exact_loader_nvram_features_roundtrip (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_exact_loader_nvram_features_roundtrip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 28, in test_exact_loader_nvram_features_roundtrip
+    self.assertEqual(dict(source.find(path).attrib),
+AssertionError: {'type': 'pflash', 'readonly': 'yes', 'secure': 'no', 'stateless': 'no'} != {'type': 'pflash', 'readonly': 'yes'}
+- {'readonly': 'yes', 'secure': 'no', 'stateless': 'no', 'type': 'pflash'}
++ {'readonly': 'yes', 'type': 'pflash'}
+
+======================================================================
+FAIL: test_smm_serializes_single_state_element (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_smm_serializes_single_state_element)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 12, in test_smm_serializes_single_state_element
+    self.assertEqual({'state': 'on'}, dict(root.attrib))
+AssertionError: {'state': 'on'} != {}
+- {'state': 'on'}
++ {}
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (failures=2, errors=1)

@@ -1,0 +1,90 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-13 22:25:03.883 32377 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_old_compute_cannot_supply_new_guest_inputs (nova.tests.unit.compute.test_lun_guest.GuestInputTest.test_old_compute_cannot_supply_new_guest_inputs)
+nova.tests.unit.compute.test_lun_guest.GuestInputTest.test_old_compute_cannot_supply_new_guest_inputs ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_guest_plan_copied_bdi_is_unchanged_on_late_failure (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_copied_bdi_is_unchanged_on_late_failure)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_copied_bdi_is_unchanged_on_late_failure ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+FAIL: test_old_compute_cannot_supply_new_guest_inputs (nova.tests.unit.compute.test_lun_guest.GuestInputTest.test_old_compute_cannot_supply_new_guest_inputs)
+nova.tests.unit.compute.test_lun_guest.GuestInputTest.test_old_compute_cannot_supply_new_guest_inputs
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 22:25:04,086 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 22:25:04,101 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 22:25:04,109 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 22:25:04,184 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 22:25:04,204 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 22:25:04,204 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 22:25:04,205 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_guest.py", line 59, in test_old_compute_cannot_supply_new_guest_inputs
+    self.assertRaises(exception.DeviceMutationConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method Session.action of <nova.compute.lun_startup.Session object at 0x10e4576d0>> returned {'id': '66c35b3e-db0f-479a-afe2-043bf3c44d87', 'instance_uuid': '9bbeca62-cb26-4bfc-9ca8-e6343bb6023a', 'project_id': 'project', 'kind': 'startup_resume', 'flow_version': 1, 'request': {'action': 'resume', 'binding': {'host': 'compute1', 'node': None, 'task_state': None, 'topology_revision': None, 'vm_state': 'active'}, 'bindings': [], 'topology': None, 'version': 1}, 'request_hash': '046e3456bf7444405b19ad8bdc6cc6911692f24db6f8c2e4504bb95c92a78158', 'admitted_host': 'compute1', 'admission_generation': 1, 'revision': 1, 'owner_generation': 1, 'owner_role': 'compute', 'owner_id': '50b9d63d-282c-4ecf-8cd6-02f9d003b4e8', 'owner_host': 'compute1', 'status': 'open', 'handoff': None, 'phases': {}, 'phase_results': {}, 'action_receipts': {'guest_inputs': {'bdms': [], 'flavor': None, 'instance': {'architecture': None, 'config_drive': None, 'default_ephemeral_device': None, 'default_swap_device': None, 'ephemeral_gb': None, 'image_ref': None, 'kernel_id': None, 'os_type': None, 'ramdisk_id': None, 'root_device_name': None, 'root_gb': None, 'uuid': '9bbeca62-cb26-4bfc-9ca8-e6343bb6023a', 'vm_mode': None}, 'nics': [], 'numa': None, 'system_metadata': {}, 'vcpu_model': None, 'version': 1}}, 'reason_code': None, 'closed_at': None, 'created_at': datetime.datetime(2026, 11, 13, 19, 25, 4, 276320), 'updated_at': datetime.datetime(2026, 11, 13, 19, 25, 4, 281327)}
+
+
+======================================================================
+FAIL: test_guest_plan_copied_bdi_is_unchanged_on_late_failure (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_copied_bdi_is_unchanged_on_late_failure)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_copied_bdi_is_unchanged_on_late_failure
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 22:25:04,303 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 22:25:04,304 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 22:25:04,304 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 22:25:04,517 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-13 22:25:04,526 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3100, in test_guest_plan_copied_bdi_is_unchanged_on_late_failure
+    self.assertEqual(before, bdi)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'block_device_mapping': [{'boot_index': -1,
+                           'connection_info': {'data': {'device_path': '/dev/old-path',
+                                                        'target_lun': 7,
+                                                        'target_wwn': ['5006016843e00abc']},
+                                               'driver_volume_type': 'fibre_channel',
+                                               'serial': '10ab6866-1b4d-4c17-b041-2dd410ea308e'},
+                           'device_type': 'lun',
+                           'mount_device': '/dev/sdb',
+                           'uuid': '833310f7-5174-4094-8bf6-cb5c91e9efca',
+                           'volume_id': '10ab6866-1b4d-4c17-b041-2dd410ea308e'}]}
+actual    = {'block_device_mapping': [{'boot_index': -1,
+                           'connection_info': {'data': {'device_path': '/dev/old-path',
+                                                        'target_lun': 7,
+                                                        'target_wwn': ['5006016843e00abc']},
+                                               'driver_volume_type': 'fibre_channel',
+                                               'serial': '10ab6866-1b4d-4c17-b041-2dd410ea308e'},
+                           'device_type': 'lun',
+                           'disk_bus': 'scsi',
+                           'mount_device': '/dev/sdb',
+                           'uuid': '833310f7-5174-4094-8bf6-cb5c91e9efca',
+                           'volume_id': '10ab6866-1b4d-4c17-b041-2dd410ea308e'}]}
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.533s
+
+FAILED (failures=2)

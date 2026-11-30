@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/validation/task-5e1d2/diagnose-1008.py", line 18, in <module>
+    exec(compile(source, 'validation/run-unit.py', 'exec'), dict(__name__='__main__', __file__=str(Path('validation/run-unit.py').resolve())))
+  File "validation/run-unit.py", line 68, in <module>
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 23, in <module>
+    from nova.virt.libvirt import lun_topology
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/__init__.py", line 15, in <module>
+    from nova.virt.libvirt import driver
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 431, in <module>
+    class LibvirtDriver(driver.ComputeDriver):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 1691, in LibvirtDriver
+    @lun_startup.driver_boundary('delete')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: partially initialized module 'nova.compute.lun_startup' has no attribute 'driver_boundary' (most likely due to a circular import)

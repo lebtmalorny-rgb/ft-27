@@ -1,0 +1,93 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) ... 
+  test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="off"/>') ... ERROR
+  test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm/>') ... ERROR
+  test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="on"><tseg unit="MiB">16</tseg></smm>') ... ERROR
+
+======================================================================
+ERROR: test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="off"/>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 16, in <module>
+    import cygvirtmod as libvirtmod  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'cygvirtmod'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 58, in test_ordinary_smm_vocabulary_roundtrips_without_losing_devices
+    guest = guest_module.Guest(domain)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 112, in __init__
+    libvirt = importutils.import_module('libvirt')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/importutils.py", line 73, in import_module
+    __import__(import_str)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 19, in <module>
+    raise lib_e
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 13, in <module>
+    import libvirtmod  # type: ignore
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'libvirtmod'
+
+======================================================================
+ERROR: test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm/>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 16, in <module>
+    import cygvirtmod as libvirtmod  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'cygvirtmod'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 58, in test_ordinary_smm_vocabulary_roundtrips_without_losing_devices
+    guest = guest_module.Guest(domain)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 112, in __init__
+    libvirt = importutils.import_module('libvirt')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/importutils.py", line 73, in import_module
+    __import__(import_str)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 19, in <module>
+    raise lib_e
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 13, in <module>
+    import libvirtmod  # type: ignore
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'libvirtmod'
+
+======================================================================
+ERROR: test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="on"><tseg unit="MiB">16</tseg></smm>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 16, in <module>
+    import cygvirtmod as libvirtmod  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'cygvirtmod'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 58, in test_ordinary_smm_vocabulary_roundtrips_without_losing_devices
+    guest = guest_module.Guest(domain)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 112, in __init__
+    libvirt = importutils.import_module('libvirt')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/importutils.py", line 73, in import_module
+    __import__(import_str)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 19, in <module>
+    raise lib_e
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/libvirt.py", line 13, in <module>
+    import libvirtmod  # type: ignore
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'libvirtmod'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.038s
+
+FAILED (errors=3)

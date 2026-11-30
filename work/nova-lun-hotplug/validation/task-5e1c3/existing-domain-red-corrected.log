@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_existing_domain_identical_dac_and_smm_are_observed (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_existing_domain_identical_dac_and_smm_are_observed) ... FAIL
+
+======================================================================
+FAIL: test_existing_domain_identical_dac_and_smm_are_observed (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_existing_domain_identical_dac_and_smm_are_observed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 193, in test_existing_domain_identical_dac_and_smm_are_observed
+    self.assertIn('principal', inspect.signature(p._domain).parameters)
+AssertionError: 'principal' not found in mappingproxy(OrderedDict([('connection', <Parameter "connection">), ('inputs', <Parameter "inputs">), ('requires_smm', <Parameter "requires_smm">)]))
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

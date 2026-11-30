@@ -1,0 +1,213 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_guest_plan_ready_xml_requires_current_serial_reservation (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_ready_xml_requires_current_serial_reservation)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_ready_xml_requires_current_serial_reservation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_guest_plan_admitted_late_frontend_drift_has_no_effects (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_admitted_late_frontend_drift_has_no_effects)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_admitted_late_frontend_drift_has_no_effects ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_guest_plan_saved_console_target_model_before_allocation (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_saved_console_target_model_before_allocation)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_saved_console_target_model_before_allocation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_guest_plan_actual_conductor_local_root_serial_lun (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_actual_conductor_local_root_serial_lun)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_actual_conductor_local_root_serial_lun ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+FAIL: test_guest_plan_admitted_late_frontend_drift_has_no_effects (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_admitted_late_frontend_drift_has_no_effects)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_guest_plan_admitted_late_frontend_drift_has_no_effects
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 22:36:10,422 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 22:36:10,422 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 22:36:10,423 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 22:36:10,429 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3201, in test_guest_plan_admitted_late_frontend_drift_has_no_effects
+    self.assertEqual(before, owned.obj_to_primitive())
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'nova_object.data': {'access_ip_v4': None,
+                      'access_ip_v6': None,
+                      'architecture': 'x86_64',
+                      'auto_disk_config': False,
+                      'availability_zone': None,
+                      'cell_name': None,
+                      'cleaned': False,
+                      'compute_id': None,
+                      'config_drive': None,
+                      'created_at': '2026-11-13T19:36:10Z',
+                      'default_ephemeral_device': None,
+                      'default_swap_device': None,
+                      'deleted': False,
+                      'deleted_at': None,
+                      'disable_terminate': False,
+                      'display_description': None,
+                      'display_name': None,
+                      'ephemeral_gb': 0,
+                      'ephemeral_key_uuid': None,
+                      'hidden': False,
+                      'host': 'compute1',
+                      'hostname': None,
+                      'id': 1,
+                      'image_ref': '155d900f-4e14-4e4c-a73d-069cbf4541e6',
+                      'info_cache': {'nova_object.data': {'created_at': '2026-11-13T19:36:10Z',
+                                                          'deleted': False,
+                                                          'deleted_at': None,
+                                                          'instance_uuid': 'a94f9e22-c1fb-41e2-b477-9972031ee9a6',
+                                                          'network_info': None,
+                                                          'updated_at': None},
+                                     'nova_object.name': 'InstanceInfoCache',
+                                     'nova_object.namespace': 'nova',
+                                     'nova_object.version': '1.5'},
+                      'instance_type_id': None,
+                      'kernel_id': None,
+                      'key_data': None,
+                      'key_name': None,
+                      'launch_index': None,
+                      'launched_at': None,
+                      'launched_on': None,
+                      'locked': False,
+                      'locked_by': None,
+                      'memory_mb': None,
+                      'node': 'fake-node',
+                      'os_type': 'linux',
+                      'power_state': 1,
+                      'progress': None,
+                      'project_id': 'fake',
+                      'ramdisk_id': None,
+                      'reservation_id': None,
+                      'root_device_name': '/dev/vda',
+                      'root_gb': 1,
+                      'shutdown_terminate': False,
+                      'system_metadata': {'image_disk_format': 'raw',
+                                          'image_hw_machine_type': 'pc-i440fx-2.11',
+                                          'image_hw_scsi_model': 'virtio-scsi'},
+                      'task_state': None,
+                      'terminated_at': None,
+                      'updated_at': None,
+                      'user_data': None,
+                      'user_id': '838a72b0-0d54-4827-8fd6-fb1227633ceb',
+                      'uuid': 'a94f9e22-c1fb-41e2-b477-9972031ee9a6',
+                      'vcpus': None,
+                      'vm_mode': None,
+                      'vm_state': 'active'},
+ 'nova_object.name': 'Instance',
+ 'nova_object.namespace': 'nova',
+ 'nova_object.version': '2.8'}
+actual    = {'nova_object.changes': ['flavor', 'new_flavor', 'old_flavor'],
+ 'nova_object.data': {'access_ip_v4': None,
+                      'access_ip_v6': None,
+                      'architecture': 'x86_64',
+                      'auto_disk_config': False,
+                      'availability_zone': None,
+                      'cell_name': None,
+                      'cleaned': False,
+                      'compute_id': None,
+                      'config_drive': None,
+                      'created_at': '2026-11-13T19:36:10Z',
+                      'default_ephemeral_device': None,
+                      'default_swap_device': None,
+                      'deleted': False,
+                      'deleted_at': None,
+                      'disable_terminate': False,
+                      'display_description': None,
+                      'display_name': None,
+                      'ephemeral_gb': 0,
+                      'ephemeral_key_uuid': None,
+                      'flavor': {'nova_object.changes': ['disabled',
+                                                         'ephemeral_gb',
+                                                         'extra_specs',
+                                                         'id',
+                                                         'is_public',
+                                                         'memory_mb',
+                                                         'name',
+                                                         'root_gb',
+                                                         'swap',
+                                                         'vcpus'],
+                                 'nova_object.data': {'disabled': False,
+                                                      'ephemeral_gb': 0,
+                                                      'extra_specs': {},
+                                                      'id': 1,
+                                                      'is_public': True,
+                                                      'memory_mb': 512,
+                                                      'name': 'small',
+                                                      'root_gb': 1,
+                                                      'swap': 0,
+                                                      'vcpus': 1},
+                                 'nova_object.name': 'Flavor',
+                                 'nova_object.namespace': 'nova',
+                                 'nova_object.version': '1.2'},
+                      'hidden': False,
+                      'host': 'compute1',
+                      'hostname': None,
+                      'id': 1,
+                      'image_ref': '155d900f-4e14-4e4c-a73d-069cbf4541e6',
+                      'info_cache': {'nova_object.data': {'created_at': '2026-11-13T19:36:10Z',
+                                                          'deleted': False,
+                                                          'deleted_at': None,
+                                                          'instance_uuid': 'a94f9e22-c1fb-41e2-b477-9972031ee9a6',
+                                                          'network_info': None,
+                                                          'updated_at': None},
+                                     'nova_object.name': 'InstanceInfoCache',
+                                     'nova_object.namespace': 'nova',
+                                     'nova_object.version': '1.5'},
+                      'instance_type_id': None,
+                      'kernel_id': None,
+                      'key_data': None,
+                      'key_name': None,
+                      'launch_index': None,
+                      'launched_at': None,
+                      'launched_on': None,
+                      'locked': False,
+                      'locked_by': None,
+                      'memory_mb': None,
+                      'new_flavor': None,
+                      'node': 'fake-node',
+                      'old_flavor': None,
+                      'os_type': 'linux',
+                      'power_state': 1,
+                      'progress': None,
+                      'project_id': 'fake',
+                      'ramdisk_id': None,
+                      'reservation_id': None,
+                      'root_device_name': '/dev/vda',
+                      'root_gb': 1,
+                      'shutdown_terminate': False,
+                      'system_metadata': {'image_disk_format': 'raw',
+                                          'image_hw_machine_type': 'pc-i440fx-2.11',
+                                          'image_hw_scsi_model': 'virtio-scsi'},
+                      'task_state': None,
+                      'terminated_at': None,
+                      'updated_at': None,
+                      'user_data': None,
+                      'user_id': '838a72b0-0d54-4827-8fd6-fb1227633ceb',
+                      'uuid': 'a94f9e22-c1fb-41e2-b477-9972031ee9a6',
+                      'vcpus': None,
+                      'vm_mode': None,
+                      'vm_state': 'active'},
+ 'nova_object.name': 'Instance',
+ 'nova_object.namespace': 'nova',
+ 'nova_object.version': '2.8'}
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.010s
+
+FAILED (failures=1)

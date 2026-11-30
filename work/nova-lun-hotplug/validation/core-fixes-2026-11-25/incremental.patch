@@ -1,0 +1,196 @@
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -450,6 +450,12 @@
+     ):
+         _conflict()
+     if kind == 'detach':
++        # Repeat public managed-volume admission under the instance barrier.
++        # A new detach cannot create topology or own a different LUN. Replay
++        # stays above this check because completed detach removes allocation.
++        if (topology is None or
++                volume_id not in jsonutils.loads(topology.allocations)):
++            _conflict()
+         bdms = context.session.query(models.BlockDeviceMapping).filter_by(
+             instance_uuid=instance_uuid, volume_id=volume_id, deleted=0).all()
+         if any(b.boot_index == 0 or
+--- a/nova/tests/unit/db/main/test_lun_hotplug.py
++++ b/nova/tests/unit/db/main/test_lun_hotplug.py
+@@ -57,6 +57,35 @@
+                 task_state=None,
+             ),
+         )
++
++    def test_detach_without_topology_leaves_no_admission_state(self):
++        self.assertRaises(exception.LunHotplugConflict, self.admit,
++                          kind='detach', request={'version': 1})
++        self.assertIsNone(db.instance_get_by_uuid(
++            self.context, uuids.instance).task_state)
++        self.assertRaises(exception.LunHotplugNotFound,
++                          self.repo.get_topology, self.context, uuids.instance)
++        with db.get_context_manager(self.context).reader.using(self.context):
++            self.assertEqual(0, self.context.session.query(
++                models.VolumeHotplugOperation).filter_by(
++                    instance_uuid=uuids.instance).count())
++
++    def test_detach_without_allocation_preserves_existing_topology(self):
++        with db.get_context_manager(self.context).writer.using(self.context):
++            self.context.session.add(models.InstanceLunTopology(
++                instance_uuid=uuids.instance, schema_version=1, revision=7,
++                controllers='[]', allocations='{}', preserved_devices='[]'))
++        before = self.repo.get_topology(self.context, uuids.instance)
++        self.assertRaises(exception.LunHotplugConflict, self.admit,
++                          kind='detach', request={'version': 1})
++        self.assertEqual(before, self.repo.get_topology(
++            self.context, uuids.instance))
++        self.assertIsNone(db.instance_get_by_uuid(
++            self.context, uuids.instance).task_state)
++        with db.get_context_manager(self.context).reader.using(self.context):
++            self.assertEqual(0, self.context.session.query(
++                models.VolumeHotplugOperation).filter_by(
++                    instance_uuid=uuids.instance).count())
+ 
+     def admit(self, **overrides):
+         values = dict(
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -289,6 +289,78 @@
+         self.execute(op)
+         self.assertEqual(before, self.events)
+ 
++    def test_reject_detach(self):
++        self.assertRaises(exception.LunHotplugConflict, self.admit,
++                          request={'version': 1}, kind='detach')
++        self.assertEqual([], self.events)
++        self.assertEqual(0, len(
++            objects.BlockDeviceMappingList.get_by_instance_uuid(
++                self.context, UUID)))
++        self.assertIsNone(db.instance_get_by_uuid(self.context, UUID).task_state)
++        self.assertRaises(exception.LunHotplugNotFound,
++                          repository.get_topology, self.context, UUID)
++
++    def test_detach_other_volume_preserves_managed_lun(self):
++        self.assertEqual('succeeded', self.execute(self.admit())['status'])
++        before = repository.get_topology(self.context, UUID)
++        bdms = self.bdm().obj_to_primitive()
++        records = copy.deepcopy(self.volume_api.records)
++        xml = dict(self.domain.xml)
++        self.events.clear()
++        with db.get_context_manager(self.context).reader.using(self.context):
++            count = self.context.session.query(
++                models.VolumeHotplugOperation).filter_by(
++                    instance_uuid=UUID).count()
++        self.assertRaises(exception.LunHotplugConflict, repository.admit,
++            self.context, UUID, 'project', uuids.other_volume, 'detach',
++            {'version': 1}, uuids.detach_key, 'compute1', 'volume_hotplug')
++        self.assertEqual(before, repository.get_topology(self.context, UUID))
++        self.assertEqual(bdms, self.bdm().obj_to_primitive())
++        self.assertEqual(records, self.volume_api.records)
++        self.assertEqual(xml, self.domain.xml)
++        self.assertEqual([], self.events)
++        self.assertIsNone(db.instance_get_by_uuid(self.context, UUID).task_state)
++        with db.get_context_manager(self.context).reader.using(self.context):
++            self.assertEqual(count, self.context.session.query(
++                models.VolumeHotplugOperation).filter_by(
++                    instance_uuid=UUID).count())
++
++    def test_malformed_managed_detach_preserves_attached_state(self):
++        op, unused = self.attached_detach(request=copy.deepcopy(REQUEST))
++        before = repository.get_topology(self.context, UUID)
++        bdm = self.bdm().obj_to_primitive()
++        records = copy.deepcopy(self.volume_api.records)
++        xml = dict(self.domain.xml)
++        result = self.execute(op)
++        self.assertEqual('failed', result['status'])
++        after = repository.get_topology(self.context, UUID)
++        for field in ('controllers', 'allocations', 'machine',
++                      'preserved_devices', 'boot_policy_anchor'):
++            self.assertEqual(before[field], after[field])
++        self.assertIsNone(after['active_operation_id'])
++        self.assertEqual(bdm, self.bdm().obj_to_primitive())
++        self.assertEqual(records, self.volume_api.records)
++        self.assertEqual(xml, self.domain.xml)
++        self.assertEqual([], self.events)
++        self.assertTrue(self.connected)
++
++    def test_completed_detach_replays_after_allocation_removed(self):
++        op, unused = self.attached_detach()
++        completed = self.execute(op)
++        self.assertEqual('succeeded', completed['status'])
++        self.assertEqual({}, repository.get_topology(
++            self.context, UUID)['allocations'])
++        saved = repository.get_operation(self.context, op['id'])
++        self.events.clear()
++        actual, replay = repository.admit(
++            self.context, UUID, 'project', VOLUME, 'detach', {'version': 1},
++            uuids.detach_key, 'compute1', 'volume_hotplug')
++        self.assertTrue(replay)
++        self.assertEqual(saved, actual)
++        self.assertEqual(completed, self.execute(actual))
++        self.assertEqual([], self.events)
++        self.assertIsNone(db.instance_get_by_uuid(self.context, UUID).task_state)
++
+     def admit(self, request=None, kind='attach'):
+         op, replay = repository.admit(
+             self.context, UUID, 'project', VOLUME, kind,
+@@ -936,8 +1008,7 @@
+             self.volume_api.volume['status'] = 'in-use'
+         elif change == 'domain':
+             self.domain.running = False
+-        op = self.admit(
+-            request, kind='detach' if change == 'detach' else 'attach')
++        op = self.admit(request)
+         result = self.execute(op)
+         self.assertEqual('failed', result['status'])
+         self.assertEqual([], self.events)
+@@ -951,7 +1022,7 @@
+ 
+ for _change in ('disabled', 'driver', 'allowlist', 'tag', 'version', 'path',
+                 'volume_project', 'reserved', 'encrypted', 'multiattach',
+-                'status', 'domain', 'detach'):
++                'status', 'domain'):
+     setattr(LunExecutorTest, 'test_reject_' + _change, rejection_test(_change))
+ 
+ 
+@@ -1872,9 +1943,6 @@
+         'detach', {'version': 1}, uuids.detach_key, 'compute1',
+             'volume_hotplug')
+     self.assertEqual('succeeded', self.execute(op)['status'])
+-    service = objects.Service.get_by_compute_host(self.context, 'compute1')
+-    service.version = 80
+-    service.save()
+     power = objects.InstanceDeviceMutation.local_power_admit(
+         self.context, uuids.power, UUID, 'project', 'compute1',
+         dict(role='api', id='api-owner', host='api1', generation=0),
+--- a/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/api/openstack/compute/test_lun_hotplug.py
+@@ -359,6 +359,7 @@
+             self.assertEqual(expected, response.status_int, response.text)
+ 
+     def test_archived_mapping_uses_actual_scoped_cell_reader(self):
++        self.managed()
+         operation = self.terminal(self.journal('detach'))
+         # There is deliberately no InstanceMapping in this real API DB.
+         self.get_instance.side_effect = lambda ctxt, server_id, **kwargs: (
+@@ -376,7 +377,14 @@
+             self.assertEqual(404, response.status_int, response.text)
+ 
+     def test_old_version_detach_replay_after_bdm_removal(self):
++        self.managed()
+         operation = self.terminal(self.journal('detach'))
++        # History fixture after the BDM was removed; no physical detach here.
++        objects.BlockDeviceMapping.get_by_volume_and_instance(
++            self.admin, uuids.volume, uuids.instance).destroy()
++        self.assertEqual(0, len(
++            objects.BlockDeviceMappingList.get_by_instance_uuid(
++                self.admin, uuids.instance)))
+         self.volume_get.side_effect = AssertionError('mutable read')
+         response = self.http('DELETE', path=self.path + '/' + uuids.volume,
+                              version='2.1')
+@@ -443,6 +451,7 @@
+         self.execute.assert_not_called()
+ 
+     def test_orphan_history_admin_only_and_unavailable_cells_are_not_404(self):
++        self.managed()
+         operation = self.terminal(self.journal('detach'))
+         path = '/v2.1/servers/%s/os-volume_hotplug_operations/%s' % (
+             uuids.instance, operation.id)

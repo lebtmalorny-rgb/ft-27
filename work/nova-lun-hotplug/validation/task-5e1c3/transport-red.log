@@ -1,0 +1,28 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_authenticated_transport_rejects_wrong_server_uid (nova.tests.unit.virt.libvirt.test_lun_firmware_protocol.ProtocolTest.test_authenticated_transport_rejects_wrong_server_uid) ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/daemon.py:97: DeprecationWarning: Eventlet support is deprecated and will be removed
+  debtcollector.deprecate(
+FAIL
+test_server_authenticates_before_lookup (nova.tests.unit.virt.libvirt.test_lun_firmware_protocol.ProtocolTest.test_server_authenticates_before_lookup) ... FAIL
+
+======================================================================
+FAIL: test_authenticated_transport_rejects_wrong_server_uid (nova.tests.unit.virt.libvirt.test_lun_firmware_protocol.ProtocolTest.test_authenticated_transport_rejects_wrong_server_uid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_protocol.py", line 85, in test_authenticated_transport_rejects_wrong_server_uid
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : actual Unix client/server transport missing
+
+======================================================================
+FAIL: test_server_authenticates_before_lookup (nova.tests.unit.virt.libvirt.test_lun_firmware_protocol.ProtocolTest.test_server_authenticates_before_lookup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_protocol.py", line 103, in test_server_authenticates_before_lookup
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : actual Unix client/server transport missing
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.167s
+
+FAILED (failures=2)

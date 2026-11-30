@@ -1,0 +1,199 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) ... 
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=True) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=False) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=True) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=False) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=True) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=False) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=True) ... ERROR
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=False) ... ERROR
+test_mutable_snapshot_is_metadata_only (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_mutable_snapshot_is_metadata_only) ... ERROR
+test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution) ... ERROR
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 85, in test_special_objects_refuse_without_data_open
+    with self.subTest(kind=kind, immutable=immutable), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_mutable_snapshot_is_metadata_only (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_mutable_snapshot_is_metadata_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 94, in test_mutable_snapshot_is_metadata_only
+    with self.filesystem_peer() as (calls, reads):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+======================================================================
+ERROR: test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 104, in test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution
+    with self.filesystem_peer() as (calls, reads):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 68, in filesystem_peer
+    with mock.patch.object(runtime.os, 'O_PATH', opath, create=True), \
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'os' (frozen)> does not have the attribute 'getxattr'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+FAILED (errors=10)

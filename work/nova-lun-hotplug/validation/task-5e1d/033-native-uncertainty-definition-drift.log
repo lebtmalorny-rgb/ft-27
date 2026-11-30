@@ -1,0 +1,358 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_hard_destroy_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_destroy_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_destroy_unknown_retains_owner_no_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_actual_hard_save_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_save_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_save_unknown_retains_owner_no_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_actual_hard_define_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_define_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_define_unknown_retains_owner_no_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_actual_hard_launch_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_launch_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_launch_unknown_retains_owner_no_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_actual_hard_definition_drift_never_launches (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_definition_drift_never_launches)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_definition_drift_never_launches ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_actual_hard_destroy_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_destroy_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_destroy_unknown_retains_owner_no_replay
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 01:14:20,040 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 01:14:20,055 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 01:14:20,064 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 01:14:20,139 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 01:14:20,159 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:20,159 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:20,160 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 01:14:20,414 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-16 01:14:20,425 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 01:14:21,015 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 227, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 217, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 4442, in reboot_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 213, in receive_start\n    return compute.driver.reboot(context, owned, network, \'HARD\',\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4427, in reboot\n    return local_power_native.execute()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 610, in execute\n    self.session.native(phase, intent, helper, self.instance)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native\n    return self._native(phase, intent, helper, instance)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native\n    result = invocation.run(lambda: helper(invocation))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run\n    result = self._run_native_helper(helper)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper\n    result = helper()\n             ^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>\n    result = invocation.run(lambda: helper(invocation))\n                                    ^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 459, in stop\n    acknowledged = scope.native_call(self.source.guest._domain.destroy)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 196, in destroy\n    raise TimeoutError(\'lost destroy reply\')\n', 'TimeoutError: lost destroy reply\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 431, in test_actual_hard_destroy_unknown_retains_owner_no_replay
+    self._actual_start(hard=True, fault='destroy')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 357, in _actual_start
+    run_action()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 303, in run_action
+    record = repo.get(self.context, args['token_id'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: get() missing 2 required keyword-only arguments: 'instance_uuid' and 'project_id'
+
+
+======================================================================
+ERROR: test_actual_hard_save_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_save_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_save_unknown_retains_owner_no_replay
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 01:14:21,053 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:21,054 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:21,054 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 01:14:21,060 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 01:14:21,560 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 227, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 217, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 4442, in reboot_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 213, in receive_start\n    return compute.driver.reboot(context, owned, network, \'HARD\',\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4427, in reboot\n    return local_power_native.execute()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 610, in execute\n    self.session.native(phase, intent, helper, self.instance)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native\n    return self._native(phase, intent, helper, instance)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native\n    result = invocation.run(lambda: helper(invocation))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run\n    result = self._run_native_helper(helper)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper\n    result = helper()\n             ^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>\n    result = invocation.run(lambda: helper(invocation))\n                                    ^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 478, in save\n    acknowledged = scope.native_call(domain.managedSaveRemove, 0)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 189, in managedSaveRemove\n    raise TimeoutError(\'lost save-removal reply\')\n', 'TimeoutError: lost save-removal reply\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 434, in test_actual_hard_save_unknown_retains_owner_no_replay
+    self._actual_start(hard=True, saved=True, fault='save')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 357, in _actual_start
+    run_action()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 303, in run_action
+    record = repo.get(self.context, args['token_id'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: get() missing 2 required keyword-only arguments: 'instance_uuid' and 'project_id'
+
+
+======================================================================
+ERROR: test_actual_hard_define_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_define_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_define_unknown_retains_owner_no_replay
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 01:14:21,583 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:21,583 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:21,583 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 01:14:21,589 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 01:14:22,366 ERROR [nova.virt.libvirt.guest] Error defining a guest with XML: <domain type="kvm">
+  <uuid>6b12be50-2820-43ed-911a-a30da9c31547</uuid>
+  <name>instance-00000001</name>
+  <memory>524288</memory>
+  <vcpu>1</vcpu>
+  <metadata>
+    <nova:instance xmlns:nova="http://openstack.org/xmlns/libvirt/nova/1.1">
+      <nova:package version="0.0.1"/>
+      <nova:name>6b12be50-2820-43ed-911a-a30da9c31547</nova:name>
+      <nova:creationTime>2026-11-15 22:14:22</nova:creationTime>
+      <nova:flavor name="small">
+        <nova:memory>512</nova:memory>
+        <nova:disk>1</nova:disk>
+        <nova:swap>0</nova:swap>
+        <nova:ephemeral>0</nova:ephemeral>
+        <nova:vcpus>1</nova:vcpus>
+      </nova:flavor>
+      <nova:owner>
+        <nova:user uuid="838a72b0-0d54-4827-8fd6-fb1227633ceb">N/A</nova:user>
+        <nova:project uuid="fake">N/A</nova:project>
+      </nova:owner>
+      <nova:root type="image" uuid="155d900f-4e14-4e4c-a73d-069cbf4541e6"/>
+      <nova:ports/>
+    </nova:instance>
+  </metadata>
+  <sysinfo type="smbios">
+    <system>
+      <entry name="manufacturer">OpenStack Foundation</entry>
+      <entry name="product">OpenStack Nova</entry>
+      <entry name="version">0.0.1</entry>
+      <entry name="serial">cef19ce0-0ca2-11df-855d-b19fbce37686</entry>
+      <entry name="uuid">6b12be50-2820-43ed-911a-a30da9c31547</entry>
+      <entry name="family">Virtual Machine</entry>
+    </system>
+  </sysinfo>
+  <os>
+    <type arch="x86_64" machine="pc-i440fx-2.11">hvm</type>
+    <boot dev="hd"/>
+    <smbios mode="sysinfo"/>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+    <vmcoreinfo/>
+  </features>
+  <clock offset="utc">
+    <timer name="pit" tickpolicy="delay"/>
+    <timer name="rtc" tickpolicy="catchup"/>
+    <timer name="hpet" present="no"/>
+  </clock>
+  <cpu mode="host-model" match="exact">
+    <topology sockets="1" cores="1" threads="1"/>
+  </cpu>
+  <devices>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="raw" cache="writeback"/>
+      <source file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpfx4eb8bd/tmpkfjgqcpj/6b12be50-2820-43ed-911a-a30da9c31547/disk"/>
+      <target dev="vda" bus="virtio"/>
+      <address bus="0" domain="0" function="0" slot="3" type="pci"/>
+    </disk>
+    <disk type="block" device="lun">
+      <driver name="qemu" type="raw" cache="none" io="native"/>
+      <alias name="ua-1520894b-0d54-4442-91d9-880357d3f587"/>
+      <source dev="/dev/test-lun"/>
+      <target dev="sdb" bus="scsi"/>
+      <address type="drive" controller="1" bus="0" target="0" unit="2"/>
+    </disk>
+    <controller type="scsi" index="0" model="virtio-scsi">
+      <address bus="0" domain="0" function="0" slot="4" type="pci"/>
+    </controller>
+    <controller type="scsi" index="1" model="virtio-scsi">
+      <alias name="ua-8ac99454-5078-4f7a-9b1c-c0cf00639aba"/>
+      <address type="pci" domain="0" bus="0" slot="8" function="0"/>
+    </controller>
+    <serial type="pty">
+      <log file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpfx4eb8bd/tmpkfjgqcpj/6b12be50-2820-43ed-911a-a30da9c31547/console.log" append="off"/>
+      <target port="0" type="isa-serial">
+        <model name="isa-serial"/>
+      </target>
+      <address iobase="0x3f8" irq="4" type="isa"/>
+    </serial>
+    <graphics type="vnc" autoport="yes" listen="127.0.0.1"/>
+    <video>
+      <model type="virtio"/>
+      <address bus="0" domain="0" function="0" slot="5" type="pci"/>
+    </video>
+    <input type="tablet" bus="usb"/>
+    <rng model="virtio">
+      <backend model="random">/dev/urandom</backend>
+      <address bus="0" domain="0" function="0" slot="6" type="pci"/>
+    </rng>
+    <memballoon model="virtio">
+      <stats period="10"/>
+      <address bus="0" domain="0" function="0" slot="7" type="pci"/>
+    </memballoon>
+    <controller type="usb" index="0"/>
+  </devices>
+</domain>
+
+2026-11-16 01:14:22,374 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 227, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 217, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 4442, in reboot_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 213, in receive_start\n    return compute.driver.reboot(context, owned, network, \'HARD\',\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4427, in reboot\n    return local_power_native.execute()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 610, in execute\n    self.session.native(phase, intent, helper, self.instance)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native\n    return self._native(phase, intent, helper, instance)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native\n    result = invocation.run(lambda: helper(invocation))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run\n    result = self._run_native_helper(helper)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper\n    result = helper()\n             ^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>\n    result = invocation.run(lambda: helper(invocation))\n                                    ^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 531, in define\n    self.replacement = scope.native_call(guest.Guest.create,\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 153, in create\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 151, in create\n    guest = host.write_instance_config(xml)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/host.py", line 1233, in write_instance_config\n    domain = self.get_connection().defineXML(xml)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 214, in define\n    raise TimeoutError(\'lost define reply\')\n', 'TimeoutError: lost define reply\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 437, in test_actual_hard_define_unknown_retains_owner_no_replay
+    self._actual_start(hard=True, fault='define')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 357, in _actual_start
+    run_action()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 303, in run_action
+    record = repo.get(self.context, args['token_id'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: get() missing 2 required keyword-only arguments: 'instance_uuid' and 'project_id'
+
+
+======================================================================
+ERROR: test_actual_hard_launch_unknown_retains_owner_no_replay (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_launch_unknown_retains_owner_no_replay)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_launch_unknown_retains_owner_no_replay
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 01:14:22,398 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:22,398 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:22,399 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 01:14:22,405 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 01:14:23,175 ERROR [nova.virt.libvirt.guest] Error launching a defined domain with XML: <domain type="kvm" id="93">
+  <uuid>6b12be50-2820-43ed-911a-a30da9c31547</uuid>
+  <name>instance-00000001</name>
+  <memory>524288</memory>
+  <vcpu>1</vcpu>
+  <metadata>
+    <nova:instance xmlns:nova="http://openstack.org/xmlns/libvirt/nova/1.1">
+      <nova:package version="0.0.1"/>
+      <nova:name>6b12be50-2820-43ed-911a-a30da9c31547</nova:name>
+      <nova:creationTime>2026-11-15 22:14:22</nova:creationTime>
+      <nova:flavor name="small">
+        <nova:memory>512</nova:memory>
+        <nova:disk>1</nova:disk>
+        <nova:swap>0</nova:swap>
+        <nova:ephemeral>0</nova:ephemeral>
+        <nova:vcpus>1</nova:vcpus>
+      </nova:flavor>
+      <nova:owner>
+        <nova:user uuid="838a72b0-0d54-4827-8fd6-fb1227633ceb">N/A</nova:user>
+        <nova:project uuid="fake">N/A</nova:project>
+      </nova:owner>
+      <nova:root type="image" uuid="155d900f-4e14-4e4c-a73d-069cbf4541e6"/>
+      <nova:ports/>
+    </nova:instance>
+  </metadata>
+  <sysinfo type="smbios">
+    <system>
+      <entry name="manufacturer">OpenStack Foundation</entry>
+      <entry name="product">OpenStack Nova</entry>
+      <entry name="version">0.0.1</entry>
+      <entry name="serial">cef19ce0-0ca2-11df-855d-b19fbce37686</entry>
+      <entry name="uuid">6b12be50-2820-43ed-911a-a30da9c31547</entry>
+      <entry name="family">Virtual Machine</entry>
+    </system>
+  </sysinfo>
+  <os>
+    <type arch="x86_64" machine="pc-i440fx-2.11">hvm</type>
+    <boot dev="hd"/>
+    <smbios mode="sysinfo"/>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+    <vmcoreinfo/>
+  </features>
+  <clock offset="utc">
+    <timer name="pit" tickpolicy="delay"/>
+    <timer name="rtc" tickpolicy="catchup"/>
+    <timer name="hpet" present="no"/>
+  </clock>
+  <cpu mode="host-model" match="exact">
+    <topology sockets="1" cores="1" threads="1"/>
+  </cpu>
+  <devices>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="raw" cache="writeback"/>
+      <source file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpdnfl6gq8/tmpm7vft2t2/6b12be50-2820-43ed-911a-a30da9c31547/disk"/>
+      <target dev="vda" bus="virtio"/>
+      <address bus="0" domain="0" function="0" slot="3" type="pci"/>
+    </disk>
+    <disk type="block" device="lun">
+      <driver name="qemu" type="raw" cache="none" io="native"/>
+      <alias name="ua-1520894b-0d54-4442-91d9-880357d3f587"/>
+      <source dev="/dev/test-lun"/>
+      <target dev="sdb" bus="scsi"/>
+      <address type="drive" controller="1" bus="0" target="0" unit="2"/>
+    </disk>
+    <controller type="scsi" index="0" model="virtio-scsi">
+      <address bus="0" domain="0" function="0" slot="4" type="pci"/>
+    </controller>
+    <controller type="scsi" index="1" model="virtio-scsi">
+      <alias name="ua-55da3080-0c7a-451d-b9e1-9deff258baf6"/>
+      <address type="pci" domain="0" bus="0" slot="8" function="0"/>
+    </controller>
+    <serial type="pty">
+      <log file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpdnfl6gq8/tmpm7vft2t2/6b12be50-2820-43ed-911a-a30da9c31547/console.log" append="off"/>
+      <target port="0" type="isa-serial">
+        <model name="isa-serial"/>
+      </target>
+      <address iobase="0x3f8" irq="4" type="isa"/>
+    </serial>
+    <graphics type="vnc" autoport="yes" listen="127.0.0.1"/>
+    <video>
+      <model type="virtio"/>
+      <address bus="0" domain="0" function="0" slot="5" type="pci"/>
+    </video>
+    <input type="tablet" bus="usb"/>
+    <rng model="virtio">
+      <backend model="random">/dev/urandom</backend>
+      <address bus="0" domain="0" function="0" slot="6" type="pci"/>
+    </rng>
+    <memballoon model="virtio">
+      <stats period="10"/>
+      <address bus="0" domain="0" function="0" slot="7" type="pci"/>
+    </memballoon>
+    <controller type="usb" index="0"/>
+  </devices>
+</domain>
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 165, in launch
+    return self._domain.createWithFlags(flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 204, in createWithFlags
+    raise TimeoutError('lost launch reply')
+TimeoutError: lost launch reply
+2026-11-16 01:14:23,183 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 227, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 217, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 4442, in reboot_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 213, in receive_start\n    return compute.driver.reboot(context, owned, network, \'HARD\',\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 4427, in reboot\n    return local_power_native.execute()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 610, in execute\n    self.session.native(phase, intent, helper, self.instance)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 113, in native\n    return self._native(phase, intent, helper, instance)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in _native\n    result = invocation.run(lambda: helper(invocation))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 41, in run\n    result = self._run_native_helper(helper)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper\n    result = helper()\n             ^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 123, in <lambda>\n    result = invocation.run(lambda: helper(invocation))\n                                    ^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 542, in launch\n    scope.native_call(self.replacement.launch)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call\n    result = function(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 167, in launch\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 165, in launch\n    return self._domain.createWithFlags(flags)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 204, in createWithFlags\n    raise TimeoutError(\'lost launch reply\')\n', 'TimeoutError: lost launch reply\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 440, in test_actual_hard_launch_unknown_retains_owner_no_replay
+    self._actual_start(hard=True, fault='launch')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 357, in _actual_start
+    run_action()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 303, in run_action
+    record = repo.get(self.context, args['token_id'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: get() missing 2 required keyword-only arguments: 'instance_uuid' and 'project_id'
+
+
+======================================================================
+ERROR: test_actual_hard_definition_drift_never_launches (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_definition_drift_never_launches)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_hard_definition_drift_never_launches
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 01:14:23,206 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:23,206 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 01:14:23,207 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 01:14:23,213 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 01:14:23,579 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 227, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 217, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 4442, in reboot_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 210, in receive_start\n    native = local_power.Start(compute.driver, owned, session)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 368, in __init__\n    self.source = StartSource(driver, instance, session).prepare()\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 314, in __init__\n    self.before = self.observe() if self.guest is not None else None\n                  ^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/local_power.py", line 110, in observe\n    )._ready_snapshots(topology)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_hotplug.py", line 462, in _ready_snapshots\n    lun_boot.check(_parse(xml), topology)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_boot.py", line 180, in check\n    raise exception.LunHotplugConflict()\n', 'nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 443, in test_actual_hard_definition_drift_never_launches
+    self._actual_start(hard=True, fault='define_drift')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 357, in _actual_start
+    run_action()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 303, in run_action
+    record = repo.get(self.context, args['token_id'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: get() missing 2 required keyword-only arguments: 'instance_uuid' and 'project_id'
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.595s
+
+FAILED (errors=5)

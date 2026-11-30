@@ -1,0 +1,56 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_config_and_nss_actual_parsers_refuse_unknown_or_dynamic_inputs (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_config_and_nss_actual_parsers_refuse_unknown_or_dynamic_inputs) ... FAIL
+test_exact_libvirt_group_algorithm_adds_configured_gid (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_exact_libvirt_group_algorithm_adds_configured_gid) ... FAIL
+test_mutable_nvram_identity_excludes_content_and_normal_timestamps (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_mutable_nvram_identity_excludes_content_and_normal_timestamps) ... FAIL
+test_stateless_descriptor_does_not_require_template (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_stateless_descriptor_does_not_require_template) ... FAIL
+
+======================================================================
+FAIL: test_config_and_nss_actual_parsers_refuse_unknown_or_dynamic_inputs (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_config_and_nss_actual_parsers_refuse_unknown_or_dynamic_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 19, in test_config_and_nss_actual_parsers_refuse_unknown_or_dynamic_inputs
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 14, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : qualified host producer missing
+
+======================================================================
+FAIL: test_exact_libvirt_group_algorithm_adds_configured_gid (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_exact_libvirt_group_algorithm_adds_configured_gid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 36, in test_exact_libvirt_group_algorithm_adds_configured_gid
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 14, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : qualified host producer missing
+
+======================================================================
+FAIL: test_mutable_nvram_identity_excludes_content_and_normal_timestamps (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_mutable_nvram_identity_excludes_content_and_normal_timestamps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 65, in test_mutable_nvram_identity_excludes_content_and_normal_timestamps
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 14, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : qualified host producer missing
+
+======================================================================
+FAIL: test_stateless_descriptor_does_not_require_template (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_stateless_descriptor_does_not_require_template)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 49, in test_stateless_descriptor_does_not_require_template
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 14, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : qualified host producer missing
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+FAILED (failures=4)

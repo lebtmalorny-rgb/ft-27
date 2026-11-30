@@ -1,0 +1,26 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_domain_caps_binding (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_actual_domain_caps_binding) ... FAIL
+test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful) ... FAIL
+
+======================================================================
+FAIL: test_actual_domain_caps_binding (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_actual_domain_caps_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 174, in test_actual_domain_caps_binding
+    self.assertTrue(hasattr(p, '_capabilities'),
+AssertionError: False is not true : actual matching libvirt capabilities missing
+
+======================================================================
+FAIL: test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 156, in test_real_provider_missing_domain_stateless_and_stateful
+    self.assertRaises(wire.Refused, observer.observe,
+AssertionError: Refused not raised by observe
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.007s
+
+FAILED (failures=2)

@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity) ... FAIL
+
+======================================================================
+FAIL: test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 76, in test_runtime_security_checks_actual_lsm_seccomp_namespace_identity
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : pre-start runtime producer missing
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

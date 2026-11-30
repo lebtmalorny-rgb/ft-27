@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_daemon_hostname_must_match_pinned_node (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_actual_daemon_hostname_must_match_pinned_node) ... FAIL
+
+======================================================================
+FAIL: test_actual_daemon_hostname_must_match_pinned_node (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_actual_daemon_hostname_must_match_pinned_node)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 219, in test_actual_daemon_hostname_must_match_pinned_node
+    with self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

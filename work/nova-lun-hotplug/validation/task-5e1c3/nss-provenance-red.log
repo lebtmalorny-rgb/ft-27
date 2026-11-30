@@ -1,0 +1,49 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_principal_groups_resolve_selected_uid_again (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_principal_groups_resolve_selected_uid_again) ... FAIL
+test_nss_cache_or_file_divergence_invalidates_runtime (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_nss_cache_or_file_divergence_invalidates_runtime) ... FAIL
+test_runtime_start_requires_prestart_pins_and_invalidates_mutation (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_start_requires_prestart_pins_and_invalidates_mutation) ... FAIL
+
+======================================================================
+FAIL: test_principal_groups_resolve_selected_uid_again (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_principal_groups_resolve_selected_uid_again)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 252, in test_principal_groups_resolve_selected_uid_again
+    groups.assert_called_once_with('nova', 1002)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 951, in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 939, in assert_called_with
+    raise AssertionError(_error_message()) from cause
+AssertionError: expected call not found.
+Expected: getgrouplist('nova', 1002)
+  Actual: getgrouplist('alias', 9000)
+
+======================================================================
+FAIL: test_nss_cache_or_file_divergence_invalidates_runtime (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_nss_cache_or_file_divergence_invalidates_runtime)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 263, in test_nss_cache_or_file_divergence_invalidates_runtime
+    self.assertRaises(wire.Refused, runtime.current)
+AssertionError: Refused not raised by current
+
+======================================================================
+FAIL: test_runtime_start_requires_prestart_pins_and_invalidates_mutation (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_start_requires_prestart_pins_and_invalidates_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 208, in test_runtime_start_requires_prestart_pins_and_invalidates_mutation
+    self.assertEqual(['/usr/sbin/virtqemud', '--config',
+AssertionError: Lists differ: ['/usr/sbin/virtqemud', '--config', '/etc/libvirt/virtqemud.conf'] != ['/usr/sbin/virtqemud']
+
+First list contains 2 additional elements.
+First extra element 1:
+'--config'
+
+- ['/usr/sbin/virtqemud', '--config', '/etc/libvirt/virtqemud.conf']
++ ['/usr/sbin/virtqemud']
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.009s
+
+FAILED (failures=3)

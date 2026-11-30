@@ -1,0 +1,54 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) ... 
+  test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'client_uid': 0}) ... FAIL
+  test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'client_gid': 0}) ... FAIL
+  test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'client_uid': True}) ... FAIL
+  test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'host': ''}) ... FAIL
+  test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'cell_uuid': 'caller-echo'}) ... FAIL
+
+======================================================================
+FAIL: test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'client_uid': 0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 295, in test_profile_rejects_root_client_or_invalid_host_cell_identity
+    with self.subTest(changed=changed), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'client_gid': 0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 295, in test_profile_rejects_root_client_or_invalid_host_cell_identity
+    with self.subTest(changed=changed), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'client_uid': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 295, in test_profile_rejects_root_client_or_invalid_host_cell_identity
+    with self.subTest(changed=changed), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'host': ''})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 295, in test_profile_rejects_root_client_or_invalid_host_cell_identity
+    with self.subTest(changed=changed), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_profile_rejects_root_client_or_invalid_host_cell_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_profile_rejects_root_client_or_invalid_host_cell_identity) (changed={'cell_uuid': 'caller-echo'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 295, in test_profile_rejects_root_client_or_invalid_host_cell_identity
+    with self.subTest(changed=changed), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=5)

@@ -1,0 +1,42 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 19:52:52.495 19765 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_changed_boot_device_identity_refuses_before_admission (nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission)
+nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_changed_boot_device_identity_refuses_before_admission (nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission)
+nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 19:52:52,607 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 19:52:52,624 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 19:52:52,633 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 19:52:52,712 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 19:52:52,734 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 19:52:52,735 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 19:52:52,735 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_local_power.py", line 272, in test_changed_boot_device_identity_refuses_before_admission
+    self.assertRaises(exception.DeviceMutationConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LocalPowerAdmissionTest.admit of <nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission id=0x10e17c850>> returned {'id': 'ddf67519-098e-4f3d-93b2-11d21c20be87', 'instance_uuid': 'f0950feb-f797-4060-9ea9-b07213c56d1f', 'project_id': 'project', 'kind': 'lifecycle_stop', 'flow_version': 2, 'request': {'clean_shutdown': False, 'version': 2}, 'request_hash': '7f42e07e4b869c053f54df485c8e0ea04b016c25c79608414c2092c5868db93f', 'admitted_host': 'compute1', 'admission_generation': 5, 'revision': 0, 'owner_generation': 0, 'owner_role': 'api', 'owner_id': 'api-owner', 'owner_host': 'api1', 'status': 'open', 'handoff': None, 'phases': {}, 'phase_results': {}, 'action_receipts': {'local_power': {'bindings': [{'attachment_id': 'ddc16666-86c6-4cdd-8511-bb4fb9292773', 'boot_index': None, 'connection_info': None, 'delete_on_termination': False, 'destination_type': 'volume', 'device_name': '/dev/vdb', 'device_type': None, 'disk_bus': None, 'guest_format': None, 'instance_uuid': 'f0950feb-f797-4060-9ea9-b07213c56d1f', 'snapshot_id': None, 'source_type': 'volume', 'tag': None, 'uuid': 'def9a9e7-948e-4a43-8464-1677942c28a3', 'volume_id': 'af12edfe-39ce-4183-bb9a-1fc8dec3943f', 'volume_size': None}], 'initial_owner': {'generation': 0, 'host': 'api1', 'id': 'api-owner', 'role': 'api'}, 'policy': {'binding': [{'device': {'device_id': 'def9a9e7-948e-4a43-8464-1677942c28a3', 'device_type': 'disk'}, 'identity': {'attachment_id': 'ddc16666-86c6-4cdd-8511-bb4fb9292773', 'destination_type': 'volume', 'device_name': '/dev/vdb', 'device_type': None, 'image_id': None, 'snapshot_id': None, 'source_type': 'volume', 'uuid': 'def9a9e7-948e-4a43-8464-1677942c28a3', 'volume_id': '7e5cf57f-bc22-4b6a-9556-f3acddc87fee'}}], 'generation': 1, 'order': [{'device_id': 'def9a9e7-948e-4a43-8464-1677942c28a3', 'device_type': 'disk'}], 'request_hash': '9a74dc5a0d997dd518c9972f7faad86d9f83a5dfceaf300e9ee960ef28613c84', 'token_id': '651acc07-ac1c-427c-a56b-bd5d3fb8cda8'}, 'policy_rows': [{'boot_index': 0, 'device_id': 'def9a9e7-948e-4a43-8464-1677942c28a3', 'device_type': 'disk', 'uuid': '92d0912b-c61b-4b75-ab7d-e193316297a0'}], 'source': {'generation': 4, 'host': 'compute1', 'image_ref': None, 'node': None, 'power_state': None, 'task_state': None, 'vm_state': 'active'}, 'topology': None, 'version': 1}}, 'reason_code': None, 'closed_at': None, 'created_at': datetime.datetime(2026, 11, 13, 16, 52, 52, 834918), 'updated_at': None}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.327s
+
+FAILED (failures=1)

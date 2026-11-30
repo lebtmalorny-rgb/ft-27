@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_provider_code_is_mandatory_before_daemon_start (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_provider_code_is_mandatory_before_daemon_start) ... FAIL
+
+======================================================================
+FAIL: test_provider_code_is_mandatory_before_daemon_start (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_provider_code_is_mandatory_before_daemon_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 229, in test_provider_code_is_mandatory_before_daemon_start
+    with self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

@@ -1,0 +1,32 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_fixed_socket_only_no_existing_socket_adoption (nova.tests.unit.virt.libvirt.test_lun_firmware_supervisor.SupervisorTest.test_fixed_socket_only_no_existing_socket_adoption) ... FAIL
+test_rpc_requires_authenticated_tls_and_pinned_credentials_config (nova.tests.unit.virt.libvirt.test_lun_firmware_supervisor.SupervisorTest.test_rpc_requires_authenticated_tls_and_pinned_credentials_config) ... FAIL
+
+======================================================================
+FAIL: test_fixed_socket_only_no_existing_socket_adoption (nova.tests.unit.virt.libvirt.test_lun_firmware_supervisor.SupervisorTest.test_fixed_socket_only_no_existing_socket_adoption)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_supervisor.py", line 43, in test_fixed_socket_only_no_existing_socket_adoption
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_supervisor.py", line 15, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : actual supervisor entry point missing
+
+======================================================================
+FAIL: test_rpc_requires_authenticated_tls_and_pinned_credentials_config (nova.tests.unit.virt.libvirt.test_lun_firmware_supervisor.SupervisorTest.test_rpc_requires_authenticated_tls_and_pinned_credentials_config)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_supervisor.py", line 20, in test_rpc_requires_authenticated_tls_and_pinned_credentials_config
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_supervisor.py", line 15, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : actual supervisor entry point missing
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=2)

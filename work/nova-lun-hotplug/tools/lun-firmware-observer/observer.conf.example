@@ -1,0 +1,14 @@
+# Template only. No credentials are shipped or created by this source package.
+[DEFAULT]
+host = REPLACE_WITH_ACTUAL_NOVA_COMPUTE_HOST
+# Supply dedicated authenticated cell broker credentials through this pinned,
+# root-owned 0600 file. The observer never reads credentials from Unix requests.
+# transport_url = rabbit://...
+
+[libvirt]
+lun_firmware_observer_enabled = false
+
+[oslo_messaging_rabbit]
+ssl = true
+ssl_enforce_hostname_verification = true
+ssl_ca_file = /etc/nova-lun-firmware/broker-ca.pem

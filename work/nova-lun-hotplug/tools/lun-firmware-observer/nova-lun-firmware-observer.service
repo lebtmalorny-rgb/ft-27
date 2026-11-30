@@ -1,0 +1,18 @@
+[Unit]
+Description=Qualified pre-start libvirt firmware observer
+After=network-online.target
+ConditionPathExists=/etc/nova-lun-firmware/profile.json
+ConditionPathExists=/etc/nova-lun-firmware/observer.conf
+ConditionPathIsDirectory=/run/nova-lun-firmware
+ConditionPathExists=!/run/libvirt/virtqemud-sock
+
+[Service]
+Type=simple
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/bin/python3.11 -I -B -S /usr/libexec/nova-lun-firmware-observer.py
+Restart=no
+KillMode=control-group
+# Deliberately no Install section: enabling/deployment is a separate gate.
+# No LSM, namespace, seccomp, mount or credential policy is disabled here.

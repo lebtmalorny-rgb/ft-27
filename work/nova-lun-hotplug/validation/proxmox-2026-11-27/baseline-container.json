@@ -1,0 +1,12 @@
+{
+  "result": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "80f772",
+      "wall_time_seconds": 0.000031333,
+      "exit_code": 0,
+      "original_token_count": 329,
+      "output": "Modules with known eventlet monkey patching issues were imported prior to eventlet monkey patching: urllib3, oslo_context.context. This warning can usually be ignored if the caller is only importing and not executing nova code.\n{\n  \"candidate\": false,\n  \"python\": \"3.9.25 (main, Jul 13 2026, 00:00:00) \\n[GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]\",\n  \"checks\": {\n    \"nova.version\": {\n      \"ok\": true,\n      \"file\": \"/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/version.py\"\n    },\n    \"nova.objects.service\": {\n      \"ok\": true,\n      \"file\": \"/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/objects/service.py\"\n    },\n    \"nova.api.openstack.api_version_request\": {\n      \"ok\": true,\n      \"file\": \"/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/api/openstack/api_version_request.py\"\n    },\n    \"nova.compute.manager\": {\n      \"ok\": true,\n      \"file\": \"/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/compute/manager.py\"\n    },\n    \"nova.conductor.manager\": {\n      \"ok\": true,\n      \"file\": \"/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/conductor/manager.py\"\n    }\n  },\n  \"packages\": {\n    \"nova\": \"31.3.2.dev3\",\n    \"os-brick\": \"6.11.1\",\n    \"keystoneauth1\": \"5.10.0\",\n    \"oslo.concurrency\": \"7.1.0\",\n    \"python-cinderclient\": \"9.7.0\"\n  },\n  \"SERVICE_VERSION\": 68\n}\n"
+    }
+  }
+}

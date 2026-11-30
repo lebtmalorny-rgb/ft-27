@@ -1,0 +1,31 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_libvirt_10_0_refuses_newer_template_format_xml_attribute (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_libvirt_10_0_refuses_newer_template_format_xml_attribute) ... FAIL
+test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful) ... ERROR
+
+======================================================================
+ERROR: test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 148, in test_real_provider_missing_domain_stateless_and_stateful
+    observer.observe(dict(request, nonce='c' * 64))))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_observer.py", line 167, in observe
+    wire.require(len(data) >= 64 and data[40:44] == b'_FVH' and
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_protocol.py", line 23, in require
+    raise Refused(reason)
+nova.virt.libvirt.firmware_protocol.Refused: unsupported_nvram_header
+
+======================================================================
+FAIL: test_libvirt_10_0_refuses_newer_template_format_xml_attribute (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_libvirt_10_0_refuses_newer_template_format_xml_attribute)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 160, in test_libvirt_10_0_refuses_newer_template_format_xml_attribute
+    self.assertRaises(wire.Refused, p.roles, inputs)
+AssertionError: Refused not raised by roles
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.007s
+
+FAILED (failures=1, errors=1)

@@ -1,0 +1,36 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) ... 
+  test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="off"/>') ... FAIL
+  test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm/>') ... FAIL
+  test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="on"><tseg unit="MiB">16</tseg></smm>') ... FAIL
+
+======================================================================
+FAIL: test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="off"/>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 60, in test_ordinary_smm_vocabulary_roundtrips_without_losing_devices
+    self.assertEqual(1, len(guest.get_all_devices()))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm/>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 60, in test_ordinary_smm_vocabulary_roundtrips_without_losing_devices
+    self.assertEqual(1, len(guest.get_all_devices()))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_ordinary_smm_vocabulary_roundtrips_without_losing_devices (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_ordinary_smm_vocabulary_roundtrips_without_losing_devices) (smm='<smm state="on"><tseg unit="MiB">16</tseg></smm>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 60, in test_ordinary_smm_vocabulary_roundtrips_without_losing_devices
+    self.assertEqual(1, len(guest.get_all_devices()))
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=3)

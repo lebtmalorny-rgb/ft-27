@@ -1,0 +1,29 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_maps_retains_actual_objects_and_conflicting_same_path_segments (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_maps_retains_actual_objects_and_conflicting_same_path_segments) ... FAIL
+
+======================================================================
+FAIL: test_maps_retains_actual_objects_and_conflicting_same_path_segments (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_maps_retains_actual_objects_and_conflicting_same_path_segments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 32, in test_maps_retains_actual_objects_and_conflicting_same_path_segments
+    self.assertEqual([dict(path='/lib/driver.so', dev=os.makedev(8, 1),
+AssertionError: Lists differ: [{'path': '/lib/driver.so', 'dev': 1342177[69 chars]222}] != ['/lib/driver.so']
+
+First differing element 0:
+{'path': '/lib/driver.so', 'dev': 134217729, 'ino': 111}
+'/lib/driver.so'
+
+First list contains 1 additional elements.
+First extra element 1:
+{'path': '/lib/driver.so', 'dev': 134217729, 'ino': 222}
+
++ ['/lib/driver.so']
+- [{'dev': 134217729, 'ino': 111, 'path': '/lib/driver.so'},
+-  {'dev': 134217729, 'ino': 222, 'path': '/lib/driver.so'}]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

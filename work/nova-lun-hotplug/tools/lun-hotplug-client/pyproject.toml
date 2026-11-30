@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nova-lun-hotplug-client"
+version = "0.1.0"
+description = "Keystone-authenticated client for PVS2.108 managed LUN hotplug"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["keystoneauth1>=3.16.0"]
+
+[project.scripts]
+nova-lun-hotplug = "nova_lun_hotplug.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nova_lun_hotplug*"]
+
+[project.optional-dependencies]
+test = ["requests>=2.25.1"]

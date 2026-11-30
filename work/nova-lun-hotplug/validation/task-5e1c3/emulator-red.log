@@ -1,0 +1,17 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_exact_loader_nvram_features_roundtrip (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_exact_loader_nvram_features_roundtrip) ... FAIL
+
+======================================================================
+FAIL: test_exact_loader_nvram_features_roundtrip (nova.tests.unit.virt.libvirt.test_lun_firmware_config.FirmwareConfigTest.test_exact_loader_nvram_features_roundtrip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_config.py", line 29, in test_exact_loader_nvram_features_roundtrip
+    self.assertIsNotNone(actual.find(path))
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

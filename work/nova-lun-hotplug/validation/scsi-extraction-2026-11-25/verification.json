@@ -1,0 +1,91 @@
+{
+  "source_count": 1957,
+  "changed": [
+    "nova-lun-hotplug/nova/compute/storage_dependencies.py",
+    "nova-lun-hotplug/nova/compute/storage_mutation.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_owned_connection.py",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_connector.py",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_hotplug.py",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_scsi_transport.py",
+    "nova-lun-hotplug/nova/virt/libvirt/driver.py",
+    "nova-lun-hotplug/nova/virt/libvirt/lun_hotplug.py",
+    "nova-lun-hotplug/nova/virt/libvirt/scsi_transport.py",
+    "nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py"
+  ],
+  "existing_unchanged": 1946,
+  "source_freeze_unchanged": true,
+  "unchanged_ast_symbols": [
+    "_Executor",
+    "_StorageSCSI",
+    "_WorkerProgress",
+    "iscsi_connector",
+    "fc_connector",
+    "_readonly_connector_execute",
+    "connector_properties"
+  ],
+  "dependency_qualification_ast_unchanged": true,
+  "target_adoption_before_after_identical_failures": [
+    {
+      "test": "ERROR: test_offloaded_new_target_attachment_preserves_empty_source (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_offloaded_new_target_attachment_preserves_empty_source)",
+      "exception": "nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state."
+    },
+    {
+      "test": "ERROR: test_pre_live_lun_and_ordinary_boot_cdrom_frontend (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_lun_and_ordinary_boot_cdrom_frontend)",
+      "exception": "AttributeError: 'TargetInvocation' object has no attribute 'snapshot'"
+    },
+    {
+      "test": "ERROR: test_actual_uefi_adoption_provider_and_detach (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_actual_uefi_adoption_provider_and_detach)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "ERROR: test_initial_adoption_rejects_unqualified_restore_flavor (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_initial_adoption_rejects_unqualified_restore_flavor)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "ERROR: test_local_boot_association_refuses_ambiguity_and_missing_volume_id (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_local_boot_association_refuses_ambiguity_and_missing_volume_id)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "ERROR: test_local_boot_rebound_after_preview_refuses_publication (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_local_boot_rebound_after_preview_refuses_publication)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "ERROR: test_local_image_root_boot_publishes_and_restores (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_local_image_root_boot_publishes_and_restores)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "ERROR: test_old_service_cannot_bypass_adoption_capability (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_old_service_cannot_bypass_adoption_capability)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "ERROR: test_root_adoption_succeeds_but_journal_detach_refuses (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_root_adoption_succeeds_but_journal_detach_refuses)",
+      "exception": "nova.exception.DBNotAllowed: nova-compute attempted direct database access which is not allowed by policy"
+    },
+    {
+      "test": "FAIL: test_target_contract_versions_refuse_old_object (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_target_contract_versions_refuse_old_object)",
+      "exception": "testtools.matchers._impl.MismatchError: '1.20' != '1.21'"
+    }
+  ],
+  "sha256": {
+    "nova-lun-hotplug/nova/compute/storage_dependencies.py": "d8f907f502d0a025355705ed273b1643343658b42b835082faaf4f19a6cdc325",
+    "nova-lun-hotplug/nova/compute/storage_mutation.py": "df9e98d63a1970d6dd45401be3a2d02fb57551bff65e5d5c82adb6cf7d68ef2e",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py": "adb691ae81b33b86ab688783468e38f4520466662dba2bf0cc2f83784b41ae8a",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_owned_connection.py": "b6356cc957a795737c71f460787a423fe8e1c2190c85973d6bf0ac3534274f92",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_connector.py": "1a809caf5c2e2a7766d7cd82641516c0f513b8a4026401d91b3f2702d0da6c86",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_hotplug.py": "44b8a7424b530c3d01b2f7ca15895af8d89286d26a8411aa892b1421bf75fc80",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_scsi_transport.py": "addb32bb0ac5fbc02bf0d6a7ee73cf0259962bba227a9237bd67bda349422324",
+    "nova-lun-hotplug/nova/virt/libvirt/driver.py": "6026fa7ddcfafa958666cb5aa187ee754f597bb6e4ca3728a3e9572f80112b42",
+    "nova-lun-hotplug/nova/virt/libvirt/lun_hotplug.py": "d63b2b3de46bbf6b4b6d84f3d17639b8beee5d995ab51788967fe37caec6634f",
+    "nova-lun-hotplug/nova/virt/libvirt/scsi_transport.py": "90f132553a8fb6a5c74c08d4dd112fcb852b44996181691cdb859b11762471b1",
+    "nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py": "549dab5f5c4a9ecefe8ff126196af181f0f88367af63c5a66898846256bdc498"
+  },
+  "checks": [
+    "compile",
+    "flake8 F/E9/W6",
+    "scoped git diff --check",
+    "source freeze",
+    "mechanical symbol relocation",
+    "pre-extraction import overlay regression comparison"
+  ]
+}

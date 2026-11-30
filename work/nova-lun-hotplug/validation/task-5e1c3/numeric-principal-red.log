@@ -1,0 +1,36 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_numeric_principal_uses_libvirt_plus_prefix (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_numeric_principal_uses_libvirt_plus_prefix) ... ERROR
+
+======================================================================
+ERROR: test_numeric_principal_uses_libvirt_plus_prefix (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_numeric_principal_uses_libvirt_plus_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_host.py", line 65, in principal
+    else pwd.getpwnam(selected))
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1183, in _execute_mock_call
+    raise effect
+KeyError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 276, in test_numeric_principal_uses_libvirt_plus_prefix
+    p.principal(dict(user=user, group=group)))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_host.py", line 74, in principal
+    raise wire.Refused('unqualified_principal') from exc
+nova.virt.libvirt.firmware_protocol.Refused: unqualified_principal
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

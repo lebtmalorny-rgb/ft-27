@@ -1,0 +1,56 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_binding_checks_independent_protected_host_cell_node_owner (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_binding_checks_independent_protected_host_cell_node_owner) ... FAIL
+test_phase_revision_not_stable_resource_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_phase_revision_not_stable_resource_identity) ... FAIL
+test_roles_are_derived_from_protected_boot (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_roles_are_derived_from_protected_boot) ... FAIL
+test_unsafe_paths_and_unsupported_nvram_format_refuse (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_unsafe_paths_and_unsupported_nvram_format_refuse) ... FAIL
+
+======================================================================
+FAIL: test_binding_checks_independent_protected_host_cell_node_owner (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_binding_checks_independent_protected_host_cell_node_owner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 73, in test_binding_checks_independent_protected_host_cell_node_owner
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : finite observer provider missing
+
+======================================================================
+FAIL: test_phase_revision_not_stable_resource_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_phase_revision_not_stable_resource_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 87, in test_phase_revision_not_stable_resource_identity
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : finite observer provider missing
+
+======================================================================
+FAIL: test_roles_are_derived_from_protected_boot (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_roles_are_derived_from_protected_boot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 49, in test_roles_are_derived_from_protected_boot
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : finite observer provider missing
+
+======================================================================
+FAIL: test_unsafe_paths_and_unsupported_nvram_format_refuse (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_unsafe_paths_and_unsupported_nvram_format_refuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 60, in test_unsafe_paths_and_unsupported_nvram_format_refuse
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_observer.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : finite observer provider missing
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+FAILED (failures=4)

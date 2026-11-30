@@ -1,0 +1,43 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_generic_cannot_mint_null_reserved_source_receipt (nova.tests.unit.compute.test_lun_initial_source.InitialSourceTest.test_generic_cannot_mint_null_reserved_source_receipt)
+nova.tests.unit.compute.test_lun_initial_source.InitialSourceTest.test_generic_cannot_mint_null_reserved_source_receipt ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_generic_cannot_mint_null_reserved_source_receipt (nova.tests.unit.compute.test_lun_initial_source.InitialSourceTest.test_generic_cannot_mint_null_reserved_source_receipt)
+nova.tests.unit.compute.test_lun_initial_source.InitialSourceTest.test_generic_cannot_mint_null_reserved_source_receipt
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-15 23:54:59,174 INFO [nova.db.migration] Applying migration(s)
+2026-11-15 23:54:59,188 INFO [nova.db.migration] Migration(s) applied
+2026-11-15 23:54:59,197 INFO [nova.db.migration] Applying migration(s)
+2026-11-15 23:54:59,270 INFO [nova.db.migration] Migration(s) applied
+2026-11-15 23:54:59,290 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-15 23:54:59,291 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-15 23:54:59,291 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-15 23:54:59,503 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_initial_source.py", line 176, in test_generic_cannot_mint_null_reserved_source_receipt
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function update at 0x10f1e8540> returned {'id': 'fb405dbc-dca0-4789-83f1-5c7c5fb47e87', 'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'project_id': 'project', 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'kind': 'attach', 'request': {'delete_on_termination': False, 'device': None, 'device_type': 'lun', 'disk_bus': 'scsi', 'tag': None, 'version': 1}, 'request_hash': 'b78fa9132d87d048e7d9ec289e9fdb6f19620f44d0b0fa3aace6cff950efdd52', 'idempotency_key': '146b92b2-cefd-48ae-add2-e89bee59c499', 'revision': 2, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': 'worker', 'generation': 1, 'status': 'running', 'phase': None, 'phases': {}, 'native_intents': {}, 'reason_code': None, 'observations': {'initial_placeholder': {'operation_id': 'fb405dbc-dca0-4789-83f1-5c7c5fb47e87', 'topology_revision': 1}, 'initial_source': None}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 15, 20, 54, 59, 586830), 'updated_at': datetime.datetime(2026, 11, 15, 20, 54, 59, 590544)}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.502s
+
+FAILED (failures=1)

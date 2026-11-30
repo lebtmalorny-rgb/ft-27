@@ -1,0 +1,126 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_stop (nova.tests.unit.compute.test_compute.ComputeTestCase.test_stop)
+nova.tests.unit.compute.test_compute.ComputeTestCase.test_stop ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ADMISSION_EXCEPTION_TYPE=RequiredOptError
+  File "validation/run-unit.py", line 75, in inspect_admission
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 319, in lock
+    ext_lock = external_lock(name, lock_file_prefix, lock_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 209, in external_lock
+    lock_file_path = _get_lock_path(name, lock_file_prefix, lock_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 203, in _get_lock_path
+    raise cfg.RequiredOptError('lock_path', 'oslo_concurrency')
+ADMISSION_EXCEPTION_TYPE=OrdinaryNVMeConsumerIncomplete
+  File "validation/run-unit.py", line 76, in inspect_admission
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 415, in inner
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3475, in do_terminate_instance
+    self._delete_instance(context, instance, bdms)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3439, in _delete_instance
+    self._complete_deletion(context, instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 865, in guarded
+    if boundary(values['self'], context, instance, action):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 842, in boundary
+    ordinary_md_runtime.failed_authority(context, local_host, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/ordinary_md_runtime.py", line 165, in failed_authority
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+ERROR
+
+======================================================================
+ERROR: test_stop (nova.tests.unit.compute.test_compute.ComputeTestCase.test_stop)
+nova.tests.unit.compute.test_compute.ComputeTestCase.test_stop
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 10:27:35,053 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 10:27:35,070 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 10:27:35,080 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 10:27:35,165 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 10:27:35,189 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:27:35,189 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:27:35,190 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 10:27:35,193 INFO [nova.virt.driver] Loading compute driver 'fake.SmallFakeDriver'
+2026-11-18 10:27:35,203 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+2026-11-18 10:27:35,204 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+2026-11-18 10:27:35,204 WARNING [nova.compute.manager] Found orphan compute node 2 hypervisor host is fake_phyp1, nodes are {'fakenode1', 'fakenode2'}. We are not deleting this as the driver says this node has not been deleted.
+2026-11-18 10:27:35,271 WARNING [nova.compute.resource_tracker] No compute node record for fake-mini:0c0803bb-a029-4cf4-8dc6-cd4391416124
+2026-11-18 10:27:35,273 INFO [nova.compute.resource_tracker] Compute node record created for fake-mini:fakenode1 with uuid: 0c0803bb-a029-4cf4-8dc6-cd4391416124
+2026-11-18 10:27:35,280 WARNING [nova.compute.resource_tracker] No compute node record for fake-mini:eac90ec6-3163-4980-9ab3-87c7f087a6cd
+2026-11-18 10:27:35,281 INFO [nova.compute.resource_tracker] Compute node record created for fake-mini:fakenode2 with uuid: eac90ec6-3163-4980-9ab3-87c7f087a6cd
+2026-11-18 10:27:35,294 ERROR [stevedore.extension] Could not load 'oslo_cache.memcache_pool': No module named 'memcache'
+2026-11-18 10:27:35,320 WARNING [nova.compute.resource_tracker] Host field should not be set on the instance until resources have been claimed.
+2026-11-18 10:27:35,321 WARNING [nova.compute.resource_tracker] Node field should not be set on the instance until resources have been claimed.
+2026-11-18 10:27:35,321 INFO [nova.compute.claims] Claim successful on node fakenode1
+2026-11-18 10:27:35,352 INFO [nova.compute.manager] Took 0.00 seconds to spawn the instance on the hypervisor.
+2026-11-18 10:27:35,360 INFO [nova.compute.manager] Took 0.05 seconds to build instance.
+2026-11-18 10:27:35,394 INFO [nova.compute.manager] Terminating instance
+2026-11-18 10:27:35,396 INFO [nova.compute.manager] Took 0.00 seconds to destroy the instance on the hypervisor.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_compute.py", line 2342, in test_stop
+    self.compute.terminate_instance(self.context, instance, [])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 66, in wrapped
+    with excutils.save_and_reraise_exception() as saved:
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 64, in wrapped
+    return f(self, context, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 167, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1488, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 232, in decorated_function
+    with excutils.save_and_reraise_exception() as saved:
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 222, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3489, in terminate_instance
+    do_terminate_instance(instance, bdms)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 415, in inner
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3475, in do_terminate_instance
+    self._delete_instance(context, instance, bdms)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3439, in _delete_instance
+    self._complete_deletion(context, instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 865, in guarded
+    if boundary(values['self'], context, instance, action):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 842, in boundary
+    ordinary_md_runtime.failed_authority(context, local_host, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/ordinary_md_runtime.py", line 165, in failed_authority
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.570s
+
+FAILED (errors=1)

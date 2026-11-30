@@ -1,0 +1,129 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) ... 
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=True) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=False) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=True) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=False) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=True) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=False) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=True) ... FAIL
+  test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=False) ... FAIL
+test_mutable_snapshot_is_metadata_only (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_mutable_snapshot_is_metadata_only) ... FAIL
+test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution) ... FAIL
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=4096, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=24576, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=8192, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_special_objects_refuse_without_data_open (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_special_objects_refuse_without_data_open) (kind=49152, immutable=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 88, in test_special_objects_refuse_without_data_open
+    self.assertRaises(wire.Refused, runtime.file_snapshot,
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_mutable_snapshot_is_metadata_only (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_mutable_snapshot_is_metadata_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 96, in test_mutable_snapshot_is_metadata_only
+    data, identity = runtime.file_snapshot('/safe/firmware', False)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_runtime.py", line 123, in file_snapshot
+    fd = os.open(parts[-1], flags, dir_fd=directory)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 55, in opened
+    raise AssertionError('ordinary open before regular proof')
+AssertionError: ordinary open before regular proof
+
+======================================================================
+FAIL: test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution (nova.tests.unit.virt.libvirt.test_lun_firmware_filesystem.FilesystemTest.test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 106, in test_immutable_hash_uses_verified_object_and_refuses_reopen_substitution
+    data, identity = runtime.file_snapshot('/safe/firmware')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_runtime.py", line 123, in file_snapshot
+    fd = os.open(parts[-1], flags, dir_fd=directory)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_filesystem.py", line 55, in opened
+    raise AssertionError('ordinary open before regular proof')
+AssertionError: ordinary open before regular proof
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.006s
+
+FAILED (failures=10)

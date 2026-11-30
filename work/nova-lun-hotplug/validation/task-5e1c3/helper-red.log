@@ -1,0 +1,44 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_fixed_helper_abi_no_shell_or_arbitrary_argv (nova.tests.unit.virt.libvirt.test_lun_firmware_helper.HelperTest.test_fixed_helper_abi_no_shell_or_arbitrary_argv) ... FAIL
+test_helper_failure_timeout_or_bad_identity_refuses (nova.tests.unit.virt.libvirt.test_lun_firmware_helper.HelperTest.test_helper_failure_timeout_or_bad_identity_refuses) ... FAIL
+test_nvram_uid_append_immutable_and_empty_refuse (nova.tests.unit.virt.libvirt.test_lun_firmware_helper.HelperTest.test_nvram_uid_append_immutable_and_empty_refuse) ... FAIL
+
+======================================================================
+FAIL: test_fixed_helper_abi_no_shell_or_arbitrary_argv (nova.tests.unit.virt.libvirt.test_lun_firmware_helper.HelperTest.test_fixed_helper_abi_no_shell_or_arbitrary_argv)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_helper.py", line 27, in test_fixed_helper_abi_no_shell_or_arbitrary_argv
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_helper.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : fixed native helper consumer missing
+
+======================================================================
+FAIL: test_helper_failure_timeout_or_bad_identity_refuses (nova.tests.unit.virt.libvirt.test_lun_firmware_helper.HelperTest.test_helper_failure_timeout_or_bad_identity_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_helper.py", line 42, in test_helper_failure_timeout_or_bad_identity_refuses
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_helper.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : fixed native helper consumer missing
+
+======================================================================
+FAIL: test_nvram_uid_append_immutable_and_empty_refuse (nova.tests.unit.virt.libvirt.test_lun_firmware_helper.HelperTest.test_nvram_uid_append_immutable_and_empty_refuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_helper.py", line 59, in test_nvram_uid_append_immutable_and_empty_refuse
+    p = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_helper.py", line 16, in module
+    self.assertIsNotNone(importlib.util.find_spec(name),
+AssertionError: unexpectedly None : fixed native helper consumer missing
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (failures=3)

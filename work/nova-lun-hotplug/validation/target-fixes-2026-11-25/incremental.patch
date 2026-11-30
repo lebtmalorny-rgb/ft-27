@@ -1,0 +1,224 @@
+--- a/nova/compute/lun_startup.py
++++ b/nova/compute/lun_startup.py
+@@ -126,7 +126,9 @@
+         from nova.compute import ordinary_md_runtime as md_runtime
+         resources = secrets.dispatch_resources(self.record, phase, intent)
+         md_values = md_reservations.pending(self.record)
+-        host = self.record['admitted_host']
++        # Local resources belong to the executing owner. For a destination
++        # grant, admitted_host still identifies the source (or is None).
++        host = self.owner['host']
+         with secrets.gate(host, resources):
+             with md_runtime.gate(host) if md_values else contextlib.nullcontext():
+                 if md_values:
+@@ -135,7 +137,7 @@
+ 
+     def _native_mount(self, phase, intent, helper, instance):
+         if phase.startswith(('mount:', 'ordinary_mount:', 'share_directory:')):
+-            with mount_gate(self.record['admitted_host']):
++            with mount_gate(self.owner['host']):
+                 from nova.virt.libvirt.volume import mount
+                 if phase.startswith('share_directory:'):
+                     from nova.compute import ceph_directory_contract
+@@ -144,7 +146,7 @@
+                 else:
+                     path = intent['mountpoint']
+                 mount.get_manager().refresh_reservations(
+-                    self.record['admitted_host'], path, self.record)
++                    self.owner['host'], path, self.record)
+                 return self._native(phase, intent, helper, instance)
+         return self._native(phase, intent, helper, instance)
+ 
+@@ -165,11 +167,11 @@
+                     if guard is None:
+                         raise exception.DeviceMutationConflict()
+                     invocation._ordinary_nvme_permit = guard.issue(invocation)
+-                ordinary_md_runtime.STATE.register(self.record['admitted_host'], self.record, invocation)
++                ordinary_md_runtime.STATE.register(self.owner['host'], self.record, invocation)
+             result = invocation.run(lambda: helper(invocation))
+             self.action('confirm', grant, result)
+             if md_owned:
+-                ordinary_md_runtime.STATE.acknowledge(self.record['admitted_host'],
++                ordinary_md_runtime.STATE.acknowledge(self.owner['host'],
+                                                      self.record, invocation, result)
+             if phase.startswith('share_directory:'):
+                 from nova.virt.libvirt.volume import mount
+--- a/nova/tests/unit/compute/test_lun_adoption.py
++++ b/nova/tests/unit/compute/test_lun_adoption.py
+@@ -105,7 +105,7 @@
+         from nova.tests.unit.virt.libvirt import test_lun_firmware_observer
+         from nova.virt.libvirt import lun_boot
+         from nova.conductor import rpcapi
+-        db.instance_update(self.context, local.UUID, {'node': 'node1'})
++        self.fixture_instance_values({'node': 'node1', 'compute_id': None})
+         self.instance.node = 'node1'
+         self.instance.obj_reset_changes()
+         self.flags(lun_firmware_observer_enabled=True, group='libvirt')
+@@ -134,13 +134,12 @@
+             self.assertEqual(before, files['/var/lib/libvirt/nvram/guest.fd'])
+ 
+     def test_initial_adoption_rejects_unqualified_restore_flavor(self):
+-        extra = db.instance_extra_get_by_instance_uuid(
+-            self.context, local.UUID, columns=['flavor'])
+-        flavor = jsonutils.loads(extra['flavor'])
+-        flavor['cur']['nova_object.data']['extra_specs'][
+-            'resources:VGPU'] = '1'
+-        db.instance_extra_update_by_uuid(self.context, local.UUID,
+-            dict(flavor=jsonutils.dumps(flavor)))
++        instance = objects.Instance.get_by_uuid(
++            self.context, local.UUID, expected_attrs=['flavor'])
++        flavor = instance.flavor.obj_clone()
++        flavor.extra_specs = dict(flavor.extra_specs, **{'resources:VGPU': '1'})
++        instance.flavor = flavor
++        instance.save()
+         response = self.http()
+         self.assertEqual(200, response.status_int)
+         preview = response.json['lunAdoptionPreview']
+@@ -155,7 +154,11 @@
+         from nova import exception
+         service = objects.Service.get_by_host_and_binary(self.context,
+             'compute1', 'nova-compute')
+-        db.service_update(self.context, service.id, {'version': 80})
++        # Seed an externally old service, not a compute-side operation. OVO
++        # save correctly refuses this downgrade; restore the DB ban before
++        # the adoption qualifier runs in the conductor-bound variant.
++        with mock.patch.object(db, 'DISABLE_DB_ACCESS', False):
++            db.service_update(self.context, service.id, {'version': 80})
+         self.assertRaises(exception.LunHotplugUnsupported,
+             lun_adoption.qualify, self.manager, self.context)
+         self.assertEqual([], self.events)
+@@ -228,8 +231,7 @@
+ 
+     def test_root_adoption_succeeds_but_journal_detach_refuses(self):
+         # This source boots its LUN; it has no second unbound local root.
+-        db.instance_update(self.context, local.UUID,
+-                           {'root_device_name': '/dev/sdb'})
++        self.fixture_instance_values({'root_device_name': '/dev/sdb'})
+         self.instance.root_device_name = '/dev/sdb'
+         for scope, xml in self.domain.xml.items():
+             root = etree.fromstring(xml.encode())
+@@ -614,9 +616,15 @@
+         self.assertEqual('CONFIRMED', result.phases['allocation_release'])
+         self.assertIsNone(topology.active_operation_id)
+ 
++    def fixture_instance_values(self, values):
++        # Keep normal object indirection active in the conductor-bound tests.
++        instance = objects.Instance.get_by_uuid(self.context, local.UUID)
++        for name, value in values.items():
++            setattr(instance, name, value)
++        instance.save()
++
+     def local_boot_root(self):
+-        db.instance_update(self.context, local.UUID,
+-                           {'image_ref': uuids.root_image})
++        self.fixture_instance_values({'image_ref': uuids.root_image})
+         self.instance.image_ref = uuids.root_image
+         root = objects.BlockDeviceMapping(self.context,
+             uuid=uuids.root_bdm, instance_uuid=local.UUID,
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -163,7 +163,8 @@
+         flavor = objects.Flavor(name='small', flavorid='small', memory_mb=512,
+             vcpus=1, root_gb=1, ephemeral_gb=0, swap=0, extra_specs={})
+         db.instance_extra_update_by_uuid(self.context, UUID, {'flavor':
+-            jsonutils.dumps({'cur': flavor.obj_to_primitive()})})
++            jsonutils.dumps({'cur': flavor.obj_to_primitive(),
++                             'old': None, 'new': None})})
+         db.virtual_interface_create(self.context, dict(uuid=uuids.port,
+             instance_uuid=UUID, address='52:54:00:00:00:01', network_id=1))
+         self.instance = objects.Instance.get_by_uuid(
+--- a/nova/tests/unit/compute/test_lun_target.py
++++ b/nova/tests/unit/compute/test_lun_target.py
+@@ -454,15 +454,16 @@
+         from nova.compute import lun_target
+         from nova.compute import manager
+         from nova.scheduler import manager as scheduler
+-        self.assertEqual('1.20', objects.InstanceDeviceMutation.VERSION)
+-        self.assertEqual('1.20', objects.InstanceDeviceMutation.MIN_VERSION)
+-        self.assertEqual(82, objects.service.SERVICE_VERSION)
++        self.assertEqual('1.21', objects.InstanceDeviceMutation.VERSION)
++        self.assertEqual('1.21', objects.InstanceDeviceMutation.MIN_VERSION)
++        self.assertEqual(83, objects.service.SERVICE_VERSION)
+         self.assertEqual('6.14', manager.ComputeManager.target.version)
+         self.assertEqual('4.6', scheduler.SchedulerManager.target.version)
+         self.assertEqual('CUSTOM_NOVA_LUN_TARGET_V1', lun_target.TRAIT)
+-        self.assertRaises(exception.ObjectActionError,
+-                          objects.InstanceDeviceMutation().obj_to_primitive,
+-                          target_version='1.19')
++        for version in ('1.19', '1.20'):
++            self.assertRaises(exception.ObjectActionError,
++                              objects.InstanceDeviceMutation().obj_to_primitive,
++                              target_version=version)
+ 
+     def test_cross_cell_entry_refuses_before_migration_save(self):
+         self.admitted()
+@@ -662,6 +663,14 @@
+ 
+     def test_offloaded_new_target_attachment_preserves_empty_source(self):
+         self._destination_connection(offloaded=True)
++
++    def test_target_native_resources_use_destination_host_gate(self):
++        from nova.compute import volume_secret_contract
++        with mock.patch.object(volume_secret_contract, 'gate',
++                               wraps=volume_secret_contract.gate) as gate:
++            self._destination_connection()
++        self.assertEqual(['target'], [call.args[0]
++                                      for call in gate.call_args_list])
+ 
+     def test_pre_live_missing_binding_refuses_before_connect(self):
+         self._destination_connection(pre_live=True, missing=True)
+@@ -763,6 +772,18 @@
+         attachment['connector'] = copy.deepcopy(target_connector)
+         self.volume_api.records[uuids.destination_attachment] = attachment
+         if extra:
++            from os_brick.initiator.connectors import fibre_channel
++            # Exercise the owned ordinary wrapper and frontend, replacing
++            # only the os-brick connect body that would access the test SAN.
++            ordinary_connect = mock.Mock(
++                return_value={'path': '/dev/mapper/test-cdrom'})
++
++            def connect_volume(self, connection_properties):
++                # Preserve the explicitly qualified os-brick signature.
++                return ordinary_connect(self, connection_properties)
++
++            self.patch(fibre_channel.FibreChannelConnector, 'connect_volume',
++                       connect_volume)
+             extra_attachment = copy.deepcopy(attachment)
+             extra_attachment.update(id=uuids.extra_target_attachment,
+                                     volume_id=uuids.extra_volume)
+@@ -876,6 +897,7 @@
+                     (prepared.bdms[0].dev, prepared.bdms[0].bus,
+                      prepared.bdms[0].type))
+                 if extra:
++                    ordinary_connect.assert_called_once()
+                     self.assertEqual(('sdc', 'scsi', 'cdrom', 1),
+                         (prepared.bdms[1].dev, prepared.bdms[1].bus,
+                          prepared.bdms[1].type, prepared.bdms[1].boot_index))
+@@ -894,7 +916,8 @@
+      receiving.record['phases'][phase]['state'])
+         self.assertEqual(result, receiving.record['phase_results'][phase][
+             'output']['connection_info'])
+-        self.assertEqual(['connect'] * (2 if extra else 1), self.events)
++        # The ordinary CD-ROM uses its own os-brick connector, asserted above.
++        self.assertEqual(['connect'], self.events)
+         provenance = receiving.record['action_receipts'][
+             'destination']['connections'][original['uuid']]
+         self.assertEqual('target', provenance['connector']['host'])
+--- a/nova/virt/libvirt/storage_adapters.py
++++ b/nova/virt/libvirt/storage_adapters.py
+@@ -561,10 +561,11 @@
+     result._host = _OwnedHost(scope, driver._host)
+     result._volume_api = CinderAPI(driver._volume_api, scope)
+     result.volume_drivers = {}
+-    from nova.compute import lun_startup, ordinary_scoped_attach
+-    # Startup uses its original session/Invocation, not an attach snapshot.
+-    # Keep that lifetime; do not manufacture an incoming attachment owner.
+-    if type(scope) is not lun_startup.Invocation and ordinary_scoped_attach.marked(scope.snapshot):
++    from nova.compute import lun_startup, lun_target, ordinary_scoped_attach
++    # Source and destination startup grants retain their original lifetime;
++    # neither is an ordinary incoming attachment with a snapshot.
++    if (type(scope) not in (lun_startup.Invocation, lun_target.TargetInvocation)
++            and ordinary_scoped_attach.marked(scope.snapshot)):
+         from nova.virt.libvirt import ordinary_scoped_attach as incoming
+         incoming.bind_driver(driver, result, scope)
+     return result

@@ -1,0 +1,31 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_domain_caps_binding (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_actual_domain_caps_binding) ... ok
+test_binding_checks_independent_protected_host_cell_node_owner (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_binding_checks_independent_protected_host_cell_node_owner) ... ok
+test_existing_domain_identical_dac_and_smm_are_observed (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_existing_domain_identical_dac_and_smm_are_observed) ... ok
+test_libvirt_10_0_refuses_newer_template_format_xml_attribute (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_libvirt_10_0_refuses_newer_template_format_xml_attribute) ... ok
+test_phase_revision_not_stable_resource_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_phase_revision_not_stable_resource_identity) ... ok
+test_real_provider_missing_domain_stateless_and_stateful (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_real_provider_missing_domain_stateless_and_stateful) ... ok
+test_roles_are_derived_from_protected_boot (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_roles_are_derived_from_protected_boot) ... ok
+test_unsafe_paths_and_unsupported_nvram_format_refuse (nova.tests.unit.virt.libvirt.test_lun_firmware_observer.ObserverTest.test_unsafe_paths_and_unsupported_nvram_format_refuse) ... ok
+test_provider_source_replacement_and_loaded_form_invalidate_runtime (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_provider_source_replacement_and_loaded_form_invalidate_runtime) ... ok
+test_actual_sql_disabled_remote_admission_and_firmware_startup (nova.tests.unit.virt.libvirt.test_lun_firmware_startup.FirmwareStartupTest.test_actual_sql_disabled_remote_admission_and_firmware_startup)
+nova.tests.unit.virt.libvirt.test_lun_firmware_startup.FirmwareStartupTest.test_actual_sql_disabled_remote_admission_and_firmware_startup ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_retained_inactive_firmware_resume (nova.tests.unit.virt.libvirt.test_lun_firmware_startup.FirmwareStartupTest.test_retained_inactive_firmware_resume)
+nova.tests.unit.virt.libvirt.test_lun_firmware_startup.FirmwareStartupTest.test_retained_inactive_firmware_resume ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.173s
+
+OK

@@ -1,0 +1,158 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_guest_plan_pending_future_policy_remains_unconsumed (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed)
+nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_guest_plan_missing_provider_preserves_ordinary_lifecycle (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_missing_provider_preserves_ordinary_lifecycle)
+nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_missing_provider_preserves_ordinary_lifecycle ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_guest_plan_known_permission_refusal_has_zero_attach_effects (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_known_permission_refusal_has_zero_attach_effects)
+nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_known_permission_refusal_has_zero_attach_effects ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+FAIL: test_guest_plan_pending_future_policy_remains_unconsumed (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed)
+nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-15 23:52:29,194 INFO [nova.db.migration] Applying migration(s)
+2026-11-15 23:52:29,209 INFO [nova.db.migration] Migration(s) applied
+2026-11-15 23:52:29,217 INFO [nova.db.migration] Applying migration(s)
+2026-11-15 23:52:29,332 INFO [nova.db.migration] Migration(s) applied
+2026-11-15 23:52:29,357 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-15 23:52:29,357 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-15 23:52:29,357 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-15 23:52:29,581 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-15 23:52:29,591 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_initial_startup.py", line 267, in test_guest_plan_pending_future_policy_remains_unconsumed
+    self.assertEqual(before, after)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'action_receipts': {},
+ 'admission_generation': 2,
+ 'admitted_host': 'compute1',
+ 'closed_at': datetime.datetime(2026, 11, 15, 20, 52, 29, 660820, tzinfo=datetime.timezone.utc),
+ 'created_at': datetime.datetime(2026, 11, 15, 20, 52, 29, 650172, tzinfo=datetime.timezone.utc),
+ 'flow_version': 2,
+ 'handoff': None,
+ 'id': '378e64a6-9d57-47b4-b8ad-23d0e2c6c969',
+ 'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+ 'kind': 'boot_order_replace',
+ 'owner_generation': 0,
+ 'owner_host': 'compute1',
+ 'owner_id': '79c2f863-72cb-4ebc-ae28-a5d66e100837',
+ 'owner_role': 'api',
+ 'phase_results': {'boot_order_replace': {'dispatch_revision': 1,
+                                          'grant': None,
+                                          'output': {'devices': [],
+                                                     'pending_power_cycle': True},
+                                          'output_hash': 'd9c135b9152d46c0c54553f0abae7f057efe3afa50e14aa5d306d9ce49ca9175',
+                                          'owner_generation': 0,
+                                          'phase': 'boot_order_replace',
+                                          'seal_hash': '7c02880fb96fab842d79b102ed93e332ea2eae05a78360ed7def3933d717d909'},
+                   'completion': {'expected_revision': 2,
+                                  'outcome': 'succeeded',
+                                  'owner': {'generation': 0,
+                                            'host': 'compute1',
+                                            'id': '79c2f863-72cb-4ebc-ae28-a5d66e100837',
+                                            'role': 'api'},
+                                  'value': {'devices': [],
+                                            'pending_power_cycle': True}}},
+ 'phases': {'boot_order_replace': {'grant': None,
+                                   'hash': '7c02880fb96fab842d79b102ed93e332ea2eae05a78360ed7def3933d717d909',
+                                   'intent': {'arguments': {'before': [],
+                                                            'binding': [],
+                                                            'boot_context': {'topology': None,
+                                                                             'version': 1},
+                                                            'devices': [],
+                                                            'pending_power_cycle': True},
+                                              'kind': 'boot_order_replace',
+                                              'phase': 'boot_order_replace',
+                                              'predecessors': {},
+                                              'request_hash': '26d4f0f621d1d56dc63931eae7797fd2f960e911b0aee36f6873e625decee6b1',
+                                              'token_id': '378e64a6-9d57-47b4-b8ad-23d0e2c6c969',
+                                              'topology_revision': None,
+                                              'version': 1},
+                                   'state': 'CONFIRMED'}},
+ 'project_id': 'project',
+ 'reason_code': None,
+ 'request': {'order': [], 'version': 2},
+ 'request_hash': '26d4f0f621d1d56dc63931eae7797fd2f960e911b0aee36f6873e625decee6b1',
+ 'revision': 3,
+ 'status': 'succeeded',
+ 'updated_at': datetime.datetime(2026, 11, 15, 20, 52, 29, 660822, tzinfo=datetime.timezone.utc)}
+actual    = {'action_receipts': {},
+ 'admission_generation': 2,
+ 'admitted_host': 'compute1',
+ 'closed_at': datetime.datetime(2026, 11, 15, 20, 52, 29, tzinfo=datetime.timezone.utc),
+ 'created_at': datetime.datetime(2026, 11, 15, 20, 52, 29, tzinfo=datetime.timezone.utc),
+ 'flow_version': 2,
+ 'handoff': None,
+ 'id': '378e64a6-9d57-47b4-b8ad-23d0e2c6c969',
+ 'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+ 'kind': 'boot_order_replace',
+ 'owner_generation': 0,
+ 'owner_host': 'compute1',
+ 'owner_id': '79c2f863-72cb-4ebc-ae28-a5d66e100837',
+ 'owner_role': 'api',
+ 'phase_results': {'boot_order_replace': {'dispatch_revision': 1,
+                                          'grant': None,
+                                          'output': {'devices': [],
+                                                     'pending_power_cycle': True},
+                                          'output_hash': 'd9c135b9152d46c0c54553f0abae7f057efe3afa50e14aa5d306d9ce49ca9175',
+                                          'owner_generation': 0,
+                                          'phase': 'boot_order_replace',
+                                          'seal_hash': '7c02880fb96fab842d79b102ed93e332ea2eae05a78360ed7def3933d717d909'},
+                   'completion': {'expected_revision': 2,
+                                  'outcome': 'succeeded',
+                                  'owner': {'generation': 0,
+                                            'host': 'compute1',
+                                            'id': '79c2f863-72cb-4ebc-ae28-a5d66e100837',
+                                            'role': 'api'},
+                                  'value': {'devices': [],
+                                            'pending_power_cycle': True}}},
+ 'phases': {'boot_order_replace': {'grant': None,
+                                   'hash': '7c02880fb96fab842d79b102ed93e332ea2eae05a78360ed7def3933d717d909',
+                                   'intent': {'arguments': {'before': [],
+                                                            'binding': [],
+                                                            'boot_context': {'topology': None,
+                                                                             'version': 1},
+                                                            'devices': [],
+                                                            'pending_power_cycle': True},
+                                              'kind': 'boot_order_replace',
+                                              'phase': 'boot_order_replace',
+                                              'predecessors': {},
+                                              'request_hash': '26d4f0f621d1d56dc63931eae7797fd2f960e911b0aee36f6873e625decee6b1',
+                                              'token_id': '378e64a6-9d57-47b4-b8ad-23d0e2c6c969',
+                                              'topology_revision': None,
+                                              'version': 1},
+                                   'state': 'CONFIRMED'}},
+ 'project_id': 'project',
+ 'reason_code': None,
+ 'request': {'order': [], 'version': 2},
+ 'request_hash': '26d4f0f621d1d56dc63931eae7797fd2f960e911b0aee36f6873e625decee6b1',
+ 'revision': 3,
+ 'status': 'succeeded',
+ 'updated_at': datetime.datetime(2026, 11, 15, 20, 52, 29, tzinfo=datetime.timezone.utc)}
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.033s
+
+FAILED (failures=1)

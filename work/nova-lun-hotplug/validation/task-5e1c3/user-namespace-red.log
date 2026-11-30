@@ -1,0 +1,27 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity) ... 
+  test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity) (change={'uid_map': [[0, 100000, 65536]]}) ... FAIL
+  test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity) (change={'gid_map': [[0, 100000, 65536]]}) ... FAIL
+
+======================================================================
+FAIL: test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity) (change={'uid_map': [[0, 100000, 65536]]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 101, in test_runtime_security_checks_actual_lsm_seccomp_namespace_identity
+    with self.subTest(change=change), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_runtime_security_checks_actual_lsm_seccomp_namespace_identity (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_runtime_security_checks_actual_lsm_seccomp_namespace_identity) (change={'gid_map': [[0, 100000, 65536]]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 101, in test_runtime_security_checks_actual_lsm_seccomp_namespace_identity
+    with self.subTest(change=change), self.assertRaises(wire.Refused):
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=2)

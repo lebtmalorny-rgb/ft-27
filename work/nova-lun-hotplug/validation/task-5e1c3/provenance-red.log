@@ -1,0 +1,39 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_prestart_loading_library_does_not_fabricate_restart (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_prestart_loading_library_does_not_fabricate_restart) ... ERROR
+test_descriptor_directory_inventory_must_be_complete_and_pinned (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_descriptor_directory_inventory_must_be_complete_and_pinned) ... FAIL
+
+======================================================================
+ERROR: test_prestart_loading_library_does_not_fabricate_restart (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_prestart_loading_library_does_not_fabricate_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 193, in test_prestart_loading_library_does_not_fabricate_restart
+    with self.runtime_peer(load_library=True) as (runtime, files, launch):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 181, in runtime_peer
+    runtime = p.Runtime.start()
+              ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_runtime.py", line 261, in start
+    obj.baseline = obj.current()
+                   ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_runtime.py", line 283, in current
+    wire.require(observer == self.before, 'supervisor_identity_changed')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/firmware_protocol.py", line 23, in require
+    raise Refused(reason)
+nova.virt.libvirt.firmware_protocol.Refused: supervisor_identity_changed
+
+======================================================================
+FAIL: test_descriptor_directory_inventory_must_be_complete_and_pinned (nova.tests.unit.virt.libvirt.test_lun_firmware_host.HostTest.test_descriptor_directory_inventory_must_be_complete_and_pinned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_firmware_host.py", line 199, in test_descriptor_directory_inventory_must_be_complete_and_pinned
+    self.assertTrue(hasattr(p, 'descriptor_inventory'),
+AssertionError: False is not true : full pinned descriptor inventory missing
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+FAILED (failures=1, errors=1)

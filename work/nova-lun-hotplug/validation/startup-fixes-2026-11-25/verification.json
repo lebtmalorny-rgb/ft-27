@@ -1,0 +1,85 @@
+{
+  "source_count": 1957,
+  "changed": [
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_local_power.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_local_start.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_initial_startup.py"
+  ],
+  "existing_unchanged": 1953,
+  "production_and_companion_unchanged": true,
+  "source_freeze_unchanged": true,
+  "declared_tests_before": 103,
+  "declared_tests_after": 105,
+  "moved_policy_tests": {
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_policy_clear_is_distinct_from_absent_policy": "nova.tests.unit.compute.test_lun_local_power.ManagedBootPolicyAdmissionTest.test_policy_clear_is_distinct_from_absent_policy",
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission": "nova.tests.unit.compute.test_lun_local_power.ManagedBootPolicyAdmissionTest.test_changed_boot_device_identity_refuses_before_admission",
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_boot_policy_tracks_current_replacement_attachment": "nova.tests.unit.compute.test_lun_local_power.ManagedBootPolicyAdmissionTest.test_boot_policy_tracks_current_replacement_attachment"
+  },
+  "added_tests": [
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_unmanaged_boot_policy_remains_ordinary",
+    "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_current_start_readiness_admits_and_hands_off_real_operation"
+  ],
+  "resolved_baseline_cases": {
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_topology_restores_mixed_ordinary_volume": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_topology_restores_mixed_ordinary_volume",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_boot_volume": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_boot_volume",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_external_luks2": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_external_luks2",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_iscsi_disk": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_iscsi_disk",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_legacy_attachment_binding": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_legacy_attachment_binding",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_multiattach_disk": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_multiattach_disk",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_native_luks1": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_native_luks1",
+    "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_readonly_cdrom": "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_readonly_cdrom",
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_policy_clear_is_distinct_from_absent_policy": "nova.tests.unit.compute.test_lun_local_power.ManagedBootPolicyAdmissionTest.test_policy_clear_is_distinct_from_absent_policy",
+    "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_bad_start_readiness_reply_refuses_before_admission": "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_bad_start_readiness_reply_refuses_before_admission",
+    "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_previous_service_cannot_admit_start_or_write_task": "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_previous_service_cannot_admit_start_or_write_task",
+    "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_first_attach_then_missing_domain": "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_first_attach_then_missing_domain",
+    "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_uefi_first_attach_then_missing_domain": "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_uefi_first_attach_then_missing_domain",
+    "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_first_attach_multiple_ephemeral_order": "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_first_attach_multiple_ephemeral_order",
+    "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed": "nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed",
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_actual_versions_refuse_old_object": "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_actual_versions_refuse_old_object",
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_boot_policy_tracks_current_replacement_attachment": "nova.tests.unit.compute.test_lun_local_power.ManagedBootPolicyAdmissionTest.test_boot_policy_tracks_current_replacement_attachment",
+    "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission": "nova.tests.unit.compute.test_lun_local_power.ManagedBootPolicyAdmissionTest.test_changed_boot_device_identity_refuses_before_admission",
+    "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_shared_contract_floors_match_new_wire": "nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_shared_contract_floors_match_new_wire"
+  },
+  "checks": {
+    "2189": {
+      "tests": 60,
+      "seconds": 22.965,
+      "exit_code": 0
+    },
+    "2190": {
+      "tests": 45,
+      "seconds": 4.716,
+      "exit_code": 0
+    },
+    "2191": {
+      "tests": 213,
+      "seconds": 67.222,
+      "exit_code": 0
+    },
+    "2192": {
+      "tests": 494,
+      "seconds": 97.936,
+      "exit_code": 0
+    }
+  },
+  "sha256": {
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_local_power.py": "98023ca6bd4d3a3fbcc0677bdf056a1b8a88ac3b0ee257fe46bebe689d591f3f",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_local_start.py": "883d52c68f04dfe173f4573cf49a4df2d1c7c5c1eb238d2679f40df5d884f925",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py": "e8e6971588833a61ab586c5d93edc23332e0e7e13a4afe4a4cbf7dc68a8d2093",
+    "nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_initial_startup.py": "c3b93b9616152590e18570530a01e9e96625a217dad6176b863623017f22f78c"
+  },
+  "static_checks": [
+    "compile",
+    "flake8 F/E9/W6",
+    "scoped git diff --check",
+    "source freeze",
+    "original snapshot hashes",
+    "all existing declared test methods retained or mapped"
+  ],
+  "limits": [
+    "native and external peers simulated",
+    "initial-startup tpool executes synchronously",
+    "no standalone package or Rocky 9.8/SAN/libvirt/HA acceptance"
+  ]
+}

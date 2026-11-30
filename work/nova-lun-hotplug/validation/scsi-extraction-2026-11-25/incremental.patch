@@ -1,0 +1,1380 @@
+--- /dev/null
++++ b/nova/compute/storage_dependencies.py
+@@ -0,0 +1,22 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++
++"""Fixed installed dependency contract shared by storage and SCSI helpers."""
++from importlib import metadata
++
++from nova import exception
++
++
++DEPENDENCIES = {'os-brick': '6.11.1', 'keystoneauth1': '5.10.0',
++                'oslo.concurrency': '7.1.0', 'python-cinderclient': '9.7.0'}
++
++
++def qualify_dependencies():
++    try:
++        versions = {name: metadata.version(name) for name in DEPENDENCIES}
++    except metadata.PackageNotFoundError:
++        raise exception.DeviceMutationUnsupported()
++    if versions != DEPENDENCIES:
++        raise exception.DeviceMutationUnsupported()
+--- a/nova/compute/storage_mutation.py
++++ b/nova/compute/storage_mutation.py
+@@ -8,7 +8,6 @@
+ or an optional argument on legacy compute RPC. It transports only the token,
+ handoff generation and fixed step; receivers reload all protected arguments.
+ """
+-from importlib import metadata
+ import copy
+ 
+ from oslo_concurrency import lockutils
+@@ -20,6 +19,7 @@
+ from nova.compute import device_mutation_repository as repository
+ from nova.compute import power_state
+ from nova.compute import storage_contract
++from nova.compute import storage_dependencies
+ from nova.compute import volume_secret_contract as secrets
+ import nova.conf
+ from nova import exception
+@@ -27,8 +27,8 @@
+ from nova.virt import block_device
+ 
+ 
+-DEPENDENCIES = {'os-brick': '6.11.1', 'keystoneauth1': '5.10.0',
+-                'oslo.concurrency': '7.1.0', 'python-cinderclient': '9.7.0'}
++DEPENDENCIES = storage_dependencies.DEPENDENCIES
++qualify_dependencies = storage_dependencies.qualify_dependencies
+ 
+ 
+ def selected_transport(api):
+@@ -61,15 +61,6 @@
+     except exception.LunHotplugNotFound:
+         return
+     contract.conflict()
+-
+-
+-def qualify_dependencies():
+-    try:
+-        versions = {name: metadata.version(name) for name in DEPENDENCIES}
+-    except metadata.PackageNotFoundError:
+-        raise exception.DeviceMutationUnsupported()
+-    if versions != DEPENDENCIES:
+-        raise exception.DeviceMutationUnsupported()
+ 
+ 
+ def preflight(context, transport, host, version=1, secret=False):
+--- /dev/null
++++ b/nova/virt/libvirt/scsi_transport.py
+@@ -0,0 +1,473 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++
++"""Qualified owned FC/iSCSI transport, without ordinary backend engines."""
++import copy
++import inspect
++import os
++import platform
++import sys
++
++from eventlet import patcher
++from os_brick.initiator import connector as brick_connector
++from os_brick.initiator import linuxscsi
++from os_brick.initiator.connectors import base
++from os_brick.initiator.connectors import fibre_channel
++from os_brick.initiator.connectors import iscsi
++from os_brick.privileged import rootwrap
++from os_brick import utils as brick_utils
++
++from nova.compute import device_mutation_contract as contract
++from nova.compute import storage_dependencies
++import nova.conf
++from nova import exception
++from nova.privsep import libvirt as privileged
++from nova import utils
++from nova.virt.libvirt.mutation_native import OwnedHelper as _OwnedHelper
++
++
++def qualify_scsi():
++    qualify_iscsi()
++    qualify_fc()
++    if nova.conf.CONF.libvirt.iscsi_iface not in (None, '', 'default'):
++        raise exception.DeviceMutationUnsupported()
++    signatures = (
++        (linuxscsi.LinuxSCSI.remove_connection,
++         ('self', 'devices_names', 'force', 'exc', 'path_used',
++             'was_multipath')),
++        (linuxscsi.LinuxSCSI.remove_scsi_device,
++         ('self', 'device', 'force', 'exc', 'flush')),
++        (linuxscsi.LinuxSCSI.is_multipath_running, ('root_helper', 'execute')),
++        (brick_utils._device_path_from_symlink, ('symlink',)),
++    )
++    for function, expected in signatures:
++        if tuple(inspect.signature(function).parameters) != expected:
++            raise exception.DeviceMutationUnsupported()
++
++
++def qualify_iscsi():
++    storage_dependencies.qualify_dependencies()
++    if brick_connector.get_connector_mapping().get('ISCSI') != (
++            'os_brick.initiator.connectors.iscsi.ISCSIConnector'):
++        raise exception.DeviceMutationUnsupported()
++    signatures = {
++        'connect_volume': ('self', 'connection_properties'),
++        '_connect_single_volume': ('self', 'connection_properties'),
++        '_connect_multipath_volume': ('self', 'connection_properties'),
++        '_connect_vol': ('self', 'rescans', 'props', 'data'),
++        '_connect_to_iscsi_portal_unsafe': ('self', 'connection_properties'),
++        '_cleanup_connection': ('self', 'connection_properties',
++            'ips_iqns_luns', 'force', 'ignore_errors', 'device_info',
++            'is_disconnect_call'),
++        'disconnect_volume': ('self', 'connection_properties', 'device_info',
++                               'force', 'ignore_errors'),
++        '_get_connection_devices': ('self', 'connection_properties',
++                                     'ips_iqns_luns', 'is_disconnect_call'),
++        '_run_iscsiadm': ('self', 'connection_properties', 'iscsi_command',
++                          'kwargs'),
++    }
++    for name, expected in signatures.items():
++        if tuple(inspect.signature(getattr(iscsi.ISCSIConnector,
++                                           name)).parameters) != expected:
++            raise exception.DeviceMutationUnsupported()
++
++
++class _Executor:
++    def __init__(self, scope, execute):
++        self.scope = scope
++        self.execute = execute
++
++    def __call__(self, *args, **kwargs):
++        # The qualified rootwrap executor accepts these per-request controls.
++        # Callers' accepted definite exit statuses remain unchanged.
++        kwargs.update(attempts=1, raise_timeout=True)
++
++        return self.scope.native_call(self.execute, *args, **kwargs)
++
++
++class _StorageSCSI(linuxscsi.LinuxSCSI):
++    def __init__(self, scope, root_helper, execute):
++        self._mutation_scope = scope
++        super().__init__(root_helper, execute=execute)
++
++    def multipath_resize_map(self, dm_path):
++        # Installed public method retries an ambiguous daemon timeout. Keep
++        # the actual one-shot primitive under the same owned executor.
++        return self._mutation_scope.native_call(self._multipath_resize_map,
++                                                dm_path)
++
++    def is_multipath_running(self, root_helper=None, execute=None):
++        return super().is_multipath_running(
++            root_helper=root_helper or self._root_helper,
++            execute=execute or self._execute)
++
++    def _remove_scsi_symlinks(self, devices_names):
++        # The installed finally path must not run after an ambiguous removal;
++        # its no_errors=True unlink would also hide an unknown unlink result.
++        self._mutation_scope.check_native()
++        devices = {'/dev/' + name for name in devices_names}
++        links = [path for path in linuxscsi.glob.glob('/dev/disk/by-id/scsi-*')
++                 if os.path.realpath(path) in devices]
++        if links:
++            self._mutation_scope.native_call(rootwrap.unlink_root, *links)
++
++    def remove_scsi_device(self, device, force=False, exc=None, flush=True):
++        self._mutation_scope.check_native()
++        path = '/sys/block/%s/device/delete' % device.removeprefix('/dev/')
++        if not os.path.exists(path):
++            contract.conflict()
++        return self._mutation_scope.native_call(super().remove_scsi_device,
++            device, force=force, exc=exc, flush=flush)
++
++
++class _Disconnect:
++    """Qualified connector removal with a verified physical absence result."""
++
++    def _disconnect_owned(self, connection_properties, device_info,
++                          force, ignore_errors):
++        scope = self._mutation_scope
++        if force or ignore_errors or not hasattr(scope, 'require_removal'):
++            contract.conflict()
++        scope.require_removal()
++        props = copy.deepcopy(connection_properties)
++        info = copy.deepcopy(device_info)
++        props, info, symlink = self._prepare_disconnect(props, info)
++        self._disconnect_path = brick_utils.get_dev_path(props, info)
++        self._disconnect_proof = None
++        self._disconnect_symlink = symlink
++        self._disconnect_completed = False
++        self._disconnect_active = True
++        try:
++            cls = (iscsi.ISCSIConnector if isinstance(self,
++                iscsi.ISCSIConnector)
++                   else fibre_channel.FibreChannelConnector)
++            cls.disconnect_volume(self, props, info, force=False,
++                                  ignore_errors=False)
++            scope.check_native()
++            if not self._disconnect_completed:
++                contract.conflict()
++        finally:
++            self._disconnect_active = False
++
++    def _complete_disconnect(self):
++        # Called by the final qualified body seam, still under os-brick's
++        # installed connect_volume lock, before its permissive link decorator.
++        scope = self._mutation_scope
++        scope.check_native()
++        if self._disconnect_completed or self._disconnect_proof is None:
++            contract.conflict()
++        if scope.native_call(privileged.connection_devices_absent,
++                             self._disconnect_proof) is not True:
++            contract.conflict()
++        if self._disconnect_symlink is not None:
++            self._unlink_disconnect()
++        self._disconnect_completed = True
++
++    def _bind_disconnect(self, names):
++        if not names:
++            contract.conflict()
++        proof = self._mutation_scope.native_call(
++            privileged.inspect_connection_devices, self._disconnect_path,
++            sorted(names))
++        if self._disconnect_proof is not None:
++            contract.conflict()
++        self._disconnect_proof = proof
++
++
++    def _incoming_call(self):
++        if (getattr(self._mutation_scope, '_ordinary_attach_driver', None)
++                is not None or
++                getattr(self._mutation_scope, '_ordinary_incoming', None)
++                is not None):
++            contract.conflict()
++        return None
++
++    def _prepare_disconnect(self, props, info):
++        if (props.get('encrypted') or
++                getattr(self._mutation_scope, 'plain_crypto', None) is not None):
++            raise exception.DeviceMutationUnsupported()
++        return props, info, None
++
++    def _unlink_disconnect(self):
++        # An unencrypted whole LUN never grants an encrypted-link unlink.
++        contract.conflict()
++
++
++class _ISCSIConnector(_Disconnect, iscsi.ISCSIConnector):
++    def __init__(self, scope, root_helper, **kwargs):
++        self._mutation_scope = scope
++        self._progress_lock = patcher.original('_thread').allocate_lock()
++        super().__init__(root_helper, **kwargs)
++        self._linuxscsi = _OwnedHelper(scope,
++            _StorageSCSI(scope, root_helper, self._execute))
++
++    def connect_volume(self, connection_properties):
++        incoming = self._incoming_call()
++        selected = (incoming.before_connector(self, connection_properties)
++                    if incoming is not None else connection_properties)
++        result = self._mutation_scope.native_call(
++            super().connect_volume, selected)
++        if incoming is not None:
++            incoming.connector_result(self, connection_properties, result)
++        return result
++
++    def supports_multipath(self):
++        # The upstream static probe otherwise bypasses the injected executor.
++        return self._linuxscsi.is_multipath_running(
++            root_helper=self._root_helper, execute=self._execute)
++
++    def _connect_single_volume(self, connection_properties):
++        return self._mutation_scope.native_call(
++            super()._connect_single_volume, connection_properties)
++
++    def _connect_multipath_volume(self, connection_properties):
++        return self._mutation_scope.native_call(
++            super()._connect_multipath_volume, connection_properties)
++
++    def _connect_vol(self, rescans, props, data):
++        # os-brick explicitly joins these workers on normal multipath return.
++        # A worker never invokes the conductor or a greenlet-only scope method.
++        progress = _WorkerProgress(data, self._progress_lock)
++        try:
++            return self._mutation_scope.native_call(
++                super()._connect_vol, rescans, props, progress)
++        except Exception:
++            # The installed parent loop joins only after every worker reports
++            # settlement. A late worker refused before entering the original
++            # body must still count, without starting any native work.
++            self._mutation_scope.mark_incomplete()
++        finally:
++            progress.finish()
++
++    def _cleanup_connection(self, connection_properties, ips_iqns_luns=None,
++                            force=False, ignore_errors=False, device_info=None,
++                            is_disconnect_call=False):
++        if not getattr(self, '_disconnect_active', False):
++            # Attach error cleanup has no removal authority.
++            self._mutation_scope.mark_incomplete()
++            contract.conflict()
++        result = self._mutation_scope.native_call(super()._cleanup_connection,
++            connection_properties, ips_iqns_luns, force, ignore_errors,
++            device_info, is_disconnect_call)
++        self._complete_disconnect()
++        return result
++
++    def _get_connection_devices(self, connection_properties,
++                                ips_iqns_luns=None, is_disconnect_call=False):
++        result = self._mutation_scope.native_call(
++            super()._get_connection_devices, connection_properties,
++            ips_iqns_luns, is_disconnect_call)
++        if getattr(self, '_disconnect_active', False):
++            self._bind_disconnect(set().union(
++                *(remove for remove, keep in result.values())))
++        return result
++
++    def _run_iscsiadm(self, connection_properties, iscsi_command, **kwargs):
++        if getattr(self, '_disconnect_active', False):
++            # A permissive no-session/error exit is not a known successful
++            # logout/update/delete of the selected preimage.
++            kwargs['check_exit_code'] = [0]
++        return super()._run_iscsiadm(connection_properties, iscsi_command,
++                                    **kwargs)
++
++    def disconnect_volume(self, connection_properties, device_info=None,
++                           force=False, ignore_errors=False):
++        return self._mutation_scope.native_call(self._disconnect_owned,
++            connection_properties, device_info, force, ignore_errors)
++
++
++def iscsi_connector(scope, root_helper, *, execute, use_multipath,
++                    device_scan_attempts, enforce_multipath=False):
++    qualify_iscsi()
++    return _ISCSIConnector(scope, root_helper, execute=_Executor(scope,
++        execute),
++        use_multipath=use_multipath, device_scan_attempts=device_scan_attempts,
++        enforce_multipath=enforce_multipath, transport='default')
++
++
++class _WorkerProgress:
++    """Track only the installed worker's three monotonic counters."""
++
++    def __init__(self, data, lock):
++        self.data, self.lock = data, lock
++        self.counted = set()
++
++    def __getitem__(self, name):
++        return self.data[name]
++
++    def __setitem__(self, name, value):
++        if name not in ('num_logins', 'failed_logins', 'stopped_threads'):
++            raise exception.DeviceMutationUnsupported()
++        with self.lock:
++            if name in self.counted:
++                contract.conflict()
++            self.data[name] += 1
++            self.counted.add(name)
++
++    def finish(self):
++        with self.lock:
++            if not self.counted.intersection(('num_logins', 'failed_logins')):
++                self.data['failed_logins'] = self.data.get(
++                    'failed_logins', 0) + 1
++                self.counted.add('failed_logins')
++            if 'stopped_threads' not in self.counted:
++                self.data['stopped_threads'] += 1
++                self.counted.add('stopped_threads')
++
++
++class _FCConnector(_Disconnect, fibre_channel.FibreChannelConnector):
++    def __init__(self, scope, root_helper, **kwargs):
++        self._mutation_scope = scope
++        super().__init__(root_helper, **kwargs)
++        self._linuxscsi = _OwnedHelper(scope,
++            _StorageSCSI(scope, root_helper, self._execute))
++        self._linuxfc = _OwnedHelper(scope, self._linuxfc)
++
++    def supports_multipath(self):
++        return self._linuxscsi.is_multipath_running(
++            root_helper=self._root_helper, execute=self._execute)
++
++    def connect_volume(self, connection_properties):
++        incoming = self._incoming_call()
++        selected = (incoming.before_connector(self, connection_properties)
++                    if incoming is not None else connection_properties)
++        result = self._mutation_scope.native_call(super().connect_volume,
++                                                selected)
++        if incoming is not None:
++            incoming.connector_result(self, connection_properties, result)
++        return result
++
++    def disconnect_volume(self, connection_properties, device_info,
++                          force=False, ignore_errors=False):
++        return self._mutation_scope.native_call(self._disconnect_owned,
++            connection_properties, device_info, force, ignore_errors)
++
++    def get_volume_paths(self, connection_properties):
++        paths = self._mutation_scope.native_call(super().get_volume_paths,
++                                                 connection_properties)
++        if getattr(self, '_disconnect_active', False):
++            self._bind_disconnect({os.path.basename(
++                self._linuxscsi.get_name_from_path(path)) for path in paths})
++        return paths
++
++    def _remove_devices(self, connection_properties, devices, device_info,
++                        force, exc):
++        result = self._mutation_scope.native_call(super()._remove_devices,
++            connection_properties, devices, device_info, force, exc)
++        if getattr(self, '_disconnect_active', False):
++            if exc:
++                contract.conflict()
++            self._complete_disconnect()
++        return result
++
++
++def qualify_fc():
++    storage_dependencies.qualify_dependencies()
++    mapping = brick_connector.get_connector_mapping()
++    if mapping.get('FIBRE_CHANNEL') != (
++            'os_brick.initiator.connectors.fibre_channel.'
++            'FibreChannelConnector'):
++        raise exception.DeviceMutationUnsupported()
++    for name, arguments in (
++            ('connect_volume', ('self', 'connection_properties')),
++            ('disconnect_volume', ('self', 'connection_properties',
++                                   'device_info', 'force', 'ignore_errors')),
++            ('_remove_devices', ('self', 'connection_properties', 'devices',
++                                 'device_info', 'force', 'exc')),
++            ('get_volume_paths', ('self', 'connection_properties'))):
++        if tuple(inspect.signature(getattr(
++                fibre_channel.FibreChannelConnector, name)).parameters
++                ) != arguments:
++            raise exception.DeviceMutationUnsupported()
++
++
++def fc_connector(scope, root_helper, *, execute, use_multipath,
++                 device_scan_attempts, enforce_multipath=False):
++    qualify_fc()
++    return _FCConnector(scope, root_helper, execute=_Executor(scope, execute),
++        use_multipath=use_multipath, device_scan_attempts=device_scan_attempts,
++        enforce_multipath=enforce_multipath)
++
++
++def _readonly_connector_execute(*args, **kwargs):
++    """Only the installed iSCSI identity-file read is permitted here."""
++    if (args != ('cat', '/etc/iscsi/initiatorname.iscsi') or
++            set(kwargs) != {'run_as_root', 'root_helper'} or
++            kwargs['run_as_root'] is not True or
++            kwargs['root_helper'] != utils.get_root_helper()):
++        raise exception.DeviceMutationUnsupported()
++    return rootwrap.execute(*args, **kwargs)
++
++
++def readonly_connector_properties():
++    """Read selected FC/iSCSI identity; never initialize any host identity.
++
++    The qualified FC getter reads sysfs attributes using open(..., 'rt').
++    Default-transport iSCSI construction has no setup; its initiator getter
++    issues only the allowlisted cat. The generic all-protocol collector also
++    invokes mutation-capable NVMe getters and must not be called here.
++    """
++    qualify_scsi()
++    conf = nova.conf.CONF
++    result = dict(host=conf.host, ip=conf.my_block_storage_ip)
++    for cls in (iscsi.ISCSIConnector, fibre_channel.FibreChannelConnector):
++        result.update(cls.get_connector_properties(
++            utils.get_root_helper(), execute=_readonly_connector_execute))
++    return result
++
++
++def connector_properties(scope):
++    """Collect the installed getters for this qualified FC/iSCSI subset."""
++    qualify_iscsi()
++    qualify_fc()
++    conf = nova.conf.CONF
++    result = dict(platform=platform.machine(), os_type=sys.platform,
++                  host=conf.host, ip=conf.my_block_storage_ip)
++    for cls in (base.BaseLinuxConnector, iscsi.ISCSIConnector,
++                fibre_channel.FibreChannelConnector):
++        result.update(scope.native_call(cls.get_connector_properties,
++            utils.get_root_helper(), host=conf.host,
++            multipath=conf.libvirt.volume_use_multipath,
++            enforce_multipath=True, execute=_Executor(scope,
++                rootwrap.execute)))
++    return result
++
++
++def _volume_driver(host, scope, connection_info, iscsi_factory, fc_factory):
++    from nova.virt.libvirt.volume import fibrechannel as volume_fc
++    from nova.virt.libvirt.volume import iscsi as volume_iscsi
++    from nova.virt.libvirt.volume import volume
++    conf = nova.conf.CONF.libvirt
++    protocol = connection_info.get('driver_volume_type')
++    if (protocol not in ('iscsi', 'fibre_channel') or
++            (protocol == 'iscsi' and conf.iscsi_iface not in (
++                None, '', 'default'))):
++        raise exception.DeviceMutationUnsupported()
++    # Construct the real volume helper with an invocation-owned connector;
++    # never mutate its shared cached counterpart or a global factory.
++    cls = (volume_iscsi.LibvirtISCSIVolumeDriver if protocol == 'iscsi'
++           else volume_fc.LibvirtFibreChannelVolumeDriver)
++    factory = iscsi_factory if protocol == 'iscsi' else fc_factory
++    result = object.__new__(cls)
++    volume.LibvirtBaseVolumeDriver.__init__(result, host,
++                                           is_block_dev=protocol == 'iscsi')
++    result.connector = factory(scope, utils.get_root_helper(),
++        execute=rootwrap.execute, use_multipath=conf.volume_use_multipath,
++        device_scan_attempts=conf.num_volume_scan_tries,
++        enforce_multipath=conf.volume_enforce_multipath)
++    return result
++
++
++def volume_driver(host, scope, connection_info):
++    """Construct only the owned, unencrypted FC/iSCSI LUN transport."""
++    if (connection_info.get('data', {}).get('encrypted') or
++            getattr(scope, 'plain_crypto', None) is not None):
++        raise exception.DeviceMutationUnsupported()
++    if (getattr(scope, '_ordinary_attach_driver', None) is not None or
++            getattr(scope, '_ordinary_incoming', None) is not None):
++        contract.conflict()
++    return _volume_driver(host, scope, connection_info,
++                          iscsi_connector, fc_connector)
++
+--- a/nova/virt/libvirt/storage_adapters.py
++++ b/nova/virt/libvirt/storage_adapters.py
+@@ -10,17 +10,11 @@
+ """
+ import copy
+ import inspect
+-import os
+-import platform
+-import sys
+-
+-from eventlet import patcher
++
+ from os_brick import encryptors
+ from os_brick.encryptors import luks
+ from os_brick.encryptors import nop
+-from os_brick.initiator import connector as brick_connector
+ from os_brick.initiator import linuxscsi
+-from os_brick.initiator.connectors import base
+ from os_brick.initiator.connectors import fibre_channel
+ from os_brick.initiator.connectors import iscsi
+ from os_brick.privileged import rootwrap
+@@ -30,27 +24,28 @@
+ from nova.compute import device_mutation_contract as contract
+ from nova.compute import storage_mutation
+ from nova import exception
+-import nova.conf
+ from nova.privsep import libvirt as privileged
+ from nova import utils
+ 
+-from nova.virt.libvirt.mutation_native import OwnedHelper as _OwnedHelper
+ from nova.virt.libvirt.mutation_native import OwnedHost as _OwnedHost
++from nova.virt.libvirt import scsi_transport
++
++
++# Compatibility names for existing ordinary consumers.
++_Executor = scsi_transport._Executor
++_StorageSCSI = scsi_transport._StorageSCSI
++_WorkerProgress = scsi_transport._WorkerProgress
++qualify_iscsi = scsi_transport.qualify_iscsi
++qualify_fc = scsi_transport.qualify_fc
++_readonly_connector_execute = scsi_transport._readonly_connector_execute
++readonly_connector_properties = scsi_transport.readonly_connector_properties
++connector_properties = scsi_transport.connector_properties
++os = scsi_transport.os
+ 
+ 
+ def qualify_selected():
+-    qualify_iscsi()
+-    qualify_fc()
+-    if nova.conf.CONF.libvirt.iscsi_iface not in (None, '', 'default'):
+-        raise exception.DeviceMutationUnsupported()
++    scsi_transport.qualify_scsi()
+     signatures = (
+-        (linuxscsi.LinuxSCSI.remove_connection,
+-         ('self', 'devices_names', 'force', 'exc', 'path_used',
+-             'was_multipath')),
+-        (linuxscsi.LinuxSCSI.remove_scsi_device,
+-         ('self', 'device', 'force', 'exc', 'flush')),
+-        (linuxscsi.LinuxSCSI.is_multipath_running, ('root_helper', 'execute')),
+-        (brick_utils._device_path_from_symlink, ('symlink',)),
+         (luks.LuksEncryptor.attach_volume, ('self', 'context', 'kwargs')),
+         (luks.LuksEncryptor.detach_volume, ('self', 'kwargs')),
+         (luks.LuksEncryptor._format_volume, ('self', 'passphrase', 'kwargs')),
+@@ -86,46 +81,6 @@
+             raise exception.DeviceMutationUnsupported()
+ 
+ 
+-def qualify_iscsi():
+-    storage_mutation.qualify_dependencies()
+-    if brick_connector.get_connector_mapping().get('ISCSI') != (
+-            'os_brick.initiator.connectors.iscsi.ISCSIConnector'):
+-        raise exception.DeviceMutationUnsupported()
+-    signatures = {
+-        'connect_volume': ('self', 'connection_properties'),
+-        '_connect_single_volume': ('self', 'connection_properties'),
+-        '_connect_multipath_volume': ('self', 'connection_properties'),
+-        '_connect_vol': ('self', 'rescans', 'props', 'data'),
+-        '_connect_to_iscsi_portal_unsafe': ('self', 'connection_properties'),
+-        '_cleanup_connection': ('self', 'connection_properties',
+-            'ips_iqns_luns', 'force', 'ignore_errors', 'device_info',
+-            'is_disconnect_call'),
+-        'disconnect_volume': ('self', 'connection_properties', 'device_info',
+-                               'force', 'ignore_errors'),
+-        '_get_connection_devices': ('self', 'connection_properties',
+-                                     'ips_iqns_luns', 'is_disconnect_call'),
+-        '_run_iscsiadm': ('self', 'connection_properties', 'iscsi_command',
+-                          'kwargs'),
+-    }
+-    for name, expected in signatures.items():
+-        if tuple(inspect.signature(getattr(iscsi.ISCSIConnector,
+-                                           name)).parameters) != expected:
+-            raise exception.DeviceMutationUnsupported()
+-
+-
+-class _Executor:
+-    def __init__(self, scope, execute):
+-        self.scope = scope
+-        self.execute = execute
+-
+-    def __call__(self, *args, **kwargs):
+-        # The qualified rootwrap executor accepts these per-request controls.
+-        # Callers' accepted definite exit statuses remain unchanged.
+-        kwargs.update(attempts=1, raise_timeout=True)
+-
+-        return self.scope.native_call(self.execute, *args, **kwargs)
+-
+-
+ class _EncryptionExecutor(_Executor):
+     """Keep installed LUKS helpers while replacing their unsafe probe seam."""
+ 
+@@ -387,52 +342,15 @@
+         execute=encryption_executor(scope, rootwrap.execute), **encryption)
+ 
+ 
+-class _StorageSCSI(linuxscsi.LinuxSCSI):
+-    def __init__(self, scope, root_helper, execute):
+-        self._mutation_scope = scope
+-        super().__init__(root_helper, execute=execute)
+-
+-    def multipath_resize_map(self, dm_path):
+-        # Installed public method retries an ambiguous daemon timeout. Keep
+-        # the actual one-shot primitive under the same owned executor.
+-        return self._mutation_scope.native_call(self._multipath_resize_map,
+-                                                dm_path)
+-
+-    def is_multipath_running(self, root_helper=None, execute=None):
+-        return super().is_multipath_running(
+-            root_helper=root_helper or self._root_helper,
+-            execute=execute or self._execute)
+-
+-    def _remove_scsi_symlinks(self, devices_names):
+-        # The installed finally path must not run after an ambiguous removal;
+-        # its no_errors=True unlink would also hide an unknown unlink result.
+-        self._mutation_scope.check_native()
+-        devices = {'/dev/' + name for name in devices_names}
+-        links = [path for path in linuxscsi.glob.glob('/dev/disk/by-id/scsi-*')
+-                 if os.path.realpath(path) in devices]
+-        if links:
+-            self._mutation_scope.native_call(rootwrap.unlink_root, *links)
+-
+-    def remove_scsi_device(self, device, force=False, exc=None, flush=True):
+-        self._mutation_scope.check_native()
+-        path = '/sys/block/%s/device/delete' % device.removeprefix('/dev/')
+-        if not os.path.exists(path):
+-            contract.conflict()
+-        return self._mutation_scope.native_call(super().remove_scsi_device,
+-            device, force=force, exc=exc, flush=flush)
+-
+-
+-class _Disconnect:
+-    """The two qualified connector bodies with strict encrypted-link exit."""
+-
+-    def _disconnect_owned(self, connection_properties, device_info,
+-                          force, ignore_errors):
++class _OrdinaryConnection:
++    """Ordinary incoming and encryption extensions to the shared SCSI core."""
++
++    def _incoming_call(self):
++        from nova.virt.libvirt import ordinary_scoped_attach
++        return ordinary_scoped_attach.current_call(self._mutation_scope)
++
++    def _prepare_disconnect(self, props, info):
+         scope = self._mutation_scope
+-        if force or ignore_errors or not hasattr(scope, 'require_removal'):
+-            contract.conflict()
+-        scope.require_removal()
+-        props = copy.deepcopy(connection_properties)
+-        info = copy.deepcopy(device_info)
+         symlink = None
+         plain = getattr(scope, 'plain_crypto', None)
+         if plain is not None:
+@@ -462,142 +380,31 @@
+             # Keep installed synchronization/decorators, but the owned seam
+             # handles the custom encrypted link strictly inside their lock.
+             props['encrypted'] = False
+-        self._disconnect_path = brick_utils.get_dev_path(props, info)
+-        self._disconnect_proof = None
+-        self._disconnect_symlink = symlink
+-        self._disconnect_completed = False
+-        self._disconnect_active = True
+-        try:
+-            cls = (iscsi.ISCSIConnector if isinstance(self,
+-                iscsi.ISCSIConnector)
+-                   else fibre_channel.FibreChannelConnector)
+-            cls.disconnect_volume(self, props, info, force=False,
+-                                  ignore_errors=False)
+-            scope.check_native()
+-            if not self._disconnect_completed:
+-                contract.conflict()
+-        finally:
+-            self._disconnect_active = False
+-
+-    def _complete_disconnect(self):
+-        # Called by the final qualified body seam, still under os-brick's
+-        # installed connect_volume lock, before its permissive link decorator.
++        return props, info, symlink
++
++    def _unlink_disconnect(self):
+         scope = self._mutation_scope
+-        scope.check_native()
+-        if self._disconnect_completed or self._disconnect_proof is None:
+-            contract.conflict()
+-        if scope.native_call(privileged.connection_devices_absent,
+-                             self._disconnect_proof) is not True:
+-            contract.conflict()
+-        if self._disconnect_symlink is not None:
+-            from nova.virt.libvirt.ordinary_nvme_swap import _AdapterScope
+-            plain = getattr(scope, 'plain_crypto', None)
+-            if type(scope) is _AdapterScope:
+-                scope.unlink_ordinary_scsi_publication(self._disconnect_symlink)
+-            elif plain is not None:
+-                from nova.privsep import ordinary_crypt
+-                scope.require_plain_removal()
+-                result = scope.native_call(ordinary_crypt.unlink_plain,
+-                    self._disconnect_symlink, plain['link'])
+-                if result != {'state': 'absent'}:
+-                    contract.conflict()
+-            else:
+-                scope.native_call(rootwrap.unlink_root, self._disconnect_symlink)
+-        self._disconnect_completed = True
+-
+-    def _bind_disconnect(self, names):
+-        if not names:
+-            contract.conflict()
+-        proof = self._mutation_scope.native_call(
+-            privileged.inspect_connection_devices, self._disconnect_path,
+-            sorted(names))
+-        if self._disconnect_proof is not None:
+-            contract.conflict()
+-        self._disconnect_proof = proof
+-
+-
+-class _ISCSIConnector(_Disconnect, iscsi.ISCSIConnector):
+-    def __init__(self, scope, root_helper, **kwargs):
+-        self._mutation_scope = scope
+-        self._progress_lock = patcher.original('_thread').allocate_lock()
+-        super().__init__(root_helper, **kwargs)
+-        self._linuxscsi = _OwnedHelper(scope,
+-            _StorageSCSI(scope, root_helper, self._execute))
+-
+-    def connect_volume(self, connection_properties):
+-        from nova.virt.libvirt import ordinary_scoped_attach
+-        incoming = ordinary_scoped_attach.current_call(self._mutation_scope)
+-        selected = (incoming.before_connector(self, connection_properties)
+-                    if incoming is not None else connection_properties)
+-        result = self._mutation_scope.native_call(
+-            super().connect_volume, selected)
+-        if incoming is not None:
+-            incoming.connector_result(self, connection_properties, result)
+-        return result
+-
+-    def supports_multipath(self):
+-        # The upstream static probe otherwise bypasses the injected executor.
+-        return self._linuxscsi.is_multipath_running(
+-            root_helper=self._root_helper, execute=self._execute)
+-
+-    def _connect_single_volume(self, connection_properties):
+-        return self._mutation_scope.native_call(
+-            super()._connect_single_volume, connection_properties)
+-
+-    def _connect_multipath_volume(self, connection_properties):
+-        return self._mutation_scope.native_call(
+-            super()._connect_multipath_volume, connection_properties)
+-
+-    def _connect_vol(self, rescans, props, data):
+-        # os-brick explicitly joins these workers on normal multipath return.
+-        # A worker never invokes the conductor or a greenlet-only scope method.
+-        progress = _WorkerProgress(data, self._progress_lock)
+-        try:
+-            return self._mutation_scope.native_call(
+-                super()._connect_vol, rescans, props, progress)
+-        except Exception:
+-            # The installed parent loop joins only after every worker reports
+-            # settlement. A late worker refused before entering the original
+-            # body must still count, without starting any native work.
+-            self._mutation_scope.mark_incomplete()
+-        finally:
+-            progress.finish()
+-
+-    def _cleanup_connection(self, connection_properties, ips_iqns_luns=None,
+-                            force=False, ignore_errors=False, device_info=None,
+-                            is_disconnect_call=False):
+-        if not getattr(self, '_disconnect_active', False):
+-            # Attach error cleanup has no removal authority.
+-            self._mutation_scope.mark_incomplete()
+-            contract.conflict()
+-        result = self._mutation_scope.native_call(super()._cleanup_connection,
+-            connection_properties, ips_iqns_luns, force, ignore_errors,
+-            device_info, is_disconnect_call)
+-        self._complete_disconnect()
+-        return result
+-
+-    def _get_connection_devices(self, connection_properties,
+-                                ips_iqns_luns=None, is_disconnect_call=False):
+-        result = self._mutation_scope.native_call(
+-            super()._get_connection_devices, connection_properties,
+-            ips_iqns_luns, is_disconnect_call)
+-        if getattr(self, '_disconnect_active', False):
+-            self._bind_disconnect(set().union(
+-                *(remove for remove, keep in result.values())))
+-        return result
+-
+-    def _run_iscsiadm(self, connection_properties, iscsi_command, **kwargs):
+-        if getattr(self, '_disconnect_active', False):
+-            # A permissive no-session/error exit is not a known successful
+-            # logout/update/delete of the selected preimage.
+-            kwargs['check_exit_code'] = [0]
+-        return super()._run_iscsiadm(connection_properties, iscsi_command,
+-                                    **kwargs)
+-
+-    def disconnect_volume(self, connection_properties, device_info=None,
+-                           force=False, ignore_errors=False):
+-        return self._mutation_scope.native_call(self._disconnect_owned,
+-            connection_properties, device_info, force, ignore_errors)
++        from nova.virt.libvirt.ordinary_nvme_swap import _AdapterScope
++        plain = getattr(scope, 'plain_crypto', None)
++        if type(scope) is _AdapterScope:
++            scope.unlink_ordinary_scsi_publication(self._disconnect_symlink)
++        elif plain is not None:
++            from nova.privsep import ordinary_crypt
++            scope.require_plain_removal()
++            result = scope.native_call(ordinary_crypt.unlink_plain,
++                self._disconnect_symlink, plain['link'])
++            if result != {'state': 'absent'}:
++                contract.conflict()
++        else:
++            scope.native_call(rootwrap.unlink_root, self._disconnect_symlink)
++
++
++class _ISCSIConnector(_OrdinaryConnection, scsi_transport._ISCSIConnector):
++    pass
++
++
++class _FCConnector(_OrdinaryConnection, scsi_transport._FCConnector):
++    pass
+ 
+ 
+ def iscsi_connector(scope, root_helper, *, execute, use_multipath,
+@@ -609,153 +416,12 @@
+         enforce_multipath=enforce_multipath, transport='default')
+ 
+ 
+-class _WorkerProgress:
+-    """Track only the installed worker's three monotonic counters."""
+-
+-    def __init__(self, data, lock):
+-        self.data, self.lock = data, lock
+-        self.counted = set()
+-
+-    def __getitem__(self, name):
+-        return self.data[name]
+-
+-    def __setitem__(self, name, value):
+-        if name not in ('num_logins', 'failed_logins', 'stopped_threads'):
+-            raise exception.DeviceMutationUnsupported()
+-        with self.lock:
+-            if name in self.counted:
+-                contract.conflict()
+-            self.data[name] += 1
+-            self.counted.add(name)
+-
+-    def finish(self):
+-        with self.lock:
+-            if not self.counted.intersection(('num_logins', 'failed_logins')):
+-                self.data['failed_logins'] = self.data.get(
+-                    'failed_logins', 0) + 1
+-                self.counted.add('failed_logins')
+-            if 'stopped_threads' not in self.counted:
+-                self.data['stopped_threads'] += 1
+-                self.counted.add('stopped_threads')
+-
+-
+-class _FCConnector(_Disconnect, fibre_channel.FibreChannelConnector):
+-    def __init__(self, scope, root_helper, **kwargs):
+-        self._mutation_scope = scope
+-        super().__init__(root_helper, **kwargs)
+-        self._linuxscsi = _OwnedHelper(scope,
+-            _StorageSCSI(scope, root_helper, self._execute))
+-        self._linuxfc = _OwnedHelper(scope, self._linuxfc)
+-
+-    def supports_multipath(self):
+-        return self._linuxscsi.is_multipath_running(
+-            root_helper=self._root_helper, execute=self._execute)
+-
+-    def connect_volume(self, connection_properties):
+-        from nova.virt.libvirt import ordinary_scoped_attach
+-        incoming = ordinary_scoped_attach.current_call(self._mutation_scope)
+-        selected = (incoming.before_connector(self, connection_properties)
+-                    if incoming is not None else connection_properties)
+-        result = self._mutation_scope.native_call(super().connect_volume,
+-                                                selected)
+-        if incoming is not None:
+-            incoming.connector_result(self, connection_properties, result)
+-        return result
+-
+-    def disconnect_volume(self, connection_properties, device_info,
+-                          force=False, ignore_errors=False):
+-        return self._mutation_scope.native_call(self._disconnect_owned,
+-            connection_properties, device_info, force, ignore_errors)
+-
+-    def get_volume_paths(self, connection_properties):
+-        paths = self._mutation_scope.native_call(super().get_volume_paths,
+-                                                 connection_properties)
+-        if getattr(self, '_disconnect_active', False):
+-            self._bind_disconnect({os.path.basename(
+-                self._linuxscsi.get_name_from_path(path)) for path in paths})
+-        return paths
+-
+-    def _remove_devices(self, connection_properties, devices, device_info,
+-                        force, exc):
+-        result = self._mutation_scope.native_call(super()._remove_devices,
+-            connection_properties, devices, device_info, force, exc)
+-        if getattr(self, '_disconnect_active', False):
+-            if exc:
+-                contract.conflict()
+-            self._complete_disconnect()
+-        return result
+-
+-
+-def qualify_fc():
+-    storage_mutation.qualify_dependencies()
+-    mapping = brick_connector.get_connector_mapping()
+-    if mapping.get('FIBRE_CHANNEL') != (
+-            'os_brick.initiator.connectors.fibre_channel.'
+-            'FibreChannelConnector'):
+-        raise exception.DeviceMutationUnsupported()
+-    for name, arguments in (
+-            ('connect_volume', ('self', 'connection_properties')),
+-            ('disconnect_volume', ('self', 'connection_properties',
+-                                   'device_info', 'force', 'ignore_errors')),
+-            ('_remove_devices', ('self', 'connection_properties', 'devices',
+-                                 'device_info', 'force', 'exc')),
+-            ('get_volume_paths', ('self', 'connection_properties'))):
+-        if tuple(inspect.signature(getattr(
+-                fibre_channel.FibreChannelConnector, name)).parameters
+-                ) != arguments:
+-            raise exception.DeviceMutationUnsupported()
+-
+-
+ def fc_connector(scope, root_helper, *, execute, use_multipath,
+                  device_scan_attempts, enforce_multipath=False):
+     qualify_fc()
+     return _FCConnector(scope, root_helper, execute=_Executor(scope, execute),
+         use_multipath=use_multipath, device_scan_attempts=device_scan_attempts,
+         enforce_multipath=enforce_multipath)
+-
+-
+-def _readonly_connector_execute(*args, **kwargs):
+-    """Only the installed iSCSI identity-file read is permitted here."""
+-    if (args != ('cat', '/etc/iscsi/initiatorname.iscsi') or
+-            set(kwargs) != {'run_as_root', 'root_helper'} or
+-            kwargs['run_as_root'] is not True or
+-            kwargs['root_helper'] != utils.get_root_helper()):
+-        raise exception.DeviceMutationUnsupported()
+-    return rootwrap.execute(*args, **kwargs)
+-
+-
+-def readonly_connector_properties():
+-    """Read selected FC/iSCSI identity; never initialize any host identity.
+-
+-    The qualified FC getter reads sysfs attributes using open(..., 'rt').
+-    Default-transport iSCSI construction has no setup; its initiator getter
+-    issues only the allowlisted cat. The generic all-protocol collector also
+-    invokes mutation-capable NVMe getters and must not be called here.
+-    """
+-    qualify_selected()
+-    conf = nova.conf.CONF
+-    result = dict(host=conf.host, ip=conf.my_block_storage_ip)
+-    for cls in (iscsi.ISCSIConnector, fibre_channel.FibreChannelConnector):
+-        result.update(cls.get_connector_properties(
+-            utils.get_root_helper(), execute=_readonly_connector_execute))
+-    return result
+-
+-
+-def connector_properties(scope):
+-    """Collect the installed getters for this qualified FC/iSCSI subset."""
+-    qualify_iscsi()
+-    qualify_fc()
+-    conf = nova.conf.CONF
+-    result = dict(platform=platform.machine(), os_type=sys.platform,
+-                  host=conf.host, ip=conf.my_block_storage_ip)
+-    for cls in (base.BaseLinuxConnector, iscsi.ISCSIConnector,
+-                fibre_channel.FibreChannelConnector):
+-        result.update(scope.native_call(cls.get_connector_properties,
+-            utils.get_root_helper(), host=conf.host,
+-            multipath=conf.libvirt.volume_use_multipath,
+-            enforce_multipath=True, execute=_Executor(scope,
+-                rootwrap.execute)))
+-    return result
+ 
+ 
+ class CinderAPI:
+@@ -815,10 +481,6 @@
+ 
+ 
+ def volume_driver(host, scope, connection_info):
+-    from nova.virt.libvirt.volume import fibrechannel as volume_fc
+-    from nova.virt.libvirt.volume import iscsi as volume_iscsi
+-    from nova.virt.libvirt.volume import volume
+-    conf = nova.conf.CONF.libvirt
+     protocol = connection_info.get('driver_volume_type')
+     if protocol == 'nvmeof':
+         from nova.virt.libvirt import ordinary_scoped_attach
+@@ -858,22 +520,8 @@
+                     return scope._nfs_swap_detach.disconnect(ci, instance, self)
+                 return super().disconnect_volume(ci, instance, mutation_scope=scope)
+         return OwnedNfs(host)
+-    if (protocol not in ('iscsi', 'fibre_channel') or
+-            (protocol == 'iscsi' and conf.iscsi_iface not in (
+-                None, '', 'default'))):
+-        raise exception.DeviceMutationUnsupported()
+-    # Construct the real volume helper with an invocation-owned connector;
+-    # never mutate its shared cached counterpart or a global factory.
+-    cls = (volume_iscsi.LibvirtISCSIVolumeDriver if protocol == 'iscsi'
+-           else volume_fc.LibvirtFibreChannelVolumeDriver)
+-    factory = iscsi_connector if protocol == 'iscsi' else fc_connector
+-    result = object.__new__(cls)
+-    volume.LibvirtBaseVolumeDriver.__init__(result, host,
+-                                           is_block_dev=protocol == 'iscsi')
+-    result.connector = factory(scope, utils.get_root_helper(),
+-        execute=rootwrap.execute, use_multipath=conf.volume_use_multipath,
+-        device_scan_attempts=conf.num_volume_scan_tries,
+-        enforce_multipath=conf.volume_enforce_multipath)
++    result = scsi_transport._volume_driver(
++        host, scope, connection_info, iscsi_connector, fc_connector)
+     from nova.virt.libvirt import ordinary_scoped_attach
+     incoming = ordinary_scoped_attach.current_call(scope)
+     if incoming is not None and getattr(incoming, '_connecting', False):
+--- a/nova/virt/libvirt/lun_hotplug.py
++++ b/nova/virt/libvirt/lun_hotplug.py
+@@ -513,15 +513,15 @@
+         This does not confer admission or dispatch authority. Call again under
+         the executor lock with fresh durable state immediately before effects.
+         """
+-        from nova.virt.libvirt import storage_adapters
+-        storage_adapters.qualify_selected()
++        from nova.virt.libvirt import scsi_transport
++        scsi_transport.qualify_scsi()
+         xmls, machine = self._ready_snapshots(topology)
+         return {'version': 1, 'machine': machine}
+ 
+     def adoption_inventory(self, topology, bindings, boot_bindings=None):
+         """Observe already connected LUNs; no connector/setup/native scope."""
+-        from nova.virt.libvirt import storage_adapters
+-        storage_adapters.qualify_selected()
++        from nova.virt.libvirt import scsi_transport
++        scsi_transport.qualify_scsi()
+         guest = self._guest()
+         xmls = {'live': guest.get_xml_desc(),
+                 'config': guest.get_xml_desc(dump_inactive=True)}
+@@ -751,7 +751,7 @@
+                          boot_bindings=None):
+         """Read-only domainless destination check; no dispatch grant."""
+         import nova.conf
+-        from nova.virt.libvirt import storage_adapters
++        from nova.virt.libvirt import scsi_transport
+ 
+         machine = topology['machine']
+         if (nova.conf.CONF.libvirt.virt_type != 'kvm' or
+@@ -761,7 +761,7 @@
+                 any(not a.get('wwid')
+                     for a in topology['allocations'].values())):
+             raise exception.LunHotplugConflict()
+-        storage_adapters.qualify_selected()
++        scsi_transport.qualify_scsi()
+         pinned = lun_topology.pin_image_meta(image_meta, topology)
+         original = lun_topology.pin_image_meta(
+             self.instance.image_meta, topology)
+@@ -1014,11 +1014,11 @@
+             encrypted=False, multiattach=False)
+         if candidate != intent:
+             raise exception.LunHotplugConflict()
+-        from nova.virt.libvirt import storage_adapters
++        from nova.virt.libvirt import scsi_transport
+         if scope is None:
+             raise exception.LunHotplugConflict()
+         scope.check_native()
+-        driver = storage_adapters.volume_driver(
++        driver = scsi_transport.volume_driver(
+             self.driver._host, scope, connection_info)
+         if before_send is not None:
+             before_send()
+--- a/nova/virt/libvirt/driver.py
++++ b/nova/virt/libvirt/driver.py
+@@ -2001,13 +2001,13 @@
+         return []
+ 
+     def supports_lun_target(self):
+-        from nova.virt.libvirt import storage_adapters
++        from nova.virt.libvirt import scsi_transport
+ 
+         if (not CONF.compute.device_mutation_enabled or
+                 CONF.libvirt.virt_type != 'kvm'):
+             return False
+         try:
+-            storage_adapters.qualify_selected()
++            scsi_transport.qualify_scsi()
+             if self._host.get_capabilities().host.cpu.arch != 'x86_64':
+                 return False
+             caps = self._host.get_domain_capabilities().get('x86_64', {})
+@@ -2026,9 +2026,9 @@
+ 
+     def get_lun_connector(self, instance):
+         """Read current selected connector identity without discovery/setup."""
+-        from nova.virt.libvirt import storage_adapters
+-
+-        return storage_adapters.readonly_connector_properties()
++        from nova.virt.libvirt import scsi_transport
++
++        return scsi_transport.readonly_connector_properties()
+ 
+     def get_volume_connector(self, instance):
+         scope = getattr(self, '_storage_mutation_scope', None)
+--- a/nova/tests/unit/compute/test_lun_hotplug.py
++++ b/nova/tests/unit/compute/test_lun_hotplug.py
+@@ -200,7 +200,7 @@
+             connect_volume=self.connect, disconnect_volume=self.disconnect)
+         if getattr(self, '_owned_factory_peer', True):
+             self.stub_out(
+-                'nova.virt.libvirt.storage_adapters.volume_driver',
++                'nova.virt.libvirt.scsi_transport.volume_driver',
+                 lambda host, scope, ci: self.driver._get_volume_driver(ci),
+             )
+         self.stub_out('nova.virt.libvirt.lun_hotplug.identity.inspect_device',
+--- a/nova/tests/unit/compute/test_lun_owned_connection.py
++++ b/nova/tests/unit/compute/test_lun_owned_connection.py
+@@ -3,6 +3,7 @@
+ # a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ 
+ """Actual LUN journal through installed connectors; only syscall peers fake."""
++import builtins
+ import copy
+ from unittest import mock
+ 
+@@ -19,6 +20,7 @@
+ from nova.privsep import libvirt as privileged
+ from nova.tests.unit.compute import test_lun_hotplug as core
+ from nova.virt.libvirt import lun_hotplug as native
++from nova.virt.libvirt import scsi_transport
+ from nova.virt.libvirt import storage_adapters
+ 
+ 
+@@ -58,6 +60,41 @@
+     execute = core.LunExecutorTest.execute
+     operation = core.LunExecutorTest.operation
+     bdm = core.LunExecutorTest.bdm
++
++    def test_lun_attach_does_not_import_ordinary_transport_engines(self):
++        self._lun_without_ordinary_engines('fibre_channel')
++
++    def test_iscsi_lun_does_not_import_ordinary_transport_engines(self):
++        self._lun_without_ordinary_engines('iscsi')
++
++    def _lun_without_ordinary_engines(self, protocol):
++        original = builtins.__import__
++
++        def guarded(name, globals=None, locals=None, fromlist=(), level=0):
++            denied = {'storage_adapters', 'ordinary_scoped_attach',
++                      'ordinary_nfs_attach', 'ordinary_nvme_swap'}
++            if (name.startswith('nova.virt.libvirt') and
++                    (name.rsplit('.', 1)[-1] in denied or
++                     denied.intersection(fromlist or ()))):
++                raise AssertionError('LUN reached an ordinary engine')
++            return original(name, globals, locals, fromlist, level)
++
++        with mock.patch.object(builtins, '__import__', guarded):
++            self.detach_case(protocol)
++        self.assertFalse(self.connected)
++        self.assertEqual({}, core.repository.get_topology(
++            self.context, core.UUID)['allocations'])
++
++    def test_lun_native_transport_does_not_qualify_luks(self):
++        from os_brick.encryptors import luks
++        self.prepare_connector()
++        with mock.patch.object(luks.LuksEncryptor, 'attach_volume',
++                               lambda self: None):
++            self.assertRaises(exception.DeviceMutationUnsupported,
++                              storage_adapters.qualify_selected)
++            result = self.execute(self.admit())
++        self.assertEqual('succeeded', result['status'])
++        self.assertTrue(self.connected)
+ 
+     def prepare_connector(self, protocol='fibre_channel', lost=False,
+                           multipath=False):
+@@ -115,7 +152,7 @@
+                 raise TimeoutError('native reply lost')
+             return '', ''
+         self.patch(storage_adapters.rootwrap, 'execute', execute)
+-        original = storage_adapters.volume_driver
++        original = scsi_transport.volume_driver
+ 
+         def factory(host, scope, ci):
+             self.native_scopes.append(scope)
+@@ -159,7 +196,7 @@
+                 scsi.get_scsi_wwn = lambda *a: core.native_test.WWID
+             return result
+         self.factory = mock.Mock(side_effect=factory)
+-        self.patch(storage_adapters, 'volume_driver', self.factory)
++        self.patch(scsi_transport, 'volume_driver', self.factory)
+         self.patch(iscsi.ISCSIConnector, '_get_iscsi_nodes',
+                    lambda *a: [('192.0.2.10:3260', 'iqn.2026-01.test:volume')])
+         self.patch(iscsi.ISCSIConnector, '_get_iscsi_sessions_full',
+@@ -431,7 +468,7 @@
+ 
+     def test_unsupported_connector_refuses_before_allocation(self):
+         self.prepare_connector()
+-        self.patch(storage_adapters, 'qualify_selected', mock.Mock(
++        self.patch(scsi_transport, 'qualify_scsi', mock.Mock(
+             side_effect=exception.DeviceMutationUnsupported()))
+         op = self.admit()
+         self.assertEqual('failed', self.execute(op)['status'])
+--- a/nova/tests/unit/virt/libvirt/test_lun_connector.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_connector.py
+@@ -65,6 +65,31 @@
+ 
+ 
+ class ReadonlyConnectorTest(test.NoDBTestCase):
++    def test_driver_lun_connector_uses_only_selected_scsi_reader(self):
++        from nova.virt.libvirt import driver
++        local = self.local()
++        with read_peers(self, local), mock.patch.object(
++                storage_adapters, 'readonly_connector_properties',
++                side_effect=AssertionError('mixed storage reader')):
++            result = driver.LibvirtDriver.get_lun_connector(None, None)
++        self.assertEqual(local, result)
++
++    def test_lun_target_support_uses_scsi_qualification(self):
++        from nova.virt.libvirt import driver
++        self.flags(device_mutation_enabled=True, group='compute')
++        self.flags(virt_type='kvm', group='libvirt')
++        disk = SimpleNamespace(supported=True, buses=['scsi'],
++                               device_types={'disk', 'lun'})
++        host = SimpleNamespace(
++            get_capabilities=lambda: SimpleNamespace(
++                host=SimpleNamespace(cpu=SimpleNamespace(arch='x86_64'))),
++            get_domain_capabilities=lambda: {'x86_64': {
++                'machine': SimpleNamespace(devices=SimpleNamespace(disk=disk))}})
++        with mock.patch.object(storage_adapters, 'qualify_selected',
++                               side_effect=AssertionError('mixed readiness')):
++            self.assertTrue(driver.LibvirtDriver.supports_lun_target(
++                SimpleNamespace(_host=host)))
++
+     def local(self):
+         self.flags(host='compute1')
+         return dict(host='compute1', ip='192.0.2.1',
+--- a/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
++++ b/nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+@@ -108,7 +108,7 @@
+         self.adapter.execute_connection = functools.partial(
+             self.adapter.execute_connection, scope=mock.Mock())
+         self.stub_out(
+-            'nova.virt.libvirt.storage_adapters.volume_driver',
++            'nova.virt.libvirt.scsi_transport.volume_driver',
+             lambda host, scope, ci: self.driver._get_volume_driver(ci),
+         )
+         self.connection = {'driver_volume_type': 'fibre_channel',
+@@ -152,7 +152,7 @@
+             '</enum><enum name="diskDevice"><value>lun</value>'
+             '<value>disk</value></enum></disk></devices></domainCapabilities>')
+         self.driver._host._get_domain_capabilities.return_value = caps
+-        with mock.patch('nova.virt.libvirt.storage_adapters.qualify_selected'):
++        with mock.patch('nova.virt.libvirt.scsi_transport.qualify_scsi'):
+             result = self.adapter.target_preflight(
+                 topology, [{'uuid': BDM, 'volume_id': VOLUME,
+                             'device_name': '/dev/sdb'}],
+@@ -195,7 +195,7 @@
+         self.driver._host._get_domain_capabilities.return_value = caps
+         self.driver._host.get_guest.side_effect = AssertionError(
+             'compatibility must be domainless')
+-        with mock.patch('nova.virt.libvirt.storage_adapters.qualify_selected'):
++        with mock.patch('nova.virt.libvirt.scsi_transport.qualify_scsi'):
+             result = self.adapter.target_preflight(topology, bindings,
+                 self.instance.image_meta, self.instance.flavor)
+             self.assertEqual('/instances/vars.fd',
+--- /dev/null
++++ b/nova/tests/unit/virt/libvirt/test_scsi_transport.py
+@@ -0,0 +1,57 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++
++"""The LUN transport cannot select an ordinary backend or borrow its scope."""
++from types import SimpleNamespace
++from unittest import mock
++
++from nova import exception
++from nova import test
++from nova.virt.libvirt import scsi_transport
++
++
++class ScsiTransportBoundaryTest(test.NoDBTestCase):
++    def test_unsupported_transports_never_construct_or_execute_connector(self):
++        with mock.patch.object(scsi_transport, 'iscsi_connector') as iscsi, \
++                mock.patch.object(scsi_transport, 'fc_connector') as fc, \
++                mock.patch.object(scsi_transport.rootwrap, 'execute') as run:
++            for protocol in ('nfs', 'rbd', 'nvmeof', 'local', None):
++                with self.subTest(protocol=protocol):
++                    self.assertRaises(exception.DeviceMutationUnsupported,
++                        scsi_transport.volume_driver, None, SimpleNamespace(),
++                        {'driver_volume_type': protocol, 'data': {}})
++            iscsi.assert_not_called()
++            fc.assert_not_called()
++            run.assert_not_called()
++
++    def test_encryption_and_foreign_bindings_cannot_select_core_factory(self):
++        with mock.patch.object(scsi_transport, '_volume_driver') as factory:
++            for protocol in ('iscsi', 'fibre_channel'):
++                ci = {'driver_volume_type': protocol, 'data': {}}
++                self.assertRaises(exception.DeviceMutationUnsupported,
++                    scsi_transport.volume_driver, None, SimpleNamespace(),
++                    dict(ci, data={'encrypted': True}))
++                self.assertRaises(exception.DeviceMutationUnsupported,
++                    scsi_transport.volume_driver, None,
++                    SimpleNamespace(plain_crypto={}), ci)
++                for field in ('_ordinary_attach_driver', '_ordinary_incoming'):
++                    self.assertRaises(exception.DeviceMutationConflict,
++                        scsi_transport.volume_driver, None,
++                        SimpleNamespace(**{field: object()}), ci)
++            factory.assert_not_called()
++
++    def test_core_disconnect_refuses_crypto_before_os_brick(self):
++        # Exercise the real owned removal entry without constructing a device.
++        scope = SimpleNamespace(require_removal=mock.Mock())
++        connector = object.__new__(scsi_transport._FCConnector)
++        connector._mutation_scope = scope
++        with mock.patch.object(scsi_transport.fibre_channel.FibreChannelConnector,
++                               'disconnect_volume') as disconnect:
++            self.assertRaises(exception.DeviceMutationUnsupported,
++                connector._disconnect_owned, {'encrypted': True}, None,
++                False, False)
++            scope.plain_crypto = {}
++            self.assertRaises(exception.DeviceMutationUnsupported,
++                connector._disconnect_owned, {}, None, False, False)
++            disconnect.assert_not_called()

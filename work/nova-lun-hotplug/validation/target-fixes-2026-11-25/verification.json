@@ -1,0 +1,171 @@
+{
+  "source_count": 1957,
+  "changed": [
+    "nova-lun-hotplug/nova/compute/lun_startup.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_adoption.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py",
+    "nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py"
+  ],
+  "existing_unchanged": 1952,
+  "source_freeze_unchanged": true,
+  "production_change_scope": {
+    "nova/compute/lun_startup.py": [
+      "Session.native",
+      "Session._native_mount",
+      "Session._native"
+    ],
+    "nova/virt/libvirt/storage_adapters.py": [
+      "driver_for_attach"
+    ]
+  },
+  "resolved_baseline_cases": [
+    "test_offloaded_new_target_attachment_preserves_empty_source (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_offloaded_new_target_attachment_preserves_empty_source)",
+    "test_pre_live_lun_and_ordinary_boot_cdrom_frontend (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_lun_and_ordinary_boot_cdrom_frontend)",
+    "test_actual_uefi_adoption_provider_and_detach (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_actual_uefi_adoption_provider_and_detach)",
+    "test_initial_adoption_rejects_unqualified_restore_flavor (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_initial_adoption_rejects_unqualified_restore_flavor)",
+    "test_local_boot_association_refuses_ambiguity_and_missing_volume_id (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_local_boot_association_refuses_ambiguity_and_missing_volume_id)",
+    "test_local_boot_rebound_after_preview_refuses_publication (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_local_boot_rebound_after_preview_refuses_publication)",
+    "test_local_image_root_boot_publishes_and_restores (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_local_image_root_boot_publishes_and_restores)",
+    "test_old_service_cannot_bypass_adoption_capability (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_old_service_cannot_bypass_adoption_capability)",
+    "test_root_adoption_succeeds_but_journal_detach_refuses (nova.tests.unit.compute.test_lun_adoption.LunAdoptionConductorTest.test_root_adoption_succeeds_but_journal_detach_refuses)",
+    "test_target_contract_versions_refuse_old_object (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_target_contract_versions_refuse_old_object)"
+  ],
+  "checks": {
+    "2179": {
+      "tests": 108,
+      "seconds": 36.154,
+      "exit_code": 0
+    },
+    "2181": {
+      "tests": 432,
+      "seconds": 280.47,
+      "exit_code": 0
+    },
+    "2182": {
+      "tests": 37,
+      "seconds": 0.077,
+      "exit_code": 0
+    },
+    "2183": {
+      "tests": 494,
+      "seconds": 107.434,
+      "exit_code": 0
+    },
+    "2184": {
+      "tests": 103,
+      "seconds": 73.184,
+      "failures": 4,
+      "errors": 15,
+      "exit_code": 1
+    },
+    "2185": {
+      "tests": 103,
+      "seconds": 71.472,
+      "failures": 4,
+      "errors": 15,
+      "exit_code": 1
+    }
+  },
+  "additional_startup_before_after_identical_failures": [
+    {
+      "test": "ERROR: test_completed_topology_restores_mixed_ordinary_volume (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_topology_restores_mixed_ordinary_volume)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_boot_volume (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_boot_volume)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_external_luks2 (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_external_luks2)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_iscsi_disk (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_iscsi_disk)",
+      "exception": "nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_legacy_attachment_binding (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_legacy_attachment_binding)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_multiattach_disk (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_multiattach_disk)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_native_luks1 (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_native_luks1)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_mixed_restore_keeps_readonly_cdrom (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_readonly_cdrom)",
+      "exception": "Exception: This test invokes glob.glob on /sys/class/fc_host/*. It is bad, you should mock it."
+    },
+    {
+      "test": "ERROR: test_policy_clear_is_distinct_from_absent_policy (nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_policy_clear_is_distinct_from_absent_policy)",
+      "exception": "TypeError: 'NoneType' object is not subscriptable"
+    },
+    {
+      "test": "ERROR: test_bad_start_readiness_reply_refuses_before_admission (nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_bad_start_readiness_reply_refuses_before_admission)",
+      "exception": "FutureWarning: b\"<_AutospecMagicMock name='local_power_admit().__getitem__()' id='<mock-id>'>\" is an invalid UUID. Using UUIDFields with invalid UUIDs is no longer supported, and will be removed in a future release. Please update your code to input valid UUIDs or accept ValueErrors for invalid UUIDs. See https://docs.openstack.org/oslo.versionedobjects/latest/reference/fields.html#oslo_versionedobjects.fields.UUIDField for further details"
+    },
+    {
+      "test": "ERROR: test_previous_service_cannot_admit_start_or_write_task (nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_previous_service_cannot_admit_start_or_write_task)",
+      "exception": "nova.exception.ServiceTooOld: This service is older (v80) than the minimum (v83) version of the rest of the deployment. Unable to continue."
+    },
+    {
+      "test": "ERROR: test_guest_plan_actual_first_attach_then_missing_domain (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_first_attach_then_missing_domain)",
+      "exception": "Exception: You have attempted to start a privsep helper. This is not allowed in the gate, and indicates a failure to have mocked your tests."
+    },
+    {
+      "test": "ERROR: test_guest_plan_actual_uefi_first_attach_then_missing_domain (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_uefi_first_attach_then_missing_domain)",
+      "exception": "Exception: You have attempted to start a privsep helper. This is not allowed in the gate, and indicates a failure to have mocked your tests."
+    },
+    {
+      "test": "ERROR: test_guest_plan_actual_first_attach_multiple_ephemeral_order (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_actual_first_attach_multiple_ephemeral_order)",
+      "exception": "Exception: You have attempted to start a privsep helper. This is not allowed in the gate, and indicates a failure to have mocked your tests."
+    },
+    {
+      "test": "ERROR: test_guest_plan_pending_future_policy_remains_unconsumed (nova.tests.unit.virt.libvirt.test_lun_initial_startup.InitialStartupTest.test_guest_plan_pending_future_policy_remains_unconsumed)",
+      "exception": "Exception: You have attempted to start a privsep helper. This is not allowed in the gate, and indicates a failure to have mocked your tests."
+    },
+    {
+      "test": "FAIL: test_actual_versions_refuse_old_object (nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_actual_versions_refuse_old_object)",
+      "exception": "testtools.matchers._impl.MismatchError: '1.19' != '1.21'"
+    },
+    {
+      "test": "FAIL: test_boot_policy_tracks_current_replacement_attachment (nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_boot_policy_tracks_current_replacement_attachment)",
+      "exception": "testtools.matchers._impl.MismatchError: 'current_binding' not in None"
+    },
+    {
+      "test": "FAIL: test_changed_boot_device_identity_refuses_before_admission (nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission)",
+      "exception": "testtools.matchers._impl.MismatchError: <bound method LocalPowerAdmissionTest.admit of <nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission id=<address>>> returned {'id': '<fixture-uuid>', 'instance_uuid': '<fixture-uuid>', 'project_id': 'project', 'kind': 'lifecycle_stop', 'flow_version': 2, 'request': {'clean_shutdown': False, 'version': 2}, 'request_hash': '7f42e07e4b869c053f54df485c8e0ea04b016c25c79608414c2092c5868db93f', 'admitted_host': 'compute1', 'admission_generation': 5, 'revision': 0, 'owner_generation': 0, 'owner_role': 'api', 'owner_id': 'api-owner', 'owner_host': 'api1', 'status': 'open', 'handoff': None, 'phases': {}, 'phase_results': {}, 'action_receipts': {'local_power': {'bindings': [{'attachment_id': '<fixture-uuid>', 'boot_index': None, 'connection_info': None, 'delete_on_termination': False, 'destination_type': 'volume', 'device_name': '/dev/vdb', 'device_type': None, 'disk_bus': None, 'guest_format': None, 'instance_uuid': '<fixture-uuid>', 'snapshot_id': None, 'source_type': 'volume', 'tag': None, 'uuid': '<fixture-uuid>', 'volume_id': '<fixture-uuid>', 'volume_size': None}], 'boot_inputs': {'anchor': None, 'anchor_records': None, 'bdms': [{'attachment_id': '<fixture-uuid>', 'boot_index': None, 'destination_type': 'volume', 'device_name': '/dev/vdb', 'device_type': None, 'disk_bus': None, 'image_id': None, 'no_device': None, 'snapshot_id': None, 'source_type': 'volume', 'uuid': '<fixture-uuid>', 'volume_id': '<fixture-uuid>'}], 'instance': {'architecture': None, 'config_drive': None, 'default_ephemeral_device': None, 'default_swap_device': None, 'ephemeral_gb': None, 'image_ref': None, 'kernel_id': None, 'os_type': None, 'ramdisk_id': None, 'root_device_name': None, 'root_gb': None, 'uuid': '<fixture-uuid>', 'vm_mode': None}, 'nics': [], 'system_metadata': {}, 'version': 1}, 'initial_owner': {'generation': 0, 'host': 'api1', 'id': 'api-owner', 'role': 'api'}, 'policy': None, 'policy_rows': [{'boot_index': 0, 'device_id': '<fixture-uuid>', 'device_type': 'disk', 'uuid': '<fixture-uuid>'}], 'source': {'generation': 4, 'host': 'compute1', 'image_ref': None, 'node': None, 'power_state': None, 'task_state': None, 'vm_state': 'active'}, 'topology': None, 'version': 2}}, 'reason_code': None, 'closed_at': None, 'created_at': <timestamp>, 'updated_at': None}"
+    },
+    {
+      "test": "FAIL: test_shared_contract_floors_match_new_wire (nova.tests.unit.compute.test_lun_local_start.LocalStartInputsTest.test_shared_contract_floors_match_new_wire)",
+      "exception": "testtools.matchers._impl.MismatchError: '1.20' != '1.21'"
+    }
+  ],
+  "interrupted_check": {
+    "2180": "Selection included unrelated inherited libvirt tests; interrupted with exit130, superseded by2183 and2184"
+  },
+  "sha256": {
+    "nova-lun-hotplug/nova/compute/lun_startup.py": "661b1cd7b32ffe65cdff0371fa619466892fc6cf47f9b43ccea1ce659c7fd461",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_adoption.py": "51b0590a6ef48fb5895267c13bfc7f3dde1e693de18e0692b11900960a8d17ff",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py": "34c55e31c079d988c0a3a7f6e02d487d8c1c9ae545375e51385c05dde0c32ddb",
+    "nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py": "575aae53a1669b6d2e8327f4a47d5760f461b680a1e50442fb741cd1fcd8f198",
+    "nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py": "9b5424ab8cc55c76fae7b446de58e3f24d28c7830e4df68da7a8d1bc67b55537"
+  },
+  "static_checks": [
+    "compile",
+    "flake8 F/E9/W6",
+    "scoped git diff --check",
+    "original snapshot hashes",
+    "source freeze",
+    "production AST outside four function bodies unchanged"
+  ],
+  "limits": [
+    "local tests with fake native peers, not runtime acceptance",
+    "no independent minimal package build",
+    "no Rocky 9.8, SAN, libvirt or Masakari/Ironic/etcd HA acceptance"
+  ]
+}
