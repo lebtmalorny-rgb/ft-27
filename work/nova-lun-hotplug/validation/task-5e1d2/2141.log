@@ -1,0 +1,108 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_default_input_keeps_policy_unspecified_for_kernel_selection (nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationPolicyTest.test_default_input_keeps_policy_unspecified_for_kernel_selection)
+nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationPolicyTest.test_default_input_keeps_policy_unspecified_for_kernel_selection ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+test_default_creation_negotiates_detached_then_publishes_once (nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_creation_negotiates_detached_then_publishes_once)
+nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_creation_negotiates_detached_then_publishes_once ... FAIL
+test_default_uncertainty_or_drift_never_advances_or_republishes (nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_uncertainty_or_drift_never_advances_or_republishes)
+nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_uncertainty_or_drift_never_advances_or_republishes ... FAIL
+
+======================================================================
+FAIL: test_default_input_keeps_policy_unspecified_for_kernel_selection (nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationPolicyTest.test_default_input_keeps_policy_unspecified_for_kernel_selection)
+nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationPolicyTest.test_default_input_keeps_policy_unspecified_for_kernel_selection
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-24 17:30:07,618 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-24 17:30:07,619 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-24 17:30:07,619 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-24 17:30:07,629 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_create.py", line 17, in test_default_input_keeps_policy_unspecified_for_kernel_selection
+    value = native.policy('192.0.2.55:/export', argv)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/ordinary_nfs_create.py", line 70, in policy
+    common.conflict()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 94, in conflict
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_create.py", line 19, in test_default_input_keeps_policy_unspecified_for_kernel_selection
+    self.fail('ordinary defaults have no creation policy')
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 703, in fail
+    raise self.failureException(msg)
+AssertionError: ordinary defaults have no creation policy
+
+
+======================================================================
+FAIL: test_default_creation_negotiates_detached_then_publishes_once (nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_creation_negotiates_detached_then_publishes_once)
+nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_creation_negotiates_detached_then_publishes_once
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-24 17:30:07,640 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-24 17:30:07,641 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-24 17:30:07,641 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_create.py", line 342, in test_default_creation_negotiates_detached_then_publishes_once
+    plan = native.inspect_create('/nova', '192.0.2.55:/export', [], 'volume', 'raw', expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/ordinary_nfs_create.py", line 361, in inspect_create
+    raise exception.DeviceMutationConflict() from None
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_create.py", line 344, in test_default_creation_negotiates_detached_then_publishes_once
+    self.fail('default creation refused before detached preparation')
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 703, in fail
+    raise self.failureException(msg)
+AssertionError: default creation refused before detached preparation
+
+
+======================================================================
+FAIL: test_default_uncertainty_or_drift_never_advances_or_republishes (nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_uncertainty_or_drift_never_advances_or_republishes)
+nova.tests.unit.privsep.test_ordinary_nfs_create.NfsCreationLeafTest.test_default_uncertainty_or_drift_never_advances_or_republishes
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-24 17:30:07,652 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-24 17:30:07,652 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-24 17:30:07,653 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_create.py", line 362, in test_default_uncertainty_or_drift_never_advances_or_republishes
+    plan = native.inspect_create('/nova', '192.0.2.55:/export', [], 'volume', 'raw', expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 266, in _wrap
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/ordinary_nfs_create.py", line 361, in inspect_create
+    raise exception.DeviceMutationConflict() from None
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_create.py", line 364, in test_default_uncertainty_or_drift_never_advances_or_republishes
+    self.fail('default creation refused before the tested uncertainty')
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 703, in fail
+    raise self.failureException(msg)
+AssertionError: default creation refused before the tested uncertainty
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.157s
+
+FAILED (failures=3)

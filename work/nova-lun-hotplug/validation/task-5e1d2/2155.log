@@ -1,0 +1,861 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-25 13:47:23.919 92505 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_detach_without_topology_leaves_no_admission_state (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_topology_leaves_no_admission_state)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_topology_leaves_no_admission_state ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_detach_without_allocation_preserves_existing_topology (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_allocation_preserves_existing_topology)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_allocation_preserves_existing_topology ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_reject_detach (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_reject_detach)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_reject_detach ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_detach_other_volume_preserves_managed_lun (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_detach_other_volume_preserves_managed_lun)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_detach_other_volume_preserves_managed_lun ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_malformed_managed_detach_preserves_attached_state (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_malformed_managed_detach_preserves_attached_state)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_malformed_managed_detach_preserves_attached_state ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_completed_detach_replays_after_allocation_removed (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_completed_detach_replays_after_allocation_removed)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_completed_detach_replays_after_allocation_removed ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_consumed_policy_detach_then_power_capture_does_not_reapply (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_consumed_policy_detach_then_power_capture_does_not_reapply)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_consumed_policy_detach_then_power_capture_does_not_reapply ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_consumed_policy_detach_then_power_capture_does_not_reapply (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_consumed_policy_detach_then_power_capture_does_not_reapply)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_consumed_policy_detach_then_power_capture_does_not_reapply
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-25 13:47:25,954 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:25,954 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:25,954 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py", line 1947, in test_consumed_policy_detach_then_power_capture_does_not_reapply
+    service.save()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 226, in wrapper
+    return fn(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/service.py", line 549, in save
+    self._check_minimum_version()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/service.py", line 526, in _check_minimum_version
+    raise exception.ServiceTooOld(thisver=self.version,
+nova.exception.ServiceTooOld: This service is older (v80) than the minimum (v83) version of the rest of the deployment. Unable to continue.
+
+
+======================================================================
+FAIL: test_detach_without_topology_leaves_no_admission_state (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_topology_leaves_no_admission_state)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_topology_leaves_no_admission_state
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-25 13:47:24,036 INFO [nova.db.migration] Applying migration(s)
+2026-11-25 13:47:24,053 INFO [nova.db.migration] Migration(s) applied
+2026-11-25 13:47:24,062 INFO [nova.db.migration] Applying migration(s)
+2026-11-25 13:47:24,143 INFO [nova.db.migration] Migration(s) applied
+2026-11-25 13:47:24,164 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,164 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,165 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 62, in test_detach_without_topology_leaves_no_admission_state
+    self.assertRaises(exception.LunHotplugConflict, self.admit,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LunHotplugTest.admit of <nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_topology_leaves_no_admission_state id=0x107aad750>> returned ({'id': 'a114c8a0-097d-4000-b09e-3ba770f0bf9f', 'instance_uuid': '4298cd12-7d79-4608-a480-34791b4bfb3b', 'project_id': 'project', 'volume_id': '0fd68f19-df4f-4497-982c-a6feff0cc98f', 'kind': 'detach', 'request': {'version': 1}, 'request_hash': '2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8', 'idempotency_key': 'e07202e4-bb54-4671-9ea7-9665f76f4ae0', 'revision': 0, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': None, 'generation': 0, 'status': 'pending', 'phase': None, 'phases': {}, 'native_intents': {}, 'reason_code': None, 'observations': {'initial_placeholder': {'operation_id': 'a114c8a0-097d-4000-b09e-3ba770f0bf9f', 'topology_revision': 1}}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 25, 10, 47, 24, 200885), 'updated_at': None}, False)
+
+
+======================================================================
+FAIL: test_detach_without_allocation_preserves_existing_topology (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_allocation_preserves_existing_topology)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_allocation_preserves_existing_topology
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-25 13:47:24,266 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,266 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,266 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 79, in test_detach_without_allocation_preserves_existing_topology
+    self.assertRaises(exception.LunHotplugConflict, self.admit,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LunHotplugTest.admit of <nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_detach_without_allocation_preserves_existing_topology id=0x10ca92c10>> returned ({'id': '60af1ed8-4c16-40e5-82d3-e2052a78d202', 'instance_uuid': '4298cd12-7d79-4608-a480-34791b4bfb3b', 'project_id': 'project', 'volume_id': '0fd68f19-df4f-4497-982c-a6feff0cc98f', 'kind': 'detach', 'request': {'version': 1}, 'request_hash': '2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8', 'idempotency_key': 'e07202e4-bb54-4671-9ea7-9665f76f4ae0', 'revision': 0, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': None, 'generation': 0, 'status': 'pending', 'phase': None, 'phases': {}, 'native_intents': {}, 'reason_code': None, 'observations': {}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 25, 10, 47, 24, 277435), 'updated_at': None}, False)
+
+
+======================================================================
+FAIL: test_reject_detach (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_reject_detach)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_reject_detach
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-25 13:47:24,299 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,299 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,300 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-25 13:47:24,567 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py", line 293, in test_reject_detach
+    self.assertRaises(exception.LunHotplugConflict, self.admit,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LunExecutorTest.admit of <nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_reject_detach id=0x10ca92ad0>> returned {'id': 'd458b525-28db-4072-b96e-6df48d989bdd', 'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'project_id': 'project', 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'kind': 'detach', 'request': {'version': 1}, 'request_hash': '2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8', 'idempotency_key': 'e07202e4-bb54-4671-9ea7-9665f76f4ae0', 'revision': 0, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': None, 'generation': 0, 'status': 'pending', 'phase': None, 'phases': {}, 'native_intents': {}, 'reason_code': None, 'observations': {'initial_placeholder': {'operation_id': 'd458b525-28db-4072-b96e-6df48d989bdd', 'topology_revision': 1}}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 25, 10, 47, 24, 602132), 'updated_at': None}
+
+
+======================================================================
+FAIL: test_detach_other_volume_preserves_managed_lun (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_detach_other_volume_preserves_managed_lun)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_detach_other_volume_preserves_managed_lun
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-25 13:47:24,624 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,625 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:24,625 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py", line 314, in test_detach_other_volume_preserves_managed_lun
+    self.assertRaises(exception.LunHotplugConflict, repository.admit,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function admit at 0x10b3a1620> returned ({'id': '3c128e35-e35f-4beb-820e-aa8eb9ddea46', 'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'project_id': 'project', 'volume_id': '712ca290-eb35-4b8e-a357-77d023104a48', 'kind': 'detach', 'request': {'version': 1}, 'request_hash': '2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8', 'idempotency_key': 'e0648501-c2e1-43d7-bfbd-58e375d0628e', 'revision': 0, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': None, 'generation': 0, 'status': 'pending', 'phase': None, 'phases': {}, 'native_intents': {}, 'reason_code': None, 'observations': {}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 25, 10, 47, 25, 26146), 'updated_at': None}, False)
+
+
+======================================================================
+FAIL: test_completed_detach_replays_after_allocation_removed (nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_completed_detach_replays_after_allocation_removed)
+nova.tests.unit.compute.test_lun_hotplug.LunExecutorTest.test_completed_detach_replays_after_allocation_removed
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-25 13:47:25,371 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:25,371 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-25 13:47:25,371 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug.py", line 358, in test_completed_detach_replays_after_allocation_removed
+    self.assertEqual(completed, actual)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'operation_id': '0c13141a-4fae-46a0-9e28-97a4d9801e86',
+ 'phase': 'allocation_release',
+ 'reason_code': None,
+ 'status': 'succeeded',
+ 'version': 1}
+actual    = {'attachment_id': 'bc4a09b7-3751-4d2c-9ea6-ba7f41cecd16',
+ 'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+ 'created_at': datetime.datetime(2026, 11, 25, 10, 47, 25, 663804),
+ 'executor_id': 'be7da9e5-91e8-45dc-9b5e-96c02c303226:92505',
+ 'generation': 1,
+ 'host': 'compute1',
+ 'id': '0c13141a-4fae-46a0-9e28-97a4d9801e86',
+ 'idempotency_key': 'e0648501-c2e1-43d7-bfbd-58e375d0628e',
+ 'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+ 'kind': 'detach',
+ 'native_intents': {'allocation_release': {'payload': {'arguments': {'after': {'allocations': {},
+                                                                               'boot_policy_anchor': None,
+                                                                               'controllers': [{'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                'id': 'f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                'index': 1,
+                                                                                                'managed': True,
+                                                                                                'model': 'virtio-scsi',
+                                                                                                'pci_address': {'bus': 0,
+                                                                                                                'domain': 0,
+                                                                                                                'function': 0,
+                                                                                                                'slot': 4}}],
+                                                                               'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                               'machine': {'arch': 'x86_64',
+                                                                                           'boot': {'bindings': {},
+                                                                                                    'devices': [],
+                                                                                                    'origin': {'host': 'compute1',
+                                                                                                               'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                                               'node': None},
+                                                                                                    'os': {'bios': None,
+                                                                                                           'boot': [],
+                                                                                                           'bootmenu': None,
+                                                                                                           'features': [],
+                                                                                                           'firmware': None,
+                                                                                                           'loader': None,
+                                                                                                           'nvram': None,
+                                                                                                           'smbios': None},
+                                                                                                    'version': 1},
+                                                                                           'domain_type': 'kvm',
+                                                                                           'pci_controllers': ['<controller '
+                                                                                                               'type="pci" '
+                                                                                                               'index="0" '
+                                                                                                               'model="pci-root"/>'],
+                                                                                           'type': 'pc-i440fx-8.2',
+                                                                                           'usb_controllers': [],
+                                                                                           'uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0'},
+                                                                               'preserved_devices': [{'address': {'bus': '0x00',
+                                                                                                                  'domain': '0x0000',
+                                                                                                                  'function': '0x0',
+                                                                                                                  'slot': '0x05',
+                                                                                                                  'type': 'pci'},
+                                                                                                      'alias': None,
+                                                                                                      'identity': 'controller:scsi:0',
+                                                                                                      'model': 'virtio-scsi',
+                                                                                                      'shape': {'index': '0',
+                                                                                                                'model': 'virtio-scsi',
+                                                                                                                'type': 'scsi'}},
+                                                                                                     {'address': {'bus': '0',
+                                                                                                                  'controller': '0',
+                                                                                                                  'target': '0',
+                                                                                                                  'type': 'drive',
+                                                                                                                  'unit': '0'},
+                                                                                                      'alias': None,
+                                                                                                      'identity': 'disk:sda',
+                                                                                                      'model': None,
+                                                                                                      'shape': {'device': 'disk',
+                                                                                                                'target': {'bus': 'scsi',
+                                                                                                                           'dev': 'sda'}}},
+                                                                                                     {'address': {'bus': '0x00',
+                                                                                                                  'domain': '0x0000',
+                                                                                                                  'function': '0x0',
+                                                                                                                  'slot': '0x03',
+                                                                                                                  'type': 'pci'},
+                                                                                                      'alias': None,
+                                                                                                      'identity': 'interface:52:54:00:00:00:01',
+                                                                                                      'model': None,
+                                                                                                      'shape': {'type': 'bridge'}},
+                                                                                                     {'address': {'bus': '0',
+                                                                                                                  'domain': '0',
+                                                                                                                  'function': '0',
+                                                                                                                  'slot': '4',
+                                                                                                                  'type': 'pci'},
+                                                                                                      'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                      'identity': 'controller:scsi:1',
+                                                                                                      'model': 'virtio-scsi',
+                                                                                                      'shape': {'index': '1',
+                                                                                                                'model': 'virtio-scsi',
+                                                                                                                'type': 'scsi'}}],
+                                                                               'schema_version': 2},
+                                                                     'before': {'allocations': {'b6c3b875-fcc0-4ab9-829f-fb64b26cc477': {'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                                                         'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                                                                         'bus': 0,
+                                                                                                                                         'controller': 1,
+                                                                                                                                         'target': 0,
+                                                                                                                                         'unit': 0,
+                                                                                                                                         'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                                                         'wwid': '36006016094602800a4ba5c89b8c3e011'}},
+                                                                                'boot_policy_anchor': None,
+                                                                                'controllers': [{'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                 'id': 'f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                 'index': 1,
+                                                                                                 'managed': True,
+                                                                                                 'model': 'virtio-scsi',
+                                                                                                 'pci_address': {'bus': 0,
+                                                                                                                 'domain': 0,
+                                                                                                                 'function': 0,
+                                                                                                                 'slot': 4}}],
+                                                                                'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                'machine': {'arch': 'x86_64',
+                                                                                            'boot': {'bindings': {},
+                                                                                                     'devices': [],
+                                                                                                     'origin': {'host': 'compute1',
+                                                                                                                'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                                                'node': None},
+                                                                                                     'os': {'bios': None,
+                                                                                                            'boot': [],
+                                                                                                            'bootmenu': None,
+                                                                                                            'features': [],
+                                                                                                            'firmware': None,
+                                                                                                            'loader': None,
+                                                                                                            'nvram': None,
+                                                                                                            'smbios': None},
+                                                                                                     'version': 1},
+                                                                                            'domain_type': 'kvm',
+                                                                                            'pci_controllers': ['<controller '
+                                                                                                                'type="pci" '
+                                                                                                                'index="0" '
+                                                                                                                'model="pci-root"/>'],
+                                                                                            'type': 'pc-i440fx-8.2',
+                                                                                            'usb_controllers': [],
+                                                                                            'uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0'},
+                                                                                'preserved_devices': [{'address': {'bus': '0x00',
+                                                                                                                   'domain': '0x0000',
+                                                                                                                   'function': '0x0',
+                                                                                                                   'slot': '0x05',
+                                                                                                                   'type': 'pci'},
+                                                                                                       'alias': None,
+                                                                                                       'identity': 'controller:scsi:0',
+                                                                                                       'model': 'virtio-scsi',
+                                                                                                       'shape': {'index': '0',
+                                                                                                                 'model': 'virtio-scsi',
+                                                                                                                 'type': 'scsi'}},
+                                                                                                      {'address': {'bus': '0',
+                                                                                                                   'controller': '0',
+                                                                                                                   'target': '0',
+                                                                                                                   'type': 'drive',
+                                                                                                                   'unit': '0'},
+                                                                                                       'alias': None,
+                                                                                                       'identity': 'disk:sda',
+                                                                                                       'model': None,
+                                                                                                       'shape': {'device': 'disk',
+                                                                                                                 'target': {'bus': 'scsi',
+                                                                                                                            'dev': 'sda'}}},
+                                                                                                      {'address': {'bus': '0x00',
+                                                                                                                   'domain': '0x0000',
+                                                                                                                   'function': '0x0',
+                                                                                                                   'slot': '0x03',
+                                                                                                                   'type': 'pci'},
+                                                                                                       'alias': None,
+                                                                                                       'identity': 'interface:52:54:00:00:00:01',
+                                                                                                       'model': None,
+                                                                                                       'shape': {'type': 'bridge'}},
+                                                                                                      {'address': {'bus': '0',
+                                                                                                                   'domain': '0',
+                                                                                                                   'function': '0',
+                                                                                                                   'slot': '4',
+                                                                                                                   'type': 'pci'},
+                                                                                                       'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                       'identity': 'controller:scsi:1',
+                                                                                                       'model': 'virtio-scsi',
+                                                                                                       'shape': {'index': '1',
+                                                                                                                 'model': 'virtio-scsi',
+                                                                                                                 'type': 'scsi'}},
+                                                                                                      {'address': {'bus': '0',
+                                                                                                                   'controller': '1',
+                                                                                                                   'target': '0',
+                                                                                                                   'type': 'drive',
+                                                                                                                   'unit': '0'},
+                                                                                                       'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                       'identity': 'disk:sdb',
+                                                                                                       'model': None,
+                                                                                                       'shape': {'device': 'lun',
+                                                                                                                 'target': {'bus': 'scsi',
+                                                                                                                            'dev': 'sdb'}}}],
+                                                                                'schema_version': 2}},
+                                                       'flow': ['disk_live',
+                                                                'disk_config',
+                                                                'disconnect',
+                                                                'attachment_delete',
+                                                                'bdm_destroy',
+                                                                'allocation_release'],
+                                                       'kind': 'detach',
+                                                       'phase': 'allocation_release',
+                                                       'version': 1},
+                                           'sha256': '8400d83e78cb5e0c727702db8638003d237e5e514346069647b49174e7adf460'},
+                    'attachment_delete': {'payload': {'arguments': {'attachment_id': 'bc4a09b7-3751-4d2c-9ea6-ba7f41cecd16'},
+                                                      'flow': ['disk_live',
+                                                               'disk_config',
+                                                               'disconnect',
+                                                               'attachment_delete',
+                                                               'bdm_destroy',
+                                                               'allocation_release'],
+                                                      'kind': 'detach',
+                                                      'phase': 'attachment_delete',
+                                                      'version': 1},
+                                          'sha256': '404d6f3edfa6c107c84601e1481d6b731e3ea5f62b38a76a342572c60293976f'},
+                    'bdm_destroy': {'payload': {'arguments': {'bdm': {'attachment_id': 'bc4a09b7-3751-4d2c-9ea6-ba7f41cecd16',
+                                                                      'boot_index': -1,
+                                                                      'connection_info': '{"driver_volume_type": '
+                                                                                         '"fibre_channel", '
+                                                                                         '"data": '
+                                                                                         '{"target_wwn": '
+                                                                                         '["5006016843e00abc"], '
+                                                                                         '"target_lun": '
+                                                                                         '7, '
+                                                                                         '"device_path": '
+                                                                                         '"/dev/mapper/test-lun"}, '
+                                                                                         '"status": '
+                                                                                         '"attaching", '
+                                                                                         '"instance": '
+                                                                                         '"e43a1eaf-9dba-4e44-90c4-b98aff321cf0", '
+                                                                                         '"attached_at": '
+                                                                                         'null, '
+                                                                                         '"detached_at": '
+                                                                                         'null, '
+                                                                                         '"volume_id": '
+                                                                                         '"b6c3b875-fcc0-4ab9-829f-fb64b26cc477", '
+                                                                                         '"serial": '
+                                                                                         '"b6c3b875-fcc0-4ab9-829f-fb64b26cc477"}',
+                                                                      'delete_on_termination': False,
+                                                                      'destination_type': 'volume',
+                                                                      'device_name': '/dev/sdb',
+                                                                      'device_type': 'lun',
+                                                                      'disk_bus': 'scsi',
+                                                                      'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                      'source_type': 'volume',
+                                                                      'uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                      'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'}},
+                                                'flow': ['disk_live',
+                                                         'disk_config',
+                                                         'disconnect',
+                                                         'attachment_delete',
+                                                         'bdm_destroy',
+                                                         'allocation_release'],
+                                                'kind': 'detach',
+                                                'phase': 'bdm_destroy',
+                                                'version': 1},
+                                    'sha256': 'd16ae14b80b7bdb5916677ec2df532edcfe5c57411e9bd1548b68bd6d9e3d1bc'},
+                    'disconnect': {'payload': {'arguments': {'intent': {'action': 'disconnect',
+                                                                        'attachment_id': 'bc4a09b7-3751-4d2c-9ea6-ba7f41cecd16',
+                                                                        'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                        'connection_identity': {'paths': [{'lun': 7,
+                                                                                                           'target': '5006016843e00abc'}],
+                                                                                                'protocol': 'fibre_channel'},
+                                                                        'connection_sha256': 'a4fe3318b188d6d727691f37b417f6b75bd05103303b13127400087764eda370',
+                                                                        'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                        'version': 1,
+                                                                        'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'}},
+                                               'flow': ['disk_live',
+                                                        'disk_config',
+                                                        'disconnect',
+                                                        'attachment_delete',
+                                                        'bdm_destroy',
+                                                        'allocation_release'],
+                                               'kind': 'detach',
+                                               'phase': 'disconnect',
+                                               'version': 1},
+                                   'sha256': '8da5801c8ff8418cfc4d49455d7586404a6e2ce6cc8707101879934173ab6493'},
+                    'disk_config': {'payload': {'arguments': {'intent': {'action': 'detach',
+                                                                         'device': {'address': {'bus': '0',
+                                                                                                'controller': '1',
+                                                                                                'target': '0',
+                                                                                                'type': 'drive',
+                                                                                                'unit': '0'},
+                                                                                    'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                    'bus': 'scsi',
+                                                                                    'device': 'lun',
+                                                                                    'format': 'raw',
+                                                                                    'kind': 'disk',
+                                                                                    'target': 'sdb',
+                                                                                    'type': 'block'},
+                                                                         'identity': {'authorized_paths': [{'lun': 7,
+                                                                                                            'target': '5006016843e00abc'}],
+                                                                                      'connection_ref': {'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                                         'connection_sha256': 'a4fe3318b188d6d727691f37b417f6b75bd05103303b13127400087764eda370',
+                                                                                                         'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'},
+                                                                                      'multipath': True,
+                                                                                      'paths': [{'lun': 7,
+                                                                                                 'target': '5006016843e00abc'}],
+                                                                                      'protocol': 'fibre_channel',
+                                                                                      'wwid': '36006016094602800a4ba5c89b8c3e011'},
+                                                                         'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                         'scope': 'config',
+                                                                         'version': 1,
+                                                                         'xml_sha256': '4cdfb2ce90becfa1e1bc735d2b889fbdda5635f0b2d3385ac5d9cd140e11b11e'},
+                                                              'xml': '<disk '
+                                                                     'type="block" '
+                                                                     'device="lun">\n'
+                                                                     '  '
+                                                                     '<driver '
+                                                                     'name="qemu" '
+                                                                     'type="raw" '
+                                                                     'cache="none" '
+                                                                     'io="native"/>\n'
+                                                                     '  <alias '
+                                                                     'name="ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477"/>\n'
+                                                                     '  '
+                                                                     '<source '
+                                                                     'dev="/dev/mapper/test-lun"/>\n'
+                                                                     '  '
+                                                                     '<target '
+                                                                     'dev="sdb" '
+                                                                     'bus="scsi"/>\n'
+                                                                     '  '
+                                                                     '<address '
+                                                                     'type="drive" '
+                                                                     'controller="1" '
+                                                                     'bus="0" '
+                                                                     'target="0" '
+                                                                     'unit="0"/>\n'
+                                                                     '</disk>'},
+                                                'flow': ['disk_live',
+                                                         'disk_config',
+                                                         'disconnect',
+                                                         'attachment_delete',
+                                                         'bdm_destroy',
+                                                         'allocation_release'],
+                                                'kind': 'detach',
+                                                'phase': 'disk_config',
+                                                'version': 1},
+                                    'sha256': 'e3ef4b6081870a9f10307f5cab4289425d4f3073be4e6621bb218f3f60f4ebdf'},
+                    'disk_live': {'payload': {'arguments': {'intent': {'action': 'detach',
+                                                                       'device': {'address': {'bus': '0',
+                                                                                              'controller': '1',
+                                                                                              'target': '0',
+                                                                                              'type': 'drive',
+                                                                                              'unit': '0'},
+                                                                                  'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                  'bus': 'scsi',
+                                                                                  'device': 'lun',
+                                                                                  'format': 'raw',
+                                                                                  'kind': 'disk',
+                                                                                  'target': 'sdb',
+                                                                                  'type': 'block'},
+                                                                       'identity': {'authorized_paths': [{'lun': 7,
+                                                                                                          'target': '5006016843e00abc'}],
+                                                                                    'connection_ref': {'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                                       'connection_sha256': 'a4fe3318b188d6d727691f37b417f6b75bd05103303b13127400087764eda370',
+                                                                                                       'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'},
+                                                                                    'multipath': True,
+                                                                                    'paths': [{'lun': 7,
+                                                                                               'target': '5006016843e00abc'}],
+                                                                                    'protocol': 'fibre_channel',
+                                                                                    'wwid': '36006016094602800a4ba5c89b8c3e011'},
+                                                                       'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                       'scope': 'live',
+                                                                       'version': 1,
+                                                                       'xml_sha256': '4cdfb2ce90becfa1e1bc735d2b889fbdda5635f0b2d3385ac5d9cd140e11b11e'},
+                                                            'plan': {'bdm': {'attachment_id': 'bc4a09b7-3751-4d2c-9ea6-ba7f41cecd16',
+                                                                             'boot_index': -1,
+                                                                             'connection_info': '{"driver_volume_type": '
+                                                                                                '"fibre_channel", '
+                                                                                                '"data": '
+                                                                                                '{"target_wwn": '
+                                                                                                '["5006016843e00abc"], '
+                                                                                                '"target_lun": '
+                                                                                                '7, '
+                                                                                                '"device_path": '
+                                                                                                '"/dev/mapper/test-lun"}, '
+                                                                                                '"status": '
+                                                                                                '"attaching", '
+                                                                                                '"instance": '
+                                                                                                '"e43a1eaf-9dba-4e44-90c4-b98aff321cf0", '
+                                                                                                '"attached_at": '
+                                                                                                'null, '
+                                                                                                '"detached_at": '
+                                                                                                'null, '
+                                                                                                '"volume_id": '
+                                                                                                '"b6c3b875-fcc0-4ab9-829f-fb64b26cc477", '
+                                                                                                '"serial": '
+                                                                                                '"b6c3b875-fcc0-4ab9-829f-fb64b26cc477"}',
+                                                                             'delete_on_termination': False,
+                                                                             'destination_type': 'volume',
+                                                                             'device_name': '/dev/sdb',
+                                                                             'device_type': 'lun',
+                                                                             'disk_bus': 'scsi',
+                                                                             'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                             'source_type': 'volume',
+                                                                             'uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                             'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'},
+                                                                     'connection_intent': {'action': 'disconnect',
+                                                                                           'attachment_id': 'bc4a09b7-3751-4d2c-9ea6-ba7f41cecd16',
+                                                                                           'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                           'connection_identity': {'paths': [{'lun': 7,
+                                                                                                                              'target': '5006016843e00abc'}],
+                                                                                                                   'protocol': 'fibre_channel'},
+                                                                                           'connection_sha256': 'a4fe3318b188d6d727691f37b417f6b75bd05103303b13127400087764eda370',
+                                                                                           'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                           'version': 1,
+                                                                                           'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'},
+                                                                     'device_name': '/dev/sdb',
+                                                                     'intents': {'config': {'action': 'detach',
+                                                                                            'device': {'address': {'bus': '0',
+                                                                                                                   'controller': '1',
+                                                                                                                   'target': '0',
+                                                                                                                   'type': 'drive',
+                                                                                                                   'unit': '0'},
+                                                                                                       'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                       'bus': 'scsi',
+                                                                                                       'device': 'lun',
+                                                                                                       'format': 'raw',
+                                                                                                       'kind': 'disk',
+                                                                                                       'target': 'sdb',
+                                                                                                       'type': 'block'},
+                                                                                            'identity': {'authorized_paths': [{'lun': 7,
+                                                                                                                               'target': '5006016843e00abc'}],
+                                                                                                         'connection_ref': {'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                                                            'connection_sha256': 'a4fe3318b188d6d727691f37b417f6b75bd05103303b13127400087764eda370',
+                                                                                                                            'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'},
+                                                                                                         'multipath': True,
+                                                                                                         'paths': [{'lun': 7,
+                                                                                                                    'target': '5006016843e00abc'}],
+                                                                                                         'protocol': 'fibre_channel',
+                                                                                                         'wwid': '36006016094602800a4ba5c89b8c3e011'},
+                                                                                            'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                            'scope': 'config',
+                                                                                            'version': 1,
+                                                                                            'xml_sha256': '4cdfb2ce90becfa1e1bc735d2b889fbdda5635f0b2d3385ac5d9cd140e11b11e'},
+                                                                                 'live': {'action': 'detach',
+                                                                                          'device': {'address': {'bus': '0',
+                                                                                                                 'controller': '1',
+                                                                                                                 'target': '0',
+                                                                                                                 'type': 'drive',
+                                                                                                                 'unit': '0'},
+                                                                                                     'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                     'bus': 'scsi',
+                                                                                                     'device': 'lun',
+                                                                                                     'format': 'raw',
+                                                                                                     'kind': 'disk',
+                                                                                                     'target': 'sdb',
+                                                                                                     'type': 'block'},
+                                                                                          'identity': {'authorized_paths': [{'lun': 7,
+                                                                                                                             'target': '5006016843e00abc'}],
+                                                                                                       'connection_ref': {'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                                                          'connection_sha256': 'a4fe3318b188d6d727691f37b417f6b75bd05103303b13127400087764eda370',
+                                                                                                                          'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'},
+                                                                                                       'multipath': True,
+                                                                                                       'paths': [{'lun': 7,
+                                                                                                                  'target': '5006016843e00abc'}],
+                                                                                                       'protocol': 'fibre_channel',
+                                                                                                       'wwid': '36006016094602800a4ba5c89b8c3e011'},
+                                                                                          'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                          'scope': 'live',
+                                                                                          'version': 1,
+                                                                                          'xml_sha256': '4cdfb2ce90becfa1e1bc735d2b889fbdda5635f0b2d3385ac5d9cd140e11b11e'}},
+                                                                     'released_topology': {'allocations': {},
+                                                                                           'boot_policy_anchor': None,
+                                                                                           'controllers': [{'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                            'id': 'f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                            'index': 1,
+                                                                                                            'managed': True,
+                                                                                                            'model': 'virtio-scsi',
+                                                                                                            'pci_address': {'bus': 0,
+                                                                                                                            'domain': 0,
+                                                                                                                            'function': 0,
+                                                                                                                            'slot': 4}}],
+                                                                                           'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                           'machine': {'arch': 'x86_64',
+                                                                                                       'boot': {'bindings': {},
+                                                                                                                'devices': [],
+                                                                                                                'origin': {'host': 'compute1',
+                                                                                                                           'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                                                           'node': None},
+                                                                                                                'os': {'bios': None,
+                                                                                                                       'boot': [],
+                                                                                                                       'bootmenu': None,
+                                                                                                                       'features': [],
+                                                                                                                       'firmware': None,
+                                                                                                                       'loader': None,
+                                                                                                                       'nvram': None,
+                                                                                                                       'smbios': None},
+                                                                                                                'version': 1},
+                                                                                                       'domain_type': 'kvm',
+                                                                                                       'pci_controllers': ['<controller '
+                                                                                                                           'type="pci" '
+                                                                                                                           'index="0" '
+                                                                                                                           'model="pci-root"/>'],
+                                                                                                       'type': 'pc-i440fx-8.2',
+                                                                                                       'usb_controllers': [],
+                                                                                                       'uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0'},
+                                                                                           'preserved_devices': [{'address': {'bus': '0x00',
+                                                                                                                              'domain': '0x0000',
+                                                                                                                              'function': '0x0',
+                                                                                                                              'slot': '0x05',
+                                                                                                                              'type': 'pci'},
+                                                                                                                  'alias': None,
+                                                                                                                  'identity': 'controller:scsi:0',
+                                                                                                                  'model': 'virtio-scsi',
+                                                                                                                  'shape': {'index': '0',
+                                                                                                                            'model': 'virtio-scsi',
+                                                                                                                            'type': 'scsi'}},
+                                                                                                                 {'address': {'bus': '0',
+                                                                                                                              'controller': '0',
+                                                                                                                              'target': '0',
+                                                                                                                              'type': 'drive',
+                                                                                                                              'unit': '0'},
+                                                                                                                  'alias': None,
+                                                                                                                  'identity': 'disk:sda',
+                                                                                                                  'model': None,
+                                                                                                                  'shape': {'device': 'disk',
+                                                                                                                            'target': {'bus': 'scsi',
+                                                                                                                                       'dev': 'sda'}}},
+                                                                                                                 {'address': {'bus': '0x00',
+                                                                                                                              'domain': '0x0000',
+                                                                                                                              'function': '0x0',
+                                                                                                                              'slot': '0x03',
+                                                                                                                              'type': 'pci'},
+                                                                                                                  'alias': None,
+                                                                                                                  'identity': 'interface:52:54:00:00:00:01',
+                                                                                                                  'model': None,
+                                                                                                                  'shape': {'type': 'bridge'}},
+                                                                                                                 {'address': {'bus': '0',
+                                                                                                                              'domain': '0',
+                                                                                                                              'function': '0',
+                                                                                                                              'slot': '4',
+                                                                                                                              'type': 'pci'},
+                                                                                                                  'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                                  'identity': 'controller:scsi:1',
+                                                                                                                  'model': 'virtio-scsi',
+                                                                                                                  'shape': {'index': '1',
+                                                                                                                            'model': 'virtio-scsi',
+                                                                                                                            'type': 'scsi'}}],
+                                                                                           'schema_version': 2},
+                                                                     'topology': {'allocations': {'b6c3b875-fcc0-4ab9-829f-fb64b26cc477': {'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                                                           'bdm_uuid': 'ecf49c0d-0c09-4ad5-899a-67753a993020',
+                                                                                                                                           'bus': 0,
+                                                                                                                                           'controller': 1,
+                                                                                                                                           'target': 0,
+                                                                                                                                           'unit': 0,
+                                                                                                                                           'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                                                           'wwid': '36006016094602800a4ba5c89b8c3e011'}},
+                                                                                  'boot_policy_anchor': None,
+                                                                                  'controllers': [{'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                   'id': 'f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                   'index': 1,
+                                                                                                   'managed': True,
+                                                                                                   'model': 'virtio-scsi',
+                                                                                                   'pci_address': {'bus': 0,
+                                                                                                                   'domain': 0,
+                                                                                                                   'function': 0,
+                                                                                                                   'slot': 4}}],
+                                                                                  'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                  'machine': {'arch': 'x86_64',
+                                                                                              'boot': {'bindings': {},
+                                                                                                       'devices': [],
+                                                                                                       'origin': {'host': 'compute1',
+                                                                                                                  'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                                                  'node': None},
+                                                                                                       'os': {'bios': None,
+                                                                                                              'boot': [],
+                                                                                                              'bootmenu': None,
+                                                                                                              'features': [],
+                                                                                                              'firmware': None,
+                                                                                                              'loader': None,
+                                                                                                              'nvram': None,
+                                                                                                              'smbios': None},
+                                                                                                       'version': 1},
+                                                                                              'domain_type': 'kvm',
+                                                                                              'pci_controllers': ['<controller '
+                                                                                                                  'type="pci" '
+                                                                                                                  'index="0" '
+                                                                                                                  'model="pci-root"/>'],
+                                                                                              'type': 'pc-i440fx-8.2',
+                                                                                              'usb_controllers': [],
+                                                                                              'uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0'},
+                                                                                  'preserved_devices': [{'address': {'bus': '0x00',
+                                                                                                                     'domain': '0x0000',
+                                                                                                                     'function': '0x0',
+                                                                                                                     'slot': '0x05',
+                                                                                                                     'type': 'pci'},
+                                                                                                         'alias': None,
+                                                                                                         'identity': 'controller:scsi:0',
+                                                                                                         'model': 'virtio-scsi',
+                                                                                                         'shape': {'index': '0',
+                                                                                                                   'model': 'virtio-scsi',
+                                                                                                                   'type': 'scsi'}},
+                                                                                                        {'address': {'bus': '0',
+                                                                                                                     'controller': '0',
+                                                                                                                     'target': '0',
+                                                                                                                     'type': 'drive',
+                                                                                                                     'unit': '0'},
+                                                                                                         'alias': None,
+                                                                                                         'identity': 'disk:sda',
+                                                                                                         'model': None,
+                                                                                                         'shape': {'device': 'disk',
+                                                                                                                   'target': {'bus': 'scsi',
+                                                                                                                              'dev': 'sda'}}},
+                                                                                                        {'address': {'bus': '0x00',
+                                                                                                                     'domain': '0x0000',
+                                                                                                                     'function': '0x0',
+                                                                                                                     'slot': '0x03',
+                                                                                                                     'type': 'pci'},
+                                                                                                         'alias': None,
+                                                                                                         'identity': 'interface:52:54:00:00:00:01',
+                                                                                                         'model': None,
+                                                                                                         'shape': {'type': 'bridge'}},
+                                                                                                        {'address': {'bus': '0',
+                                                                                                                     'domain': '0',
+                                                                                                                     'function': '0',
+                                                                                                                     'slot': '4',
+                                                                                                                     'type': 'pci'},
+                                                                                                         'alias': 'ua-f44f544d-7519-454d-8ab6-4bef3bd9b5e6',
+                                                                                                         'identity': 'controller:scsi:1',
+                                                                                                         'model': 'virtio-scsi',
+                                                                                                         'shape': {'index': '1',
+                                                                                                                   'model': 'virtio-scsi',
+                                                                                                                   'type': 'scsi'}},
+                                                                                                        {'address': {'bus': '0',
+                                                                                                                     'controller': '1',
+                                                                                                                     'target': '0',
+                                                                                                                     'type': 'drive',
+                                                                                                                     'unit': '0'},
+                                                                                                         'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                                         'identity': 'disk:sdb',
+                                                                                                         'model': None,
+                                                                                                         'shape': {'device': 'lun',
+                                                                                                                   'target': {'bus': 'scsi',
+                                                                                                                              'dev': 'sdb'}}}],
+                                                                                  'schema_version': 2},
+                                                                     'topology_intent': {'departing_alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477',
+                                                                                         'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0',
+                                                                                         'scopes': {'config': {'absent': 'd65f5fa2f519af79b3e9daa414398ce7eec869157af57c8419cf0d25d31e6e47',
+                                                                                                               'present': '6af138fa61c277d0bfbfdfb8faeee1f898c176697d1128558eebc0b019cf4941'},
+                                                                                                    'live': {'absent': 'd65f5fa2f519af79b3e9daa414398ce7eec869157af57c8419cf0d25d31e6e47',
+                                                                                                             'present': '6af138fa61c277d0bfbfdfb8faeee1f898c176697d1128558eebc0b019cf4941'}},
+                                                                                         'version': 1,
+                                                                                         'wwid': '36006016094602800a4ba5c89b8c3e011'}},
+                                                            'xml': '<disk '
+                                                                   'type="block" '
+                                                                   'device="lun">\n'
+                                                                   '  <driver '
+                                                                   'name="qemu" '
+                                                                   'type="raw" '
+                                                                   'cache="none" '
+                                                                   'io="native"/>\n'
+                                                                   '  <alias '
+                                                                   'name="ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477"/>\n'
+                                                                   '  <source '
+                                                                   'dev="/dev/mapper/test-lun"/>\n'
+                                                                   '  <target '
+                                                                   'dev="sdb" '
+                                                                   'bus="scsi"/>\n'
+                                                                   '  <address '
+                                                                   'type="drive" '
+                                                                   'controller="1" '
+                                                                   'bus="0" '
+                                                                   'target="0" '
+                                                                   'unit="0"/>\n'
+                                                                   '</disk>'},
+                                              'flow': ['disk_live',
+                                                       'disk_config',
+                                                       'disconnect',
+                                                       'attachment_delete',
+                                                       'bdm_destroy',
+                                                       'allocation_release'],
+                                              'kind': 'detach',
+                                              'phase': 'disk_live',
+                                              'version': 1},
+                                  'sha256': '956ecdb4eac869426d70019e7e78705ef8f54e6965fd1e6dfe63db5aeb7517c7'}},
+ 'observations': {'invariant_verified': True},
+ 'phase': 'allocation_release',
+ 'phases': {'allocation_release': 'CONFIRMED',
+            'attachment_delete': 'CONFIRMED',
+            'bdm_destroy': 'CONFIRMED',
+            'disconnect': 'CONFIRMED',
+            'disk_config': 'CONFIRMED',
+            'disk_live': 'CONFIRMED'},
+ 'project_id': 'project',
+ 'reason_code': None,
+ 'recovery_of': None,
+ 'request': {'version': 1},
+ 'request_hash': '2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8',
+ 'revision': 25,
+ 'status': 'succeeded',
+ 'task_state': 'volume_hotplug',
+ 'updated_at': datetime.datetime(2026, 11, 25, 10, 47, 25, 925376),
+ 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'}
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.559s
+
+FAILED (failures=5, errors=1)

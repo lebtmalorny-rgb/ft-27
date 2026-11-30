@@ -1,0 +1,63 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-23 10:46:58,624 INFO [nova.db.migration] Applying migration(s)
+2026-11-23 10:46:58,639 INFO [nova.db.migration] Migration(s) applied
+2026-11-23 10:46:58,648 INFO [nova.db.migration] Applying migration(s)
+2026-11-23 10:46:58,723 INFO [nova.db.migration] Migration(s) applied
+2026-11-23 10:46:58,744 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-23 10:46:58,744 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-23 10:46:58,744 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-23 10:46:59,053 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-23 10:46:59,204 INFO [nova.compute.manager] Attaching volume fa88cc69-009e-4267-be3c-44271d34dac6 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1482, in test_scoped_nfs_managed_lun_legacy_detach_uses_original_collector
+    self.scoped_nfs_subsequent_detach(managed=True, legacy=True, full_connector=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1423, in scoped_nfs_subsequent_detach
+    result = wire.deliver(wire.queue[0])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_wire.py", line 124, in deliver
+    result = getattr(self.compute, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8452, in execute_device_mutation
+    return device_mutation_wire.receive(self, context, instance, token_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 205, in receive
+    return receiver(compute, context, instance, token_id, generation, step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 415, in receive
+    return _receive_detach(compute, context, instance, record,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 790, in _receive_detach
+    ordinary_detach_connector.mint(scope)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/ordinary_detach_connector.py", line 30, in mint
+    if hasattr(scope, '_detach_connector_dispatch') or state(scope.snapshot)['state'] != 'DISPATCHED':
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/ordinary_detach_connector.py", line 69, in state
+    common.conflict()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 94, in conflict
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.380s
+
+FAILED (errors=1)

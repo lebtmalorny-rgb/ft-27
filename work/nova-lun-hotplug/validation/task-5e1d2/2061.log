@@ -1,0 +1,109 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_scoped_nfs_legacy_detach_full_connector_properties (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_legacy_detach_full_connector_properties)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_legacy_detach_full_connector_properties ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_scoped_nfs_legacy_detach_full_connector_properties (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_legacy_detach_full_connector_properties)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_legacy_detach_full_connector_properties
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-22 22:10:09,717 INFO [nova.db.migration] Applying migration(s)
+2026-11-22 22:10:09,732 INFO [nova.db.migration] Migration(s) applied
+2026-11-22 22:10:09,740 INFO [nova.db.migration] Applying migration(s)
+2026-11-22 22:10:09,815 INFO [nova.db.migration] Migration(s) applied
+2026-11-22 22:10:09,880 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-22 22:10:09,880 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-22 22:10:09,881 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-22 22:10:10,189 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-22 22:10:10,319 INFO [nova.compute.manager] Attaching volume 6fbd3c59-38f1-4e49-bdce-957f96009f5e to /dev/vdb
+2026-11-22 22:10:11,032 INFO [nova.compute.manager] Detaching volume 6fbd3c59-38f1-4e49-bdce-957f96009f5e
+2026-11-22 22:10:11,033 INFO [nova.virt.block_device] Attempting to driver detach volume 6fbd3c59-38f1-4e49-bdce-957f96009f5e from mountpoint /dev/vdb
+2026-11-22 22:10:11,035 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance 1094becc-cf43-4010-9192-cd5a40ded6d4 from the persistent domain config.
+2026-11-22 22:10:11,035 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance 1094becc-cf43-4010-9192-cd5a40ded6d4 from the live domain config.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1316, in test_scoped_nfs_legacy_detach_full_connector_properties
+    self.scoped_nfs_subsequent_detach(legacy=True, full_connector=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1282, in scoped_nfs_subsequent_detach
+    result = wire.deliver(wire.queue[0])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_wire.py", line 124, in deliver
+    result = getattr(self.compute, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8452, in execute_device_mutation
+    return device_mutation_wire.receive(self, context, instance, token_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 205, in receive
+    return receiver(compute, context, instance, token_id, generation, step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 415, in receive
+    return _receive_detach(compute, context, instance, record,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 810, in _receive_detach
+    scope.run_helper(detach_helper)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 219, in run_helper
+    return self._run_native_helper(helper)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 807, in detach_helper
+    return compute._detach_volume(context, bdm,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8693, in _detach_volume
+    driver_bdm.detach(context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 658, in detach
+    self._do_detach(context, instance, volume_api, virt_driver,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 584, in _do_detach
+    connector = virt_driver.get_volume_connector(instance)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1115, in current_connector
+    expected, steps = ordinary_connector_fixture.install(self, call, program=True)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/ordinary_connector_fixture.py", line 39, in install
+    data = process_tests.ProcessTest.fixture(case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_connector_process.py", line 23, in fixture
+    security, env, nodes, fds, calls, expected, array, xattr, library = peer.SecurityTest.fixture(self)
+                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_security.py", line 21, in fixture
+    env, nodes, fds, calls, expected, array = peer.EnvironmentTest.fixture(self)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_environment.py", line 45, in fixture
+    nodes, fds, calls, expected, verified = peer.LoaderTest.fixture(self)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_loader.py", line 19, in fixture
+    nodes, fds, calls, expected = peer.SearchTest.fixture(self)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector_search.py", line 16, in fixture
+    nodes, fds, calls = peer.OriginFDTest.peer(self)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector/os_brick/tests/privileged/test_ordinary_connector.py", line 224, in peer
+    stack.enter_context(mock.patch.object(native.platform, 'system', return_value='Linux'))
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 517, in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 178, in __enter__
+    _lazy_autospec_method(mocked_method, original_attr, eat_self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 27, in _lazy_autospec_method
+    _lazy_autospec = mock.create_autospec(original_method)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 2685, in create_autospec
+    raise InvalidSpecError(f'Cannot autospec a Mock object. '
+unittest.mock.InvalidSpecError: Cannot autospec a Mock object. [object=<_AutospecMagicMock name='system' id='4567582800'>]
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.387s
+
+FAILED (errors=1)

@@ -1,0 +1,69 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-22 09:34:43,833 INFO [nova.db.migration] Applying migration(s)
+2026-11-22 09:34:43,849 INFO [nova.db.migration] Migration(s) applied
+2026-11-22 09:34:43,859 INFO [nova.db.migration] Applying migration(s)
+2026-11-22 09:34:43,934 INFO [nova.db.migration] Migration(s) applied
+2026-11-22 09:34:43,954 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-22 09:34:43,955 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-22 09:34:43,955 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-22 09:34:44,261 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-22 09:34:44,345 INFO [nova.virt.libvirt.driver] Ignoring supplied device name: /dev/vdb
+2026-11-22 09:34:44,440 INFO [nova.compute.manager] Attaching volume e1f780ce-4efd-49b3-9517-99bd097c4ac5 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1022, in test_scoped_nfs_completed_reference_restores_into_fresh_mount_manager
+    self.assertEqual([self.incoming_nfs_output], references.get('nfs_attaches'))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = [{'outcome': 'mounted',
+  'reference': {'attachment_id': '48a98c39-dd24-41fd-b598-22ac18ca84ec',
+                'bdm_uuid': 'c482a6a2-7e06-4c47-b0a6-2b04a4c23df2',
+                'bus': 'virtio',
+                'device': 'disk',
+                'export': '192.0.2.20:/volumes',
+                'format': 'raw',
+                'host': 'compute1',
+                'instance_uuid': 'd5c5ae99-4703-4ac4-b237-b881e19ca3da',
+                'kind': 'ordinary_nfs_attach',
+                'readonly': True,
+                'serial': 'e1f780ce-4efd-49b3-9517-99bd097c4ac5',
+                'source': '/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpa6v5lvo7/tmp_srkh_e9/ff9afb9f065b529a1fa56d617c51af21/volume-e1f780ce-4efd-49b3-9517-99bd097c4ac5',
+                'target': '/dev/vdb',
+                'version': 1,
+                'volume_id': 'e1f780ce-4efd-49b3-9517-99bd097c4ac5'},
+  'resource': {'file': {'dev': 16777234, 'ino': 104578291, 'mount_id': 77},
+               'mount': {'device': [1, 18],
+                         'export': '192.0.2.20:/volumes',
+                         'fstype': 'nfs',
+                         'id': 77,
+                         'mountpoint': '/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpa6v5lvo7/tmp_srkh_e9/ff9afb9f065b529a1fa56d617c51af21',
+                         'parent': 1,
+                         'root': '/'}}}]
+actual    = None
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.327s
+
+FAILED (failures=1)
