@@ -1,0 +1,32 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_new_managed_controller_multifunction_matches_planned_default (nova.tests.unit.virt.libvirt.test_lun_topology.LunTopologyTest.test_new_managed_controller_multifunction_matches_planned_default)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunTopologyTest.test_new_managed_controller_multifunction_matches_planned_default ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+
+======================================================================
+FAIL: test_new_managed_controller_multifunction_matches_planned_default (nova.tests.unit.virt.libvirt.test_lun_topology.LunTopologyTest.test_new_managed_controller_multifunction_matches_planned_default)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunTopologyTest.test_new_managed_controller_multifunction_matches_planned_default
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:23:23,932 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:23:23,932 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:23:23,970 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:23:24,001 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_topology.py", line 525, in test_new_managed_controller_multifunction_matches_planned_default
+    self.assertRaises(exception.LunHotplugConflict, lun_topology.plan,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function plan at 0x10e1b5da0> returned ({'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'controllers': [{'id': '0d7eb4c5-352e-4733-8f5b-aa88947d5e2c', 'alias': 'ua-0d7eb4c5-352e-4733-8f5b-aa88947d5e2c', 'index': 1, 'model': 'virtio-scsi', 'managed': True, 'pci_address': {'domain': 0, 'bus': 0, 'slot': 4, 'function': 0}}], 'allocations': {'b6c3b875-fcc0-4ab9-829f-fb64b26cc477': {'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'bdm_uuid': '624e9427-2eba-4d1a-9798-b3449a263d0f', 'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'controller': 1, 'bus': 0, 'target': 0, 'unit': 0}, 'another': {'volume_id': 'another', 'bdm_uuid': 'other-bdm', 'alias': 'ua-another', 'controller': 1, 'bus': 0, 'target': 0, 'unit': 1}}, 'machine': {'uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'domain_type': 'kvm', 'arch': 'x86_64', 'type': 'pc-i440fx-8.2', 'pci_controllers': ['<controller type="pci" index="0" model="pci-root"/>'], 'usb_controllers': []}, 'preserved_devices': [{'identity': 'controller:scsi:0', 'address': {'type': 'pci', 'domain': '0x0000', 'bus': '0x00', 'slot': '0x05', 'function': '0x0'}, 'model': 'virtio-scsi', 'alias': None, 'shape': {'type': 'scsi', 'index': '0', 'model': 'virtio-scsi'}}, {'identity': 'disk:sda', 'address': {'type': 'drive', 'controller': '0', 'bus': '0', 'target': '0', 'unit': '0'}, 'model': None, 'alias': None, 'shape': {'device': 'disk', 'target': {'dev': 'sda', 'bus': 'scsi'}}}, {'identity': 'interface:52:54:00:00:00:01', 'address': {'type': 'pci', 'domain': '0x0000', 'bus': '0x00', 'slot': '0x03', 'function': '0x0'}, 'model': None, 'alias': None, 'shape': {'type': 'bridge'}}, {'identity': 'controller:scsi:1', 'address': {'type': 'pci', 'domain': '0', 'bus': '0', 'slot': '4', 'function': '0', 'multifunction': 'on'}, 'model': 'virtio-scsi', 'alias': 'ua-0d7eb4c5-352e-4733-8f5b-aa88947d5e2c', 'shape': {'type': 'scsi', 'index': '1', 'model': 'virtio-scsi'}}, {'identity': 'disk:sdb', 'address': {'type': 'drive', 'controller': '1', 'bus': '0', 'target': '0', 'unit': '0'}, 'model': None, 'alias': 'ua-b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'shape': {'device': 'lun', 'target': {'dev': 'sdb', 'bus': 'scsi'}}}]}, {'volume_id': 'another', 'bdm_uuid': 'other-bdm', 'alias': 'ua-another', 'controller': 1, 'bus': 0, 'target': 0, 'unit': 1})
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.160s
+
+FAILED (failures=1)

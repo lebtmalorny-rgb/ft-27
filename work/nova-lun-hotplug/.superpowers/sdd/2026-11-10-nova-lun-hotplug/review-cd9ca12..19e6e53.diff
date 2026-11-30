@@ -1,0 +1,133 @@
+# Review package: cd9ca12..HEAD
+
+## Commits
+19e6e53 Refresh locked LUN operation guards in nested sessions
+
+## Files changed
+ nova/db/main/lun_hotplug.py                 |  2 +
+ nova/tests/unit/db/main/test_lun_hotplug.py | 58 +++++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+)
+
+## Diff
+diff --git a/nova/db/main/lun_hotplug.py b/nova/db/main/lun_hotplug.py
+index 8dc7bf6..ad02fd7 100644
+--- a/nova/db/main/lun_hotplug.py
++++ b/nova/db/main/lun_hotplug.py
+@@ -92,32 +92,34 @@ def _operation(context, operation_id, lock=False):
+     row = query.first()
+     if row is None:
+         raise exception.LunHotplugNotFound(resource_id=operation_id)
+     return row
+ 
+ 
+ def _instance(context, instance_uuid):
+     row = (
+         context.session.query(models.Instance)
+         .filter_by(uuid=instance_uuid, deleted=0)
++        .populate_existing()
+         .with_for_update()
+         .first()
+     )
+     if row is None:
+         _conflict()
+     return row
+ 
+ 
+ def _topology(context, instance_uuid):
+     return (
+         context.session.query(models.InstanceLunTopology)
+         .filter_by(instance_uuid=instance_uuid)
++        .populate_existing()
+         .with_for_update()
+         .first()
+     )
+ 
+ 
+ def _locked(context, operation_id, expected_revision):
+     snapshot = _operation(context, operation_id)
+     instance = _instance(context, snapshot.instance_uuid)
+     topology = _topology(context, snapshot.instance_uuid)
+     row = _operation(context, operation_id, lock=True)
+diff --git a/nova/tests/unit/db/main/test_lun_hotplug.py b/nova/tests/unit/db/main/test_lun_hotplug.py
+index f21e61c..98954e9 100644
+--- a/nova/tests/unit/db/main/test_lun_hotplug.py
++++ b/nova/tests/unit/db/main/test_lun_hotplug.py
+@@ -635,20 +635,78 @@ class LunHotplugTest(test.TestCase):
+             exception.LunHotplugConflict,
+             self.repo.update,
+             self.context,
+             op['id'],
+             op['revision'],
+             {},
+             topology=topology,
+             owner=self.owner,
+         )
+ 
++    def _assert_dispatch_refreshes_instance_guard(self, changes):
++        op = self.phase()
++        with db.get_context_manager(self.context).writer.using(self.context):
++            cached = self.context.session.query(models.Instance).filter_by(
++                uuid=uuids.instance).one()
++            self.context.session.query(models.Instance).filter_by(
++                uuid=uuids.instance).update(changes, synchronize_session=False)
++            self.assertEqual('compute1', cached.host)
++            self.assertEqual('volume_hotplug', cached.task_state)
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.dispatch,
++                self.context, op['id'], op['revision'], 'attach_live',
++                self.owner)
++        reread = self.repo.get_operation(self.context, op['id'])
++        self.assertEqual('NOT_SENT', reread['phases']['attach_live'])
++        self.assertEqual(op['revision'], reread['revision'])
++
++    def test_dispatch_refreshes_retained_instance_host_under_lock(self):
++        self._assert_dispatch_refreshes_instance_guard({'host': 'compute2'})
++
++    def test_dispatch_refreshes_retained_instance_task_state_under_lock(self):
++        self._assert_dispatch_refreshes_instance_guard(
++            {'task_state': 'migrating'})
++
++    def test_dispatch_refreshes_retained_topology_guard_under_lock(self):
++        op = self.phase()
++        with db.get_context_manager(self.context).writer.using(self.context):
++            query = self.context.session.query(
++                models.InstanceLunTopology).filter_by(
++                    instance_uuid=uuids.instance)
++            cached = query.one()
++            query.update({'active_operation_id': uuids.other_operation},
++                         synchronize_session=False)
++            self.assertEqual(op['id'], cached.active_operation_id)
++            self.assertRaises(
++                exception.LunHotplugConflict, self.repo.dispatch,
++                self.context, op['id'], op['revision'], 'attach_live',
++                self.owner)
++        reread = self.repo.get_operation(self.context, op['id'])
++        self.assertEqual('NOT_SENT', reread['phases']['attach_live'])
++        self.assertEqual(op['revision'], reread['revision'])
++
++    def test_nested_admission_and_claim_refresh_retained_instance(self):
++        with db.get_context_manager(self.context).writer.using(self.context):
++            cached = self.context.session.query(models.Instance).filter_by(
++                uuid=uuids.instance).one()
++            op, replay = self.admit()
++            self.assertFalse(replay)
++            self.assertIsNone(cached.task_state)
++            claimed = self.repo.claim(
++                self.context, op['id'], op['revision'],
++                'compute1', 'executor1')
++            self.assertEqual('running', claimed['status'])
++            self.assertEqual('executor1', claimed['executor_id'])
++            self.assertEqual('volume_hotplug', cached.task_state)
++        reread = self.repo.get_operation(self.context, op['id'])
++        self.assertEqual(claimed, reread)
++
+ 
+ class ConcurrentLunHotplugTest(test.NoDBTestCase):
+     USES_DB_SELF = True
+ 
+     def setUp(self):
+         super().setUp()
+         self.useFixture(nova_fixtures.Database())
+         self.repo = importlib.import_module('nova.db.main.lun_hotplug')
+ 
+     def test_concurrent_cell_writers_cannot_both_win_same_revision(self):

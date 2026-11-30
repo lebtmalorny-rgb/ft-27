@@ -1,0 +1,200 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_managed_guest_pins_default_machine (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_default_machine)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_default_machine ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_managed_guest_pins_pc_alias (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_pc_alias)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_pc_alias ... ERROR
+test_managed_guest_pins_q35_alias (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_q35_alias)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_q35_alias ... ERROR
+test_managed_guest_ignores_new_target_default_version (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_ignores_new_target_default_version)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_ignores_new_target_default_version ... ERROR
+test_managed_guest_rejects_explicit_machine_version (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_rejects_explicit_machine_version)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_rejects_explicit_machine_version ... ok
+test_managed_guest_rejects_explicit_machine_family (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_rejects_explicit_machine_family)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_rejects_explicit_machine_family ... ok
+test_managed_guest_rejects_pc_alias_for_q35 (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_rejects_pc_alias_for_q35)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_rejects_pc_alias_for_q35 ... ok
+test_managed_guest_checks_saved_machine_target_support (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_checks_saved_machine_target_support)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_checks_saved_machine_target_support ... ERROR
+
+======================================================================
+ERROR: test_managed_guest_pins_default_machine (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_default_machine)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_default_machine
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:42:36,095 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,096 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,096 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:42:36,334 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-11 14:42:36,343 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 2997, in test_managed_guest_pins_default_machine
+    self._check_managed_machine(requested=None)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3073, in _check_managed_machine
+    guest = drvr._get_guest_config(instance,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 7801, in _get_guest_config
+    guest.to_xml()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 101, in to_xml
+    root = self.format_dom()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 469, in format_dom
+    return etree.fromstring(restore_xml(
+                            ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 384, in restore_xml
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_managed_guest_pins_pc_alias (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_pc_alias)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_pc_alias
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:42:36,356 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,356 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,357 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:42:36,363 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3000, in test_managed_guest_pins_pc_alias
+    self._check_managed_machine(requested='pc')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3073, in _check_managed_machine
+    guest = drvr._get_guest_config(instance,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 7801, in _get_guest_config
+    guest.to_xml()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 101, in to_xml
+    root = self.format_dom()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 469, in format_dom
+    return etree.fromstring(restore_xml(
+                            ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 384, in restore_xml
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_managed_guest_pins_q35_alias (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_q35_alias)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_pins_q35_alias
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:42:36,373 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,373 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,374 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:42:36,420 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3003, in test_managed_guest_pins_q35_alias
+    self._check_managed_machine(requested='q35', family='q35')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3073, in _check_managed_machine
+    guest = drvr._get_guest_config(instance,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 7801, in _get_guest_config
+    guest.to_xml()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 101, in to_xml
+    root = self.format_dom()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 469, in format_dom
+    return etree.fromstring(restore_xml(
+                            ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 384, in restore_xml
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_managed_guest_ignores_new_target_default_version (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_ignores_new_target_default_version)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_ignores_new_target_default_version
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:42:36,432 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,433 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,433 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:42:36,439 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3007, in test_managed_guest_ignores_new_target_default_version
+    self._check_managed_machine(requested=None)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3073, in _check_managed_machine
+    guest = drvr._get_guest_config(instance,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 7801, in _get_guest_config
+    guest.to_xml()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 101, in to_xml
+    root = self.format_dom()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 469, in format_dom
+    return etree.fromstring(restore_xml(
+                            ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 384, in restore_xml
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_managed_guest_checks_saved_machine_target_support (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_checks_saved_machine_target_support)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_checks_saved_machine_target_support
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:42:36,501 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,501 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:42:36,501 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:42:36,507 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3019, in test_managed_guest_checks_saved_machine_target_support
+    self._check_managed_machine(requested='pc', unsupported=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 3065, in _check_managed_machine
+    self.assertRaises(error, drvr._get_guest_config, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+    mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+    mismatch = self.exception_matcher.match(exc_info)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+    reraise(*matchee)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+    raise exc_obj.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 7801, in _get_guest_config
+    guest.to_xml()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 101, in to_xml
+    root = self.format_dom()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 469, in format_dom
+    return etree.fromstring(restore_xml(
+                            ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 384, in restore_xml
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.475s
+
+FAILED (errors=5)

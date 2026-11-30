@@ -1,0 +1,63 @@
+{
+  "candidate": true,
+  "python": "3.9.25 (main, Aug  6 2026, 00:00:00) \n[GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]",
+  "checks": {
+    "syntax": {
+      "files": 1961,
+      "errors": []
+    },
+    "nova.version": {
+      "ok": true,
+      "file": "/tmp/lun-python-66u76e8r/nova/version.py"
+    },
+    "nova.objects.service": {
+      "ok": true,
+      "file": "/tmp/lun-python-66u76e8r/nova/objects/service.py"
+    },
+    "nova.api.openstack.api_version_request": {
+      "ok": true,
+      "file": "/tmp/lun-python-66u76e8r/nova/api/openstack/api_version_request.py"
+    },
+    "nova.compute.manager": {
+      "ok": false,
+      "type": "ModuleNotFoundError",
+      "error": "No module named 'storage_client'",
+      "traceback": "Traceback (most recent call last):\n  File \"/qualification/probe-container.py\", line 47, in <module>\n    imported = importlib.import_module(module)\n  File \"/usr/lib64/python3.9/importlib/__init__.py\", line 127, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n  File \"<frozen importlib._bootstrap>\", line 1030, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1007, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 986, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 680, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 850, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/lun-python-66u76e8r/nova/compute/manager.py\", line 65, in <module>\n    from nova.compute import lun_hotplug\n  File \"/tmp/lun-python-66u76e8r/nova/compute/lun_hotplug.py\", line 27, in <module>\n    from nova.virt.libvirt import lun_topology\n  File \"/tmp/lun-python-66u76e8r/nova/virt/libvirt/__init__.py\", line 15, in <module>\n    from nova.virt.libvirt import driver\n  File \"/tmp/lun-python-66u76e8r/nova/virt/libvirt/driver.py\", line 142, in <module>\n    from nova.virt.libvirt.volume import sbd\n  File \"/tmp/lun-python-66u76e8r/nova/virt/libvirt/volume/sbd.py\", line 10, in <module>\n    import storage_client\nModuleNotFoundError: No module named 'storage_client'\n"
+    },
+    "nova.conductor.manager": {
+      "ok": true,
+      "file": "/tmp/lun-python-66u76e8r/nova/conductor/manager.py"
+    },
+    "nova.compute.storage_dependencies": {
+      "ok": true,
+      "file": "/tmp/lun-python-66u76e8r/nova/compute/storage_dependencies.py"
+    },
+    "nova.compute.lun_hotplug_api": {
+      "ok": true,
+      "file": "/tmp/lun-python-66u76e8r/nova/compute/lun_hotplug_api.py"
+    },
+    "nova.compute.lun_hotplug": {
+      "ok": false,
+      "type": "ModuleNotFoundError",
+      "error": "No module named 'storage_client'",
+      "traceback": "Traceback (most recent call last):\n  File \"/qualification/probe-container.py\", line 61, in <module>\n    imported = importlib.import_module(module)\n  File \"/usr/lib64/python3.9/importlib/__init__.py\", line 127, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n  File \"<frozen importlib._bootstrap>\", line 1030, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1007, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 986, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 680, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 850, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/lun-python-66u76e8r/nova/compute/lun_hotplug.py\", line 27, in <module>\n    from nova.virt.libvirt import lun_topology\n  File \"/tmp/lun-python-66u76e8r/nova/virt/libvirt/__init__.py\", line 15, in <module>\n    from nova.virt.libvirt import driver\n  File \"/tmp/lun-python-66u76e8r/nova/virt/libvirt/driver.py\", line 142, in <module>\n    from nova.virt.libvirt.volume import sbd\n  File \"/tmp/lun-python-66u76e8r/nova/virt/libvirt/volume/sbd.py\", line 10, in <module>\n    import storage_client\nModuleNotFoundError: No module named 'storage_client'\n"
+    },
+    "nova_requirements": {
+      "conflicts": [
+        {
+          "requirement": "storage_client>=1.3",
+          "installed": null
+        }
+      ]
+    }
+  },
+  "payload": "/tmp/lun-python-66u76e8r",
+  "packages": {
+    "nova": "0.0.0.dev2193",
+    "os-brick": "6.11.1",
+    "keystoneauth1": "5.10.0",
+    "oslo.concurrency": "7.1.0",
+    "python-cinderclient": "9.7.0"
+  },
+  "SERVICE_VERSION": 83
+}

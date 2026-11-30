@@ -1,0 +1,84 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_unsealed_phase_cannot_dispatch (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_unsealed_phase_cannot_dispatch)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_unsealed_phase_cannot_dispatch ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_native_intent_is_canonical_immutable_and_separate (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_native_intent_is_canonical_immutable_and_separate)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_native_intent_is_canonical_immutable_and_separate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_topology_serialization_and_mutation_encapsulate_repository (nova.tests.unit.objects.test_lun_hotplug.LunHotplugObjectTest.test_topology_serialization_and_mutation_encapsulate_repository)
+nova.tests.unit.objects.test_lun_hotplug.LunHotplugObjectTest.test_topology_serialization_and_mutation_encapsulate_repository ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_native_intent_is_canonical_immutable_and_separate (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_native_intent_is_canonical_immutable_and_separate)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_native_intent_is_canonical_immutable_and_separate
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:31:05,126 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:31:05,126 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:31:05,126 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 101, in test_native_intent_is_canonical_immutable_and_separate
+    sealed = self.repo.seal_native_intent(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.db.main.lun_hotplug' has no attribute 'seal_native_intent'
+
+
+======================================================================
+ERROR: test_topology_serialization_and_mutation_encapsulate_repository (nova.tests.unit.objects.test_lun_hotplug.LunHotplugObjectTest.test_topology_serialization_and_mutation_encapsulate_repository)
+nova.tests.unit.objects.test_lun_hotplug.LunHotplugObjectTest.test_topology_serialization_and_mutation_encapsulate_repository
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:31:05,157 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:31:05,157 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:31:05,157 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/objects/test_lun_hotplug.py", line 90, in test_topology_serialization_and_mutation_encapsulate_repository
+    operation.seal_native_intent(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VolumeHotplugOperation' object has no attribute 'seal_native_intent'
+
+
+======================================================================
+FAIL: test_unsealed_phase_cannot_dispatch (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_unsealed_phase_cannot_dispatch)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_unsealed_phase_cannot_dispatch
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-11 14:31:04,839 INFO [nova.db.migration] Applying migration(s)
+2026-11-11 14:31:04,896 INFO [nova.db.migration] Migration(s) applied
+2026-11-11 14:31:04,905 INFO [nova.db.migration] Applying migration(s)
+2026-11-11 14:31:04,980 INFO [nova.db.migration] Migration(s) applied
+2026-11-11 14:31:05,000 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:31:05,000 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-11 14:31:05,001 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-11 14:31:05,032 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 94, in test_unsealed_phase_cannot_dispatch
+    self.assertRaises(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function dispatch at 0x10b0cb9c0> returned {'id': 'ecfa8823-1701-4c6f-992b-be2a8aae021e', 'instance_uuid': 'dccd4e26-a5de-4815-acb0-2d27750a4eb2', 'project_id': 'project', 'volume_id': 'ae073915-ba53-449d-8488-3cfed934153d', 'kind': 'attach', 'request': {'device_type': 'lun'}, 'request_hash': '1766c825dd17a872df9517dafe6050daac3074c3ba32dafd1ec2b622bdee6391', 'idempotency_key': '93c47400-6fd3-4723-b333-ee62707dbcae', 'revision': 3, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': 'executor1', 'generation': 1, 'status': 'running', 'phase': 'attach_live', 'phases': {'attach_live': 'DISPATCHED'}, 'reason_code': None, 'observations': {}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 11, 11, 31, 5, 59413), 'updated_at': datetime.datetime(2026, 11, 11, 11, 31, 5, 63172)}
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.424s
+
+FAILED (failures=1, errors=2)

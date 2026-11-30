@@ -1,0 +1,42 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_partial_confirmed_effect_cannot_finish_failed_without_proof (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_partial_confirmed_effect_cannot_finish_failed_without_proof)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_partial_confirmed_effect_cannot_finish_failed_without_proof ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+
+======================================================================
+FAIL: test_partial_confirmed_effect_cannot_finish_failed_without_proof (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_partial_confirmed_effect_cannot_finish_failed_without_proof)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_partial_confirmed_effect_cannot_finish_failed_without_proof
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-10 12:28:36,257 INFO [nova.db.migration] Applying migration(s)
+2026-11-10 12:28:36,307 INFO [nova.db.migration] Migration(s) applied
+2026-11-10 12:28:36,316 INFO [nova.db.migration] Applying migration(s)
+2026-11-10 12:28:36,388 INFO [nova.db.migration] Migration(s) applied
+2026-11-10 12:28:36,409 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-10 12:28:36,409 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-10 12:28:36,409 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-10 12:28:36,441 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 280, in test_partial_confirmed_effect_cannot_finish_failed_without_proof
+    self.assertRaises(exception.LunHotplugConflict, self.repo.finish,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function finish at 0x10d0b3c40> returned {'id': '65dcf813-9568-4754-b85f-5734512d26ba', 'instance_uuid': 'e5ed0d54-697e-46af-b3be-84d53ac1fe26', 'project_id': 'project', 'volume_id': 'bc31e6fc-200d-424f-af8f-1664cd5f9958', 'kind': 'attach', 'request': {'device_type': 'lun'}, 'request_hash': '1766c825dd17a872df9517dafe6050daac3074c3ba32dafd1ec2b622bdee6391', 'idempotency_key': '5e47d478-b650-49e4-b0cf-c4d52150996c', 'revision': 5, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': 'executor1', 'generation': 1, 'status': 'failed', 'phase': 'attach_live', 'phases': {'attach_live': 'CONFIRMED'}, 'reason_code': None, 'observations': {}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 10, 9, 28, 36, 466857), 'updated_at': datetime.datetime(2026, 11, 10, 9, 28, 36, 472157)}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.300s
+
+FAILED (failures=1)

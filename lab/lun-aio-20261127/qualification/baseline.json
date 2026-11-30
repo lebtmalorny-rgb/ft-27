@@ -1,0 +1,34 @@
+{
+  "candidate": false,
+  "python": "3.9.25 (main, Aug  6 2026, 00:00:00) \n[GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]",
+  "checks": {
+    "nova.version": {
+      "ok": true,
+      "file": "/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/version.py"
+    },
+    "nova.objects.service": {
+      "ok": true,
+      "file": "/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/objects/service.py"
+    },
+    "nova.api.openstack.api_version_request": {
+      "ok": true,
+      "file": "/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/api/openstack/api_version_request.py"
+    },
+    "nova.compute.manager": {
+      "ok": true,
+      "file": "/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/compute/manager.py"
+    },
+    "nova.conductor.manager": {
+      "ok": true,
+      "file": "/var/lib/kolla/venv/lib64/python3.9/site-packages/nova/conductor/manager.py"
+    }
+  },
+  "packages": {
+    "nova": "31.3.2.dev3",
+    "os-brick": "6.11.1",
+    "keystoneauth1": "5.10.0",
+    "oslo.concurrency": "7.1.0",
+    "python-cinderclient": "9.7.0"
+  },
+  "SERVICE_VERSION": 68
+}

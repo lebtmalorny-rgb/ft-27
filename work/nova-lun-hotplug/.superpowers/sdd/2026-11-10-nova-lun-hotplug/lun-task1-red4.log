@@ -1,0 +1,70 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_dispatch_invalidates_old_terminal_invariant_observation (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_dispatch_invalidates_old_terminal_invariant_observation)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_dispatch_invalidates_old_terminal_invariant_observation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_duplicate_stable_controller_id_is_rejected (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_duplicate_stable_controller_id_is_rejected)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_duplicate_stable_controller_id_is_rejected ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_concurrent_cell_writers_cannot_both_win_same_revision (nova.tests.unit.db.main.test_lun_hotplug.ConcurrentLunHotplugTest.test_concurrent_cell_writers_cannot_both_win_same_revision)
+nova.tests.unit.db.main.test_lun_hotplug.ConcurrentLunHotplugTest.test_concurrent_cell_writers_cannot_both_win_same_revision ... ok
+test_concurrent_identical_admissions_return_one_original_intent (nova.tests.unit.db.main.test_lun_hotplug.ConcurrentLunHotplugTest.test_concurrent_identical_admissions_return_one_original_intent)
+nova.tests.unit.db.main.test_lun_hotplug.ConcurrentLunHotplugTest.test_concurrent_identical_admissions_return_one_original_intent ... ok
+
+======================================================================
+FAIL: test_dispatch_invalidates_old_terminal_invariant_observation (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_dispatch_invalidates_old_terminal_invariant_observation)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_dispatch_invalidates_old_terminal_invariant_observation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-10 12:31:26,219 INFO [nova.db.migration] Applying migration(s)
+2026-11-10 12:31:26,270 INFO [nova.db.migration] Migration(s) applied
+2026-11-10 12:31:26,278 INFO [nova.db.migration] Applying migration(s)
+2026-11-10 12:31:26,350 INFO [nova.db.migration] Migration(s) applied
+2026-11-10 12:31:26,370 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-10 12:31:26,370 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-10 12:31:26,370 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-10 12:31:26,398 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 304, in test_dispatch_invalidates_old_terminal_invariant_observation
+    self.assertRaises(exception.LunHotplugConflict, self.repo.finish,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function finish at 0x10ac2bc40> returned {'id': '4243b3d7-ead1-441e-87d6-069f328ca2b8', 'instance_uuid': '333d04b3-733b-4a9f-96a5-a8db453eb886', 'project_id': 'project', 'volume_id': '21f8ce9e-da24-4caf-876e-2e2ea651920b', 'kind': 'attach', 'request': {'device_type': 'lun'}, 'request_hash': '1766c825dd17a872df9517dafe6050daac3074c3ba32dafd1ec2b622bdee6391', 'idempotency_key': 'dcd975c3-127b-46db-8045-2e80c8402b72', 'revision': 6, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': 'executor1', 'generation': 1, 'status': 'succeeded', 'phase': 'attach_live', 'phases': {'attach_live': 'CONFIRMED'}, 'reason_code': None, 'observations': {'invariant_verified': True}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 10, 9, 31, 26, 424115), 'updated_at': datetime.datetime(2026, 11, 10, 9, 31, 26, 430194)}
+
+
+======================================================================
+FAIL: test_duplicate_stable_controller_id_is_rejected (nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_duplicate_stable_controller_id_is_rejected)
+nova.tests.unit.db.main.test_lun_hotplug.LunHotplugTest.test_duplicate_stable_controller_id_is_rejected
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-10 12:31:26,452 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-10 12:31:26,452 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-10 12:31:26,492 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_lun_hotplug.py", line 316, in test_duplicate_stable_controller_id_is_rejected
+    self.assertRaises(exception.LunHotplugConflict, self.repo.update,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function update at 0x10ac2b6a0> returned {'id': '821889e6-b95a-43a1-b10a-a1180c72033c', 'instance_uuid': '333d04b3-733b-4a9f-96a5-a8db453eb886', 'project_id': 'project', 'volume_id': '21f8ce9e-da24-4caf-876e-2e2ea651920b', 'kind': 'attach', 'request': {'device_type': 'lun'}, 'request_hash': '1766c825dd17a872df9517dafe6050daac3074c3ba32dafd1ec2b622bdee6391', 'idempotency_key': 'dcd975c3-127b-46db-8045-2e80c8402b72', 'revision': 2, 'host': 'compute1', 'task_state': 'volume_hotplug', 'executor_id': 'executor1', 'generation': 1, 'status': 'running', 'phase': None, 'phases': {}, 'reason_code': None, 'observations': {}, 'bdm_uuid': None, 'attachment_id': None, 'recovery_of': None, 'created_at': datetime.datetime(2026, 11, 10, 9, 31, 26, 499547), 'updated_at': datetime.datetime(2026, 11, 10, 9, 31, 26, 502473)}
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.401s
+
+FAILED (failures=2)

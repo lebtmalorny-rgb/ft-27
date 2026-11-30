@@ -1,0 +1,35 @@
+# CURRENT: local LUKS exclusion and external-data refusal; final regression GREEN
+
+## Frozen checkpoint 23.11.2026
+
+-2127 GREEN1593/387.802 full27modules, normal tpool;2128 GREEN84/28.878 exact supplemental startup/firmware/NFS with existing fake NOVA_UNIT_SYNC_TPOOL=1;2129 GREENstatic60 compile/F-E9-W6/both tracked diff checks. Actual footers and unique commands.jsonl exit0 verified; source/tests frozen throughout final runs. Runner completed0, no owned test sessions remain. Next evidence2130.
+- Same Nova worktree /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug, feature/lun-hotplug HEAD93c65ceaac3219aeb50f73fcd85bb6bff8150045, BASEfab4aa5258919dc40dc08a003fc5bbfeb884c179. Original whole D review parent dd627dafe4ce5a95b1f0db7a2f5c56847021f6b8. Actual PVS19.10 fork; preserve large intentional dirty tree. Companion ../os-brick-lun-connector HEADeb1854e64363ebf9f6e435b3702182c693b7bf5a verified unchanged.
+- OVO InstanceDeviceMutation VERSION/MIN1.21, Service83, compute RPC6.14/startreadiness2/guestplan3/targetv3 unchanged. Private local graph nowv3 (priorv2 rejected). Feature enable_lun_hotplug=False checked live, public incoming marker test-only.
+- Local macOS Python3.11.15, real temporary regular files+SQLite, simulated Linux ABI/process/libvirt/Cinder leaves. No Rocky9.8/SAN/QEMU decryption/Guest startup/HA/process restart qualification. No agents, native/cloud actions, commit/push/deployment.
+
+## Current local profile
+
+- ordinary_local_file: raw/qcow2 bounded chain max200, explicit backing formats, same positively identified ext4/XFS mount. Parent/file/name/mount checks, two complete fresh walks, complete baseline retained through inventories before effects/ACK. Relative paths preserve raw concatenation including .. until actual parent resolution, guarding symlink semantics. No NFS ownership/control/reference synthesis.
+- Private v3 adds exact sorted unique encrypted-layer positions0..199, per-node encrypted bool and selective public LUKS1 headers. Native read receives only layer positions, never secret UUID/key. Raw LUKS or embedded qcow2 LUKS uses existing ordinary_luks public ranges; digest/salts/key material not read. Missing/bad header, LUKS2, bad pointer, mask/transport mismatch and header drift refuse. Generic ordinary_luks/NFS sibling readers unchanged.
+- ordinary_local_xml.encryption accepts explicit LUKS/QEMU single passphrase UUID at disk or source; duplicates/malformed UUID/creation parameters/other engines/forms refuse. Encrypted backing requires explicit layer XML. Corroborates path/format/layer against native graph; strips already-validated crypto only in private comparison copy; retains UUID reference map in semantic baseline. Original XML untouched. Omitted plaintext suffix still completed privately; no encrypted layer/secret inferred from omission.
+- ordinary_nfs_swap.current_users passes checked layer mask and retains full native graph plus crypto-reference semantics across both scopes and later inventories. Every local node still checked for selected NFS mount/inode alias. CDROM remains plain file/raw/readonly. Local evidence never grants secret or NFS mount/remove authority. No crypto secret lookup/get/set/delete/key-manager call added; selected NFS plaintext-secret absence check remains separate.
+- External data: actual Nova utils.py185–191 rejects data-file in base-image creation. Retained refusal; actual-parent header-only/XML-only/encrypted-header cases fail before Guest/umount and never open external target. Manual external-data graph support NOT implemented. LUKS2/legacy AES/other engines/forms/compression/cross-mount profiles remain unsupported. This is resource coexistence, NOT decryption/key correctness/startup qualification or encrypted selected-NFS detach.
+
+## Tests and provenance
+
+-40added tests:11native,13XML,16actual-parent. Native module35, XML25, CDROM20, newparentselection16. Actual parent covers running/stopped, managed LUN+CDROM, shared legacy NFS, malformed/public-header drift, secret scope/late drift, inode replacement, Cinder/confirm loss and fresh-registry no-replay. key_manager.API and Host.create_secret/delete_secret forbidden in encrypted cases.
+-2122 genuineRED2 raw-LUKS XML and qcow-LUKS native refusal.2123 ran85/3.101 with1 old extra-resource XML failure; fixed malformed empty encryption/invalid backing-level dataStore classification to Conflict, valid unsupported formats/source-dataStore remain Unsupported.2124 GREEN128/16.829 included32 duplicate imported LUKS TestCases; switched fixture imports to module aliases.2125 GREEN96/16.427 intended selection,2126static60GREEN, then final2127–2129 above.
+- Producer evidence imagebackend.py194–202 and config.py1359–1365. Primary format sources https://libvirt.org/formatstorageencryption.html, https://libvirt.org/formatdomain.html, https://raw.githubusercontent.com/qemu/qemu/v8.2.0/docs/interop/qcow2.txt. Decisions and costs recorded as Rulings in task-5e1d2-work.md.
+- Prior backing/cache checkpoint2119–2121:1553/380.436 +84/28.911 +static60. ROOT-CURRENT-through-2121.md retains preceding profile/tests. Prior CDROM/managed LUN/collector/publication/restoration contracts remain; deeper details in through2111 and original ledger.
+
+## Next work
+
+- Whole5e1d2 remainsOPEN. Current bounded LUKS coexistence and explicit external-data refusal verified; delivery STATUS.md refreshed, old archived STATUS-through-2121.md. No generalized external-data or encrypted selected-NFS support claim.
+- Continue actual default-mount and broader NFSv3/IPv6/DNS/security/RBD/selected-encryption profiles, source-cell/late-field drift. Preserve original D/E collector/native/build/prelive/LXC/localdelete/namespaceANA/MDteardown/cryptoallwriters/PMEMTPMUEFI/SBDVSBD rows. Public activation/readiness only after exact participant-version checks.
+- Then5e1eSOFT freshACPI noQGA;5e2rebuild/rescue;5e3shelve;5e4delete/restore/reclaim;5fcold;5glive;5hMasakari->Ironic+etcd;6admin;7ONE whole original D parent+companion review/package/checksums.
+
+## Resume
+
+- Continue existing authorized inline plan without redesign/repermission/branch reset/new goal. Plan docs/superpowers/plans/2026-11-10-nova-lun-hotplug.md; spec /Users/dmitry/Desktop/cinder/docs/superpowers/specs/2026-11-10-nova-lun-hotplug-design.md; task-5e1d2-brief.md binding, task-5e1d2-work.md append-only. Skills executing-plans/TDD/verification apply; no per-task agents.
+- Recorder python3 /private/tmp/lun-resume-run.py NUMBER env OS_TEST_TIMEOUT=45 PYTHONPATH=/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector .venv/bin/python validation/run-unit.py IDs. Reuse2127 exact argv for27modules,2128 exact argv for84 supplemental with fake sync tpool. NEVER select whole inherited LibvirtConnTestCase. Static /private/tmp/lun-scoped-continuation-static.py explicit60files. Never overwrite evidence or edit source/tests during suites.
+- Memory relevant keyword MEMORY.md441, rollout01a1c0cf-1a3e-7781-ac43-dd584d7aeb1d. Cite once at final; no memory writes. Russian updates<=60s, waits<=55s.

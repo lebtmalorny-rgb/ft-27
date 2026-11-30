@@ -1,0 +1,38 @@
+# CURRENT: standalone local root-file inventory; final regression GREEN
+
+## Frozen checkpoint 23.11.2026
+
+-2089 GREEN1455/310.944: original24modules plus new local-file native module, normal tpool.2090 GREEN84/29.660: exact supplemental startup/firmware/NFS tests, existing NOVA_UNIT_SYNC_TPOOL=1 fixture only.2091 GREEN static56 compile/F-E9-W6/both tracked diffs. Actual footers and recorded exit0 read. No source/test edits during final runs. No test processes left running. Next evidence2092.
+- Nova /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug; branch feature/lun-hotplug; HEAD93c65ceaac3219aeb50f73fcd85bb6bff8150045, BASEfab4aa5258919dc40dc08a003fc5bbfeb884c179, original whole D review parent dd627dafe4ce5a95b1f0db7a2f5c56847021f6b8. Actual PVS19.10 fork. Companion ../os-brick-lun-connector HEADeb1854e64363ebf9f6e435b3702182c693b7bf5a unchanged.
+- OVO InstanceDeviceMutation VERSION/MIN_VERSION1.21, Service83; compute RPC6.14/startreadiness2/guestplan3/targetv3 unchanged this continuation. Existing selected legacy NFS publisher/current-reader requires compute Service>=83 before Guest. Old object1.20 downport rejected. Not all-participant/mixed-cluster qualification.
+- enable_lun_hotplug=False (nova/conf/compute.py762 checked); public incoming marker test-only. Local macOS Python3.11.15, SQLite/actual regular files, simulated Linux ABI/process/libvirt/Cinder leaves. No Rocky9.8/SAN/QEMU/guest/HA proof, actual service restart, commit/push/deployment/native VM actions. No agents dispatched.
+
+## New local-file inventory
+
+- nova/privsep/ordinary_local_file.py: read-only standalone plaintext raw/qcow2 evidence on positively identified ext4/XFS, finite Linux/x86_64 ABI. Pins parent and regular file with O_PATH before readable open, binds mountinfo ID/device/fs to fstatfs magic, checks name/fd/parent identities, observes twice, validates typed transport. Reuses existing bounded plaintext qcow parser and stable allocation projection. Encrypted/backing/external-data/compression profiles remain refused. No NFS reference, replay, mount or removal authority follows from this evidence.
+- ordinary_nfs_swap.current_users, shared by swap and selected-ref detach, qualifies unrelated local files instead of silently skipping them. Requires both Guest scopes to agree, compares native file/mount evidence and source semantics, refuses same selected mount ID or selected (dev,ino). Stores a private local_files baseline separately from NFS users and compares each fresh inventory through cleanup/ACK. Root files do not count as NFS mount users. Disk encryption/mirror/dataStore/nonempty XML backingStore remain outside this new profile.
+- Actual parent fixture _receiver_attach_case accepts explicit local path/format; scoped_nfs_subsequent_detach creates actual files and retains root identity/content assertions. NfsPinnedABI adds explicit local mount IDs and fstatfs simulation; canonicalizes macOS /var->/private fixture path. 10 new parent cases: raw/qcow2, running/stopped, full legacy collector/shared export, hardlink alias/hidden backing/two-scope disagreement before Guest, inode replacement/disappearance after Guest before umount with pending/no replay. New11native tests cover ext4/XFS, actual qcow header, no backing follow, crypto/foreign NFS/magic/bind-mount/symlink refusal, replacement and transport drift.
+
+## Prior behavior preserved
+
+- Legacy selected_attach v3 detach uses exact original _DetachInvocation dispatch witness + DetachCall + exact local runtime entry.call identity. Host MD projectionv7 excludes while NOT_SENT/DISPATCHED/UNKNOWN, releases durable projection only on exact CONFIRMED receipt; local ACK is separate. MD gate precedes mount gate. Full shared finite connector collector preserves NVMe/LightOS/RBD fields, identity creation and worker accounting. Exact current_call at driver/Cinder/BDM boundaries prevents missing/copy pointer fallback.
+- Fixed ordinary_detach_connector_current under serving-host/cell Service-first locks verifies current owner/revision/grant, incoming history and locked BDM without resealing/writing. Generic seal/_no_inflight unchanged. Cinder terminate then detach checked once; pending/unknown never replays native effects. Incoming original ScopedCall/mount publication and completed logical reference remain separate from detach authority.
+- Fresh mount restoration checks current BDM/history, persistent Guest, both XMLs and native graphs. selected_attach v3 remains distinct from selected_swap v2. Strict secret absence before Guest/umount. Shared peer XML/inode/data/mount preserved; settled own file may disappear after Cinder while remaining users are reread. Same/fresh registry recovery is tested, not actual process/container restart. Historical full collector evidence2080–2082 remains in work journal/archive.
+
+## Evidence
+
+-2083 genuineRED actual public incoming->fresh restore->public detach refused real raw local root.2084 fixture-only mount path mismatch due macOS resolved /private path; canonicalized fake local mount.2085 final content check used wrong literal byte count, fixed len(literal).2086 GREEN65/10.953:44 existing NFS graph +11 native local +10 actual parent cases.
+-2087 compile56 passed but F401 found3 old unused imports in newly included NFS graph test; removed those imports only.2088 static56GREEN. No source/test changes after this final freeze.2089/2090/2091 final GREEN above. This is a finite standalone-local-file slice, not completion of whole5e1d2 or RDM/runtime readiness.
+
+## Next work
+
+- Managed LUN topology coexistence: selected v3 detach seal currently refuses managed topology. Begin with actual-parent failing test; do not relax topology/current-BDM/grant checks or relabel incoming receipts.
+- Local qcow backing/cache/encrypted graphs remain OPEN and explicitly refused; standalone file coverage is not full local-root matrix closure. Then CDROM, encryption/backing/default mount, broader NFSv3/IPv6/DNS/security/RBD and source-cell/late-field drift.
+- Preserve original D/E collector/native/build/prelive/LXC/localdelete/namespaceANA/MDteardown/cryptoallwriters/PMEMTPMUEFI/SBDVSBD rows. Public marker activation/readiness only after exact participant-version checks.
+- Then5e1eSOFT freshACPI noQGA;5e2rebuild/rescue;5e3shelve;5e4delete/restore/reclaim;5fcold;5glive;5hMasakari->Ironic+etcd;6admin;7ONE full original D parent+companion review/package/checksums. Entire5e1d2 OPEN, feature disabled.
+
+## Resume
+
+- Continue same dirty worktree/original approved plan, no redesign/repermission/branch reset/new goal. Plan docs/superpowers/plans/2026-11-10-nova-lun-hotplug.md; spec /Users/dmitry/Desktop/cinder/docs/superpowers/specs/2026-11-10-nova-lun-hotplug-design.md; binding task-5e1d2-brief.md, append-only task-5e1d2-work.md. Skills executing-plans/TDD/systematic-debugging/verification-before-completion apply; inline, no per-task agents.
+- Recorder python3 /private/tmp/lun-resume-run.py NUMBER env OS_TEST_TIMEOUT=45 PYTHONPATH=/Users/dmitry/Desktop/cinder/work/os-brick-lun-connector .venv/bin/python validation/run-unit.py IDs. commands.jsonl stores exact argv/exit; never overwrite evidence. Reuse2089 argv for25module regression,2090 argv for exact84 with fake sync tpool (do not select inherited full LibvirtConnTestCase). Static /private/tmp/lun-scoped-continuation-static.py explicit56files. No source/test edits during suites.
+- Delivery STATUS.md refreshed with2089–2091 and scope limits; old delivery checkpoint archived as STATUS-through-2082.md. ROOT snapshot through2091 retains this exact checkpoint. Memory used MEMORY.md419/433; rollout01a1c0cf-1a3e-7781-ac43-dd584d7aeb1d. Cite once at final, no memory writes. Russian user updates<=60s; waits<=55s.

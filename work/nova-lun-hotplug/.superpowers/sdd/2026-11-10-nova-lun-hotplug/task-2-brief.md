@@ -1,0 +1,11 @@
+## Task 2: Topology planning and libvirt XML
+
+**Files:** create `nova/virt/libvirt/lun_topology.py`, corresponding `test_lun_topology.py`; modify config.py, volume/volume.py, driver.py only focused storage regeneration hooks; tests for config/volume/storage generation.
+**Interfaces:** pure `plan(live_xml, persistent_xml, topology, volume_id, bdm_uuid)` returns updated topology and controller/disk allocation; raises Unsupported/Conflict before mutations. Planner chooses retained managed controller first, otherwise dedicated virtio-scsi controller. Adopt existing only when all its addresses are explicitly persisted. Use complete device occupancy across live/persistent XML and DB. Strict matching machine UUID/type, all existing addresses, controller model and live/persistent agreement. Reserve PCI only from known hotpluggable i440fx slots or empty existing q35 root-port downstream bus, preserving all prior addresses. Fail conservatively on unknown topology. Store standard disk alias and SCSI tuple; no hostpaths. `apply_config(guest_storage_config, topology, bdms)` preserves existing devices/addresses and appends managed controllers, including empty ones; enforces consistent device identity. No autostart or hot-unplug.
+- [ ] Tests first: existing managed reuse, new controller, busy PCI/root ports, root/CD-ROM units occupied, sparse controllers, conflicting XML, duplicate/reserved addresses, full target/unit space, roundtrip stable addresses.
+- [ ] Add #2127196 regression: LUN suppresses blockio and serial; ordinary disk retains both. Observe failure then fix.
+- [ ] Build XML with stored controller index/bus/target/unit instead of unconditional controller zero. Integrate regeneration for reboot/start and existing managed topology; tests prove preservation and no image mutation.
+- [ ] Run focused config/volume/driver tests and commit.
+
+
+Implementation ruling: one managed guest build with deferred volume placeholders; validate complete prospective topology before _connect_volume/BDM saves, then replace every placeholder with real backend config preserving boot/address/cache/IOMMU state. Never repeat a complete guest build (console resource allocations may repeat); no placeholder may escape. See progress.md and parent-approved plan update.
