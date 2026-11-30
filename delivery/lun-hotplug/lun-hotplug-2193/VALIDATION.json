@@ -1,0 +1,76 @@
+{
+  "source_checkpoint": 2193,
+  "packaging_checkpoint": 2210,
+  "status": "SOURCE_APPLY_BUILD_TESTED_SCOPED_RUNTIME_UNVERIFIED",
+  "tests": {
+    "2205": {
+      "tests": 494,
+      "seconds": 97.363,
+      "exit_code": 0
+    },
+    "2206": {
+      "tests": 213,
+      "seconds": 67.386,
+      "exit_code": 0
+    },
+    "2208": {
+      "tests": 141,
+      "seconds": 1.585,
+      "exit_code": 0
+    },
+    "2209": {
+      "tests": 37,
+      "seconds": 0.058,
+      "exit_code": 0
+    }
+  },
+  "total_test_executions": 885,
+  "project_sources_imported_from_reconstructed_tree": true,
+  "dependencies_reused_from_existing_python311_environment": true,
+  "original_1957_python_sources_unchanged": true,
+  "original_allowlisted_sources_and_modes_unchanged": true,
+  "exact_reconstructed_trees": true,
+  "clean_apply_evidence": 2195,
+  "refuses_corrupt_bundle_before_destination": true,
+  "refuses_existing_destination": true,
+  "wheels": {
+    "nova": {
+      "file": "nova-0.0.0.dev2193-py3-none-any.whl",
+      "sha256": "915818d7287bed0a29a7ec0b38c84dbf3df6778bba6d59d2fd4832b682bb3e0e",
+      "runtime_files_verified": 877,
+      "installed": false
+    },
+    "os-brick": {
+      "file": "os_brick-6.11.1-py3-none-any.whl",
+      "sha256": "60fd469397faf81c6d70fa7b78d8401db640e26e033b82c567154cd543836c8d",
+      "runtime_files_verified": 71,
+      "installed": false
+    },
+    "client": {
+      "file": "nova_lun_hotplug_client-0.1.0-py3-none-any.whl",
+      "sha256": "506c2f87ddbc6b964914a5e7aab0de791e3fef57f906252cc4ee8c031fe55157",
+      "runtime_files_verified": 4,
+      "installed": false
+    }
+  },
+  "missing_migration_data_fixed_by_explicit_build_manifest": true,
+  "nova_build_version": "0.0.0.dev2193",
+  "os_brick_distribution_version": "6.11.1",
+  "feature_enabled": false,
+  "installed": false,
+  "runtime_acceptance": false,
+  "limitations": [
+    "Local PVS19.10 base, not verified upstream Epoxy",
+    "Shared admission/compatibility layer still mandatory",
+    "Not an independent minimal LUN-only implementation",
+    "No fresh Linux dependency installation or Rocky9.8/container build",
+    "No SAN/libvirt/guest I/O/migration/Masakari-Ironic-etcd HA acceptance",
+    "Fake native peers; synchronous tpool for lifecycle tests"
+  ],
+  "intermediate_failures": {
+    "2196/2197": "Missing Nova SCM/distribution version in archive-only test tree",
+    "2201/2202": "pbr rejected local +lun2193 version; use0.0.0.dev2193",
+    "2200": "Wheel omitted non-package migration data; explicit graft required",
+    "2204": "Dereferencing venv Python symlink lost its dependencies; preserve executable path"
+  }
+}
