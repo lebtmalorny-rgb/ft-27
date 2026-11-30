@@ -1,0 +1,2230 @@
+diff --git a/os_brick/privileged/ordinary_connector.py b/os_brick/privileged/ordinary_connector.py
+new file mode 100644
+index 0000000..3750334
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector.py
+@@ -0,0 +1,323 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Fixed private connector origin observation, without execution authority.
++
++No command, filesystem mutation, arbitrary path or environment RPC. The result
++belongs only to the caller's live private invocation, never logs or a journal.
++This module deliberately has no Nova dependency.
++"""
++import contextlib
++import ctypes
++import os
++import platform
++import re
++import stat
++import struct
++import uuid
++
++from os_brick import privileged
++
++_PATH = 0x200000
++_INCARNATION = (os.getpid(), str(uuid.uuid4()))
++
++
++class ObservationIncomplete(Exception):
++    def __init__(self, *args, **kwargs):
++        super().__init__('Connector origin observation incomplete')
++
++
++def _fail():
++    raise ObservationIncomplete() from None
++
++
++def _after_fork():
++    global _INCARNATION
++    _INCARNATION = (os.getpid(), str(uuid.uuid4()))
++
++
++os.register_at_fork(after_in_child=_after_fork)
++
++
++def _exact(value, names):
++    if type(value) is not dict or set(value) != set(names):
++        _fail()
++
++
++def _integer(value, maximum=2**64, minimum=0):
++    if type(value) is not int or not minimum <= value < maximum:
++        _fail()
++
++
++def _uuid(value):
++    if type(value) is not str or str(uuid.UUID(value)) != value:
++        _fail()
++
++
++def _path_value(value):
++    if value is not None and (type(value) is not str or len(value) > 8192 or
++                             any(not 32 <= ord(c) <= 126 for c in value)):
++        _fail()
++
++
++def _credentials(text):
++    if type(text) is not str or len(text) > 65536:
++        _fail()
++    values = {}
++    names = ('Uid', 'Gid', 'Groups', 'Umask', 'CapInh', 'CapPrm', 'CapEff',
++             'CapBnd', 'CapAmb', 'NoNewPrivs', 'Seccomp')
++    for name in names:
++        found = re.findall(r'^' + name + r':([^\n]*)$', text, re.M)
++        if len(found) != 1:
++            _fail()
++        values[name] = found[0].strip()
++    for name in ('Uid', 'Gid', 'Groups'):
++        if values[name] and not re.fullmatch(r'[0-9]+(?:[ \t]+[0-9]+)*', values[name]):
++            _fail()
++    if (not re.fullmatch('[0-7]{4}', values['Umask']) or
++            values['NoNewPrivs'] not in ('0', '1') or values['Seccomp'] not in ('0', '1', '2')):
++        _fail()
++    return dict(uid=tuple(map(int, values['Uid'].split())),
++                gid=tuple(map(int, values['Gid'].split())),
++                groups=tuple(map(int, values['Groups'].split())),
++                umask=int(values['Umask'], 8),
++                capabilities={key: values[name] for key, name in (
++                    ('inheritable', 'CapInh'), ('permitted', 'CapPrm'),
++                    ('effective', 'CapEff'), ('bounding', 'CapBnd'), ('ambient', 'CapAmb'))},
++                no_new_privs=int(values['NoNewPrivs']), seccomp=int(values['Seccomp']))
++
++
++def validate_origin(value):
++    try:
++        _exact(value, ('version', 'origin', 'incarnation', 'pid', 'boot_id',
++                       'root', 'namespaces', 'credentials', 'path', 'default_path'))
++        if type(value['version']) is not int or value['version'] != 1 or value['origin'] not in ('osbrick', 'compute'):
++            _fail()
++        _uuid(value['incarnation']); _uuid(value['boot_id'])
++        _integer(value['pid'], 2**31, 1)
++        _exact(value['root'], ('dev', 'ino', 'mode', 'uid', 'gid', 'mount_id'))
++        for item in value['root'].values():
++            _integer(item)
++        if not stat.S_ISDIR(value['root']['mode']):
++            _fail()
++        _integer(value['root']['mount_id'], 2**31, 1)
++        _exact(value['namespaces'], ('mnt', 'net'))
++        for item in value['namespaces'].values():
++            _exact(item, ('dev', 'ino'))
++            for identity in item.values():
++                _integer(identity, minimum=1)
++        cred = value['credentials']
++        _exact(cred, ('uid', 'gid', 'groups', 'umask', 'capabilities', 'no_new_privs', 'seccomp'))
++        for name in ('uid', 'gid', 'groups'):
++            ids = cred[name]
++            if type(ids) is not tuple or (len(ids) != 4 if name != 'groups' else len(ids) > 1024):
++                _fail()
++            for identity in ids:
++                _integer(identity, 2**32)
++        if len(set(cred['groups'])) != len(cred['groups']):
++            _fail()
++        _integer(cred['umask'], 0o1000)
++        _integer(cred['no_new_privs'], 2); _integer(cred['seccomp'], 3)
++        _exact(cred['capabilities'], ('inheritable', 'permitted', 'effective', 'bounding', 'ambient'))
++        for item in cred['capabilities'].values():
++            if type(item) is not str or not re.fullmatch('[0-9a-f]{16}', item):
++                _fail()
++        _path_value(value['path']); _path_value(value['default_path'])
++        if type(value['default_path']) is not str or not value['default_path']:
++            _fail()
++    except BaseException:
++        _fail()
++
++
++def require_origin(expected, current):
++    validate_origin(expected); validate_origin(current)
++    if expected != current:
++        _fail()
++
++
++def _magic(fd):
++    # Fixed Linux x86_64 fstatfs ABI. The buffer exceeds sizeof(struct statfs).
++    data = ctypes.create_string_buffer(256)
++    libc = ctypes.CDLL(None, use_errno=True)
++    if libc.fstatfs(ctypes.c_int(fd), ctypes.byref(data)) != 0:
++        _fail()
++    return struct.unpack_from('<Q', data.raw)[0]
++
++
++def _identity(fd):
++    value = os.fstat(fd)
++    return dict(dev=value.st_dev, ino=value.st_ino, mode=value.st_mode,
++                uid=value.st_uid, gid=value.st_gid)
++
++
++def _read(path):
++    if (path not in ('/proc/thread-self/status', '/proc/sys/kernel/random/boot_id') and
++            not re.fullmatch(r'/proc/thread-self/fdinfo/[0-9]+', path)):
++        _fail()
++    return _proc_text(path, 65536, 'ascii')
++
++
++def _mountinfo():
++    # Fixed actual-thread table; no /proc/mounts fallback.
++    return _proc_text('/proc/thread-self/mountinfo', 8 * 1024 * 1024, 'utf-8')
++
++
++def _proc_text(path, limit, encoding):
++    pinned = os.open(path, _PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
++    try:
++        before = _identity(pinned)
++        if not stat.S_ISREG(before['mode']) or _magic(pinned) != 0x9fa0:
++            _fail()
++        fd = os.open('/proc/thread-self/fd/' + str(pinned), os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK)
++        try:
++            if _identity(fd) != before or _magic(fd) != 0x9fa0:
++                _fail()
++            data = bytearray()
++            while len(data) <= limit:
++                chunk = os.read(fd, min(4096, limit + 1 - len(data)))
++                if not chunk:
++                    break
++                data.extend(chunk)
++            if len(data) > limit or _identity(fd) != before or _identity(pinned) != before:
++                _fail()
++            return data.decode(encoding)
++        finally:
++            os.close(fd)
++    finally:
++        os.close(pinned)
++
++
++def _root_value(fd):
++    value = _identity(fd)
++    found = re.findall(r'^mnt_id:\s*([0-9]+)$', _read('/proc/thread-self/fdinfo/' + str(fd)), re.M)
++    if not stat.S_ISDIR(value['mode']) or len(found) != 1:
++        _fail()
++    return dict(value, mount_id=int(found[0]))
++
++
++@contextlib.contextmanager
++def _root():
++    flags = _PATH | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_DIRECTORY
++    fd = os.open('/', flags)
++    try:
++        before = _root_value(fd)
++        yield before.copy()
++        current = os.open('/', flags)
++        try:
++            if _root_value(current) != before or _root_value(fd) != before:
++                _fail()
++        finally:
++            os.close(current)
++    finally:
++        os.close(fd)
++
++
++def _namespace(fd):
++    value = _identity(fd)
++    if not stat.S_ISREG(value['mode']) or _magic(fd) != 0x6e736673:
++        _fail()
++    return dict(dev=value['dev'], ino=value['ino'])
++
++
++@contextlib.contextmanager
++def _namespaces():
++    with contextlib.ExitStack() as stack:
++        held, values = {}, {}
++        for name in ('mnt', 'net'):
++            # Only these exact kernel nsfs links are intentionally followed.
++            fd = os.open('/proc/thread-self/ns/' + name, _PATH | os.O_CLOEXEC)
++            stack.callback(os.close, fd)
++            held[name], values[name] = fd, _namespace(fd)
++        yield {key: value.copy() for key, value in values.items()}
++        for name in ('mnt', 'net'):
++            fd = os.open('/proc/thread-self/ns/' + name, _PATH | os.O_CLOEXEC)
++            try:
++                if _namespace(fd) != values[name] or _namespace(held[name]) != values[name]:
++                    _fail()
++            finally:
++                os.close(fd)
++
++
++def _observe(origin):
++    try:
++        if (origin not in ('osbrick', 'compute') or platform.system() != 'Linux' or
++                platform.machine() != 'x86_64' or _INCARNATION[0] != os.getpid()):
++            _fail()
++        path, default_path = os.environ.get('PATH'), os.defpath
++        boot = _read('/proc/sys/kernel/random/boot_id')
++        if not boot.endswith('\n'):
++            _fail()
++        credentials = _credentials(_read('/proc/thread-self/status'))
++        with _root() as root, _namespaces() as namespaces:
++            result = dict(version=1, origin=origin, incarnation=_INCARNATION[1],
++                          pid=os.getpid(), boot_id=boot[:-1], root=root,
++                          namespaces=namespaces, credentials=credentials,
++                          path=path, default_path=default_path)
++            validate_origin(result)
++            if (os.environ.get('PATH') != path or os.defpath != default_path or
++                    _read('/proc/sys/kernel/random/boot_id') != boot or
++                    _credentials(_read('/proc/thread-self/status')) != credentials or
++                    os.getpid() != _INCARNATION[0] or result['incarnation'] != _INCARNATION[1]):
++                _fail()
++            return result
++    except BaseException:
++        _fail()
++
++
++class _PrivateReply(dict):
++    # Installed daemon logs repr(reply) before msgpack serialization. msgpack's
++    # default non-strict dict encoding preserves values without using repr.
++    # The installed client decodes this as an ordinary closed dict, not a class.
++    def __repr__(self):
++        return '<private connector origin>'
++
++    __str__ = __repr__
++
++
++@privileged.default.entrypoint
++def observe_origin():
++    return _PrivateReply(_observe('osbrick'))
++
++
++def observe_compute_origin():
++    """Local compute producer, intentionally NOT a privileged entrypoint."""
++    return _observe('compute')
++
++
++@privileged.default.entrypoint
++def root_overlay(expected_origin):
++    # Closed observation only, executed in the actual os-brick default worker.
++    from os_brick.privileged import ordinary_connector_overlay
++    return _PrivateReply(ordinary_connector_overlay.observe(expected_origin))
++
++
++@privileged.default.entrypoint
++def read_initiator(expected_origin):
++    from os_brick.privileged import ordinary_connector_files
++    return _PrivateReply(ordinary_connector_files.observe('initiator', expected_origin))
++
++
++@privileged.default.entrypoint
++def read_system_uuid(expected_origin):
++    from os_brick.privileged import ordinary_connector_files
++    return _PrivateReply(ordinary_connector_files.observe('system_uuid', expected_origin))
++
++
++@privileged.default.entrypoint
++def observe_identity(expected_origin, name):
++    from os_brick.privileged import ordinary_connector_identity
++    return _PrivateReply(ordinary_connector_identity._observe(expected_origin, name, 'osbrick'))
++
++
++@privileged.default.entrypoint
++def create_identity(expected_origin, compute_snapshot, worker_snapshot, system_uuid):
++    from os_brick.privileged import ordinary_connector_identity
++    return _PrivateReply(ordinary_connector_identity.create(
++        expected_origin, compute_snapshot, worker_snapshot, system_uuid))
++
++
++@privileged.default.entrypoint
++def mkdir_identity(expected_origin, compute_snapshot, worker_snapshot):
++    from os_brick.privileged import ordinary_connector_identity
++    return _PrivateReply(ordinary_connector_identity.mkdir(
++        expected_origin, compute_snapshot, worker_snapshot))
+diff --git a/os_brick/privileged/ordinary_connector_cache.py b/os_brick/privileged/ordinary_connector_cache.py
+new file mode 100644
+index 0000000..079211c
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_cache.py
+@@ -0,0 +1,177 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Pure finite glibc cache1.1 observation for the reference NVMe closure.
++
++No filesystem reads, RPC, executable/dependency grant or build attestation.
++This deliberately supports only standalone little-endian new-format writer
++frames. Old/combined caches, required hwcaps/default fallback and other loader
++profiles still require qualification. Returned paths are observations only.
++"""
++import re
++import struct
++
++from os_brick.privileged import ordinary_connector as origin
++
++_REQUIRED = frozenset((b'libz.so.1', b'libnvme.so.1', b'libnvme-mi.so.1',
++                       b'libkeyutils.so.1', b'libjson-c.so.5', b'libgcc_s.so.1',
++                       b'libcrypto.so.3', b'libc.so.6', b'ld-linux-x86-64.so.2'))
++_LIMIT = 8 * 1024 * 1024
++
++
++def _name(value):
++    if (not 0 < len(value) <= 255 or any(c < 33 or c > 126 for c in value)
++            or b'/' in value):
++        origin._fail()
++    # The source comparator accumulates into signed C int. This profile never
++    # attempts to emulate overflow or rely on undefined signed arithmetic.
++    if any(len(part) > 10 or int(part) > 2147483647
++           for part in re.findall(rb'[0-9]+', value)):
++        origin._fail()
++    return value
++
++
++def _compare(left, right):
++    """glibc _dl_cache_libcmp on already bounded ASCII/numeric names."""
++    i = j = 0
++    while i < len(left) and j < len(right):
++        a, b = left[i], right[j]
++        ad, bd = 48 <= a <= 57, 48 <= b <= 57
++        if ad and bd:
++            ie, je = i, j
++            while ie < len(left) and 48 <= left[ie] <= 57:
++                ie += 1
++            while je < len(right) and 48 <= right[je] <= 57:
++                je += 1
++            delta = int(left[i:ie]) - int(right[j:je])
++            if delta:
++                return delta
++            i, j = ie, je
++        elif ad != bd:
++            return 1 if ad else -1
++        elif a != b:
++            return a - b
++        else:
++            i += 1
++            j += 1
++    return (i < len(left)) - (j < len(right))
++
++
++def _path(value):
++    if (not 1 < len(value) <= 4096 or not value.startswith(b'/') or
++            any(c < 33 or c > 126 for c in value) or
++            any(part in (b'', b'.', b'..') for part in value[1:].split(b'/'))):
++        origin._fail()
++    return value.decode('ascii')
++
++
++def _extensions(data, offset, strings_end, string):
++    if offset == 0:
++        if strings_end != len(data):
++            origin._fail()
++        return ()
++    # This is the supported ldconfig writer framing, not every layout a future
++    # permissive loader could consume. Only alignment padding may be a gap.
++    if (offset != (strings_end + 3) & ~3 or offset + 8 > len(data) or
++            any(data[strings_end:offset])):
++        origin._fail()
++    magic, count = struct.unpack_from('<II', data, offset)
++    if magic != 0xeaa42174 or count not in (1, 2):
++        origin._fail()
++    end = offset + 8 + 16 * count
++    if end > len(data):
++        origin._fail()
++    sections = {}
++    ranges = []
++    for index in range(count):
++        tag, flags, start, size = struct.unpack_from('<IIII', data, offset + 8 + index * 16)
++        if (tag not in (0, 1) or tag in sections or flags != 0 or
++                size == 0 or start < end or size > len(data) - start):
++            origin._fail()
++        sections[tag] = (start, size)
++        ranges.append((start, start + size))
++    # The writer emits contiguous payload sections. This also rejects overlap,
++    # unexplained trailing bytes and payload claims inside any preceding table.
++    for start, finish in sorted(ranges):
++        if start != end:
++            origin._fail()
++        end = finish
++    if end != len(data) or 0 not in sections:
++        origin._fail()
++    start, size = sections[0]
++    if size > 1024 or any(c < 32 or c > 126 for c in data[start:start + size]):
++        origin._fail()
++    if 1 not in sections:
++        return ()
++    start, size = sections[1]
++    if start % 4 or size % 4 or size // 4 > 4096:
++        origin._fail()
++    names = []
++    for at in range(start, start + size, 4):
++        name = _name(string(struct.unpack_from('<I', data, at)[0]))
++        if names and names[-1] >= name:
++            origin._fail()
++        names.append(name)
++    return tuple(names)
++
++
++def _parse(data):
++    if type(data) is not bytes or not 48 < len(data) <= _LIMIT:
++        origin._fail()
++    magic, version, nlibs, length, flags, extension, a, b, c = struct.unpack_from(
++        '<17s3sIIB3xI3I', data)
++    if (magic != b'glibc-ld.so.cache' or version != b'1.1' or flags != 2 or
++            any(data[29:32]) or (a, b, c) != (0, 0, 0) or
++            not 1 <= nlibs <= 65536):
++        origin._fail()
++    start = 48 + 24 * nlibs
++    end = start + length
++    if length == 0 or start > len(data) or end > len(data):
++        origin._fail()
++
++    def string(index):
++        if not start <= index < end:
++            origin._fail()
++        # Names and paths share the pool, including suffix offsets. Never read
++        # into extensions merely because the loader's mapped range is larger.
++        nul = data.find(b'\0', index, min(end, index + 4097))
++        if nul < 0:
++            origin._fail()
++        return data[index:nul]
++
++    hwcaps = _extensions(data, extension, end, string)
++    result = {}
++    previous = None
++    for index in range(nlibs):
++        abi, key, value, osversion, hwcap = struct.unpack_from('<iIIIQ', data, 48 + index * 24)
++        name = _name(string(key))
++        path = _path(string(value))
++        if previous is not None and _compare(previous, name) < 0:
++            origin._fail()
++        previous = name
++        # Validate the referenced extension even for an unrelated library;
++        # do not evaluate CPU compatibility or select an hwcaps alternative.
++        if ((hwcap >> 32) & ~1023) == (1 << 30):
++            if (hwcap & 0xffffffff) >= len(hwcaps):
++                origin._fail()
++        equivalent = [required for required in _REQUIRED if _compare(name, required) == 0]
++        if not equivalent:
++            continue
++        if name != equivalent[0]:
++            origin._fail()
++        if abi != 0x303:
++            continue  # Other ABIs are not eligible x86_64 mappings.
++        if osversion != 0 or hwcap != 0 or name in result:
++            origin._fail()
++        result[name] = path
++    if result.keys() != _REQUIRED:
++        origin._fail()
++    return {name.decode('ascii'): result[name] for name in sorted(result)}
++
++
++def nvme_libraries(data):
++    """Return the closed reference names' observed paths, never load authority."""
++    try:
++        return _parse(data)
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_environment.py b/os_brick/privileged/ordinary_connector_environment.py
+new file mode 100644
+index 0000000..999ffb6
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_environment.py
+@@ -0,0 +1,204 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Private native-environment/cwd observation, not child execution authority.
++
++SUPPORTED PROFILE: process environment is fixed while compute serves calls;
++configuration changes use worker restart. No overlapping Python or C mutation
++of native environ is supported. PyDLL holds GIL per call, NOT across this Python
++loop. Repeated snapshots detect observed drift; they are not an atomic capture,
++a mutex or a fence against reallocated native pointer arrays. This condition
++must be retained in target qualification, including third-party plugins.
++
++No environment export, parent mutation, C helper, RPC or spawn. Native PATH
++inherited by a child is distinct from Python PATH used for original selection.
++Filecaps/child LSM/AT_SECURE/SIGPIPE and consumed owner transport remain required.
++"""
++import contextlib
++import ctypes
++import os
++import re
++import stat
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_loader as loader
++from os_brick.privileged import ordinary_connector_search as paths
++
++_COUNT = 4096
++_ENTRY = 65536  # Includes terminating NUL.
++_TOTAL = 1024 * 1024  # Includes all terminating NULs.
++_CONTEXTS = {}
++_CATEGORIES = tuple(b'LC_' + name for name in (
++    b'COLLATE', b'CTYPE', b'MONETARY', b'NUMERIC', b'TIME', b'MESSAGES',
++    b'PAPER', b'NAME', b'ADDRESS', b'TELEPHONE', b'MEASUREMENT', b'IDENTIFICATION'))
++
++
++class _Runtime:
++    """Fixed already-trusted process C runtime; no external library path."""
++    def __init__(self):
++        if ctypes.sizeof(ctypes.c_void_p) != 8 or ctypes.sizeof(ctypes.c_size_t) != 8:
++            origin._fail()
++        self.library = ctypes.PyDLL(None)
++        self.array = ctypes.POINTER(ctypes.c_void_p).in_dll(self.library, 'environ')
++        self.strnlen = self.library.strnlen
++        self.strnlen.argtypes = (ctypes.c_void_p, ctypes.c_size_t)
++        self.strnlen.restype = ctypes.c_size_t
++
++    def base(self):
++        return ctypes.cast(self.array, ctypes.c_void_p).value or 0
++
++    def pointer(self, index):
++        return self.array[index]
++
++    def length(self, pointer, limit):
++        return self.strnlen(pointer, limit)
++
++    def copy(self, pointer, length):
++        # Called only after bounded strnlen/total checks. Include exactly the
++        # terminating NUL, never copy an unbounded c_char_p.value.
++        return ctypes.string_at(pointer, length)
++
++
++def _capture(runtime):
++    base = runtime.base()
++    if type(base) is not int or not 0 <= base < 2**64 or base % 8:
++        origin._fail()
++    pointers, entries, seen, total = [], [], set(), 0
++    if base:
++        for index in range(_COUNT + 1):
++            if runtime.base() != base:
++                origin._fail()
++            pointer = runtime.pointer(index)
++            if pointer is None:
++                break
++            if type(pointer) is not int:
++                origin._fail()
++            if pointer == 0:
++                break
++            if index == _COUNT or not 0 < pointer < 2**64:
++                origin._fail()
++            length = runtime.length(pointer, _ENTRY)
++            if type(length) is not int or not 0 <= length < _ENTRY:
++                origin._fail()
++            total += length + 1
++            if total > _TOTAL:
++                origin._fail()
++            value = runtime.copy(pointer, length + 1)
++            if (type(value) is not bytes or len(value) != length + 1 or
++                    value[-1:] != b'\0' or b'\0' in value[:-1]):
++                origin._fail()
++            name, separator, content = value[:-1].partition(b'=')
++            if (separator != b'=' or re.fullmatch(rb'[A-Za-z_][A-Za-z0-9_]*', name) is None or
++                    name in seen):
++                origin._fail()
++            seen.add(name)
++            pointers.append(pointer)
++            entries.append((name, content))
++        else:
++            origin._fail()
++    if runtime.base() != base:
++        origin._fail()
++    return base, tuple(pointers), tuple(entries)
++
++
++def _policy(entries):
++    values = dict(entries)
++    for name in values:
++        if (name.startswith((b'LD_', b'MALLOC_', b'LIBNVME_', b'OPENSSL_')) or
++                name in (b'GLIBC_TUNABLES', b'LOCPATH', b'GCONV_PATH')):
++            origin._fail()
++    for category in _CATEGORIES:
++        effective = values.get(b'LC_ALL') or values.get(category) or values.get(b'LANG') or b'C'
++        if effective not in (b'C', b'POSIX'):
++            origin._fail()
++
++
++class _Held:
++    def __init__(self, selected, selection, files, file_entry, stack):
++        self.selected, self.selection = selected, selection
++        self.files, self.file_entry = files, file_entry
++        files.check()
++        self.cwd = os.open('.', paths._PATH | os.O_CLOEXEC | os.O_DIRECTORY)
++        stack.callback(os.close, self.cwd)
++        self.cwd_identity = paths._identity(self.cwd)
++        if not stat.S_ISDIR(self.cwd_identity['mode']):
++            origin._fail()
++        self.runtime = _Runtime()
++        self._current()
++        self.snapshot = _capture(self.runtime)
++        _policy(self.snapshot[2])
++        self.check()
++
++    def _current(self):
++        if (paths._selection(self.selected) is not self.selection or
++                loader._CONTEXTS.get(self.files) is not self.file_entry):
++            origin._fail()
++        self.files.check()
++        self._cwd_current()
++
++    def _cwd_current(self):
++        current = os.open('.', paths._PATH | os.O_CLOEXEC | os.O_DIRECTORY)
++        try:
++            if (paths._identity(current) != self.cwd_identity or
++                    paths._identity(self.cwd) != self.cwd_identity):
++                origin._fail()
++        finally:
++            os.close(current)
++
++    def check(self):
++        self._current()
++        if _capture(self.runtime) != self.snapshot:
++            origin._fail()
++        self._current()
++        if _capture(self.runtime) != self.snapshot:
++            origin._fail()
++        # The final capture may finish after cwd changed. Check that actual
++        # directory and local provenance once; this is not an atomic snapshot
++        # or permission for concurrent environment mutation.
++        self._cwd_current()
++        if (paths._selection(self.selected) is not self.selection or
++                loader._CONTEXTS.get(self.files) is not self.file_entry):
++            origin._fail()
++
++
++class _Observation:
++    __slots__ = ()
++
++    def __repr__(self):
++        return '<private native environment observation>'
++
++    def check(self):
++        entry = _CONTEXTS.get(self) if type(self) is _Observation else None
++        if entry is None:
++            origin._fail()
++        try:
++            entry.check()
++        except BaseException:
++            entry.selection['invalid'] = True
++            origin._fail()
++
++
++@contextlib.contextmanager
++def observe(selected, files):
++    """Capture privately under actual local provenance; never export a child env."""
++    selection = observation = None
++    try:
++        selection = paths._selection(selected)
++        file_entry = loader._CONTEXTS.get(files) if type(files) is loader._Observation else None
++        if (selection['taken'] or selection.get('environment_started') or
++                file_entry is None or file_entry.selected is not selected):
++            origin._fail()
++        selection['environment_started'] = True
++        with contextlib.ExitStack() as stack:
++            held = _Held(selected, selection, files, file_entry, stack)
++            observation = _Observation()
++            _CONTEXTS[observation] = held
++            try:
++                yield observation
++                observation.check()
++            finally:
++                _CONTEXTS.pop(observation, None)
++    except BaseException:
++        if selection is not None:
++            selection['invalid'] = True
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_fc.py b/os_brick/privileged/ordinary_connector_fc.py
+new file mode 100644
+index 0000000..b676ee1
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_fc.py
+@@ -0,0 +1,105 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Fixed COMPUTE-local WW observations, not privileged RPC or native grants.
++
++Reading port_state can call an HBA driver method. The fixed collector must retain
++its NativeControl lifetime for all reads. Sysfs magic does not prove no hardware
++work, nor do bounds qualify driver latency. No scan/write/command is dispatched.
++"""
++import contextlib
++import copy
++import os
++import re
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_files as files
++from os_brick.privileged import ordinary_connector_search as paths
++
++
++def _names(pinned):
++    before = paths._directory(pinned)
++    if origin._magic(pinned) != files._SYSFS:
++        origin._fail()
++    fd = os.open('/proc/thread-self/fd/' + str(pinned),
++                 os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NONBLOCK)
++    try:
++        if paths._directory(fd) != before or origin._magic(fd) != files._SYSFS:
++            origin._fail()
++        names, count = [], 0
++        # CPython glob uses the same scandir iterator/order. We intentionally
++        # propagate errors instead of glob's error-as-empty behavior. CPython's
++        # hidden dup/fdopendir/closedir lifetime is a runtime qualification; its
++        # C closedir return is discarded, not proved by Python close(None).
++        with os.scandir(fd) as iterator:
++            for entry in iterator:
++                count += 1
++                if count > 256 or type(entry.name) is not str:
++                    origin._fail()
++                name = entry.name
++                if name.startswith('.'):
++                    continue
++                if not re.fullmatch(r'host[0-9]{1,10}', name) or name in names:
++                    origin._fail()
++                names.append(name)
++        if paths._directory(pinned) != before or paths._directory(fd) != before:
++            origin._fail()
++        return names
++    finally:
++        os.close(fd)
++
++
++def fc_names(expected_origin, kind):
++    try:
++        expected = copy.deepcopy(expected_origin)
++        origin.validate_origin(expected)
++        if expected['origin'] != 'compute' or kind not in ('wwpns', 'wwnns'):
++            origin._fail()
++        origin.require_origin(expected, origin.observe_compute_origin())
++        with contextlib.ExitStack() as stack:
++            namespaces = stack.enter_context(origin._namespaces())
++            if namespaces != expected['namespaces']:
++                origin._fail()
++            reader = files._Reader(expected, stack)
++            directory = reader.walk(('sys', 'class', 'fc_host'), sysfs=True,
++                                    missing=(2,), directory=True)
++            if directory is None:
++                names, hbas, captured = [], [], []
++            else:
++                names, hbas, captured = _names(directory), [], []
++                for name in names:
++                    link = reader.walk(('sys', 'class', 'fc_host', name), sysfs=True, link=True)
++                    target = os.readlink('', dir_fd=link)
++                    if not target.startswith('../../devices/') or not target.endswith('/fc_host/' + name):
++                        origin._fail()
++                    suffix = paths._parts(target[len('../../devices/'):], False)
++                    reader.links.append((link, target))
++                    canonical = ('sys', 'devices', *suffix)
++                    reader.walk(canonical, sysfs=True, directory=True)
++                    hba = {}
++                    # Original HBA reader reads all3, even for offline rows.
++                    for attribute in ('port_name', 'node_name', 'port_state'):
++                        selected = reader.walk((*canonical, attribute), sysfs=True)
++                        text = reader.contents(selected, 4096, pseudo=True)
++                        captured.append((selected, text))
++                        hba[attribute] = text.strip()
++                    hbas.append(hba)
++            reader.check()
++            if directory is not None and _names(directory) != names:
++                origin._fail()
++            for selected, text in captured:
++                if reader.contents(selected, 4096, pseudo=True) != text:
++                    origin._fail()
++            result = []
++            field = 'port_name' if kind == 'wwpns' else 'node_name'
++            for hba in hbas:
++                if hba['port_state'] == 'Online':
++                    value = hba[field].replace('0x', '')
++                    if not re.fullmatch('[0-9a-fA-F]{16}', value):
++                        origin._fail()
++                    result.append(value)
++            reader.check()
++        origin.require_origin(expected, origin.observe_compute_origin())
++        return result
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_files.py b/os_brick/privileged/ordinary_connector_files.py
+new file mode 100644
+index 0000000..5680ab0
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_files.py
+@@ -0,0 +1,176 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Two fixed direct worker reads, without arbitrary path or execution RPC."""
++import contextlib
++import copy
++import os
++import stat
++import uuid
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_search as paths
++
++_SYSFS = 0x62656572
++
++
++class _Reader:
++    def __init__(self, expected, stack):
++        self.expected, self.stack = expected, stack
++        self.held, self.absent, self.links = [], [], []
++        self.root = self.open('/', paths._PATH | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_DIRECTORY)
++        self.root_identity = paths._directory(self.root)
++        if self.root_identity != expected['root']:
++            origin._fail()
++        self.check()
++
++    def open(self, path, flags, **kwargs):
++        if len(self.held) + len(self.absent) >= 4096:
++            origin._fail()
++        fd = os.open(path, flags, **kwargs)
++        self.stack.callback(os.close, fd)
++        return fd
++
++    def walk(self, parts, sysfs=False, missing=(), link=False, directory=False):
++        parent = self.root
++        for index, name in enumerate(parts):
++            paths._directory(parent)
++            try:
++                fd = self.open(name, paths._PATH | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=parent)
++            except FileNotFoundError:
++                if index not in missing:
++                    origin._fail()
++                self.absent.append((parent, name))
++                return None
++            value = paths._identity(fd)
++            if sysfs and origin._magic(fd) != _SYSFS:
++                origin._fail()
++            self.held.append((fd, parent, name, value, sysfs))
++            if index + 1 < len(parts):
++                paths._directory(fd)
++            elif directory:
++                paths._directory(fd)
++            elif link:
++                if not stat.S_ISLNK(value['mode']) or value['uid'] != 0:
++                    origin._fail()
++            elif (not stat.S_ISREG(value['mode']) or value['uid'] != 0 or value['mode'] & 0o022):
++                origin._fail()
++            parent = fd
++        return parent
++
++    def check(self):
++        origin.require_origin(self.expected, origin._observe(self.expected['origin']))
++        if paths._directory(self.root) != self.root_identity:
++            origin._fail()
++        current = os.open('/', paths._PATH | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_DIRECTORY)
++        try:
++            if paths._directory(current) != self.root_identity:
++                origin._fail()
++        finally:
++            os.close(current)
++        for fd, parent, name, value, sysfs in self.held:
++            paths._directory(parent)
++            current = os.open(name, paths._PATH | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=parent)
++            try:
++                if (paths._identity(fd) != value or paths._identity(current) != value or
++                        sysfs and (origin._magic(fd) != _SYSFS or origin._magic(current) != _SYSFS)):
++                    origin._fail()
++            finally:
++                os.close(current)
++        for fd, target in self.links:
++            if os.readlink('', dir_fd=fd) != target:
++                origin._fail()
++        for parent, name in self.absent:
++            paths._directory(parent)
++            try:
++                fd = os.open(name, paths._PATH | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=parent)
++            except FileNotFoundError:
++                continue
++            os.close(fd)
++            origin._fail()
++        origin.require_origin(self.expected, origin._observe(self.expected['origin']))
++
++    def contents(self, pinned, limit, pseudo=False):
++        before = paths._identity(pinned)
++        if not pseudo and not 0 <= before['size'] <= limit:
++            origin._fail()
++        fd = os.open('/proc/thread-self/fd/' + str(pinned), os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK)
++        try:
++            if paths._identity(fd) != before or pseudo and origin._magic(fd) != _SYSFS:
++                origin._fail()
++            data = bytearray()
++            while len(data) <= limit:
++                chunk = os.read(fd, min(4096, limit + 1 - len(data)))
++                if not chunk:
++                    break
++                data.extend(chunk)
++            if (len(data) > limit or not pseudo and len(data) != before['size'] or
++                    paths._identity(fd) != before or paths._identity(pinned) != before):
++                origin._fail()
++            text = data.decode('ascii')
++            if any(ord(c) < 32 and c not in '\n\r\t' or ord(c) == 127 for c in text):
++                origin._fail()
++            return text
++        finally:
++            os.close(fd)
++
++
++def _project(purpose, text):
++    if purpose == 'initiator':
++        for line in text.split('\n'):
++            if line.startswith('InitiatorName='):
++                value = line.partition('=')[2].strip()
++                if value and (len(value) > 223 or any(not 33 <= ord(c) <= 126 for c in value)):
++                    origin._fail()
++                return value or None
++        return None
++    value = text.strip()
++    if len(value) != 36 or str(uuid.UUID(value)) != value.lower():
++        origin._fail()
++    return value
++
++
++def observe(purpose, expected_origin):
++    try:
++        expected = copy.deepcopy(expected_origin)
++        origin.validate_origin(expected)
++        if expected['origin'] != 'osbrick' or purpose not in ('initiator', 'system_uuid'):
++            origin._fail()
++        # Original initiator retrieval executes cat: exec resets fsuid to
++        # euid. Direct read equivalence is qualified only for the all-root UID
++        # profile. DMI was already a direct Python read in the same worker.
++        if purpose == 'initiator' and expected['credentials']['uid'] != (0, 0, 0, 0):
++            origin._fail()
++        origin.require_origin(expected, origin._observe('osbrick'))
++        with contextlib.ExitStack() as stack:
++            namespaces = stack.enter_context(origin._namespaces())
++            if namespaces != expected['namespaces']:
++                origin._fail()
++            reader = _Reader(expected, stack)
++            if purpose == 'initiator':
++                selected = reader.walk(('etc', 'iscsi', 'initiatorname.iscsi'), missing=(1, 2))
++                limit, pseudo = 4096, False
++            else:
++                link = reader.walk(('sys', 'class', 'dmi', 'id'), sysfs=True, link=True)
++                target = os.readlink('', dir_fd=link)
++                if target != '../../devices/virtual/dmi/id':
++                    origin._fail()
++                reader.links.append((link, target))
++                # This single qualified kernel relation is explicit. We never
++                # normalize arbitrary caller or link '..' path components.
++                selected = reader.walk(('sys', 'devices', 'virtual', 'dmi', 'id', 'product_uuid'), sysfs=True)
++                limit, pseudo = 64, True
++            reader.check()
++            if selected is None:
++                kind, value = 'absent', None
++            else:
++                text = reader.contents(selected, limit, pseudo)
++                reader.check()
++                if reader.contents(selected, limit, pseudo) != text:
++                    origin._fail()
++                kind, value = 'read', _project(purpose, text)
++            reader.check()
++        origin.require_origin(expected, origin._observe('osbrick'))
++        return dict(version=1, purpose=purpose, origin=expected, kind=kind, value=value)
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_identity.py b/os_brick/privileged/ordinary_connector_identity.py
+new file mode 100644
+index 0000000..5111454
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_identity.py
+@@ -0,0 +1,312 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
++"""Fixed identity observations across original compute/worker origins.
++
++Snapshots are private correlation, never parent authority or all-writer fencing.
++Only the selected original getter's file is read; unrelated identities are not
++opened merely to qualify a LightOS-only NQN observation.
++"""
++import contextlib
++import copy
++import os
++import stat
++import uuid
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_files as files
++from os_brick.privileged import ordinary_connector_search as paths
++
++
++def _value(name, value):
++    limit = 223 if name == 'hostnqn' else 36
++    if (type(value) is not str or not 0 < len(value) <= limit or
++            any(not 33 <= ord(c) <= 126 for c in value)):
++        origin._fail()
++    if name == 'hostnqn':
++        if not value.startswith(('nqn.', 'uuid:', 'eui.')):
++            origin._fail()
++    elif str(uuid.UUID(value)) != value.lower():
++        origin._fail()
++
++
++def _parent(value):
++    origin._exact(value, ('dev', 'ino', 'mode', 'uid', 'gid', 'mount_id'))
++    for item in value.values():
++        origin._integer(item)
++    if (not stat.S_ISDIR(value['mode']) or value['uid'] != 0 or value['mode'] & 0o022 or
++            not 0 < value['mount_id'] < 2**31):
++        origin._fail()
++
++
++def validate(value):
++    try:
++        origin._exact(value, ('version', 'origin', 'name', 'kind', 'parents', 'file'))
++        if (type(value['version']) is not int or value['version'] != 1 or
++                value['name'] not in ('hostnqn', 'hostid') or
++                value['kind'] not in ('present', 'file_absent', 'directory_absent')):
++            origin._fail()
++        origin.validate_origin(value['origin'])
++        origin._exact(value['parents'], ('root', 'etc', 'nvme'))
++        for name in ('root', 'etc'):
++            _parent(value['parents'][name])
++        if value['parents']['root'] != value['origin']['root']:
++            origin._fail()
++        if value['kind'] == 'directory_absent':
++            if value['parents']['nvme'] is not None:
++                origin._fail()
++        else:
++            _parent(value['parents']['nvme'])
++        if value['kind'] == 'present':
++            origin._exact(value['file'], ('value', 'identity'))
++            _value(value['name'], value['file']['value'])
++            identity = value['file']['identity']
++            origin._exact(identity, ('dev', 'ino', 'mode', 'uid', 'gid', 'mount_id',
++                                     'size', 'mtime_ns', 'ctime_ns'))
++            for item in identity.values():
++                origin._integer(item)
++            if (not stat.S_ISREG(identity['mode']) or identity['uid'] != 0 or identity['mode'] & 0o022 or
++                    not 0 < identity['size'] <= 4096 or not 0 < identity['mount_id'] < 2**31):
++                origin._fail()
++        elif value['file'] is not None:
++            origin._fail()
++    except BaseException:
++        origin._fail()
++
++
++def _observe(expected_origin, name, required):
++    try:
++        expected = copy.deepcopy(expected_origin)
++        origin.validate_origin(expected)
++        if expected['origin'] != required or name not in ('hostnqn', 'hostid'):
++            origin._fail()
++        origin.require_origin(expected, origin._observe(required))
++        with contextlib.ExitStack() as stack:
++            namespaces = stack.enter_context(origin._namespaces())
++            if namespaces != expected['namespaces']:
++                origin._fail()
++            reader = files._Reader(expected, stack)
++            etc = reader.walk(('etc',), directory=True)
++            nvme = reader.walk(('etc', 'nvme'), missing=(1,), directory=True)
++            parents = dict(root=reader.root_identity, etc=paths._directory(etc),
++                           nvme=paths._directory(nvme) if nvme is not None else None)
++            selected = None if nvme is None else reader.walk(('etc', 'nvme', name), missing=(2,))
++            reader.check()
++            if selected is None:
++                kind, file = ('directory_absent' if nvme is None else 'file_absent'), None
++            else:
++                text = reader.contents(selected, 4096)
++                reader.check()
++                if reader.contents(selected, 4096) != text:
++                    origin._fail()
++                value = text.strip()
++                _value(name, value)
++                kind, file = 'present', dict(value=value, identity=paths._identity(selected))
++            reader.check()
++        origin.require_origin(expected, origin._observe(required))
++        result = dict(version=1, origin=expected, name=name, kind=kind, parents=parents, file=file)
++        validate(result)
++        return result
++    except BaseException:
++        origin._fail()
++
++
++def read_identity(expected_compute, name):
++    """Local COMPUTE getter only; deliberately not a privileged entrypoint."""
++    return _observe(expected_compute, name, 'compute')
++
++
++def missing_target(compute, worker):
++    """Same observed missing target, not execution permission or a live fence."""
++    try:
++        compute, worker = copy.deepcopy(compute), copy.deepcopy(worker)
++        validate(compute); validate(worker)
++        if (compute['origin']['origin'] != 'compute' or worker['origin']['origin'] != 'osbrick' or
++                compute['name'] != worker['name'] or compute['kind'] != worker['kind'] or
++                compute['kind'] not in ('file_absent', 'directory_absent') or
++                compute['parents'] != worker['parents'] or
++                any(compute['origin'][key] != worker['origin'][key] for key in ('boot_id', 'root')) or
++                compute['origin']['namespaces']['mnt'] != worker['origin']['namespaces']['mnt']):
++            origin._fail()
++        return True
++    except BaseException:
++        origin._fail()
++
++
++def creation(name, system_uuid):
++    _value('hostid', system_uuid)
++    if name == 'hostnqn':
++        return ('nqn.2014-08.org.nvmexpress:uuid:' + system_uuid).encode('ascii')
++    if name == 'hostid':
++        return (system_uuid + '\n').encode('ascii')
++    origin._fail()
++
++
++def _create_once(parent, name):
++    import ctypes
++    if type(parent) is not int or parent < 0 or name not in ('hostnqn', 'hostid'):
++        origin._fail()
++    call = ctypes.CDLL(None, use_errno=True).openat
++    call.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_uint]
++    call.restype = ctypes.c_int
++    result = call(parent, name.encode('ascii'),
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o644)
++    if result < 0:
++        origin._fail()  # EEXIST/EINTR are never adoption/retry.
++    return result
++
++
++def _write_once(fd, data):
++    import ctypes
++    call = ctypes.CDLL(None, use_errno=True).write
++    call.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_size_t]
++    call.restype = ctypes.c_ssize_t
++    buffer = ctypes.create_string_buffer(data)
++    return call(fd, buffer, len(data))
++
++
++def _sync_once(fd):
++    import ctypes
++    call = ctypes.CDLL(None, use_errno=True).fsync
++    call.argtypes = [ctypes.c_int]
++    call.restype = ctypes.c_int
++    if call(fd) != 0:
++        origin._fail()
++
++
++def _close_once(fd):
++    import ctypes
++    call = ctypes.CDLL(None, use_errno=True).close
++    call.argtypes = [ctypes.c_int]
++    call.restype = ctypes.c_int
++    if call(fd) != 0:
++        origin._fail()
++
++
++def _expected_missing(expected_origin, compute_snapshot, worker_snapshot, kind):
++    expected, compute, worker = copy.deepcopy((expected_origin, compute_snapshot, worker_snapshot))
++    origin.validate_origin(expected)
++    missing_target(compute, worker)
++    origin.require_origin(expected, worker['origin'])
++    if expected['origin'] != 'osbrick' or worker['kind'] != kind:
++        origin._fail()
++    cred = expected['credentials']
++    mode = 0o755 if kind == 'directory_absent' else 0o644
++    parent = worker['parents']['etc' if kind == 'directory_absent' else 'nvme']
++    if (cred['uid'] != (0,)*4 or cred['gid'] != (0,)*4 or cred['umask'] & mode or
++            parent['gid'] != 0 or parent['mode'] & stat.S_ISGID):
++        origin._fail()
++    if _observe(expected, worker['name'], 'osbrick') != worker:
++        origin._fail()
++    return expected, compute, worker
++
++
++@contextlib.contextmanager
++def _creation_parent(expected, snapshot, directory=False):
++    with contextlib.ExitStack() as stack:
++        namespaces = stack.enter_context(origin._namespaces())
++        if namespaces != expected['namespaces']:
++            origin._fail()
++        reader = files._Reader(expected, stack)
++        etc = reader.walk(('etc',), directory=True)
++        if paths._directory(etc) != snapshot['parents']['etc']:
++            origin._fail()
++        selected = etc if directory else reader.walk(('etc', 'nvme'), directory=True)
++        key = 'etc' if directory else 'nvme'
++        if paths._directory(selected) != snapshot['parents'][key]:
++            origin._fail()
++        fd = os.open('/proc/thread-self/fd/' + str(selected), os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NONBLOCK)
++        stack.callback(os.close, fd)
++        if paths._directory(fd) != snapshot['parents'][key]:
++            origin._fail()
++        reader.check()
++        yield fd, reader
++        reader.check()
++        if paths._directory(fd) != snapshot['parents'][key]:
++            origin._fail()
++
++
++def _exact_created_bytes(snapshot, data):
++    with contextlib.ExitStack() as stack:
++        reader = files._Reader(snapshot['origin'], stack)
++        selected = reader.walk(('etc', 'nvme', snapshot['name']))
++        if paths._identity(selected) != snapshot['file']['identity']:
++            origin._fail()
++        for unused in range(2):
++            if reader.contents(selected, 4096).encode('ascii') != data:
++                origin._fail()
++        reader.check()
++
++
++def create(expected_origin, compute_snapshot, worker_snapshot, system_uuid):
++    """One derived file create; fixed caller's live owner authorizes dispatch.
++
++    Snapshot/UUID arguments alone are not a parent grant. The owner bridge must
++    bind the genuine NVMe result and DMI provenance before this fixed endpoint.
++    Every error/reply loss remains UNKNOWN; later existence cannot settle it.
++    """
++    try:
++        expected, compute, worker = _expected_missing(expected_origin, compute_snapshot, worker_snapshot, 'file_absent')
++        data = creation(worker['name'], system_uuid)
++        with _creation_parent(expected, worker) as (parent, reader):
++            if _observe(expected, worker['name'], 'osbrick') != worker:
++                origin._fail()
++            created = _create_once(parent, worker['name'])
++            try:
++                opened = paths._identity(created)
++                if (opened['mode'] != stat.S_IFREG | 0o644 or opened['uid'] != 0 or
++                        opened['gid'] != 0 or opened['size'] != 0):
++                    origin._fail()
++                if _write_once(created, data) != len(data):
++                    origin._fail()
++                _sync_once(created)
++                written = paths._identity(created)
++                if (written['size'] != len(data) or any(written[key] != opened[key] for key in
++                        ('dev', 'ino', 'mode', 'uid', 'gid', 'mount_id'))):
++                    origin._fail()
++            finally:
++                # One close, including EINTR; never retry a possibly reused FD.
++                closing, created = created, None
++                _close_once(closing)
++            _sync_once(parent)
++            after = _observe(expected, worker['name'], 'osbrick')
++            if (after['kind'] != 'present' or after['parents'] != worker['parents'] or
++                    after['file']['identity'] != written or after['file']['value'] != data.decode('ascii').strip()):
++                origin._fail()
++            _exact_created_bytes(after, data)
++        if _observe(expected, worker['name'], 'osbrick') != after:
++            origin._fail()
++        return after
++    except BaseException:
++        origin._fail()
++
++
++def mkdir(expected_origin, compute_snapshot, worker_snapshot):
++    """One /etc/nvme creation; no existing-directory adoption or chmod."""
++    try:
++        expected, compute, worker = _expected_missing(expected_origin, compute_snapshot, worker_snapshot, 'directory_absent')
++        with _creation_parent(expected, worker, directory=True) as (parent, reader):
++            if _observe(expected, worker['name'], 'osbrick') != worker:
++                origin._fail()
++            # Pinned CPython's mkdirat path performs one call, including EINTR.
++            os.mkdir('nvme', 0o755, dir_fd=parent)
++            made = reader.walk(('etc', 'nvme'), directory=True)
++            identity = paths._directory(made)
++            if identity['mode'] != stat.S_IFDIR | 0o755 or identity['gid'] != 0:
++                origin._fail()
++            readable = os.open('/proc/thread-self/fd/' + str(made), os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NONBLOCK)
++            reader.stack.callback(os.close, readable)
++            if paths._directory(readable) != identity:
++                origin._fail()
++            _sync_once(readable)
++            _sync_once(parent)
++            after = _observe(expected, worker['name'], 'osbrick')
++            if (after['kind'] != 'file_absent' or after['parents']['nvme'] != identity or
++                    any(after['parents'][key] != worker['parents'][key] for key in ('root', 'etc')) or
++                    paths._directory(readable) != identity):
++                origin._fail()
++        if _observe(expected, worker['name'], 'osbrick') != after:
++            origin._fail()
++        return after
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_loader.py b/os_brick/privileged/ordinary_connector_loader.py
+new file mode 100644
+index 0000000..9169ebe
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_loader.py
+@@ -0,0 +1,168 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Closed held-file loader observation. No loading, process or execution grant.
++
++All reads must later belong to retained NativeControl before integration.
++Filesystem byte bounds are not latency bounds. File capabilities, AT_SECURE,
++environment/cwd and actual consumed owner/process lifetime remain unqualified.
++Current checks do not fence concurrent package updates; trusted code deployment
++requires normal compute maintenance. No dispatched child exists in this module.
++"""
++import contextlib
++import os
++import stat
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_cache as cache
++from os_brick.privileged import ordinary_connector_reference as reference
++from os_brick.privileged import ordinary_connector_search as paths
++
++_CONTEXTS = {}
++_LOADER = 'ld-linux-x86-64.so.2'
++
++
++def _regular(fd, limit, empty=False, main=False):
++    value = paths._identity(fd)
++    if (not stat.S_ISREG(value['mode']) or value['uid'] != 0 or
++            value['mode'] & 0o022 or not 0 <= value['size'] <= limit or
++            not empty and value['size'] == 0 or
++            main and (not value['mode'] & 0o111 or value['mode'] & 0o6000)):
++        origin._fail()
++    return value
++
++
++class _Files:
++    def __init__(self, selected, selection, stack):
++        self.selected, self.selection = selected, selection
++        self.files = []
++        # This uses only the original frozen origin and existing component walk;
++        # it does not run another PATH search or choose a second main program.
++        self.walker = paths._Search('nvme', selection['held'].expected, stack)
++        original = selection['held']
++        main = self._record('nvme', original.program, original.readable)
++        self._bytes(main)
++        cached = self._pin('cache', '/etc/ld.so.cache')
++        self.mapping = cache.nvme_libraries(cached['baseline'])
++        preload = self.walker.walk('/etc/ld.so.preload')
++        if preload is not None:
++            self._pin_fd('preload', preload)
++        self.interpreter = self._pin(_LOADER, '/lib64/' + _LOADER)
++        self.libraries = {role: self._pin(role, self.mapping[role])
++                          for role in sorted(self.mapping)}
++        self.check()
++
++    def _record(self, role, pinned, readable):
++        limit = 0 if role == 'preload' else (cache._LIMIT if role == 'cache'
++                                            else reference._REFERENCES[role][0])
++        before = _regular(pinned, limit, empty=role == 'preload', main=role == 'nvme')
++        if paths._identity(readable) != before:
++            origin._fail()
++        item = dict(role=role, pinned=pinned, readable=readable, before=before,
++                    limit=limit, baseline=None)
++        self.files.append(item)
++        return item
++
++    def _pin(self, role, path):
++        pinned = self.walker.walk(path)
++        if pinned is None:
++            origin._fail()
++        return self._pin_fd(role, pinned)
++
++    def _pin_fd(self, role, pinned):
++        limit = 0 if role == 'preload' else (cache._LIMIT if role == 'cache'
++                                            else reference._REFERENCES[role][0])
++        # Reject special files BEFORE any data-open through the held descriptor.
++        _regular(pinned, limit, empty=role == 'preload')
++        readable = self.walker.open('/proc/thread-self/fd/' + str(pinned),
++                                   os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK)
++        item = self._record(role, pinned, readable)
++        self._bytes(item)
++        return item
++
++    def _bytes(self, item):
++        before, pinned, readable = item['before'], item['pinned'], item['readable']
++        if paths._identity(pinned) != before or paths._identity(readable) != before:
++            origin._fail()
++        data = bytearray()
++        limit = item['limit']
++        while len(data) <= limit:
++            part = os.pread(readable, min(65536, limit + 1 - len(data)), len(data))
++            if not part:
++                break
++            data.extend(part)
++        if (len(data) > limit or len(data) != before['size'] or
++                paths._identity(pinned) != before or paths._identity(readable) != before):
++            origin._fail()
++        value = bytes(data)
++        role = item['role']
++        if role not in ('cache', 'preload'):
++            reference.verify(role, value)
++        elif role == 'preload' and value:
++            origin._fail()
++        if item['baseline'] is None:
++            item['baseline'] = value if role in ('cache', 'preload') else b''
++        elif role in ('cache', 'preload') and value != item['baseline']:
++            origin._fail()
++        return value
++
++    def _current(self):
++        if paths._selection(self.selected) is not self.selection:
++            origin._fail()
++        self.selection['held'].check()
++        self.walker.check()
++
++    def check(self):
++        self._current()
++        for item in self.files:
++            self._bytes(item)
++        if self.interpreter['before'] != self.libraries[_LOADER]['before']:
++            origin._fail()
++        # A late read cannot hide earlier name/identity/origin replacement.
++        self._current()
++        for item in self.files:
++            if (paths._identity(item['pinned']) != item['before'] or
++                    paths._identity(item['readable']) != item['before']):
++                origin._fail()
++
++
++class _Observation:
++    __slots__ = ()
++
++    def __repr__(self):
++        return '<private held loader observation>'
++
++    def check(self):
++        entry = _CONTEXTS.get(self) if type(self) is _Observation else None
++        if entry is None:
++            origin._fail()
++        try:
++            entry.check()
++        except BaseException:
++            entry.selection['invalid'] = True
++            origin._fail()
++
++
++@contextlib.contextmanager
++def observe(selected):
++    """Hold only observed files; future unknown-child lifetime is separate."""
++    selection = observation = None
++    try:
++        selection = paths._selection(selected)
++        if (selection['taken'] or selection.get('loader_started') or
++                selection['result']['kind'] != 'present'):
++            origin._fail()
++        selection['loader_started'] = True
++        with contextlib.ExitStack() as stack:
++            held = _Files(selected, selection, stack)
++            observation = _Observation()
++            _CONTEXTS[observation] = held
++            try:
++                yield observation
++                observation.check()
++            finally:
++                _CONTEXTS.pop(observation, None)
++    except BaseException:
++        if selection is not None:
++            selection['invalid'] = True
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_overlay.py b/os_brick/privileged/ordinary_connector_overlay.py
+new file mode 100644
+index 0000000..d1b60ae
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_overlay.py
+@@ -0,0 +1,219 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Fixed root overlay projection with held block-source exclusion; no exec."""
++import contextlib
++import copy
++import errno
++import os
++import posixpath
++import re
++import stat
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_files as files
++from os_brick.privileged import ordinary_connector_search as paths
++
++
++def _decode(value):
++    if (len(value.encode('utf-8')) > 4096 or '\0' in value or
++            re.search(r'\\(?![0-7]{3})', value)):
++        origin._fail()
++    value = re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), value)
++    if '\0' in value:
++        origin._fail()
++    return value
++
++
++_PSEUDO = frozenset(('overlay', 'proc', 'sysfs', 'tmpfs', 'devtmpfs', 'devpts',
++    'cgroup', 'cgroup2', 'securityfs', 'pstore', 'mqueue', 'debugfs', 'tracefs',
++    'hugetlbfs', 'fusectl', 'configfs', 'binfmt_misc', 'nsfs', 'efivarfs', 'ramfs', 'rootfs'))
++
++
++def overlay_table(text):
++    """First all-pseudofs profile; not ordinary Kolla block bind-mount parity.
++
++    Pinned libmount2.40.2 compares pseudofs sources literally. Each source is
++    checked before selecting '/', preserving source-first/target-second lookup
++    without pathname canonicalization, tag reads or arbitrary source traversal.
++    The complete original table must remain private and equal around the query.
++    """
++    root, blocks = _table(text)
++    if blocks:
++        origin._fail()  # Pure parsing alone never proves source non-aliasing.
++    return root
++
++
++def _table(text):
++    if (not isinstance(text, str) or not text or not text.endswith('\n') or
++            len(text.encode('utf-8')) > 8 * 1024 * 1024):
++        origin._fail()
++    lines = text[:-1].split('\n')
++    if len(lines) > 4096:
++        origin._fail()
++    seen, roots, blocks = set(), [], []
++    for line in lines:
++        if not line or len(line.encode('utf-8')) > 65536 or line.count(' - ') != 1:
++            origin._fail()
++        left, right = line.split(' - ')
++        fields, fs = left.split(' '), right.split(' ')
++        if (len(fields) < 6 or len(fs) != 3 or
++                any(not value or not value.isprintable() or any(c.isspace() for c in value) or
++                    re.search(r'\\(?![0-7]{3})', value) for value in fields + fs) or
++                any(not re.fullmatch('[1-9][0-9]{0,9}', value) for value in fields[:2]) or
++                not re.fullmatch(r'[0-9]+:[0-9]+', fields[2]) or fs[0] not in _PSEUDO | {'ext4', 'xfs', 'btrfs'} or
++                fields[5].split(',', 1)[0] not in ('ro', 'rw') or fs[2].split(',', 1)[0] not in ('ro', 'rw') or
++                max(map(int, fields[:2])) >= 2**31 or int(fields[0]) in seen):
++            origin._fail()
++        seen.add(int(fields[0]))
++        major, minor = map(int, fields[2].split(':'))
++        if not 0 <= major < 4096 or not 0 <= minor < 2**20:
++            origin._fail()
++        root, point, source = map(_decode, (fields[3], fields[4], fs[1]))
++        for path in (root, point):
++            if (not path.startswith('/') or path.startswith('//') or not path.isprintable() or
++                    posixpath.normpath(path) != path or len(path.encode('utf-8')) > 4096):
++                origin._fail()
++        if source == '/':
++            origin._fail()  # Original positional SOURCE match precedes TARGET.
++        if fs[0] not in _PSEUDO:
++            paths._parts(source, True)
++            if source not in blocks:
++                blocks.append(source)
++            if len(blocks) > 128:
++                origin._fail()
++        if point == '/':
++            roots.append(dict(id=int(fields[0]), parent=int(fields[1]), device=[major, minor],
++                root=root, mountpoint=point, fstype=fs[0], source=source))
++    if (len(roots) != 1 or roots[0]['fstype'] != 'overlay' or roots[0]['source'] != 'overlay' or
++            roots[0]['root'] != '/'):
++        origin._fail()
++    return roots[0], blocks
++
++
++class _BlockSources(files._Reader):
++    """Local-only current source exclusion, never a device/data or load grant.
++
++    A held block inode cannot be the root directory. Its rdev need not match
++    the filesystem mountinfo device (e.g. btrfs); no backing-topology inference.
++    Exact held-parent ENOENT preserves libmount's literal non-root fallback;
++    this is not proof of unused/absent storage. Parent traversal can block and
++    belongs to the caller's retained lifetime.
++    """
++    def __init__(self, expected, stack):
++        self.blocks, self.missing = [], []
++        super().__init__(expected, stack)
++
++    def open(self, path, flags, **kwargs):
++        if len(self.held) + len(self.missing) >= 512:
++            origin._fail()
++        return super().open(path, flags, **kwargs)
++
++    def component(self, parent, name):
++        paths._directory(parent)  # Refuse autofs before each child lookup.
++        try:
++            fd = self.open(name, paths._PATH | paths.os.O_CLOEXEC | paths.os.O_NOFOLLOW,
++                           dir_fd=parent)
++        except OSError as exc:
++            if exc.errno != errno.ENOENT:
++                raise
++            self.missing.append((parent, name))
++            return None, None
++        value = paths._identity(fd)
++        self.held.append((fd, parent, name, value, False))
++        return fd, value
++
++    def block(self, source):
++        parts = paths._parts(source, True)
++        parent, dev = self.root, None
++        for index, name in enumerate(parts):
++            fd, value = self.component(parent, name)
++            if fd is None:
++                return  # Exact missing prefix, never descend its remainder.
++            if index == 0 and name == 'dev':
++                dev = fd
++            if index + 1 < len(parts):
++                paths._directory(fd)
++                parent = fd
++            elif stat.S_ISLNK(value['mode']):
++                if len(parts) != 3 or parts[:2] != ['dev', 'mapper'] or value['uid'] != 0:
++                    origin._fail()
++                target = paths.os.readlink('', dir_fd=fd)
++                if not re.fullmatch(r'\.\./dm-(0|[1-9][0-9]{0,9})', target):
++                    origin._fail()
++                self.links.append((fd, target))
++                # This exact relation uses the already-held containing /dev;
++                # never normalize an arbitrary symlink or '..' component.
++                fd, value = self.component(dev, target[3:])
++                if fd is None:
++                    return
++        if not parts or not stat.S_ISBLK(value['mode']) or value['uid'] != 0:
++            origin._fail()
++        self.blocks.append((fd, paths.os.fstat(fd).st_rdev))
++
++    def check(self):
++        super().check()
++        for fd, rdev in self.blocks:
++            if not stat.S_ISBLK(paths._identity(fd)['mode']) or paths.os.fstat(fd).st_rdev != rdev:
++                origin._fail()
++        for parent, name in self.missing:
++            paths._directory(parent)
++            try:
++                current = paths.os.open(name, paths._PATH | paths.os.O_CLOEXEC | paths.os.O_NOFOLLOW,
++                                        dir_fd=parent)
++            except OSError as exc:
++                if exc.errno != errno.ENOENT:
++                    raise
++            else:
++                paths.os.close(current)
++                origin._fail()
++        origin.require_origin(self.expected, origin._observe('osbrick'))
++
++
++def observe(expected_origin):
++    """Source-equivalent overlay branch, not a claim findmnt was executed.
++
++    The original child inherits this worker thread's root and mount namespace;
++    thread-self mountinfo therefore describes its /proc/self view. This closed
++    algorithm has no inherited loader/locale/debug-tool environment: equivalence
++    is limited to the qualified default kernel-table interpretation. Custom
++    tool/environment semantics remain separate. Non-pseudo ext4/xfs/btrfs
++    rows require current held block-source exclusion; parsing is insufficient.
++    """
++    try:
++        expected = copy.deepcopy(expected_origin)
++        origin.validate_origin(expected)
++        # Original findmnt tests access(R_OK) with real UID before selecting
++        # mountinfo. Only this qualified all-root profile proves that branch;
++        # successful effective-UID reading alone cannot waive the fallback.
++        if (expected['origin'] != 'osbrick' or
++                expected['credentials']['uid'] != (0, 0, 0, 0)):
++            origin._fail()
++        origin.require_origin(expected, origin._observe('osbrick'))
++        with contextlib.ExitStack() as stack:
++            sources = None
++            with origin._root() as root, origin._namespaces() as namespaces:
++                if root != expected['root'] or namespaces != expected['namespaces']:
++                    origin._fail()
++                text = origin._mountinfo()
++                mount, block_sources = _table(text)
++                if (mount['id'] != root['mount_id'] or
++                        mount['device'] != [os.major(root['dev']), os.minor(root['dev'])]):
++                    origin._fail()
++                sources = _BlockSources(expected, stack) if block_sources else None
++                if sources is not None:
++                    for source in block_sources:
++                        sources.block(source)
++                    sources.check()
++                origin.require_origin(expected, origin._observe('osbrick'))
++                if origin._mountinfo() != text:
++                    origin._fail()
++            # Source FDs outlive outer root/namespace exit checks. Current
++            # drift here still refuses; these observations are not fencing.
++            origin.require_origin(expected, origin._observe('osbrick'))
++            if sources is not None:
++                sources.check()
++        # Every own close must finish before constructing success.
++        return dict(version=1, kind='overlay', origin=expected)
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_reference.py b/os_brick/privileged/ordinary_connector_reference.py
+new file mode 100644
+index 0000000..525b287
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_reference.py
+@@ -0,0 +1,74 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Closed reference ELF byte equality, not execution/loader authority.
++
++Inventory: official Rocky9.8 nvme-cli2.16-1, libnvme1.16.1-3,
++glibc2.34-284.el9_8.4, json-c0.14-11, keyutils1.6.3-1, libgcc11.5.0-14,
++openssl-libs3.5.8-2.el9_8, zlib1.2.11-40 (x86_64). Exact bytes equal the
++inspected ELF structure; no general ELF parser or caller manifest is needed.
++
++This static NEEDED inventory is NOT completed initializer/environment review,
++a statement about the target image, source rebuild proof, or a load grant.
++Held original selection/path/cache/interpreter/origin and actual owner binding,
++conventional loader/environment and process settlement remain separate work.
++No I/O, RPC, process, library loading or mutable caller-supplied policy here.
++"""
++import hashlib
++from types import MappingProxyType
++
++from os_brick.privileged import ordinary_connector as origin
++
++# (exact full file byte count, SHA256, ordered DT_NEEDED). No runtime path is chosen
++# by this inventory. The fixed main PT_INTERP is /lib64/ld-linux-x86-64.so.2;
++# future current resolution must corroborate it with the loader SONAME object.
++_REFERENCES = MappingProxyType({
++    'nvme': (1689288,
++             'fc9c5cd5c16849f8dbfe2a0c7ef49bbe439c9dd2d41a1a12c511f2adb581b4c4',
++             ('libnvme.so.1', 'libnvme-mi.so.1', 'libjson-c.so.5', 'libgcc_s.so.1', 'libc.so.6')),
++    'libnvme.so.1': (229304,
++             '8d1b8a16dd23c337b7a3fd068482a69c2d477aa1971801a7c463ae1b95f82dc8',
++             ('libjson-c.so.5', 'libcrypto.so.3', 'libkeyutils.so.1', 'libgcc_s.so.1', 'libc.so.6')),
++    'libnvme-mi.so.1': (53336,
++             'e34f61edc3a769d18d899187c9e587afa99f684cba18cd006fde4cc19d9ebfe2',
++             ('libgcc_s.so.1', 'libc.so.6')),
++    'ld-linux-x86-64.so.2': (939544,
++             '054d2512e12ea01a0d89abcedd3769ba817f87db19b33d1a811fdc760f025a00', ()),
++    'libc.so.6': (2549360,
++             'bb8110ab255193b69d1491b8064fec29f510cfce2a3fb91e63d3e447961eb8a1',
++             ('ld-linux-x86-64.so.2',)),
++    'libjson-c.so.5': (75680,
++             '41911dcc512f9b9b10db9cbd19aa381f776a8b258f6c804589fd28afb57e0b24',
++             ('libc.so.6', 'ld-linux-x86-64.so.2')),
++    'libkeyutils.so.1': (23992,
++             '1a026bfe7326ec43967dfa4adedce780c8154b4ca92bc2f5bf868111fa0b59b4',
++             ('libc.so.6',)),
++    'libcrypto.so.3': (6167016,
++             'c37e28d8705c4e7b6ff12d3fe461beb34847279228fb7e38390085d1c7ca2a3e',
++             ('libz.so.1', 'libc.so.6')),
++    'libgcc_s.so.1': (116408,
++             '6e7aa8810311b391a45e97dfaedef85d85b9790ce43da903fd740e2c5862c3f6',
++             ('libc.so.6',)),
++    'libz.so.1': (102552,
++             'a3a41e5539e19c5617404a657cdff4cad75774c3c683c1c2e7557e2001088425',
++             ('libc.so.6',)),
++})
++
++
++def _check(data, size, digest):
++    # Size equality is checked BEFORE hashing; oversized/mutable data never
++    # changes a bound or substitutes for a complete immutable file observation.
++    if (type(data) is not bytes or len(data) != size or
++            hashlib.sha256(data).hexdigest() != digest):
++        origin._fail()
++
++
++def verify(role, data):
++    """Validate one closed role's bytes. Return no capability or load grant."""
++    try:
++        if type(role) is not str or role not in _REFERENCES:
++            origin._fail()
++        size, digest = _REFERENCES[role][:2]
++        _check(data, size, digest)
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_search.py b/os_brick/privileged/ordinary_connector_search.py
+new file mode 100644
+index 0000000..944fc66
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_search.py
+@@ -0,0 +1,287 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Held finite original-PATH observation. No executable dispatch or RPC.
++
++O_PATH avoids opening special-file data. Non-autofs directories can still block
++through their filesystem/dependencies; the caller must retain its native lifetime.
++A selected file/digest is not an ELF, loader, environment or all-writer proof.
++"""
++import contextlib
++import copy
++import hashlib
++import os
++import re
++import stat
++import threading
++
++from os_brick.privileged import ordinary_connector as origin
++
++_PATH = 0x200000
++_LIMIT = 64 * 1024 * 1024
++
++
++def _parts(value, absolute):
++    if (type(value) is not str or not value or len(value) > 4096 or
++            any(not 32 <= ord(c) <= 126 for c in value) or value.startswith('/') != absolute):
++        origin._fail()
++    if value == '/' and absolute:
++        return []
++    values = value[1:].split('/') if absolute else value.split('/')
++    if len(values) > 64 or any(part in ('', '.', '..') for part in values):
++        origin._fail()
++    return values
++
++
++def _identity(fd):
++    value = os.fstat(fd)
++    ids = re.findall(r'^mnt_id:\s*([0-9]+)$', origin._read('/proc/thread-self/fdinfo/' + str(fd)), re.M)
++    if len(ids) != 1 or not 0 < int(ids[0]) < 2**31:
++        origin._fail()
++    result = dict(dev=value.st_dev, ino=value.st_ino, mode=value.st_mode,
++                  uid=value.st_uid, gid=value.st_gid, mount_id=int(ids[0]))
++    if not stat.S_ISDIR(value.st_mode):
++        result.update(size=value.st_size, mtime_ns=value.st_mtime_ns, ctime_ns=value.st_ctime_ns)
++    return result
++
++
++def _directory(fd):
++    value = _identity(fd)
++    if (not stat.S_ISDIR(value['mode']) or value['uid'] != 0 or
++            value['mode'] & 0o022 or origin._magic(fd) == 0x187):
++        origin._fail()
++    return value
++
++
++def _program(value):
++    if (not stat.S_ISREG(value['mode']) or value['uid'] != 0 or
++            value['mode'] & 0o022 or not value['mode'] & 0o111 or
++            not 0 < value['size'] <= _LIMIT):
++        origin._fail()
++
++
++class _Search:
++    def __init__(self, purpose, expected, stack):
++        self.expected = copy.deepcopy(expected)
++        origin.validate_origin(self.expected)
++        required = dict(nvme='compute', findmnt='osbrick', dmidecode='osbrick')
++        if purpose not in required or self.expected['origin'] != required[purpose]:
++            origin._fail()
++        self.purpose, self.stack = purpose, stack
++        path = self.expected['path'] if self.expected['path'] is not None else self.expected['default_path']
++        if type(path) is not str or not path or len(path) > 8192:
++            origin._fail()
++        self.entries = path.split(':')
++        if not 1 <= len(self.entries) <= 32:
++            origin._fail()
++        for entry in self.entries:
++            _parts(entry, True)
++        self.held, self.links, self.absent = [], [], []
++        self.root = self.open('/', _PATH | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_DIRECTORY)
++        self.root_identity = _directory(self.root)
++        if self.root_identity != self.expected['root']:
++            origin._fail()
++        self.program = self.readable = None
++        self.program_identity = None
++        self.check()
++
++    def open(self, path, flags, **kwargs):
++        # Includes all retained source/path handles, not just selected file.
++        if len(self.held) + len(self.links) + len(self.absent) > 512:
++            origin._fail()
++        fd = os.open(path, flags, **kwargs)
++        self.stack.callback(os.close, fd)
++        return fd
++
++    def walk(self, path):
++        pending = _parts(path, True)
++        parent, links = self.root, 0
++        while pending:
++            name = pending.pop(0)
++            _directory(parent)  # O_PATH final autofs is checked before descent.
++            try:
++                fd = self.open(name, _PATH | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=parent)
++            except FileNotFoundError:
++                self.absent.append((parent, name))
++                return None
++            value = _identity(fd)
++            self.held.append((fd, parent, name, value))
++            if stat.S_ISLNK(value['mode']):
++                if value['uid'] != 0 or links >= 16:
++                    origin._fail()
++                links += 1
++                target = os.readlink('', dir_fd=fd)
++                parts = _parts(target, target.startswith('/'))
++                self.links.append((fd, target))
++                if target.startswith('/'):
++                    parent = self.root
++                # Relative links start at the held containing directory.
++                # Dot/dotdot is refused, never normalized past another link.
++                pending = parts + pending
++                continue
++            if pending:
++                _directory(fd)
++                parent = fd
++            else:
++                return fd
++        return parent
++
++    def check(self):
++        origin.require_origin(self.expected, origin._observe(self.expected['origin']))
++        if _directory(self.root) != self.root_identity:
++            origin._fail()
++        for fd, parent, name, before in self.held:
++            _directory(parent)
++            current = os.open(name, _PATH | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=parent)
++            try:
++                if _identity(fd) != before or _identity(current) != before:
++                    origin._fail()
++            finally:
++                os.close(current)
++        for fd, target in self.links:
++            if os.readlink('', dir_fd=fd) != target:
++                origin._fail()
++        for parent, name in self.absent:
++            _directory(parent)
++            try:
++                fd = os.open(name, _PATH | os.O_CLOEXEC | os.O_NOFOLLOW, dir_fd=parent)
++            except FileNotFoundError:
++                continue
++            else:
++                os.close(fd)
++                origin._fail()
++        if self.program is not None and (
++                _identity(self.program) != self.program_identity or
++                _identity(self.readable) != self.program_identity):
++            origin._fail()
++        origin.require_origin(self.expected, origin._observe(self.expected['origin']))
++
++    def observe(self):
++        for entry in self.entries:  # Preserve original order and duplicates.
++            path = entry.rstrip('/') + '/' + self.purpose
++            fd = self.walk(path)
++            if fd is None:
++                continue
++            value = _identity(fd)
++            _program(value)  # Never data-open a special or unqualified file.
++            self.program, self.program_identity = fd, value
++            self.readable = self.open('/proc/thread-self/fd/' + str(fd),
++                                      os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK)
++            if _identity(self.readable) != value:
++                origin._fail()
++            digest, length = hashlib.sha256(), 0
++            while True:
++                chunk = os.read(self.readable, 65536)
++                if not chunk:
++                    break
++                length += len(chunk)
++                if length > value['size']:
++                    origin._fail()
++                digest.update(chunk)
++            if length != value['size']:
++                origin._fail()
++            return dict(version=1, kind='present', purpose=self.purpose,
++                        origin=copy.deepcopy(self.expected), path=path,
++                        identity=value, sha256=digest.hexdigest())
++        return dict(version=1, kind='absent', purpose=self.purpose,
++                    origin=copy.deepcopy(self.expected), path=None,
++                    identity=None, sha256=None)
++
++
++@contextlib.contextmanager
++def search(purpose, expected):
++    """Local-only observation; neither arguments nor result authorize execution."""
++    try:
++        with contextlib.ExitStack() as stack:
++            held = _Search(purpose, expected, stack)
++            result = held.observe()
++            held.check()
++            yield copy.deepcopy(result)
++            held.check()
++    except BaseException:
++        origin._fail()
++
++
++# Local provenance only. A future fixed process leaf needs its own exact live
++# Owned/Invocation authorization in addition to this selected-file lifetime.
++_SELECTIONS = {}
++
++
++class _NVMeSelection:
++    __slots__ = ()
++
++    def __repr__(self):
++        return '<private held NVMe selection>'
++
++    def info(self):
++        entry = _selection(self)
++        try:
++            entry['held'].check()
++            return copy.deepcopy(entry['result'])
++        except BaseException:
++            entry['invalid'] = True
++            origin._fail()
++
++    def take(self, expected_origin):
++        return _take_nvme(self, expected_origin)
++
++
++def _selection(selected):
++    if type(selected) is not _NVMeSelection:
++        origin._fail()
++    entry = _SELECTIONS.get(selected)
++    if entry is None or entry['selected'] is not selected:
++        origin._fail()
++    if (entry['invalid'] or entry['pid'] != os.getpid() or
++            entry['incarnation'] != origin._INCARNATION or
++            entry['thread'] != threading.get_native_id() or
++            type(entry['held']) is not _Search or entry['held'].purpose != 'nvme'):
++        entry['invalid'] = True
++        origin._fail()
++    return entry
++
++
++def _take_nvme(selected, expected_origin):
++    """One local transfer of the already-open readable FD, never permission."""
++    entry = _selection(selected)
++    try:
++        expected = copy.deepcopy(expected_origin)
++        origin.validate_origin(expected)
++        if (entry['taken'] or entry['result']['kind'] != 'present' or
++                expected != entry['held'].expected):
++            origin._fail()
++        entry['taken'] = True  # Failed current check cannot be retried.
++        entry['held'].check()
++        return entry['held'].readable
++    except BaseException:
++        entry['invalid'] = True
++        origin._fail()
++
++
++@contextlib.contextmanager
++def selected_nvme(expected_origin):
++    """Separate local NVMe file lifetime; old observation API stays unchanged.
++
++    The file is closed on exit. A future uncertain-child transport must retain
++    this lifetime explicitly; this context manager alone cannot do that.
++    No subprocess, generic callback or executable RPC exists here.
++    """
++    selected = None
++    try:
++        with contextlib.ExitStack() as stack:
++            held = _Search('nvme', expected_origin, stack)
++            result = held.observe()
++            held.check()
++            selected = _NVMeSelection()
++            _SELECTIONS[selected] = dict(selected=selected, held=held,
++                result=copy.deepcopy(result), pid=os.getpid(),
++                incarnation=origin._INCARNATION, thread=threading.get_native_id(),
++                invalid=False, taken=False)
++            try:
++                yield selected
++                _selection(selected)
++                held.check()
++            finally:
++                _SELECTIONS.pop(selected, None)
++    except BaseException:
++        origin._fail()
+diff --git a/os_brick/privileged/ordinary_connector_security.py b/os_brick/privileged/ordinary_connector_security.py
+new file mode 100644
+index 0000000..c400b9c
+--- /dev/null
++++ b/os_brick/privileged/ordinary_connector_security.py
+@@ -0,0 +1,119 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy at http://www.apache.org/licenses/LICENSE-2.0
++"""Private held-main security observation, never child execution authority.
++
++Only absence of security.capability is admitted. Normal exec may transform IDs
++and capabilities; parent credentials/AT_SECURE do not prove child LSM behavior.
++A future target profile must qualify normal exec without unqualified LSM
++transition/secureexec, equivalent proc-FD executable mediation and inherited
++seccomp/user-namespace/securebits behavior. No such runtime proof or readiness
++flag is supplied here. All blocking reads need retained ownership at integration.
++"""
++import contextlib
++import copy
++import ctypes
++import errno
++
++from os_brick.privileged import ordinary_connector as origin
++from os_brick.privileged import ordinary_connector_environment as environment
++from os_brick.privileged import ordinary_connector_loader as loader
++from os_brick.privileged import ordinary_connector_search as paths
++
++_CONTEXTS = {}
++
++
++class _Runtime:
++    def __init__(self):
++        if (ctypes.sizeof(ctypes.c_int) != 4 or
++                any(ctypes.sizeof(kind) != 8 for kind in
++                    (ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_size_t))):
++            origin._fail()
++        self.library = ctypes.CDLL(None, use_errno=True)
++        self.call = self.library.fgetxattr
++        self.call.argtypes = (ctypes.c_int, ctypes.c_char_p,
++                              ctypes.c_void_p, ctypes.c_size_t)
++        self.call.restype = ctypes.c_ssize_t
++
++    def absent(self, fd):
++        if type(fd) is not int or not 2 < fd < 2**31:
++            origin._fail()
++        ctypes.set_errno(0)
++        result = self.call(fd, b'security.capability', None, 0)
++        error = ctypes.get_errno()
++        if type(result) is not int or result != -1 or type(error) is not int or error != errno.ENODATA:
++            origin._fail()
++
++
++class _Held:
++    def __init__(self, selected, selection, files, file_entry, context, context_entry):
++        self.selected, self.selection = selected, selection
++        self.files, self.file_entry = files, file_entry
++        self.context, self.context_entry = context, context_entry
++        main = file_entry.files[0]
++        if main['role'] != 'nvme' or main['readable'] != selection['held'].readable:
++            origin._fail()
++        self.pinned, self.readable = main['pinned'], main['readable']
++        self.identity = copy.deepcopy(main['before'])
++        self.runtime = _Runtime()
++        self.check()
++
++    def _current(self):
++        if (paths._selection(self.selected) is not self.selection or
++                loader._CONTEXTS.get(self.files) is not self.file_entry or
++                environment._CONTEXTS.get(self.context) is not self.context_entry):
++            origin._fail()
++        self.context.check()
++        if (paths._identity(self.pinned) != self.identity or
++                paths._identity(self.readable) != self.identity):
++            origin._fail()
++
++    def check(self):
++        self._current()
++        self.runtime.absent(self.readable)
++        self._current()
++
++
++class _Observation:
++    __slots__ = ()
++
++    def __repr__(self):
++        return '<private main security observation>'
++
++    def check(self):
++        entry = _CONTEXTS.get(self) if type(self) is _Observation else None
++        if entry is None:
++            origin._fail()
++        try:
++            entry.check()
++        except BaseException:
++            entry.selection['invalid'] = True
++            origin._fail()
++
++
++@contextlib.contextmanager
++def observe(selected, files, context):
++    """Use only actual held provenance; no caller fd/name/path or RPC."""
++    selection = observation = None
++    try:
++        selection = paths._selection(selected)
++        file_entry = loader._CONTEXTS.get(files) if type(files) is loader._Observation else None
++        context_entry = environment._CONTEXTS.get(context) if type(context) is environment._Observation else None
++        if (selection['taken'] or selection.get('security_started') or
++                file_entry is None or file_entry.selected is not selected or
++                context_entry is None or context_entry.selected is not selected or
++                context_entry.files is not files or context_entry.file_entry is not file_entry):
++            origin._fail()
++        selection['security_started'] = True
++        held = _Held(selected, selection, files, file_entry, context, context_entry)
++        observation = _Observation()
++        _CONTEXTS[observation] = held
++        try:
++            yield observation
++            observation.check()
++        finally:
++            _CONTEXTS.pop(observation, None)
++    except BaseException:
++        if selection is not None:
++            selection['invalid'] = True
++        origin._fail()
