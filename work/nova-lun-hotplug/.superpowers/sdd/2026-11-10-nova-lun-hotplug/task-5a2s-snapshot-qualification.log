@@ -1,0 +1,167 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_snapshot']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-12 18:53:10.473 48465 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_snapshot_create_callback_terminal_refresh_and_finish (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_actual_snapshot_create_callback_terminal_refresh_and_finish)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_actual_snapshot_create_callback_terminal_refresh_and_finish ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_actual_snapshot_delete_waits_for_job_and_exact_absence (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_actual_snapshot_delete_waits_for_job_and_exact_absence)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_actual_snapshot_delete_waits_for_job_and_exact_absence ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_available_without_100_percent_cannot_refresh_or_finish (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_available_without_100_percent_cannot_refresh_or_finish)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_available_without_100_percent_cannot_refresh_or_finish ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_busy_delete_is_not_absence_or_completion (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_busy_delete_is_not_absence_or_completion)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_busy_delete_is_not_absence_or_completion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create_callback_loss_cannot_poll_refresh_or_complete (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_create_callback_loss_cannot_poll_refresh_or_complete)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_create_callback_loss_cannot_poll_refresh_or_complete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create_native_loss_never_sends_error_or_completion_callback (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_create_native_loss_never_sends_error_or_completion_callback)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_create_native_loss_never_sends_error_or_completion_callback ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create_uses_one_exact_token_before_final_cast (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_create_uses_one_exact_token_before_final_cast)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_create_uses_one_exact_token_before_final_cast ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_delete_native_reply_loss_never_sends_callback (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_delete_native_reply_loss_never_sends_callback)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_delete_native_reply_loss_never_sends_callback ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_legacy_snapshot_refresh_initializes_once_and_saves_receipt (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_legacy_snapshot_refresh_initializes_once_and_saves_receipt)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_legacy_snapshot_refresh_initializes_once_and_saves_receipt ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_live_intermediate_snapshot_delete_keeps_commit_wait (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_live_intermediate_snapshot_delete_keeps_commit_wait)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_live_intermediate_snapshot_delete_keeps_commit_wait ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_managed_snapshot_preserves_frontend_and_commits_revision (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_managed_snapshot_preserves_frontend_and_commits_revision)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_managed_snapshot_preserves_frontend_and_commits_revision ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_managed_snapshot_rejects_concurrent_frontend_change (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_managed_snapshot_rejects_concurrent_frontend_change)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_managed_snapshot_rejects_concurrent_frontend_change ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_missing_delete_job_without_completion_event_is_not_success (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_missing_delete_job_without_completion_event_is_not_success)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_missing_delete_job_without_completion_event_is_not_success ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_offline_intermediate_merge_refuses_before_admission (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_offline_intermediate_merge_refuses_before_admission)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_offline_intermediate_merge_refuses_before_admission ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_old_snapshot_conductor_refuses_before_admission (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_old_snapshot_conductor_refuses_before_admission)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_old_snapshot_conductor_refuses_before_admission ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_public_create_preserves_optional_response_id (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_create_preserves_optional_response_id)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_create_preserves_optional_response_id ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_public_delete_binds_actual_controller_volume_id (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_delete_binds_actual_controller_volume_id)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_delete_binds_actual_controller_volume_id ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_quiesced_native_loss_never_sends_unquiesced_fallback (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_quiesced_native_loss_never_sends_unquiesced_fallback)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_quiesced_native_loss_never_sends_unquiesced_fallback ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_refresh_preserves_multiattach_and_multipath_identity (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_refresh_preserves_multiattach_and_multipath_identity)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_refresh_preserves_multiattach_and_multipath_identity ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_backing_proof_preserves_complete_unrelated_frontend (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_backing_proof_preserves_complete_unrelated_frontend)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_backing_proof_preserves_complete_unrelated_frontend ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_callback_on_native_event_thread_settles_same_scope (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_callback_on_native_event_thread_settles_same_scope)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_callback_on_native_event_thread_settles_same_scope ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_ci_and_receipt_rollback_together (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_ci_and_receipt_rollback_together)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_ci_and_receipt_rollback_together ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_identity_mismatch_refuses_before_native_and_callback (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_identity_mismatch_refuses_before_native_and_callback)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_identity_mismatch_refuses_before_native_and_callback ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_keeps_existing_error_state_hosted_api_allowance (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_keeps_existing_error_state_hosted_api_allowance)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_keeps_existing_error_state_hosted_api_allowance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_lost_writer_reply_retains_one_receipt_without_restart (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_lost_writer_reply_retains_one_receipt_without_restart)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_lost_writer_reply_retains_one_receipt_without_restart ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_old_receiver_refuses_before_admission_or_cast (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_old_receiver_refuses_before_admission_or_cast)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_old_receiver_refuses_before_admission_or_cast ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_refresh_loss_suppresses_finally_local_save (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_refresh_loss_suppresses_finally_local_save)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_refresh_loss_suppresses_finally_local_save ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_selector_is_independent_of_iscsi_connector_selection (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_selector_is_independent_of_iscsi_connector_selection)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_selector_is_independent_of_iscsi_connector_selection ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_topology_and_finish_rollback_together (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_topology_and_finish_rollback_together)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_topology_and_finish_rollback_together ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_unsupported_existing_protocol_refuses_before_admission (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_unsupported_existing_protocol_refuses_before_admission)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_unsupported_existing_protocol_refuses_before_admission ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_writer_exact_wire_replay_commits_once (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_exact_wire_replay_commits_once)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_exact_wire_replay_commits_once ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_writer_refuses_exact_bdm_drift (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_refuses_exact_bdm_drift)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_refuses_exact_bdm_drift ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_writer_refuses_host_drift (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_refuses_host_drift)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_refuses_host_drift ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_snapshot_writer_rejects_stale_owner_before_ci_save (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_rejects_stale_owner_before_ci_save)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_snapshot_writer_rejects_stale_owner_before_ci_save ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_stopped_snapshot_delete_uses_one_known_qemu_img_rebase (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_stopped_snapshot_delete_uses_one_known_qemu_img_rebase)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_stopped_snapshot_delete_uses_one_known_qemu_img_rebase ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_unmanaged_snapshot_allows_independent_nic_native_peer (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_unmanaged_snapshot_allows_independent_nic_native_peer)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_unmanaged_snapshot_allows_independent_nic_native_peer ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_untracked_managed_snapshot_helpers_refuse_before_effect (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_untracked_managed_snapshot_helpers_refuse_before_effect)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_untracked_managed_snapshot_helpers_refuse_before_effect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_wrong_target_job_event_never_authorizes_callback (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_wrong_target_job_event_never_authorizes_callback)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_wrong_target_job_event_never_authorizes_callback ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 3.459s
+
+OK

@@ -1,0 +1,28 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2Test.test_public_wire_actual_installed_volume_detach', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2Test.test_public_wire_legacy_attach', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2Test.test_public_wire_cdrom_complete_attach']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+DeviceMutationV2Test (unittest.loader._FailedTest.DeviceMutationV2Test) ... ERROR
+DeviceMutationV2Test (unittest.loader._FailedTest.DeviceMutationV2Test) ... ERROR
+DeviceMutationV2Test (unittest.loader._FailedTest.DeviceMutationV2Test) ... ERROR
+
+======================================================================
+ERROR: DeviceMutationV2Test (unittest.loader._FailedTest.DeviceMutationV2Test)
+----------------------------------------------------------------------
+AttributeError: module 'nova.tests.unit.compute.test_device_mutation_v2' has no attribute 'DeviceMutationV2Test'
+
+======================================================================
+ERROR: DeviceMutationV2Test (unittest.loader._FailedTest.DeviceMutationV2Test)
+----------------------------------------------------------------------
+AttributeError: module 'nova.tests.unit.compute.test_device_mutation_v2' has no attribute 'DeviceMutationV2Test'
+
+======================================================================
+ERROR: DeviceMutationV2Test (unittest.loader._FailedTest.DeviceMutationV2Test)
+----------------------------------------------------------------------
+AttributeError: module 'nova.tests.unit.compute.test_device_mutation_v2' has no attribute 'DeviceMutationV2Test'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (errors=3)
+
+EXIT 1 ELAPSED 1.689

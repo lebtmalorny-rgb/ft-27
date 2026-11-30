@@ -1,0 +1,8 @@
+Post45test formatting: both changed files AST equal before/after.
+COMMAND .venv/bin/python -m flake8 --isolated --select=E,F,W --ignore=E121,E122,E123,E124,E125,E126,E127,E128,E129,E131,E251,W504,E731 nova/db/main/lun_target.py nova/tests/unit/compute/test_lun_target.py
+STYLE EXIT 0
+COMPILE 2 OK
+COMMAND git diff --check
+EXIT 0
+COMMAND git diff --check 686b8a4281557f9bbc688ac6223a2b4dcfa9f232
+EXIT 0

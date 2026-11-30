@@ -1,0 +1,75 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_managed_guest_adopted_uefi_same_host_restore (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_managed_guest_adopted_future_policy_needs_explicit_transition (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition ... FAIL
+
+======================================================================
+ERROR: test_managed_guest_adopted_uefi_same_host_restore (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 18:04:47,062 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 18:04:47,062 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 18:04:47,063 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 18:04:47,263 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-13 18:04:47,272 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 2905, in test_managed_guest_adopted_uefi_same_host_restore
+    self._check_adopted_boot(uefi=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 2960, in _check_adopted_boot
+    guest = drvr._get_guest_config(instance, _fake_network_info(self),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 8156, in _get_guest_config
+    guest.to_xml()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/config.py", line 101, in to_xml
+    root = self.format_dom()
+           ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 605, in format_dom
+    lun_boot.rebuild(root, self.lun_topology,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_boot.py", line 219, in rebuild
+    actual = observe(root)
+             ^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_boot.py", line 95, in observe
+    result[tag] = dict(path=_path(node.text), attributes=attrs)
+                            ^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_boot.py", line 36, in _path
+    _unsupported()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_boot.py", line 20, in _unsupported
+    raise exception.LunHotplugUnsupported()
+nova.exception.LunHotplugUnsupported: Unsupported LUN hotplug request or topology.
+
+
+======================================================================
+FAIL: test_managed_guest_adopted_future_policy_needs_explicit_transition (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 18:04:47,285 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 18:04:47,285 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 18:04:47,286 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 18:04:47,330 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 2911, in test_managed_guest_adopted_future_policy_needs_explicit_transition
+    self._check_adopted_boot(policy=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 2954, in _check_adopted_boot
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LibvirtDriver._get_guest_config of <nova.virt.libvirt.driver.LibvirtDriver object at 0x10ddad7d0>> returned <domain type="kvm"><uuid>6d70263a-0dc7-4e47-b668-df2e4eb26328</uuid><name>instance-00000001</name><memory>524288</memory><vcpu>1</vcpu><metadata><nova:instance xmlns:nova="http://openstack.org/xmlns/libvirt/nova/1.1"><nova:package version="0.0.1"/><nova:name>Acme webserver</nova:name><nova:creationTime>2026-11-13 15:04:47</nova:creationTime><nova:flavor name="small"><nova:memory>512</nova:memory><nova:disk>1</nova:disk><nova:swap>0</nova:swap><nova:ephemeral>0</nova:ephemeral><nova:vcpus>1</nova:vcpus></nova:flavor><nova:owner><nova:user uuid="838a72b0-0d54-4827-8fd6-fb1227633ceb">N/A</nova:user><nova:project uuid="fake">N/A</nova:project></nova:owner><nova:root type="image" uuid="155d900f-4e14-4e4c-a73d-069cbf4541e6"/><nova:ports><nova:port uuid="8a98b6d4-172f-4bf7-bcf8-52bae669543d"><nova:ip type="fixed" address="192.168.1.100" ipVersion="4"/><nova:ip type="fixed" address="2001:db8:0:1:dcad:beff:feef:1" ipVersion="6"/></nova:port></nova:ports></nova:instance></metadata><sysinfo type="smbios"><system><entry name="manufacturer">OpenStack Foundation</entry><entry name="product">OpenStack Nova</entry><entry name="version">0.0.1</entry><entry name="serial">cef19ce0-0ca2-11df-855d-b19fbce37686</entry><entry name="uuid">6d70263a-0dc7-4e47-b668-df2e4eb26328</entry><entry name="family">Virtual Machine</entry></system></sysinfo><os><type arch="x86_64" machine="pc-i440fx-2.11">hvm</type><boot dev="network"/><boot dev="hd"/></os><features><acpi/><apic/><vmcoreinfo/></features><clock offset="utc"><timer name="pit" tickpolicy="delay"/><timer name="rtc" tickpolicy="catchup"/><timer name="hpet" present="no"/></clock><cpu mode="host-model" match="exact"><topology sockets="1" cores="1" threads="1"/></cpu><devices><disk type="file" device="disk"><driver name="qemu" type="qcow2" cache="writeback"/><source file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpggbw8t1o/tmp9kxnmmg0/6d70263a-0dc7-4e47-b668-df2e4eb26328/disk"/><target dev="vda" bus="virtio"/><address type="pci" domain="0" bus="0" slot="3" function="0"/></disk><disk type="file" device="disk"><driver name="qemu" type="qcow2" cache="writeback"/><source file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpggbw8t1o/tmp9kxnmmg0/6d70263a-0dc7-4e47-b668-df2e4eb26328/disk.local"/><target dev="vdb" bus="virtio"/><address type="pci" domain="0" bus="0" slot="4" function="0"/></disk><controller type="scsi" index="0" model="virtio-scsi"><address type="pci" domain="0" bus="0" slot="5" function="0"/></controller><controller type="scsi" index="1" model="virtio-scsi"><alias name="ua-38c63cc2-7767-46b6-b4db-b675519ec4e1"/><address type="pci" domain="0" bus="0" slot="10" function="0"/></controller><interface type="bridge"><mac address="de:ad:be:ef:00:01"/><model type="virtio"/><source bridge="fake_br1"/><target dev="nic8a98b6d4-17"/><address type="pci" domain="0" bus="0" slot="6" function="0"/></interface><serial type="pty"><log file="/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmpggbw8t1o/tmp9kxnmmg0/6d70263a-0dc7-4e47-b668-df2e4eb26328/console.log" append="off"/></serial><graphics type="vnc" autoport="yes" listen="127.0.0.1"/><video><model type="virtio"/><address type="pci" domain="0" bus="0" slot="7" function="0"/></video><input type="tablet" bus="usb"/><rng model="virtio"><backend model="random">/dev/urandom</backend><address type="pci" domain="0" bus="0" slot="8" function="0"/></rng><memballoon model="virtio"><stats period="10"/><address type="pci" domain="0" bus="0" slot="9" function="0"/></memballoon><controller type="usb" index="0"/></devices></domain>
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.330s
+
+FAILED (failures=1, errors=1)

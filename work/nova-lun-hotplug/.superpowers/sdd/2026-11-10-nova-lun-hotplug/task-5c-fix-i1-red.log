@@ -1,0 +1,123 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 16:17:29.604 4512 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_pre_live_device_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_device_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_device_drift_refuses_before_connect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_pre_live_type_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_type_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_type_drift_refuses_before_connect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_pre_live_bus_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_bus_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_bus_drift_refuses_before_connect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_pre_live_boot_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_boot_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_boot_drift_refuses_before_connect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+FAIL: test_pre_live_device_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_device_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_device_drift_refuses_before_connect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:17:29,724 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 16:17:29,742 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 16:17:29,753 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 16:17:29,835 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 16:17:29,861 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:29,861 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:29,862 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 16:17:30,116 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 347, in test_pre_live_device_drift_refuses_before_connect
+    self._destination_connection(pre_live=True,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 448, in _destination_connection
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LibvirtDriver.pre_live_migration of <nova.virt.libvirt.driver.LibvirtDriver object at 0x10f2d7890>> returned PreparedVolumes(token_id='4de43a6d-7b73-4f39-8027-a221c6f8b6d5', revision=5, target={'cell_uuid': 'b6db5fdb-22ba-45c5-a393-8bc4cd8917e5', 'host': 'target', 'node': 'target-node', 'root_provider_uuid': '709201c0-ca44-49c7-a827-1974b57e52aa'}, bdms=(LibvirtLiveMigrateBDMInfo(boot_index=None,bus='scsi',connection_info_json='{"attached_at": null, "data": {"target_lun": 7, "target_wwn": ["5006016843e00abc"], "device_path": "/dev/mapper/test-lun"}, "detached_at": null, "driver_volume_type": "fibre_channel", "instance": "e43a1eaf-9dba-4e44-90c4-b98aff321cf0", "serial": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477", "status": "attaching", "volume_id": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477"}',dev='vdz',encryption_secret_uuid=<?>,format=None,serial='b6c3b875-fcc0-4ab9-829f-fb64b26cc477',type='lun'),))
+
+
+======================================================================
+FAIL: test_pre_live_type_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_type_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_type_drift_refuses_before_connect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:17:30,557 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:30,558 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:30,558 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 351, in test_pre_live_type_drift_refuses_before_connect
+    self._destination_connection(pre_live=True,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 448, in _destination_connection
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LibvirtDriver.pre_live_migration of <nova.virt.libvirt.driver.LibvirtDriver object at 0x10e436ed0>> returned PreparedVolumes(token_id='a52f940c-85e7-4978-9324-aedb9421425d', revision=5, target={'cell_uuid': 'b6db5fdb-22ba-45c5-a393-8bc4cd8917e5', 'host': 'target', 'node': 'target-node', 'root_provider_uuid': '709201c0-ca44-49c7-a827-1974b57e52aa'}, bdms=(LibvirtLiveMigrateBDMInfo(boot_index=None,bus='scsi',connection_info_json='{"attached_at": null, "data": {"target_lun": 7, "target_wwn": ["5006016843e00abc"], "device_path": "/dev/mapper/test-lun"}, "detached_at": null, "driver_volume_type": "fibre_channel", "instance": "e43a1eaf-9dba-4e44-90c4-b98aff321cf0", "serial": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477", "status": "attaching", "volume_id": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477"}',dev='sdb',encryption_secret_uuid=<?>,format=None,serial='b6c3b875-fcc0-4ab9-829f-fb64b26cc477',type='disk'),))
+
+
+======================================================================
+FAIL: test_pre_live_bus_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_bus_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_bus_drift_refuses_before_connect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:17:31,017 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:31,017 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:31,018 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 355, in test_pre_live_bus_drift_refuses_before_connect
+    self._destination_connection(pre_live=True,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 448, in _destination_connection
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LibvirtDriver.pre_live_migration of <nova.virt.libvirt.driver.LibvirtDriver object at 0x10fa83690>> returned PreparedVolumes(token_id='ecbd172d-1807-4aa1-9df3-dd4864a7feca', revision=5, target={'cell_uuid': 'b6db5fdb-22ba-45c5-a393-8bc4cd8917e5', 'host': 'target', 'node': 'target-node', 'root_provider_uuid': '709201c0-ca44-49c7-a827-1974b57e52aa'}, bdms=(LibvirtLiveMigrateBDMInfo(boot_index=None,bus='virtio',connection_info_json='{"attached_at": null, "data": {"target_lun": 7, "target_wwn": ["5006016843e00abc"], "device_path": "/dev/mapper/test-lun"}, "detached_at": null, "driver_volume_type": "fibre_channel", "instance": "e43a1eaf-9dba-4e44-90c4-b98aff321cf0", "serial": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477", "status": "attaching", "volume_id": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477"}',dev='sdb',encryption_secret_uuid=<?>,format=None,serial='b6c3b875-fcc0-4ab9-829f-fb64b26cc477',type='lun'),))
+
+
+======================================================================
+FAIL: test_pre_live_boot_drift_refuses_before_connect (nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_boot_drift_refuses_before_connect)
+nova.tests.unit.compute.test_lun_target.TargetContractTest.test_pre_live_boot_drift_refuses_before_connect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:17:31,391 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:31,391 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:17:31,391 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 359, in test_pre_live_boot_drift_refuses_before_connect
+    self._destination_connection(pre_live=True,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_target.py", line 448, in _destination_connection
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LibvirtDriver.pre_live_migration of <nova.virt.libvirt.driver.LibvirtDriver object at 0x10fbf23d0>> returned PreparedVolumes(token_id='b2314bb8-74b1-474d-a755-7c05b27440cb', revision=5, target={'cell_uuid': 'b6db5fdb-22ba-45c5-a393-8bc4cd8917e5', 'host': 'target', 'node': 'target-node', 'root_provider_uuid': '709201c0-ca44-49c7-a827-1974b57e52aa'}, bdms=(LibvirtLiveMigrateBDMInfo(boot_index=10,bus='scsi',connection_info_json='{"attached_at": null, "data": {"target_lun": 7, "target_wwn": ["5006016843e00abc"], "device_path": "/dev/mapper/test-lun"}, "detached_at": null, "driver_volume_type": "fibre_channel", "instance": "e43a1eaf-9dba-4e44-90c4-b98aff321cf0", "serial": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477", "status": "attaching", "volume_id": "b6c3b875-fcc0-4ab9-829f-fb64b26cc477"}',dev='sdb',encryption_secret_uuid=<?>,format=None,serial='b6c3b875-fcc0-4ab9-829f-fb64b26cc477',type='lun'),))
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.057s
+
+FAILED (failures=4)

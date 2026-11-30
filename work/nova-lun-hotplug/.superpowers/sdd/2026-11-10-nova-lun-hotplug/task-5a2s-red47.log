@@ -1,0 +1,123 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_swap_target_cannot_overlap_an_existing_unmanaged_attachment', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_untracked_private_swap_helpers_refuse_managed_before_effect']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_swap_target_cannot_overlap_an_existing_unmanaged_attachment (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_swap_target_cannot_overlap_an_existing_unmanaged_attachment)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_swap_target_cannot_overlap_an_existing_unmanaged_attachment ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_untracked_private_swap_helpers_refuse_managed_before_effect (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_untracked_private_swap_helpers_refuse_managed_before_effect)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_untracked_private_swap_helpers_refuse_managed_before_effect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_swap_target_cannot_overlap_an_existing_unmanaged_attachment (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_swap_target_cannot_overlap_an_existing_unmanaged_attachment)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_swap_target_cannot_overlap_an_existing_unmanaged_attachment
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 18:12:09,376 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 18:12:09,390 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 18:12:09,398 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 18:12:09,472 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 18:12:09,492 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 18:12:09,492 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 18:12:09,493 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug_conductor.py", line 80, in deliver
+    result = getattr(self.server, method)(context, **arguments)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/manager.py", line 151, in object_class_action_versions
+    result = self._object_dispatch(objclass, objmethod, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/manager.py", line 144, in _object_dispatch
+    raise messaging.ExpectedException()
+oslo_messaging.rpc.dispatcher.ExpectedException
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 156, in test_swap_target_cannot_overlap_an_existing_unmanaged_attachment
+    repository.begin(self.context, uuids.token,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_repository.py", line 18, in begin
+    obj, replay = objects.InstanceDeviceMutation.begin(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 175, in wrapper
+    result = cls.indirection_api.object_class_action_versions(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/rpcapi.py", line 240, in object_class_action_versions
+    return cctxt.call(context, 'object_class_action_versions',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 41, in call
+    return super().call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug_conductor.py", line 97, in call
+    response = self.deliver(context_data, method, request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_hotplug_conductor.py", line 83, in deliver
+    raise error.exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/conductor/manager.py", line 142, in _object_dispatch
+    return getattr(target, method)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/device_mutation.py", line 67, in begin
+    row, replay = db.begin(
+                  ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 207, in wrapper
+    return f(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/device_mutation.py", line 283, in begin
+    contract.request(kind, request)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 97, in request
+    return storage_update_contract.request(kind, value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_update_contract.py", line 16, in request
+    storage_contract.validate_binding(value['binding'],
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_contract.py", line 42, in validate_binding
+    contract.validate_connected(value['connection_info'], value['volume_size'],
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 295, in validate_connected
+    conflict()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 64, in conflict
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_untracked_private_swap_helpers_refuse_managed_before_effect (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_untracked_private_swap_helpers_refuse_managed_before_effect)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_untracked_private_swap_helpers_refuse_managed_before_effect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 18:12:09,610 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 18:12:09,610 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 18:12:09,611 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 171, in test_untracked_private_swap_helpers_refuse_managed_before_effect
+    self.context.session.add(models.InstanceLunTopology(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 4, in __init__
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/orm/state.py", line 596, in _initialize_instance
+    with util.safe_reraise():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/orm/state.py", line 594, in _initialize_instance
+    manager.original_init(*mixed[1:], **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/orm/decl_base.py", line 2179, in _declarative_constructor
+    raise TypeError(
+TypeError: 'descriptors' is an invalid keyword argument for InstanceLunTopology
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.296s
+
+FAILED (errors=2)

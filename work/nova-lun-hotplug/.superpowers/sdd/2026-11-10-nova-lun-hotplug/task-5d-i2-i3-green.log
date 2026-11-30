@@ -1,0 +1,63 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-13 18:28:36.782 14369 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_boot_ordered_detach_atomically_preserves_remaining_boot (nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_ordered_detach_atomically_preserves_remaining_boot)
+nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_ordered_detach_atomically_preserves_remaining_boot ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_local_image_root_boot_publishes_and_restores (nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_local_image_root_boot_publishes_and_restores)
+nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_local_image_root_boot_publishes_and_restores ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_supported_nvram_and_timeout_spellings_have_same_digest (nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_supported_nvram_and_timeout_spellings_have_same_digest)
+nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_supported_nvram_and_timeout_spellings_have_same_digest ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+ERROR: test_boot_ordered_detach_atomically_preserves_remaining_boot (nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_ordered_detach_atomically_preserves_remaining_boot)
+nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_ordered_detach_atomically_preserves_remaining_boot
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 18:28:36,857 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 18:28:36,873 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 18:28:36,882 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 18:28:36,961 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 18:28:36,983 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 18:28:36,983 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 18:28:36,984 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 18:28:37,223 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_adoption.py", line 514, in test_boot_ordered_detach_atomically_preserves_remaining_boot
+    result = objects.VolumeHotplugOperation.get_by_id(self.context,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 125, in get_by_id
+    context, cls(context), db.get_operation(context, operation_id)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 224, in wrapper
+    return f(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/lun_hotplug.py", line 293, in get_operation
+    return _dict(_operation(context, operation_id))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/lun_hotplug.py", line 95, in _operation
+    raise exception.LunHotplugNotFound(resource_id=operation_id)
+nova.exception.LunHotplugNotFound: LUN hotplug operation or topology 561eef91-c23e-4376-9156-eaba6f1f6b2e not found.
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.358s
+
+FAILED (errors=1)

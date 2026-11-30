@@ -1,0 +1,83 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_lun_owned_connection']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 02:47:32.640 74781 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_fc_core_disconnect_loss_retains_attachment (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_core_disconnect_loss_retains_attachment)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_core_disconnect_loss_retains_attachment ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_fc_core_disconnect_requires_physical_and_domain_absence (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_core_disconnect_requires_physical_and_domain_absence)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_core_disconnect_requires_physical_and_domain_absence ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_fc_core_uses_installed_owned_factory (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_core_uses_installed_owned_factory)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_core_uses_installed_owned_factory ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_fc_multipath_real_body_preserves_returned_identity (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_multipath_real_body_preserves_returned_identity)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_fc_multipath_real_body_preserves_returned_identity ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_iscsi_core_disconnect_loss_retains_attachment (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_core_disconnect_loss_retains_attachment)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_core_disconnect_loss_retains_attachment ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_iscsi_core_disconnect_requires_physical_and_domain_absence (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_core_disconnect_requires_physical_and_domain_absence)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_core_disconnect_requires_physical_and_domain_absence ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_iscsi_core_uses_installed_owned_factory (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_core_uses_installed_owned_factory)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_core_uses_installed_owned_factory ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_iscsi_lost_reply_blocks_cleanup_and_replay (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_lost_reply_blocks_cleanup_and_replay)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_lost_reply_blocks_cleanup_and_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_iscsi_multipath_real_native_workers_settle (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_real_native_workers_settle)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_real_native_workers_settle ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_iscsi_multipath_worker_loss_is_sticky (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_worker_loss_is_sticky)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_worker_loss_is_sticky ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_native_cancellation_marks_unknown_and_reraises (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_native_cancellation_marks_unknown_and_reraises)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_native_cancellation_marks_unknown_and_reraises ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/hub.py", line 471, in fire_timers
+    timer()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/timer.py", line 59, in __call__
+    cb(*args, **kw)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/greenthread.py", line 272, in main
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_service/backend/eventlet/loopingcall.py", line 151, in _run_loop
+    result = func(*self.args, **self.kw)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/initiator/connectors/fibre_channel.py", line 246, in _wait_for_device_discovery
+    if os.path.exists(device) and self.check_valid_device(device):
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_owned_connection.py", line 113, in valid
+    connector._execute('read-device', path)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/executor.py", line 55, in _execute
+    result = self.__execute(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 125, in __call__
+    return self.scope.native_call(self.execute, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_owned_connection.py", line 74, in execute
+    raise Cancelled()
+nova.tests.unit.compute.test_lun_owned_connection.Cancelled
+
+EXIT 124 ELAPSED 60.021

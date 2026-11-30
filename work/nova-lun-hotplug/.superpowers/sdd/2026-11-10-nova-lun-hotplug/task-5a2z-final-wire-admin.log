@@ -1,0 +1,587 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_wire', 'nova.tests.unit.cmd.test_device_mutation_manage', 'nova.tests.unit.compute.test_device_mutation_conductor', 'nova.tests.unit.compute.test_device_mutation_contract', 'nova.tests.unit.db.main.test_device_mutation', 'nova.tests.unit.db.main.test_device_mutation_concurrency', 'nova.tests.unit.objects.test_device_mutation', 'nova.tests.unit.objects.test_objects.TestObjectVersions', 'nova.tests.unit.compute.test_rpcapi']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 03:24:58.055 77832 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_old_rpc_refuses_without_prepare_or_send (nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_old_rpc_refuses_without_prepare_or_send)
+nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_old_rpc_refuses_without_prepare_or_send ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_pvs_advertisement_requires_extension_signature_contract (nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_pvs_advertisement_requires_extension_signature_contract)
+nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_pvs_advertisement_requires_extension_signature_contract ... ok
+test_typed_rpc_exists_and_preserves_call_cast_contract (nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_typed_rpc_exists_and_preserves_call_cast_contract)
+nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_typed_rpc_exists_and_preserves_call_cast_contract ... ok
+test_unknown_steps_and_bool_generation_never_send (nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_unknown_steps_and_bool_generation_never_send)
+nova.tests.unit.compute.test_device_mutation_wire.DeviceMutationWireTest.test_unknown_steps_and_bool_generation_never_send ... ok
+test_cancel_exact_expected_owner_replays_lost_reply (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_cancel_exact_expected_owner_replays_lost_reply)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_cancel_exact_expected_owner_replays_lost_reply ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_dispatched_cannot_cancel_or_reconcile (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_dispatched_cannot_cancel_or_reconcile)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_dispatched_cannot_cancel_or_reconcile ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_real_cli_parser_dispatches_show_with_required_scope (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_real_cli_parser_dispatches_show_with_required_scope)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_real_cli_parser_dispatches_show_with_required_scope ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_reconcile_finalizes_complete_local_chain (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_reconcile_finalizes_complete_local_chain)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_reconcile_finalizes_complete_local_chain ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_reconcile_lost_final_reply_is_exactly_once (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_reconcile_lost_final_reply_is_exactly_once)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_reconcile_lost_final_reply_is_exactly_once ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_revoked_resources_are_retained_and_discoverable (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_revoked_resources_are_retained_and_discoverable)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_revoked_resources_are_retained_and_discoverable ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_show_and_discovery_only_project_safe_fields (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_show_and_discovery_only_project_safe_fields)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_show_and_discovery_only_project_safe_fields ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_waiting_cancel_is_discoverable_as_closed_event (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_waiting_cancel_is_discoverable_as_closed_event)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_waiting_cancel_is_discoverable_as_closed_event ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_wrong_cell_project_role_and_revision_refuse (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_wrong_cell_project_role_and_revision_refuse)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_wrong_cell_project_role_and_revision_refuse ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_wrong_instance_and_invalid_action_are_bounded_errors (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_wrong_instance_and_invalid_action_are_bounded_errors)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_wrong_instance_and_invalid_action_are_bounded_errors ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_active_lun_arbitrary_updates_and_destroy_blocked (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_active_lun_arbitrary_updates_and_destroy_blocked)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_active_lun_arbitrary_updates_and_destroy_blocked ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_admission_both_orders_and_unmanaged_independence (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_admission_both_orders_and_unmanaged_independence)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_admission_both_orders_and_unmanaged_independence ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_attach_result_finish_replay_and_late_compute_completion (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_attach_result_finish_replay_and_late_compute_completion)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_attach_result_finish_replay_and_late_compute_completion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_begin_rejects_missing_or_wrong_project_and_owner (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_begin_rejects_missing_or_wrong_project_and_owner)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_begin_rejects_missing_or_wrong_project_and_owner ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_counter_does_not_change_observed_instance_timestamp (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_counter_does_not_change_observed_instance_timestamp)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_counter_does_not_change_observed_instance_timestamp ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_direct_hardware_metadata_writer_cannot_bypass_guard (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_direct_hardware_metadata_writer_cannot_bypass_guard)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_direct_hardware_metadata_writer_cannot_bypass_guard ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_dispatch_blocks_revocation_until_exact_confirmation (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_dispatch_blocks_revocation_until_exact_confirmation)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_dispatch_blocks_revocation_until_exact_confirmation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_forged_local_object_fields_are_not_repository_authority (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_forged_local_object_fields_are_not_repository_authority)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_forged_local_object_fields_are_not_repository_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_grant_type_substitution_is_rejected (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_grant_type_substitution_is_rejected)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_grant_type_substitution_is_rejected ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_hardware_aba_invalidates_but_observations_do_not (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_hardware_aba_invalidates_but_observations_do_not)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_hardware_aba_invalidates_but_observations_do_not ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_hardware_system_metadata_change_is_guarded (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_hardware_system_metadata_change_is_guarded)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_hardware_system_metadata_change_is_guarded ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_host_aba_preserves_unresolved_grant_without_new_authority (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_host_aba_preserves_unresolved_grant_without_new_authority)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_host_aba_preserves_unresolved_grant_without_new_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lifecycle_aba_cannot_restore_old_unmanaged_authority (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lifecycle_aba_cannot_restore_old_unmanaged_authority)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lifecycle_aba_cannot_restore_old_unmanaged_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lifecycle_stop_task_and_backstop (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lifecycle_stop_task_and_backstop)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lifecycle_stop_task_and_backstop ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lost_claim_reply_and_late_receiver_gain_no_authority (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_claim_reply_and_late_receiver_gain_no_authority)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_claim_reply_and_late_receiver_gain_no_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lost_dispatch_response_never_grants_caller_send (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_dispatch_response_never_grants_caller_send)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_dispatch_response_never_grants_caller_send ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lost_local_reply_reads_named_result_without_second_write (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_local_reply_reads_named_result_without_second_write)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_local_reply_reads_named_result_without_second_write ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_managed_exclusive_and_no_pretend_descriptor_success (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_managed_exclusive_and_no_pretend_descriptor_success)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_managed_exclusive_and_no_pretend_descriptor_success ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_missing_required_receipt_blocks_later_phase (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_missing_required_receipt_blocks_later_phase)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_missing_required_receipt_blocks_later_phase ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_peer_runs_outside_transaction_and_finish_reply_loss (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_native_peer_runs_outside_transaction_and_finish_reply_loss)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_native_peer_runs_outside_transaction_and_finish_reply_loss ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_no_native_grant_from_local_phase_or_wrong_hash (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_no_native_grant_from_local_phase_or_wrong_hash)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_no_native_grant_from_local_phase_or_wrong_hash ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_old_sealed_local_writer_cannot_run_after_revoke (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_old_sealed_local_writer_cannot_run_after_revoke)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_old_sealed_local_writer_cannot_run_after_revoke ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_owner_and_revision_types_are_exact (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_owner_and_revision_types_are_exact)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_owner_and_revision_types_are_exact ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_project_rebinding_is_not_an_observational_update (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_project_rebinding_is_not_an_observational_update)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_project_rebinding_is_not_an_observational_update ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_queued_claim_after_aba_cannot_reacquire_authority (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_queued_claim_after_aba_cannot_reacquire_authority)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_queued_claim_after_aba_cannot_reacquire_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_replay_scoped_and_generation_not_reused (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_replay_scoped_and_generation_not_reused)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_replay_scoped_and_generation_not_reused ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_reserved_bdm_and_receipt_are_atomic_and_named (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_reserved_bdm_and_receipt_are_atomic_and_named)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_reserved_bdm_and_receipt_are_atomic_and_named ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_revoke_before_dispatch_and_queued_receiver (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_revoke_before_dispatch_and_queued_receiver)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_revoke_before_dispatch_and_queued_receiver ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_scope_and_admin_before_action_replay (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_scope_and_admin_before_action_replay)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_scope_and_admin_before_action_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_sealed_resource_substitution_and_stale_owner_rejected (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_sealed_resource_substitution_and_stale_owner_rejected)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_sealed_resource_substitution_and_stale_owner_rejected ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_second_reservation_cannot_reuse_existing_device_name (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_second_reservation_cannot_reuse_existing_device_name)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_second_reservation_cannot_reuse_existing_device_name ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_stop_receipt_finishes_only_its_task (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_stop_receipt_finishes_only_its_task)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_stop_receipt_finishes_only_its_task ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_unknown_retains_grant_results_and_exclusion (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_unknown_retains_grant_results_and_exclusion)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_unknown_retains_grant_results_and_exclusion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_waiting_record_blocks_first_lun_without_native_authority (nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_waiting_record_blocks_first_lun_without_native_authority)
+nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_waiting_record_blocks_first_lun_without_native_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_stop_receipt_requires_boolean_not_numeric_success (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_native_stop_receipt_requires_boolean_not_numeric_success)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_native_stop_receipt_requires_boolean_not_numeric_success ... ok
+test_no_user_flow_callable_or_nonfinite_json (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_no_user_flow_callable_or_nonfinite_json)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_no_user_flow_callable_or_nonfinite_json ... ok
+test_only_fixed_phases_and_kind_are_accepted (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_only_fixed_phases_and_kind_are_accepted)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_only_fixed_phases_and_kind_are_accepted ... ok
+test_active_lun_arbitrary_updates_and_destroy_blocked (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_active_lun_arbitrary_updates_and_destroy_blocked)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_active_lun_arbitrary_updates_and_destroy_blocked ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_admission_both_orders_and_unmanaged_independence (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_admission_both_orders_and_unmanaged_independence)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_admission_both_orders_and_unmanaged_independence ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_admission_rolls_back_counter_and_insert (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_admission_rolls_back_counter_and_insert)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_admission_rolls_back_counter_and_insert ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_attach_result_finish_replay_and_late_compute_completion (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_attach_result_finish_replay_and_late_compute_completion)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_attach_result_finish_replay_and_late_compute_completion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_begin_rejects_missing_or_wrong_project_and_owner (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_begin_rejects_missing_or_wrong_project_and_owner)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_begin_rejects_missing_or_wrong_project_and_owner ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_counter_does_not_change_observed_instance_timestamp (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_counter_does_not_change_observed_instance_timestamp)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_counter_does_not_change_observed_instance_timestamp ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_direct_hardware_metadata_writer_cannot_bypass_guard (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_direct_hardware_metadata_writer_cannot_bypass_guard)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_direct_hardware_metadata_writer_cannot_bypass_guard ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_dispatch_blocks_revocation_until_exact_confirmation (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_dispatch_blocks_revocation_until_exact_confirmation)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_dispatch_blocks_revocation_until_exact_confirmation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_grant_type_substitution_is_rejected (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_grant_type_substitution_is_rejected)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_grant_type_substitution_is_rejected ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_hardware_aba_invalidates_but_observations_do_not (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_hardware_aba_invalidates_but_observations_do_not)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_hardware_aba_invalidates_but_observations_do_not ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_hardware_system_metadata_change_is_guarded (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_hardware_system_metadata_change_is_guarded)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_hardware_system_metadata_change_is_guarded ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_host_aba_preserves_unresolved_grant_without_new_authority (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_host_aba_preserves_unresolved_grant_without_new_authority)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_host_aba_preserves_unresolved_grant_without_new_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lifecycle_aba_cannot_restore_old_unmanaged_authority (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_lifecycle_aba_cannot_restore_old_unmanaged_authority)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_lifecycle_aba_cannot_restore_old_unmanaged_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lifecycle_stop_task_and_backstop (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_lifecycle_stop_task_and_backstop)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_lifecycle_stop_task_and_backstop ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_local_rollback_includes_bdm_receipt_and_revision (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_local_rollback_includes_bdm_receipt_and_revision)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_local_rollback_includes_bdm_receipt_and_revision ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_managed_exclusive_and_no_pretend_descriptor_success (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_managed_exclusive_and_no_pretend_descriptor_success)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_managed_exclusive_and_no_pretend_descriptor_success ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_missing_required_receipt_blocks_later_phase (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_missing_required_receipt_blocks_later_phase)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_missing_required_receipt_blocks_later_phase ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_no_native_grant_from_local_phase_or_wrong_hash (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_no_native_grant_from_local_phase_or_wrong_hash)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_no_native_grant_from_local_phase_or_wrong_hash ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_old_sealed_local_writer_cannot_run_after_revoke (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_old_sealed_local_writer_cannot_run_after_revoke)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_old_sealed_local_writer_cannot_run_after_revoke ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_owner_and_revision_types_are_exact (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_owner_and_revision_types_are_exact)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_owner_and_revision_types_are_exact ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_project_rebinding_is_not_an_observational_update (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_project_rebinding_is_not_an_observational_update)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_project_rebinding_is_not_an_observational_update ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_queued_claim_after_aba_cannot_reacquire_authority (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_queued_claim_after_aba_cannot_reacquire_authority)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_queued_claim_after_aba_cannot_reacquire_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_replay_scoped_and_generation_not_reused (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_replay_scoped_and_generation_not_reused)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_replay_scoped_and_generation_not_reused ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_reserved_bdm_and_receipt_are_atomic_and_named (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_reserved_bdm_and_receipt_are_atomic_and_named)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_reserved_bdm_and_receipt_are_atomic_and_named ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_revoke_before_dispatch_and_queued_receiver (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_revoke_before_dispatch_and_queued_receiver)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_revoke_before_dispatch_and_queued_receiver ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_scope_and_admin_before_action_replay (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_scope_and_admin_before_action_replay)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_scope_and_admin_before_action_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_sealed_resource_substitution_and_stale_owner_rejected (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_sealed_resource_substitution_and_stale_owner_rejected)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_sealed_resource_substitution_and_stale_owner_rejected ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_second_reservation_cannot_reuse_existing_device_name (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_second_reservation_cannot_reuse_existing_device_name)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_second_reservation_cannot_reuse_existing_device_name ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_stop_receipt_finishes_only_its_task (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_stop_receipt_finishes_only_its_task)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_stop_receipt_finishes_only_its_task ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_unknown_retains_grant_results_and_exclusion (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_unknown_retains_grant_results_and_exclusion)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_unknown_retains_grant_results_and_exclusion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_waiting_record_blocks_first_lun_without_native_authority (nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_waiting_record_blocks_first_lun_without_native_authority)
+nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_waiting_record_blocks_first_lun_without_native_authority ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_duplicate_events_overlap_and_fresh_retry_coalesces (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_duplicate_events_overlap_and_fresh_retry_coalesces)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_duplicate_events_overlap_and_fresh_retry_coalesces ... ok
+test_event_admits_after_independent_ordinary_wins_overlap (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_event_admits_after_independent_ordinary_wins_overlap)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_event_admits_after_independent_ordinary_wins_overlap ... ok
+test_loser_fresh_session_admits_second_unmanaged_token (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_loser_fresh_session_admits_second_unmanaged_token)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_loser_fresh_session_admits_second_unmanaged_token ... ok
+test_lun_wins_true_overlap_and_ordinary_leaves_no_token (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_lun_wins_true_overlap_and_ordinary_leaves_no_token)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_lun_wins_true_overlap_and_ordinary_leaves_no_token ... ok
+test_ordinary_admits_after_independent_event_wins_overlap (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_ordinary_admits_after_independent_event_wins_overlap)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_ordinary_admits_after_independent_event_wins_overlap ... ok
+test_ordinary_wins_true_overlap_and_lun_leaves_no_topology (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_ordinary_wins_true_overlap_and_lun_leaves_no_topology)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_ordinary_wins_true_overlap_and_lun_leaves_no_topology ... ok
+test_waiting_cancellation_wins_overlapping_admission (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_waiting_cancellation_wins_overlapping_admission)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_waiting_cancellation_wins_overlapping_admission ... ok
+test_lossless_nested_protected_fields_and_old_version_refusal (nova.tests.unit.objects.test_device_mutation.DeviceMutationObjectTest.test_lossless_nested_protected_fields_and_old_version_refusal)
+nova.tests.unit.objects.test_device_mutation.DeviceMutationObjectTest.test_lossless_nested_protected_fields_and_old_version_refusal ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_lossless_nested_protected_fields_and_old_version_refusal (nova.tests.unit.objects.test_device_mutation.RemoteDeviceMutationObjectTest.test_lossless_nested_protected_fields_and_old_version_refusal)
+nova.tests.unit.objects.test_device_mutation.RemoteDeviceMutationObjectTest.test_lossless_nested_protected_fields_and_old_version_refusal ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_list_obj_make_compatible (nova.tests.unit.objects.test_objects.TestObjectVersions.test_list_obj_make_compatible)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_list_obj_make_compatible ... ok
+test_list_obj_make_compatible_when_no_objects (nova.tests.unit.objects.test_objects.TestObjectVersions.test_list_obj_make_compatible_when_no_objects)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_list_obj_make_compatible_when_no_objects ... ok
+test_obj_make_compatible (nova.tests.unit.objects.test_objects.TestObjectVersions.test_obj_make_compatible)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_obj_make_compatible ... ok
+test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions ... ok
+test_add_fixed_ip_to_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_add_fixed_ip_to_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_add_fixed_ip_to_instance ... ok
+test_allow_share (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_allow_share)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_allow_share ... ok
+test_attach_interface (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_interface)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_interface ... ok
+test_attach_volume (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_volume)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_volume ... ok
+test_auto_pin (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin ... ok
+test_auto_pin_caches (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin_caches)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin_caches ... ok
+test_auto_pin_fails_if_too_old (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin_fails_if_too_old)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin_fails_if_too_old ... ok
+test_auto_pin_with_service_version_zero (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin_with_service_version_zero)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_auto_pin_with_service_version_zero ... ok
+test_backup_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_backup_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_backup_instance ... ok
+test_build_and_run_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_build_and_run_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_build_and_run_instance ... ok
+test_build_and_run_instance_old_rpcapi (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_build_and_run_instance_old_rpcapi)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_build_and_run_instance_old_rpcapi ... ok
+test_cache_image (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_cache_image)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_cache_image ... ok
+test_cache_image_pinned (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_cache_image_pinned)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_cache_image_pinned ... ok
+test_check_can_live_migrate_destination (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_can_live_migrate_destination)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_can_live_migrate_destination ... ok
+test_check_can_live_migrate_destination_backlevel (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_can_live_migrate_destination_backlevel)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_can_live_migrate_destination_backlevel ... ok
+test_check_instance_shared_storage (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_instance_shared_storage)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_instance_shared_storage ... ok
+test_check_instance_shared_storage_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_instance_shared_storage_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_check_instance_shared_storage_old_compute ... ok
+test_confirm_resize_call (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_resize_call)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_resize_call ... ok
+test_confirm_resize_cast (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_resize_cast)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_resize_cast ... ok
+test_confirm_snapshot_based_resize_at_source (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_snapshot_based_resize_at_source)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_snapshot_based_resize_at_source ... ok
+test_confirm_snapshot_based_resize_at_source_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_snapshot_based_resize_at_source_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_confirm_snapshot_based_resize_at_source_old_compute ... ok
+test_deny_share (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_deny_share)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_deny_share ... ok
+test_detach_interface (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_interface)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_interface ... ok
+test_detach_volume (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_volume)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_volume ... ok
+test_drop_move_claim_at_destination (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_drop_move_claim_at_destination)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_drop_move_claim_at_destination ... ok
+test_external_instance_event (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_external_instance_event)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_external_instance_event ... ok
+test_finish_resize (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_resize)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_resize ... ok
+test_finish_resize_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_resize_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_resize_old_compute ... ok
+test_finish_revert_resize (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_resize)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_resize ... ok
+test_finish_revert_resize_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_resize_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_resize_old_compute ... ok
+test_finish_revert_snapshot_based_resize_at_source (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_snapshot_based_resize_at_source)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_snapshot_based_resize_at_source ... ok
+test_finish_revert_snapshot_based_resize_at_source_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_snapshot_based_resize_at_source_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_revert_snapshot_based_resize_at_source_old_compute ... ok
+test_finish_snapshot_based_resize_at_dest (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_snapshot_based_resize_at_dest)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_snapshot_based_resize_at_dest ... ok
+test_finish_snapshot_based_resize_at_dest_6_0_non_compat (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_snapshot_based_resize_at_dest_6_0_non_compat)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_snapshot_based_resize_at_dest_6_0_non_compat ... ok
+test_finish_snapshot_based_resize_at_dest_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_snapshot_based_resize_at_dest_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_finish_snapshot_based_resize_at_dest_old_compute ... ok
+test_get_console_output (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_console_output)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_console_output ... ok
+test_get_diagnostics (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_diagnostics)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_diagnostics ... ok
+test_get_host_uptime (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_host_uptime)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_host_uptime ... ok
+test_get_instance_diagnostics (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_instance_diagnostics)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_instance_diagnostics ... ok
+test_get_mks_console (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_mks_console)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_mks_console ... ok
+test_get_serial_console (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_serial_console)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_serial_console ... ok
+test_get_spice_console (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_spice_console)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_spice_console ... ok
+test_get_vnc_console (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_vnc_console)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_get_vnc_console ... ok
+test_host_maintenance_mode (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_host_maintenance_mode)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_host_maintenance_mode ... ok
+test_host_power_action (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_host_power_action)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_host_power_action ... ok
+test_inject_network_info (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_inject_network_info)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_inject_network_info ... ok
+test_live_migration (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_live_migration)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_live_migration ... ok
+test_live_migration_abort (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_live_migration_abort)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_live_migration_abort ... ok
+test_live_migration_force_complete (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_live_migration_force_complete)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_live_migration_force_complete ... ok
+test_lun_execute_requires_67_without_fallback (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_execute_requires_67_without_fallback)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_execute_requires_67_without_fallback ... ok
+test_lun_preflight_rejects_invalid_capacity_response (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_preflight_rejects_invalid_capacity_response)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_preflight_rejects_invalid_capacity_response ... ok
+test_lun_preflight_rejects_unknown_contract_response (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_preflight_rejects_unknown_contract_response)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_preflight_rejects_unknown_contract_response ... ok
+test_lun_preflight_requires_67_without_fallback (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_preflight_requires_67_without_fallback)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_lun_preflight_requires_67_without_fallback ... ok
+test_pause_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_pause_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_pause_instance ... ok
+test_post_live_migration_at_destination (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_post_live_migration_at_destination)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_post_live_migration_at_destination ... ok
+test_pre_live_migration (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_pre_live_migration)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_pre_live_migration ... ok
+test_prep_resize (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_resize)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_resize ... ok
+test_prep_resize_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_resize_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_resize_old_compute ... ok
+test_prep_snapshot_based_resize_at_dest (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_dest)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_dest ... ok
+test_prep_snapshot_based_resize_at_dest_6_0_non_compat (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_dest_6_0_non_compat)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_dest_6_0_non_compat ... ok
+test_prep_snapshot_based_resize_at_dest_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_dest_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_dest_old_compute ... ok
+test_prep_snapshot_based_resize_at_source (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_source)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_source ... ok
+test_prep_snapshot_based_resize_at_source_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_source_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_prep_snapshot_based_resize_at_source_old_compute ... ok
+test_quiesce_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_quiesce_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_quiesce_instance ... ok
+test_reboot_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_reboot_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_reboot_instance ... ok
+test_rebuild_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance ... ok
+test_rebuild_instance_evacuate_old_rpcapi (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance_evacuate_old_rpcapi)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance_evacuate_old_rpcapi ... ok
+test_rebuild_instance_old_rpcapi (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance_old_rpcapi)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance_old_rpcapi ... ok
+test_rebuild_instance_vol_backed_old_rpcapi (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance_vol_backed_old_rpcapi)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rebuild_instance_vol_backed_old_rpcapi ... ok
+test_remove_fixed_ip_from_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_fixed_ip_from_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_fixed_ip_from_instance ... ok
+test_remove_volume_connection (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_volume_connection)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_volume_connection ... ok
+test_rescue_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rescue_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_rescue_instance ... ok
+test_reserve_block_device_name (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_reserve_block_device_name)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_reserve_block_device_name ... ok
+test_resize_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_resize_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_resize_instance ... ok
+test_resize_instance_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_resize_instance_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_resize_instance_old_compute ... ok
+test_restore_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_restore_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_restore_instance ... ok
+test_resume_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_resume_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_resume_instance ... ok
+test_revert_resize (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_resize)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_resize ... ok
+test_revert_resize_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_resize_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_resize_old_compute ... ok
+test_revert_snapshot_based_resize_at_dest (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_snapshot_based_resize_at_dest)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_snapshot_based_resize_at_dest ... ok
+test_revert_snapshot_based_resize_at_dest_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_snapshot_based_resize_at_dest_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_revert_snapshot_based_resize_at_dest_old_compute ... ok
+test_set_admin_password (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_set_admin_password)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_set_admin_password ... ok
+test_set_host_enabled (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_set_host_enabled)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_set_host_enabled ... ok
+test_shelve_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_instance ... ok
+test_shelve_instance_old_rpcapi (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_instance_old_rpcapi)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_instance_old_rpcapi ... ok
+test_shelve_offload_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_offload_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_offload_instance ... ok
+test_shelve_offload_instance_old_rpcapi (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_offload_instance_old_rpcapi)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_shelve_offload_instance_old_rpcapi ... ok
+test_snapshot_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_snapshot_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_snapshot_instance ... ok
+test_soft_delete_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_soft_delete_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_soft_delete_instance ... ok
+test_start_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_start_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_start_instance ... ok
+test_stop_instance_call (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_stop_instance_call)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_stop_instance_call ... ok
+test_stop_instance_cast (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_stop_instance_cast)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_stop_instance_cast ... ok
+test_supports_instance_boot_order (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_supports_instance_boot_order)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_supports_instance_boot_order ... ok
+test_supports_numa_live_migration (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_supports_numa_live_migration)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_supports_numa_live_migration ... ok
+test_suspend_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_suspend_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_suspend_instance ... ok
+test_swap_volume (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_swap_volume)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_swap_volume ... ok
+test_terminate_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_terminate_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_terminate_instance ... ok
+test_trigger_crash_dump (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_trigger_crash_dump)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_trigger_crash_dump ... ok
+test_unpause_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unpause_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unpause_instance ... ok
+test_unquiesce_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unquiesce_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unquiesce_instance ... ok
+test_unrescue_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unrescue_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unrescue_instance ... ok
+test_unshelve_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unshelve_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unshelve_instance ... ok
+test_unshelve_instance_old_compute (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unshelve_instance_old_compute)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_unshelve_instance_old_compute ... ok
+test_validate_console_port (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_validate_console_port)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_validate_console_port ... ok
+test_version_cap_all_cells (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_version_cap_all_cells)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_version_cap_all_cells ... ok
+test_version_cap_all_cells_no_access (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_version_cap_all_cells_no_access)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_version_cap_all_cells_no_access ... ok
+test_version_cap_no_computes_log_once (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_version_cap_no_computes_log_once)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_version_cap_no_computes_log_once ... ok
+test_volume_snapshot_create (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_volume_snapshot_create)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_volume_snapshot_create ... ok
+test_volume_snapshot_delete (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_volume_snapshot_delete)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_volume_snapshot_delete ... ok
+
+----------------------------------------------------------------------
+Ran 206 tests in 6.120s
+
+OK
+
+EXIT 0 ELAPSED 7.957

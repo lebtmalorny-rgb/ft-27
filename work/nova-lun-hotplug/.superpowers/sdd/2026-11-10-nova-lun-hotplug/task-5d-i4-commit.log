@@ -1,0 +1,21 @@
+COMMAND git rev-parse HEAD HEAD^
+1fe710bb5484e12afa41972f48d04e196bdafcef
+2ba5d9b7d242eaa7f07938972c6c96e9e0a96678
+EXIT 0
+COMMAND git status --short
+EXIT 0
+COMMAND git diff --check HEAD^ HEAD
+EXIT 0
+COMMAND git show --format=fuller --stat HEAD
+commit 1fe710bb5484e12afa41972f48d04e196bdafcef
+Author:     Lebt <lebtmalorny@gmail.com>
+AuthorDate: Fri Nov 13 19:19:22 2026 +0300
+Commit:     Lebt <lebtmalorny@gmail.com>
+CommitDate: Fri Nov 13 19:19:22 2026 +0300
+
+    Validate fresh cell database identity before cache reuse
+
+ nova/db/main/lun_target.py                 |  13 ++++
+ nova/tests/unit/compute/test_lun_target.py | 117 +++++++++++++++++++++++++++++
+ 2 files changed, 130 insertions(+)
+EXIT 0

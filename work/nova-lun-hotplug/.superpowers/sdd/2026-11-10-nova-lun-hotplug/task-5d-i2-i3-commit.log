@@ -1,0 +1,31 @@
+COMMAND git rev-parse HEAD HEAD^
+2ba5d9b7d242eaa7f07938972c6c96e9e0a96678
+4a84762d9a5df8c4991f04786edd46fe9ae3e779
+EXIT 0
+COMMAND git status --short
+EXIT 0
+COMMAND git diff --check HEAD^ HEAD
+EXIT 0
+COMMAND git show --format=fuller --stat HEAD
+commit 2ba5d9b7d242eaa7f07938972c6c96e9e0a96678
+Author:     Lebt <lebtmalorny@gmail.com>
+AuthorDate: Fri Nov 13 19:00:26 2026 +0300
+Commit:     Lebt <lebtmalorny@gmail.com>
+CommitDate: Fri Nov 13 19:00:26 2026 +0300
+
+    Fix adopted boot release and complete BDM consumers
+
+ nova/compute/lun_startup.py                      |   4 +
+ nova/compute/lun_target.py                       |  55 +++++-
+ nova/db/main/lun_hotplug.py                      |  14 +-
+ nova/db/main/lun_target.py                       |  94 ++++++++--
+ nova/db/main/startup.py                          |  10 +-
+ nova/tests/unit/compute/test_lun_adoption.py     | 195 +++++++++++++++++++++
+ nova/tests/unit/compute/test_lun_target.py       | 212 ++++++++++++++++++++++-
+ nova/tests/unit/virt/libvirt/test_driver.py      |  48 ++++-
+ nova/tests/unit/virt/libvirt/test_lun_hotplug.py |  10 ++
+ nova/virt/libvirt/driver.py                      |   3 +
+ nova/virt/libvirt/lun_boot.py                    |  55 ++++--
+ nova/virt/libvirt/lun_hotplug.py                 |  17 +-
+ 12 files changed, 667 insertions(+), 50 deletions(-)
+EXIT 0

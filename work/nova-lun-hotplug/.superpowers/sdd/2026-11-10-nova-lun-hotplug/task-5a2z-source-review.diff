@@ -1,0 +1,440 @@
+diff --git a/nova/compute/api.py b/nova/compute/api.py
+index 4e00b64..903f8ed 100644
+--- a/nova/compute/api.py
++++ b/nova/compute/api.py
+@@ -6217,7 +6217,8 @@ class API:
+         def do_volume_snapshot_create(self, context, instance):
+             from nova.compute import storage_mutation
+             from nova.compute import storage_snapshot
+-            transport = getattr(self, '_storage_snapshot_transport', None)
++            transport = (getattr(self, '_storage_snapshot_transport', None) or
++                         storage_mutation.selected_transport(self))
+             if transport is not None:
+                 storage_snapshot.produce(context, instance, bdm,
+                     create_info.get('snapshot_id'), create_info,
+@@ -6262,7 +6263,8 @@ class API:
+ 
+             from nova.compute import storage_mutation
+             from nova.compute import storage_snapshot
+-            transport = getattr(self, '_storage_snapshot_transport', None)
++            transport = (getattr(self, '_storage_snapshot_transport', None) or
++                         storage_mutation.selected_transport(self))
+             if transport is not None:
+                 storage_snapshot.produce(context, instance, bdm, snapshot_id,
+                     delete_info, 'volume_snapshot_delete', transport)
+diff --git a/nova/compute/device_mutation.py b/nova/compute/device_mutation.py
+index 8340805..e11f7d7 100644
+--- a/nova/compute/device_mutation.py
++++ b/nova/compute/device_mutation.py
+@@ -16,6 +16,7 @@ from oslo_utils import uuidutils
+ 
+ from nova.compute import device_mutation_contract as contract
+ from nova.compute import device_mutation_repository as repository
++from nova.compute import mutation_native
+ from nova import objects
+ from nova import utils
+ 
+@@ -45,25 +46,21 @@ def dispatch_attach(context, token_id, *, instance_uuid, project_id,
+     return _AttachInvocation(context, record, owner, grant)
+ 
+ 
+-class _AttachInvocation:
++class _AttachInvocation(mutation_native.NativeControl):
+     _phase = 'compute_volume_attach'
+ 
+     def __init__(self, context, record, owner, grant):
++        super().__init__()
+         self._context = context
+         self._record = copy.deepcopy(record)
+         self._owner = copy.deepcopy(owner)
+         self._grant = copy.deepcopy(grant)
+         # State is shared with original/native threads. Never yield, perform
+         # RPC, invoke a callback or lazily load an OVO while holding this lock.
+-        self._lock = _NATIVE_THREAD.allocate_lock()
+         self._owner_thread = _NATIVE_THREAD.get_ident()
+         # RPCful operations stay on the creator's native thread. Greenlets
+         # there serialize cooperatively, without blocking that thread's hub.
+         self._rpc_lock = semaphore.Semaphore(1)
+-        self._started = False
+-        self._settled = False
+-        self._workers = 0
+-        self._uncertain = False
+         self._device = None
+ 
+     @property
+@@ -75,34 +72,6 @@ class _AttachInvocation:
+     def grant(self):
+         return copy.deepcopy(self._grant)
+ 
+-    @property
+-    def uncertain(self):
+-        with self._lock:
+-            return self._uncertain
+-
+-    def _ready(self):
+-        if self._uncertain:
+-            contract.conflict()
+-
+-    def mark_incomplete(self):
+-        with self._lock:
+-            self._uncertain = True
+-
+-    def check_native(self):
+-        """Local grant state; safe from an explicitly registered worker."""
+-        with self._lock:
+-            self._ready()
+-            if not self._started or self._settled or not self._workers:
+-                contract.conflict()
+-
+-    def native_call(self, function, *args, **kwargs):
+-        # No repository/OVO/RPC here. Results return through worker joins to
+-        # the owner context before checkpoint, authority or confirmation RPC.
+-        with self.worker():
+-            result = function(*args, **kwargs)
+-            self.check_native()
+-            return result
+-
+     @contextlib.contextmanager
+     def _rpc(self):
+         if _NATIVE_THREAD.get_ident() != self._owner_thread:
+@@ -146,37 +115,7 @@ class _AttachInvocation:
+                     contract.conflict()
+                 self._started = True
+                 self._workers = 1
+-        # Helper and its subcalls can yield freely. Neither lock is retained.
+-        try:
+-            result = helper()
+-        except BaseException:
+-            self.mark_incomplete()
+-            raise
+-        else:
+-            with self._lock:
+-                self._settled = True
+-            return result
+-        finally:
+-            with self._lock:
+-                self._workers -= 1
+-
+-    @contextlib.contextmanager
+-    def worker(self):
+-        # Register before launching a subcall; explicitly pass this same scope
+-        # to the worker. Never infer scope through thread/context globals.
+-        with self._lock:
+-            self._ready()
+-            if not self._started or self._settled:
+-                contract.conflict()
+-            self._workers += 1
+-        try:
+-            yield self
+-        except BaseException:
+-            self.mark_incomplete()
+-            raise
+-        finally:
+-            with self._lock:
+-                self._workers -= 1
++        return self._run_native_helper(helper)
+ 
+     def _validate_device(self, device, record):
+         # OVO reads may lazy-load: this runs outside the native state lock.
+diff --git a/nova/compute/lun_hotplug.py b/nova/compute/lun_hotplug.py
+index d67b74d..9d76b60 100644
+--- a/nova/compute/lun_hotplug.py
++++ b/nova/compute/lun_hotplug.py
+@@ -13,11 +13,13 @@ import hashlib
+ import os
+ import re
+ 
++from eventlet import patcher
+ from oslo_concurrency import lockutils
+ from oslo_serialization import jsonutils
+ from oslo_utils import uuidutils
+ 
+ from nova.compute import lun_hotplug_repository as repository
++from nova.compute import mutation_native
+ from nova.compute import task_states
+ import nova.conf
+ from nova import exception
+@@ -142,6 +144,65 @@ class XMLSnapshot:
+         return self.xml
+ 
+ 
++class _ConnectionInvocation(mutation_native.NativeControl):
++    """Live winning-dispatch capability, never reconstructed from a row."""
++
++    def __init__(self, execution):
++        super().__init__()
++        self._execution = execution
++        self._owner_thread = patcher.original('_thread').get_ident()
++        self._dispatch = execution._dispatch
++        self._owner = copy.deepcopy(execution.owner)
++        self._binding = self._identity()
++        self._removal = False
++
++    def _identity(self):
++        op = self._execution.op
++        return {key: copy.deepcopy(op[key]) for key in (
++            'id', 'instance_uuid', 'project_id', 'host', 'executor_id',
++            'generation', 'phase', 'revision', 'native_intents')}
++
++    def check_authority(self):
++        if patcher.original('_thread').get_ident() != self._owner_thread:
++            self.mark_incomplete()
++            raise exception.LunHotplugConflict()
++        execution = self._execution
++        execution.check_guard()
++        if (execution._dispatch != self._dispatch or
++                execution.owner != self._owner or
++                self._identity() != self._binding):
++            self.mark_incomplete()
++            raise exception.LunHotplugConflict()
++        if self._dispatch[0] == 'connect':
++            execution.connection()
++        else:
++            execution.detach_send_guard()
++
++    def run_helper(self, helper):
++        self.check_authority()
++        if self._dispatch[0] == 'disconnect':
++            self._execution.detach_send_guard()
++            self._removal = True
++        with self._lock:
++            self._ready()
++            if self._started:
++                raise exception.LunHotplugConflict()
++            self._started, self._workers = True, 1
++        return self._run_native_helper(helper)
++
++    def require_removal(self):
++        # The exact sealed removal prerequisites were checked by the owner
++        # while this unrevokeable dispatch was held. Workers do no RPC.
++        self.check_native()
++        if not self._removal:
++            self.mark_incomplete()
++            raise exception.LunHotplugConflict()
++
++    def verify(self):
++        self.require_settled()
++        self.check_authority()
++
++
+ class Executor:
+     def __init__(self, manager):
+         self.manager = manager
+@@ -174,8 +235,16 @@ class Executor:
+                     execution.detach()
+                 else:
+                     raise exception.LunHotplugUnsupported()
+-            except Exception:
++            except BaseException as exc:
+                 # Exception text may contain secrets/XML: never journal it.
++                if not isinstance(exc, Exception):
++                    try:
++                        execution.fail()
++                    except BaseException:
++                        # Preserve the original cancellation even if durable
++                        # recording fails. DISPATCHED remains held on restart.
++                        pass
++                    raise
+                 execution.fail()
+             return self.observe(execution.op)
+ 
+@@ -314,12 +383,29 @@ class _Execution:
+             self.context, self.op['id'], self.op['revision'], phase,
+             self.owner)
+         self._dispatch = (phase, self.op['revision'])
++        scope = (_ConnectionInvocation(self)
++                 if phase in ('connect', 'disconnect') else None)
+         try:
+             self.check_guard()
+             saved = self.sealed(phase)
++            if scope is not None:
++                self._connection_scope = scope
++                result = scope.run_helper(lambda: send(saved))
++                scope.verify()
++                observe(saved, result)
++                scope.verify()
++                self.op = repository.confirm(
++                    self.context, self.op['id'], self.op['revision'], phase,
++                    self.owner)
++                return result
+             result = send(saved)
++        except BaseException:
++            if scope is not None:
++                scope.mark_incomplete()
++            raise
+         finally:
+             self._dispatch = None
++            self._connection_scope = None
+         self.check_guard()
+         observe(saved, result)
+         self.check_guard()
+@@ -493,9 +579,13 @@ class _Execution:
+     def attach(self):
+         request = request_contract(self.op['request'])
+         if (not CONF.compute.enable_lun_hotplug or
++                not CONF.compute.device_mutation_enabled or
+                 not self.manager.driver.capabilities.get(
+                     'supports_lun_hotplug', False)):
+             raise exception.LunHotplugUnsupported()
++        for family, version in (('storage', 3), ('network', 1), ('pvs', 1)):
++            self.manager.require_device_mutation_contract(
++                self.context, family, version)
+         api = self.manager.volume_api
+         volume = self.available_volume()
+         self.volume_type = volume['volume_type_id']
+@@ -596,7 +686,8 @@ class _Execution:
+             self.adapter.execute_connection(
+                 saved['intent'], current, bdm_uuid=self.op['bdm_uuid'],
+                 attachment_id=self.op['attachment_id'],
+-                before_send=self.check_guard)
++                before_send=self._connection_scope.check_authority,
++                scope=self._connection_scope)
+             return current
+ 
+         first_identity = {}
+@@ -885,7 +976,8 @@ class _Execution:
+             self.adapter.execute_connection(
+                 saved['intent'], current, bdm_uuid=self.op['bdm_uuid'],
+                 attachment_id=self.op['attachment_id'],
+-                before_send=self.detach_send_guard)
++                before_send=self.detach_send_guard,
++                scope=self._connection_scope)
+ 
+         self.run_phase(
+             'disconnect', {'intent': self.plan['connection_intent']},
+diff --git a/nova/compute/lun_hotplug_api.py b/nova/compute/lun_hotplug_api.py
+index 69dc118..14cb1a6 100644
+--- a/nova/compute/lun_hotplug_api.py
++++ b/nova/compute/lun_hotplug_api.py
+@@ -10,6 +10,7 @@ No physical wait, cleanup, or native replay belongs in the API process.
+ import oslo_messaging
+ 
+ from nova.compute import task_states
++import nova.conf
+ from nova import exception
+ from nova import objects
+ 
+@@ -45,6 +46,8 @@ def _replay(context, instance, volume_id, kind, request, key):
+ 
+ 
+ def _admit(api, context, instance, volume_id, kind, request, key):
++    if kind == 'attach' and not nova.conf.CONF.compute.device_mutation_enabled:
++        raise exception.LunHotplugUnsupported()
+     if instance.locked and not context.is_admin:
+         raise exception.InstanceIsLocked(instance_uuid=instance.uuid)
+     if (instance.vm_state != 'active' or instance.task_state is not None or
+diff --git a/nova/compute/storage_mutation.py b/nova/compute/storage_mutation.py
+index 6f6c24e..a9173d5 100644
+--- a/nova/compute/storage_mutation.py
++++ b/nova/compute/storage_mutation.py
+@@ -2,9 +2,9 @@
+ # not use this file except in compliance with the License. You may obtain
+ # a copy at http://www.apache.org/licenses/LICENSE-2.0
+ 
+-"""Internal storage producers. Public RPC routing remains deliberately closed.
++"""Owned storage producers using the fixed public token transport.
+ 
+-The injected transport is an internal integration seam, never a request field
++The selected transport is never a request field
+ or an optional argument on legacy compute RPC. It transports only the token,
+ handoff generation and fixed step; receivers reload all protected arguments.
+ """
+@@ -30,9 +30,9 @@ DEPENDENCIES = {'os-brick': '6.11.1', 'keystoneauth1': '5.10.0',
+ 
+ 
+ def selected_transport(api):
+-    # API never initializes this attribute. Final5a2 closure owns a production
+-    # selector and the real RPC/service contract. No old-RPC fallback exists.
+-    return getattr(api, '_storage_mutation_transport', None)
++    # The rollout selector uses the typed wire without old-RPC fallback.
++    from nova.compute import device_mutation_wire
++    return device_mutation_wire.selected(api, '_storage_mutation_transport')
+ 
+ 
+ def reject_untracked(context, instance_uuid):
+@@ -41,6 +41,10 @@ def reject_untracked(context, instance_uuid):
+     This guard does not admit an untracked unmanaged call. Final rollout must
+     select token routing before allowing first-LUN activation on a host.
+     """
++    if nova.conf.CONF.compute.device_mutation_enabled:
++        contract.conflict()
++    objects.InstanceDeviceMutation.require_legacy_unprotected(
++        context, instance_uuid)
+     try:
+         objects.InstanceLunTopology.get_by_instance_uuid(
+             context, instance_uuid)
+diff --git a/nova/objects/device_mutation.py b/nova/objects/device_mutation.py
+index f2ce6e5..93d6f7a 100644
+--- a/nova/objects/device_mutation.py
++++ b/nova/objects/device_mutation.py
+@@ -19,8 +19,9 @@ class InstanceDeviceMutation(_JournalObject):
+     # 1.4: fixed snapshot/CI receipts and explicit unmanaged target proofs.
+     # 1.5: independently negotiated ordinary network consumers and writers.
+     # 1.6: PVS local writers and trusted WAITING event admission/receipts.
+-    VERSION = '1.6'
+-    MIN_VERSION = '1.6'
++    # 1.7: typed public dispatch, bounded discovery and safe admin closure.
++    VERSION = '1.7'
++    MIN_VERSION = '1.7'
+     fields = {
+         'id': fields.UUIDField(),
+         'instance_uuid': fields.UUIDField(),
+@@ -201,6 +202,21 @@ class InstanceDeviceMutation(_JournalObject):
+             admitted_host=admitted_host, initial_owner=initial_owner)
+         return cls._from_db(context, cls(context), row), replay
+ 
++    @base.remotable_classmethod
++    def get_event(cls, context, token_id, host):
++        return db.get_event(context, token_id, host)
++
++    @base.remotable_classmethod
++    def require_legacy_unprotected(cls, context, instance_uuid):
++        return db.require_legacy_unprotected(context, instance_uuid)
++
++    @base.remotable
++    def reconcile_confirmed(self, *, expected_revision, expected_owner,
++                            action_key):
++        self._from_db(self._context, self, db.reconcile_confirmed(
++            self._context, self.id, expected_revision=expected_revision,
++            expected_owner=expected_owner, action_key=action_key))
++
+     @base.remotable_classmethod
+     def get(cls, context, token_id, *, instance_uuid, project_id):
+         return cls._from_db(context, cls(context), db.get(
+@@ -208,10 +224,12 @@ class InstanceDeviceMutation(_JournalObject):
+             project_id=project_id))
+ 
+     @base.remotable_classmethod
+-    def list_open(cls, context, *, instance_uuid, project_id):
++    def list_open(cls, context, *, instance_uuid, project_id, limit=100,
++                  after_id=None):
+         return [cls._from_db(context, cls(context), row)
+                 for row in db.list_open(
+-            context, instance_uuid=instance_uuid, project_id=project_id)]
++            context, instance_uuid=instance_uuid, project_id=project_id,
++            limit=limit, after_id=after_id)]
+ 
+     @base.remotable
+     def handoff_owner(self, *, expected_revision, owner, next_role, next_host,
+diff --git a/nova/objects/service.py b/nova/objects/service.py
+index 2cde49c..72d1cb3 100644
+--- a/nova/objects/service.py
++++ b/nova/objects/service.py
+@@ -31,7 +31,7 @@ LOG = logging.getLogger(__name__)
+ 
+ 
+ # NOTE(danms): This is the global service version counter
+-SERVICE_VERSION = 70
++SERVICE_VERSION = 71
+ 
+ 
+ # NOTE(danms): This is our SERVICE_VERSION history. The idea is that any
+@@ -244,6 +244,8 @@ SERVICE_VERSION_HISTORY = (
+     # VolumeHotplugOperation >= 1.1 (guarded local-write revision receipt),
+     # InstanceLunTopology >= 1.0; no direct DB/old conductor fallback.
+     {'compute_rpc': '6.6'},
++    # Version 71: typed ordinary device mutation and event admission.
++    {'compute_rpc': '6.7'},
+ )
+ 
+ # This is the version after which we can rely on having a persistent

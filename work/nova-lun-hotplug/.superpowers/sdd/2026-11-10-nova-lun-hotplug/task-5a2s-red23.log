@@ -1,0 +1,152 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_installed_disconnect_finishes_only_after_exact_device_removal (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_finishes_only_after_exact_device_removal)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_finishes_only_after_exact_device_removal ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_installed_disconnect_loss_has_no_cinder_or_cleanup (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_loss_has_no_cinder_or_cleanup)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_loss_has_no_cinder_or_cleanup ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_installed_empty_discovery_cannot_settle_detach (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_empty_discovery_cannot_settle_detach)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_empty_discovery_cannot_settle_detach ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+ERROR: test_installed_disconnect_finishes_only_after_exact_device_removal (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_finishes_only_after_exact_device_removal)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_finishes_only_after_exact_device_removal
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 16:45:15,906 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 16:45:15,922 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 16:45:15,931 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 16:45:16,008 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 16:45:16,032 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 16:45:16,033 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 16:45:16,033 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 16:45:16,389 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-12 16:45:16,433 INFO [nova.compute.manager] Detaching volume 406fe9d8-188e-4bd1-9ba9-2840d24ec71a
+2026-11-12 16:45:16,434 INFO [nova.virt.block_device] Attempting to driver detach volume 406fe9d8-188e-4bd1-9ba9-2840d24ec71a from mountpoint /dev/vdb
+2026-11-12 16:45:16,435 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance 1d964e5c-f9a3-49e3-9b9d-e7d3ee6d0a05 from the persistent domain config.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 648, in test_installed_disconnect_finishes_only_after_exact_device_removal
+    self._detach_case(real=True, installed=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 636, in _detach_case
+    result = storage_mutation.receive(compute, self.context, instance,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 201, in receive
+    return _receive_detach(compute, context, instance, record,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 414, in _receive_detach
+    scope.run_helper(lambda: compute._detach_volume(context, bdm,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 150, in run_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 414, in <lambda>
+    scope.run_helper(lambda: compute._detach_volume(context, bdm,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8258, in _detach_volume
+    driver_bdm.detach(context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 612, in detach
+    self._do_detach(context, instance, volume_api, virt_driver,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 525, in _do_detach
+    self.driver_detach(context, instance, volume_api, virt_driver)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 432, in driver_detach
+    virt_driver.detach_volume(context, connection_info, instance, mp,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3041, in detach_volume
+    self._disconnect_volume(context, connection_info, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2210, in _disconnect_volume
+    vol_driver.disconnect_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/volume/iscsi.py", line 75, in disconnect_volume
+    self.connector.disconnect_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 266, in disconnect_volume
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_installed_disconnect_loss_has_no_cinder_or_cleanup (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_loss_has_no_cinder_or_cleanup)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_disconnect_loss_has_no_cinder_or_cleanup
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 16:45:16,464 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 16:45:16,464 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 16:45:16,465 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 16:45:16,513 INFO [nova.compute.manager] Detaching volume 406fe9d8-188e-4bd1-9ba9-2840d24ec71a
+2026-11-12 16:45:16,514 INFO [nova.virt.block_device] Attempting to driver detach volume 406fe9d8-188e-4bd1-9ba9-2840d24ec71a from mountpoint /dev/vdb
+2026-11-12 16:45:16,514 INFO [nova.virt.libvirt.driver] Successfully detached device vdb from instance 1d964e5c-f9a3-49e3-9b9d-e7d3ee6d0a05 from the persistent domain config.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 651, in test_installed_disconnect_loss_has_no_cinder_or_cleanup
+    self.assertRaises(TimeoutError, self._detach_case,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+    mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+    mismatch = self.exception_matcher.match(exc_info)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+    reraise(*matchee)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+    raise exc_obj.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 636, in _detach_case
+    result = storage_mutation.receive(compute, self.context, instance,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 201, in receive
+    return _receive_detach(compute, context, instance, record,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 414, in _receive_detach
+    scope.run_helper(lambda: compute._detach_volume(context, bdm,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 150, in run_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 414, in <lambda>
+    scope.run_helper(lambda: compute._detach_volume(context, bdm,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8258, in _detach_volume
+    driver_bdm.detach(context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 612, in detach
+    self._do_detach(context, instance, volume_api, virt_driver,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 525, in _do_detach
+    self.driver_detach(context, instance, volume_api, virt_driver)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 432, in driver_detach
+    virt_driver.detach_volume(context, connection_info, instance, mp,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3041, in detach_volume
+    self._disconnect_volume(context, connection_info, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2210, in _disconnect_volume
+    vol_driver.disconnect_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/volume/iscsi.py", line 75, in disconnect_volume
+    self.connector.disconnect_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 266, in disconnect_volume
+    raise exception.DeviceMutationConflict()
+nova.exception.DeviceMutationConflict: Device mutation conflicts with durable state.
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.794s
+
+FAILED (errors=2)

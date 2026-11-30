@@ -1,0 +1,75 @@
+COMMAND /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/bin/python validation/run-unit.py nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_destroy_evacuated_instances nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_sync_instance_power_state_to_stop nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_delete_instance_files nova.tests.unit.virt.libvirt.test_driver.LibvirtPMEMNamespaceTests.test_cleanup_lingering_instance_resources_deletes_mdevs
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_destroy_evacuated_instances (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_destroy_evacuated_instances)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_destroy_evacuated_instances ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_sync_instance_power_state_to_stop (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_sync_instance_power_state_to_stop)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_sync_instance_power_state_to_stop ... ok
+test_delete_instance_files (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_delete_instance_files)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_delete_instance_files ... ERROR
+test_cleanup_lingering_instance_resources_deletes_mdevs (nova.tests.unit.virt.libvirt.test_driver.LibvirtPMEMNamespaceTests.test_cleanup_lingering_instance_resources_deletes_mdevs)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtPMEMNamespaceTests.test_cleanup_lingering_instance_resources_deletes_mdevs ... ok
+
+======================================================================
+ERROR: test_destroy_evacuated_instances (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_destroy_evacuated_instances)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_destroy_evacuated_instances
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 08:25:28,828 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:25:28,829 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:25:28,829 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 08:25:28,832 INFO [nova.virt.driver] Loading compute driver 'fake.SmallFakeDriver'
+2026-11-13 08:25:28,833 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_compute_mgr.py", line 6815, in test_destroy_evacuated_instances
+    self.compute._destroy_evacuated_instances(self.context, node_cache)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 831, in _destroy_evacuated_instances
+    evacuations[instance.uuid].get('uuid')):
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Migration' object has no attribute 'get'
+
+
+======================================================================
+ERROR: test_delete_instance_files (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_delete_instance_files)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_delete_instance_files
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 08:25:28,902 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:25:28,902 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:25:28,902 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 08:25:29,120 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 27354, in test_delete_instance_files
+    result = self.drvr.delete_instance_files(instance)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 568, in guarded
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 13506, in delete_instance_files
+    if os.path.exists(p):
+       ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1185, in _execute_mock_call
+    result = next(effect)
+             ^^^^^^^^^^^^
+StopIteration
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.362s
+
+FAILED (errors=2)

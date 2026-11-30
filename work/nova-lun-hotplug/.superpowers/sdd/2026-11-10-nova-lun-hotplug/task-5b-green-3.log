@@ -1,0 +1,46 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 04:09:34.315 81475 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_completed_same_owner_startup_continues (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_same_owner_startup_continues)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_same_owner_startup_continues ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_running_guest_never_reconnects_or_restarts (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_running_guest_never_reconnects_or_restarts)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_running_guest_never_reconnects_or_restarts ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_direct_driver_resume_rejects_retained_owner (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_direct_driver_resume_rejects_retained_owner)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_direct_driver_resume_rejects_retained_owner ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_dispatch_reply_loss_never_reauthorizes_startup (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_dispatch_reply_loss_never_reauthorizes_startup)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_dispatch_reply_loss_never_reauthorizes_startup ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_early_metadata_writer_obeys_managed_ownership (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_early_metadata_writer_obeys_managed_ownership)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_early_metadata_writer_obeys_managed_ownership ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_startup_admission_races_lun_in_both_orders (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_admission_races_lun_in_both_orders)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_admission_races_lun_in_both_orders ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_startup_reservation_blocks_generic_state_write (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_reservation_blocks_generic_state_write)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_reservation_blocks_generic_state_write ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_unknown_startup_preserves_task_and_receipts (nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_unknown_startup_preserves_task_and_receipts)
+nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_unknown_startup_preserves_task_and_receipts ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.280s
+
+OK

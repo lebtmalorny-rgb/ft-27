@@ -1,0 +1,102 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 19:34:02,146 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 19:34:02,162 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 19:34:02,172 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 19:34:02,250 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 19:34:02,270 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 19:34:02,271 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 19:34:02,271 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 19:34:02,662 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-12 19:34:02,692 INFO [nova.compute.manager] Swapping volume 8f8d3cff-7636-44c3-81b0-88544ef59bb9 for cb345598-13e4-47c1-9faa-47e3c75a7751
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/utils.py", line 337, in change_encrypted
+    priv_rootwrap.link_root(os.path.realpath(device_path),
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 679, in <lambda>
+    self.assertEqual((fc_path, selected_path), (source, link))))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = ('/dev/disk/by-path/pci-0000:00:01.0-fc-0x5006016843e00abc-lun-1',
+ '/dev/disk/by-id/os-brick+dev+disk+by-path+pci-0000:00:01.0-fc-0x5006016843e00abc-lun-1')
+actual    = ('/dev/sdc',
+ '/dev/disk/by-id/os-brick+dev+disk+by-path+pci-0000:00:01.0-fc-0x5006016843e00abc-lun-1')
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 631, in test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot
+    self._swap_helper(real=True, encrypted=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 1152, in _swap_helper
+    result = storage_update.receive(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_update.py", line 439, in receive
+    scope.run_helper(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 151, in run_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_update.py", line 440, in <lambda>
+    lambda: owned._do_swap_volume(
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8620, in _do_swap_volume
+    comp_ret, new_cinfo = self._swap_volume(context,
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8440, in _swap_volume
+    self.driver.swap_volume(context, old_cinfo, new_cinfo, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2575, in swap_volume
+    self._connect_volume(context, new_connection_info, instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 2127, in _connect_volume
+    vol_driver.connect_volume(connection_info, instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/volume/fibrechannel.py", line 55, in connect_volume
+    device_info = self.connector.connect_volume(connection_info['data'])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 511, in connect_volume
+    return self._mutation_scope.native_call(super().connect_volume,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 102, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/utils.py", line 187, in trace_logging_wrapper
+    result = f(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/utils.py", line 344, in change_encrypted
+    self.disconnect_volume(res, force=True, ignore_errors=True)
+TypeError: _FCConnector.disconnect_volume() missing 1 required positional argument: 'device_info'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.646s
+
+FAILED (errors=1)

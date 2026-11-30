@@ -1,0 +1,97 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 16:19:30.277 4919 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_startup_connector_wrong_host_refuses_before_connect (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_host_refuses_before_connect)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_host_refuses_before_connect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_startup_connector_wrong_fc_initiator_refuses (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_fc_initiator_refuses)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_fc_initiator_refuses ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_startup_connector_missing_refuses_before_connect (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_missing_refuses_before_connect)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_missing_refuses_before_connect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+FAIL: test_startup_connector_wrong_host_refuses_before_connect (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_host_refuses_before_connect)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_host_refuses_before_connect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:19:30,370 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 16:19:30,385 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 16:19:30,393 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 16:19:30,468 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 16:19:30,488 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:19:30,488 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:19:30,488 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 16:19:30,710 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 800, in test_startup_connector_wrong_host_refuses_before_connect
+    self._connector_control('host')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 789, in _connector_control
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function connect_volume at 0x10d6027a0> returned {'attached_at': None, 'data': {'device_path': '/dev/mapper/test-lun', 'target_lun': 7, 'target_wwn': ['5006016843e00abc']}, 'detached_at': None, 'driver_volume_type': 'fibre_channel', 'instance': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'serial': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'status': 'attaching', 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'}
+
+
+======================================================================
+FAIL: test_startup_connector_wrong_fc_initiator_refuses (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_fc_initiator_refuses)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_fc_initiator_refuses
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:19:31,050 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:19:31,051 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:19:31,051 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 803, in test_startup_connector_wrong_fc_initiator_refuses
+    self._connector_control('initiator')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 789, in _connector_control
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function connect_volume at 0x10d6027a0> returned {'attached_at': None, 'data': {'device_path': '/dev/mapper/test-lun', 'target_lun': 7, 'target_wwn': ['5006016843e00abc']}, 'detached_at': None, 'driver_volume_type': 'fibre_channel', 'instance': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'serial': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'status': 'attaching', 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'}
+
+
+======================================================================
+FAIL: test_startup_connector_missing_refuses_before_connect (nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_missing_refuses_before_connect)
+nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_missing_refuses_before_connect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:19:31,319 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:19:31,319 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:19:31,320 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 806, in test_startup_connector_missing_refuses_before_connect
+    self._connector_control('missing')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 789, in _connector_control
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function connect_volume at 0x10d6027a0> returned {'attached_at': None, 'data': {'device_path': '/dev/mapper/test-lun', 'target_lun': 7, 'target_wwn': ['5006016843e00abc']}, 'detached_at': None, 'driver_volume_type': 'fibre_channel', 'instance': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'serial': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'status': 'attaching', 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477'}
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.331s
+
+FAILED (failures=3)

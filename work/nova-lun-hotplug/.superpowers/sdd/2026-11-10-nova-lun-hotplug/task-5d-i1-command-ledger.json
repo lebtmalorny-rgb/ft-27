@@ -1,0 +1,292 @@
+[
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-boot-red.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_os_boot_scope_drift",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_boot_order_changes_native_digest",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_restore_refuses_unexplained_accepted_boot_drift"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 3 tests in 0.174s",
+      "FAILED (failures=3)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-descriptor-red.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 10 tests in 0.198s",
+      "FAILED (failures=6)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-boot-green1.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 10 tests in 0.187s",
+      "OK"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-consumers-green.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_current_boot_overrides_generated_default",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_changed_path_refuses_before_use",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition",
+      "nova.tests.unit.compute.test_lun_adoption"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 51 tests in 7.189s",
+      "OK"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-schema-red.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.db.main.test_lun_adoption.LunAdoptionTest.test_schema2_publication_requires_complete_boot_descriptor"
+    ],
+    "environment": {},
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 1 test in 0.321s",
+      "FAILED (failures=1)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-schema-green.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.db.main.test_lun_adoption"
+    ],
+    "environment": {},
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 41 tests in 2.188s",
+      "FAILED (errors=2)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-schema-green2.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.db.main.test_lun_adoption"
+    ],
+    "environment": {},
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 41 tests in 2.237s",
+      "OK"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-target-controls.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_hotplug.NativeAdapterTest.test_uefi_target_compatibility_does_not_require_resource_preparation",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_target_resources_need_provenance",
+      "nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_current_device_boot_order_digest_is_semantic_and_bound_to_bdm"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 3 tests in 0.575s",
+      "FAILED (errors=1)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-target-controls2.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_hotplug.NativeAdapterTest.test_uefi_target_compatibility_does_not_require_resource_preparation",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_target_resources_need_provenance",
+      "nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_current_device_boot_order_digest_is_semantic_and_bound_to_bdm"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 3 tests in 0.641s",
+      "OK"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-osmode-red.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_refuses_unrepresented_boot_loader_and_os_mode"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 1 test in 0.154s",
+      "FAILED (failures=1)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-final-correction.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_lun_topology",
+      "nova.tests.unit.virt.libvirt.test_lun_hotplug",
+      "nova.tests.unit.compute.test_lun_adoption",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_current_boot_overrides_generated_default",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_changed_path_refuses_before_use",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_target_resources_need_provenance"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 159 tests in 9.836s",
+      "OK"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-consumer-red.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_publication_roundtrip_and_readiness_rejects_drift",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_current_boot_overrides_generated_default"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 2 tests in 0.597s",
+      "FAILED (failures=1, errors=1)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-consumer-red2.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_publication_roundtrip_and_readiness_rejects_drift",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_current_boot_overrides_generated_default"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 2 tests in 0.653s",
+      "FAILED (failures=1, errors=1)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-consumer-green.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_publication_roundtrip_and_readiness_rejects_drift",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_current_boot_overrides_generated_default"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 2 tests in 0.674s",
+      "FAILED (errors=1)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-consumer-green2.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.compute.test_lun_adoption.LunAdoptionIntegrationTest.test_boot_publication_roundtrip_and_readiness_rejects_drift",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_current_boot_overrides_generated_default"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 2 tests in 0.646s",
+      "OK"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-builder-red.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 2 tests in 0.333s",
+      "FAILED (errors=2)"
+    ]
+  },
+  {
+    "log": ".superpowers/sdd/2026-11-10-nova-lun-hotplug/task-5d-i1-builder-red2.log",
+    "argv": [
+      ".venv/bin/python",
+      "validation/run-unit.py",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_uefi_same_host_restore",
+      "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_managed_guest_adopted_future_policy_needs_explicit_transition"
+    ],
+    "environment": {
+      "NOVA_UNIT_SYNC_TPOOL": "1"
+    },
+    "command_provenance": "exact invocation recorded from executor tool command",
+    "results": [
+      "Ran 2 tests in 0.330s",
+      "FAILED (failures=1, errors=1)"
+    ]
+  }
+]

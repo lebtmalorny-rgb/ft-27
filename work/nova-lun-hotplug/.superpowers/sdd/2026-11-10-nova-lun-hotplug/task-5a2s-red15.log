@@ -1,0 +1,32 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_attach_cannot_change_unrelated_source_or_interface_policy (nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy)
+nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+
+======================================================================
+FAIL: test_attach_cannot_change_unrelated_source_or_interface_policy (nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy)
+nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 16:11:33,205 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 16:11:33,206 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 16:11:33,206 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 16:11:33,237 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_device_mutation.py", line 118, in test_attach_cannot_change_unrelated_source_or_interface_policy
+    self.assertRaises(exception.DeviceMutationConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function disk_attach at 0x10c33d760> returned {'kind': 'disk_attach', 'baseline_hash': '0bded51a071845b04356930cf556b92fdb713129a9bf5deeeede28eeedaae045', 'result_hash': '0fba83e548e6d096d387b4e93988a4da1854f7ed731ff8c586ef39cc55af9aa7', 'delta': {'identity': 'disk:vdb', 'address': {'bus': '0', 'domain': '0', 'function': '0', 'multifunction': 'off', 'slot': '7', 'type': 'pci'}, 'model': None, 'alias': 'ua-ordinary', 'shape': {'device': 'disk', 'target': {'dev': 'vdb', 'bus': 'virtio'}}}, 'binding': {'bdm_uuid': '624e9427-2eba-4d1a-9798-b3449a263d0f', 'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'attachment_id': 'd361f01e-0eaa-4a8e-92f1-e9f97c6dd895', 'device_name': '/dev/vdb', 'device_type': 'disk', 'disk_bus': 'virtio', 'connection_info_hash': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}, 'scopes': ['live', 'config'], 'source_hash': 'f9ffa7d399a940de1b967b75665da5035173798d90e4ba1ac1a1e41718198188', 'readonly': False}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.151s
+
+FAILED (failures=1)

@@ -1,0 +1,29 @@
+{
+  "env": {
+    "NOVA_UNIT_SYNC_TPOOL": "1"
+  },
+  "argv": [
+    ".venv/bin/python",
+    "validation/run-unit.py",
+    "nova.tests.unit.compute.test_lun_stop",
+    "nova.tests.unit.compute.test_lun_local_power",
+    "nova.tests.unit.compute.test_lun_startup",
+    "nova.tests.unit.compute.test_device_mutation_conductor",
+    "nova.tests.unit.db.main.test_device_mutation",
+    "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount",
+    "nova.tests.unit.virt.libvirt.cpu.test_api",
+    "nova.tests.unit.virt.libvirt.cpu.test_core",
+    "nova.tests.unit.objects.test_device_mutation",
+    "nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions",
+    "nova.tests.unit.objects.test_service.TestServiceVersion",
+    "nova.tests.unit.compute.test_compute.ComputeTestCase.test_power_off_with_share",
+    "nova.tests.unit.compute.test_compute.ComputeTestCase.test_power_off_with_no_share",
+    "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_first_time",
+    "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_with_retry",
+    "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_failure",
+    "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_no_wait",
+    "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_private_destroy_not_found",
+    "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_destroy_timed_out"
+  ],
+  "log": "validation/task-5e1b-covering.log"
+}

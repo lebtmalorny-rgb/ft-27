@@ -1,0 +1,83 @@
+{
+  "base": "294ff14ec84b56dedd286ebf203aaf5d45b34603",
+  "branch": "feature/lun-hotplug",
+  "files": [
+    {
+      "path": "nova/compute/api.py",
+      "sha256": "1a9fdf7fe4579cf8a08bc248d89ba5c35b370a49c64da5a42024bfb74fa12f52",
+      "bytes": 357160
+    },
+    {
+      "path": "nova/compute/local_power_contract.py",
+      "sha256": "54bd9c7f691aa7afad952c04a2af41a781d239f63799a3b707312a2c2f3a5f0b",
+      "bytes": 10629
+    },
+    {
+      "path": "nova/compute/lun_local_power.py",
+      "sha256": "e75ec66015c3e84b603a2a4490d424597c8f4af0b953a1fb037bf8b678d86f34",
+      "bytes": 6589
+    },
+    {
+      "path": "nova/compute/manager.py",
+      "sha256": "e33fc88c6d82d0677de99ec1159999317f372db0131ac2baaf024eab62640171",
+      "bytes": 614011
+    },
+    {
+      "path": "nova/compute/rpcapi.py",
+      "sha256": "8beb58beb1545f94cfee5746906f9b854d00eb1565b7eac87671adca6256f873",
+      "bytes": 81098
+    },
+    {
+      "path": "nova/db/main/local_power.py",
+      "sha256": "5aec68533d269d3e900a0ad3f34aa8358ed8af72fdadf291f2a6f2108325cab9",
+      "bytes": 12418
+    },
+    {
+      "path": "nova/db/main/startup.py",
+      "sha256": "2b61c0796c5386d61b6c8f74c7de1efd7c2ab33109afae03d6ba4da1c0893c0f",
+      "bytes": 19016
+    },
+    {
+      "path": "nova/objects/device_mutation.py",
+      "sha256": "5396fd266301d052f93dc5308fa94916186426991f3555b6bbec3e9e48392b05",
+      "bytes": 25891
+    },
+    {
+      "path": "nova/objects/service.py",
+      "sha256": "dd9296702e5ec0ae44d0d4990916482dd2164efd36580a84712a9e728572766e",
+      "bytes": 33059
+    },
+    {
+      "path": "nova/tests/unit/compute/test_lun_local_power.py",
+      "sha256": "c050574bac369a53e02b4f53a3354871e0fd19bfa8f60d2ab759c3f6e514317d",
+      "bytes": 30126
+    },
+    {
+      "path": "nova/tests/unit/compute/test_lun_stop.py",
+      "sha256": "5b414ee632ed00fe5446bd72ddc9deb7f47345a79947b8064edbf519fc0a2180",
+      "bytes": 40945
+    },
+    {
+      "path": "nova/tests/unit/objects/test_objects.py",
+      "sha256": "ae3d9a7974b4a92741d4c441970bcb2724b516f5071c069d229e06e556d128a6",
+      "bytes": 58996
+    },
+    {
+      "path": "nova/virt/libvirt/cpu/api.py",
+      "sha256": "a08bc2524c000015718e14c8eca1c87471f9314d19c8a8d5dc485db85b15d1fb",
+      "bytes": 9653
+    },
+    {
+      "path": "nova/virt/libvirt/driver.py",
+      "sha256": "2b8a7c3b809f57c62dcc9ee7fc93677743904064cc7d734569874a96bd6abada",
+      "bytes": 636646
+    },
+    {
+      "path": "nova/virt/libvirt/local_power.py",
+      "sha256": "bfd789055b88728f0a8fb2e88f335c73e6961cde6c3e6550d9c24e5ad65b9525",
+      "bytes": 12263
+    }
+  ],
+  "head": "70cad6746569474e36eb00e7bc50685004168352",
+  "diff_stat": " nova/compute/api.py                             |   4 +\n nova/compute/local_power_contract.py            | 202 +++++-\n nova/compute/lun_local_power.py                 | 152 ++++\n nova/compute/manager.py                         |  23 +-\n nova/compute/rpcapi.py                          |  26 +-\n nova/db/main/local_power.py                     | 165 +++++\n nova/db/main/startup.py                         |   3 +-\n nova/objects/device_mutation.py                 |  46 +-\n nova/objects/service.py                         |   4 +-\n nova/tests/unit/compute/test_lun_local_power.py |  22 +-\n nova/tests/unit/compute/test_lun_stop.py        | 903 ++++++++++++++++++++++++\n nova/tests/unit/objects/test_objects.py         |   2 +-\n nova/virt/libvirt/cpu/api.py                    |  39 +\n nova/virt/libvirt/driver.py                     |  13 +-\n nova/virt/libvirt/local_power.py                | 264 +++++++\n 15 files changed, 1846 insertions(+), 22 deletions(-)\n"
+}

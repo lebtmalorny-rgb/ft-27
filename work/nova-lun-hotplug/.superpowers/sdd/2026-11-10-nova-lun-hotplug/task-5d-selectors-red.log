@@ -1,0 +1,33 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_adopt_complete_existing_controller_without_allocating (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adopt_complete_existing_controller_without_allocating)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adopt_complete_existing_controller_without_allocating ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_adopted_restore_release_and_new_plan_keep_sparse_occupancy (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adopted_restore_release_and_new_plan_keep_sparse_occupancy)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adopted_restore_release_and_new_plan_keep_sparse_occupancy ... ERROR
+test_adoption_rejects_subset_and_live_address_or_user_alias_drift (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_subset_and_live_address_or_user_alias_drift)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_subset_and_live_address_or_user_alias_drift ... ok
+
+======================================================================
+ERROR: test_adopted_restore_release_and_new_plan_keep_sparse_occupancy (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adopted_restore_release_and_new_plan_keep_sparse_occupancy)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adopted_restore_release_and_new_plan_keep_sparse_occupancy
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 16:59:26,459 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:59:26,460 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 16:59:26,460 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_topology.py", line 617, in test_adopted_restore_release_and_new_plan_keep_sparse_occupancy
+    lun_topology.apply_config(devices, topology, bindings)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_topology.py", line 615, in apply_config
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.145s
+
+FAILED (errors=1)

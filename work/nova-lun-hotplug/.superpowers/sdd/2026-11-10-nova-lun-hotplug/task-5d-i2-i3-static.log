@@ -1,0 +1,21 @@
+COMMAND .venv/bin/python -m flake8 --select E9,F63,F7,F82,F401 nova/compute/lun_startup.py nova/compute/lun_target.py nova/db/main/lun_hotplug.py nova/db/main/lun_target.py nova/db/main/startup.py nova/tests/unit/compute/test_lun_adoption.py nova/tests/unit/compute/test_lun_target.py nova/tests/unit/virt/libvirt/test_driver.py nova/tests/unit/virt/libvirt/test_lun_hotplug.py nova/virt/libvirt/driver.py nova/virt/libvirt/lun_boot.py nova/virt/libvirt/lun_hotplug.py
+STYLE EXIT 0
+COMPILE 12 OK
+COMMAND git diff --check
+EXIT 0
+COMMAND git diff --check 686b8a4281557f9bbc688ac6223a2b4dcfa9f232
+EXIT 0
+MANIFEST
+nova/compute/lun_startup.py
+nova/compute/lun_target.py
+nova/db/main/lun_hotplug.py
+nova/db/main/lun_target.py
+nova/db/main/startup.py
+nova/tests/unit/compute/test_lun_adoption.py
+nova/tests/unit/compute/test_lun_target.py
+nova/tests/unit/virt/libvirt/test_driver.py
+nova/tests/unit/virt/libvirt/test_lun_hotplug.py
+nova/virt/libvirt/driver.py
+nova/virt/libvirt/lun_boot.py
+nova/virt/libvirt/lun_hotplug.py
+Late whitespace only: lun_target DB AST equal before/after; E302/W503 fixed.

@@ -1,0 +1,37 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.cmd.test_device_mutation_manage', 'nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_admin_reconcile_all_confirmed_boot_and_action_replay']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 02:59:26.588 75556 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_cancel_exact_expected_owner_replays_lost_reply (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_cancel_exact_expected_owner_replays_lost_reply)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_cancel_exact_expected_owner_replays_lost_reply ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_dispatched_cannot_cancel_or_reconcile (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_dispatched_cannot_cancel_or_reconcile)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_dispatched_cannot_cancel_or_reconcile ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_show_and_discovery_only_project_safe_fields (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_show_and_discovery_only_project_safe_fields)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_show_and_discovery_only_project_safe_fields ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_wrong_instance_and_invalid_action_are_bounded_errors (nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_wrong_instance_and_invalid_action_are_bounded_errors)
+nova.tests.unit.cmd.test_device_mutation_manage.DeviceMutationManageTest.test_wrong_instance_and_invalid_action_are_bounded_errors ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_admin_reconcile_all_confirmed_boot_and_action_replay (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_admin_reconcile_all_confirmed_boot_and_action_replay)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_admin_reconcile_all_confirmed_boot_and_action_replay ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.421s
+
+OK
+
+EXIT 0 ELAPSED 1.931

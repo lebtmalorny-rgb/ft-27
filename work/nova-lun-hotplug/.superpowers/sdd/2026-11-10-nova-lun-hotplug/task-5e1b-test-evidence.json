@@ -1,0 +1,948 @@
+{
+  "note": "Expanded exact test IDs from raw unittest output reproduce focused selections; early original shell selector grouping not separately persisted. Covering original argv separately recorded. Interrupted native-ordinary exit130 is not passing.",
+  "runs": [
+    {
+      "log": "validation/task-5e1b-covering.log",
+      "sha256": "d3f0b2f02575617b52f5721a14241b12bf1a990e4b29651720107b3d38a84809",
+      "summary": [
+        "Ran 264 tests in 39.021s",
+        "FAILED (errors=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_share_umount_and_parent_final_status",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_attach_flags_off_does_not_disable_existing_stop",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cached_guest_id_cannot_hide_changed_live_id",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cast_and_duplicate_receipt_do_not_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_bdm_before_receiver_has_no_effect",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_full_topology_before_receiver_has_no_effect",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_ordinary_backend_after_send_blocks_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_clean_shutdown_exception_never_uses_force_fallback",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_claim_reply_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_dispatch_reply_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_finish_reply_observes_terminal_no_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_no_sql_or_transaction_at_actual_power_and_finish",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_connection_replacement_is_unknown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_partial_reply_loss_retains_confirmed_domain",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_destroy_exception_retains_original_without_recursion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_decorated_manager_cannot_clear_untracked_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_driver_cannot_enter_legacy_body",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_disabled_cpu_does_not_load_or_migrate_old_numa",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_enabled_cpu_without_numa_is_explicit_noop",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_fresh_no_acpi_no_agent_is_pre_send_destroy",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_late_shutdown_return_cannot_hide_elapsed_timeout",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_legacy_numa_read_cannot_perform_unowned_migration_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_lost_owner_after_power_keeps_dispatched_and_stops_children",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_malformed_timing_is_not_silently_defaulted",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_missing_domain_never_supplies_already_off_proof",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_mixed_share_final_write_failure_rolls_back_every_status",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_moved_host_after_power_cannot_finish_or_run_children",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_network_ordinary_sibling_retained_without_rebuild",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_nonadmin_api_existing_stop_still_works_with_flags_off",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_service_75_refuses_actual_stop_before_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_omitted_lock_policy_records_stock_default_not_poweroff",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_category_must_match_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_target_must_exist_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_raw_shutoff_still_active_is_not_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_same_qemu_reset_preserves_original_io_lifetime",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_partial_failure_keeps_domain_result_and_blocks_cpu",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_release_uses_original_ports_only_after_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_share_other_reference_is_retained_without_umount",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_shutdown_in_progress_is_unknown_without_hard_fallback",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_timeout_zero_is_explicit_one_destroy_before_shutdown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_transient_or_crashed_domain_refuses_before_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_umount_reply_loss_remains_pending_across_host_generation",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unjoined_native_worker_cannot_release_or_finish",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unmanaged_actual_stop_preserves_legacy_native_body",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unqualified_crash_restart_refuses_without_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_untracked_extra_frontend_refuses_before_send",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_actual_versions_refuse_old_object",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_admission_rejects_caller_version_or_snapshot_evidence",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_boot_policy_tracks_current_replacement_attachment",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_claim_host_generation_and_task_aba_refuse",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_claim_keeps_fixed_owner_and_stale_revoke_refuses",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_explicit_api_owner_host_is_preserved",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_first_lun_owner_prevents_local_power",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_forced_down_flag_is_not_native_authority_or_admission_version",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_generic_admission_keeps_cas_before_topology_lock",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_generic_completion_and_effects_explicitly_refuse",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_generic_reconcile_empty_new_kind_is_refused",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_hard_reboot_preserves_actual_paused_state_admission",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_new_kinds_reject_legacy_request_versions",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_old_compute_service_refuses_before_task_or_generation",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_policy_clear_is_distinct_from_absent_policy",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_replay_does_not_accept_owner_or_host_substitution",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_scheduling_disabled_service_still_allows_local_admission",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_shared_startup_accessors_preserve_existing_request_contract",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_soft_and_hard_have_distinct_immutable_requests",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_source_is_captured_before_barrier_generation_changes",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_start_no_effect_revoke_restores_only_its_task",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_start_requires_stopped_and_replay_is_readonly",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_stop_snapshots_state_and_retains_exclusion",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_unknown_or_dispatched_history_cannot_be_revoked",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerConductorTest.test_actual_conductor_roundtrip_has_no_compute_sql_or_reply_tx",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerConductorTest.test_lost_admission_reply_is_readonly_replay_not_new_owner",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerConductorTest.test_old_conductor_refuses_admission_without_task_write",
+        "nova.tests.unit.compute.test_lun_local_power.ManagedLocalPowerConductorTest.test_capture_locks_instance_before_topology_and_counter_change",
+        "nova.tests.unit.compute.test_lun_local_power.ManagedLocalPowerConductorTest.test_completed_topology_flag_off_capture_has_no_native_effect",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_actual_share_mount_waits_for_parent_resume_completion",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_same_owner_startup_continues",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_topology_admits_fixed_deferred_boundaries",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_completed_topology_restores_mixed_ordinary_volume",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_connection_uncertainty_holds_startup_without_cleanup",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_current_cinder_mapping_drift_blocks_startup_connect",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_current_mount_history_excludes_completed_later_umount",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_direct_managed_metadata_preserves_and_fills_saved_machine",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_existing_xml_must_match_confirmed_connection_path",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_managed_frontend_drift_blocks_before_any_startup_effect",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_missing_domain_startup_uses_regenerated_guest_once",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_missing_wwid_blocks_before_connect_or_start",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_boot_volume",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_external_luks2",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_iscsi_disk",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_legacy_attachment_binding",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_multiattach_disk",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_native_luks1",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_mixed_restore_keeps_readonly_cdrom",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_resume_disabled_retains_existing_power_policy",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_running_guest_never_reconnects_or_restarts",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_start_without_running_observation_remains_unknown",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_ambiguous_cinder_connector_refuses",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_fc_set_order_is_normalized",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_missing_refuses_before_connect",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_fc_initiator_refuses",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_connector_wrong_host_refuses_before_connect",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_local_connector_drift_before_dispatch_refuses",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_provenance_cannot_be_rebound",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_uses_actual_readonly_selected_connector",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_startup_wrong_iscsi_initiator_refuses_before_connect",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_unknown_last_umount_restores_exclusion_before_host_up",
+        "nova.tests.unit.compute.test_lun_startup.ManagedStartupTest.test_user_stopped_and_paused_guests_are_not_autostarted",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_actual_periodic_receiver_matrix_retains_unknown",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_db_failure_refuses_instance_without_legacy_fallback",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_direct_driver_cleanup_receivers_require_authority",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_direct_driver_resume_rejects_retained_owner",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_dispatch_reply_loss_never_reauthorizes_startup",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_early_metadata_writer_obeys_managed_ownership",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_migration_event_has_separate_boundary_after_power_observation",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_pending_mount_reconstructed_before_host_up",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_periodic_and_event_bypass_requires_owner",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_stale_host_snapshot_cannot_start_moved_instance",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_admission_races_lun_in_both_orders",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_passes_winning_native_scope_to_actual_vif_helper",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_startup_reservation_blocks_generic_state_write",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_unknown_startup_preserves_task_and_receipts",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_unmanaged_admits_fixed_deferred_boundaries",
+        "nova.tests.unit.compute.test_lun_startup.StartupAuthorityTest.test_unmanaged_paused_native_admission_excludes_first_lun",
+        "nova.tests.unit.compute.test_lun_startup.StartupConductorTest.test_lost_startup_dispatch_reply_grants_no_native_scope",
+        "nova.tests.unit.compute.test_lun_startup.StartupConductorTest.test_manager_startup_uses_sql_disabled_ovo_without_native_transaction",
+        "nova.tests.unit.compute.test_lun_startup.StartupProcessDeathTest.test_real_process_exit_startup_retains_dispatched",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_active_lun_arbitrary_updates_and_destroy_blocked",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_admission_both_orders_and_unmanaged_independence",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_attach_result_finish_replay_and_late_compute_completion",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_begin_rejects_missing_or_wrong_project_and_owner",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_counter_does_not_change_observed_instance_timestamp",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_direct_hardware_metadata_writer_cannot_bypass_guard",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_dispatch_blocks_revocation_until_exact_confirmation",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_forged_local_object_fields_are_not_repository_authority",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_grant_type_substitution_is_rejected",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_hardware_aba_invalidates_but_observations_do_not",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_hardware_system_metadata_change_is_guarded",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_host_aba_preserves_unresolved_grant_without_new_authority",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lifecycle_aba_cannot_restore_old_unmanaged_authority",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lifecycle_stop_task_and_backstop",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_claim_reply_and_late_receiver_gain_no_authority",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_dispatch_response_never_grants_caller_send",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_lost_local_reply_reads_named_result_without_second_write",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_managed_exclusive_and_no_pretend_descriptor_success",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_missing_required_receipt_blocks_later_phase",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_native_peer_runs_outside_transaction_and_finish_reply_loss",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_no_native_grant_from_local_phase_or_wrong_hash",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_old_sealed_local_writer_cannot_run_after_revoke",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_owner_and_revision_types_are_exact",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_project_rebinding_is_not_an_observational_update",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_queued_claim_after_aba_cannot_reacquire_authority",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_replay_scoped_and_generation_not_reused",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_reserved_bdm_and_receipt_are_atomic_and_named",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_revoke_before_dispatch_and_queued_receiver",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_scope_and_admin_before_action_replay",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_sealed_resource_substitution_and_stale_owner_rejected",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_second_reservation_cannot_reuse_existing_device_name",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_stop_receipt_finishes_only_its_task",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_unknown_retains_grant_results_and_exclusion",
+        "nova.tests.unit.compute.test_device_mutation_conductor.DeviceMutationConductorTest.test_waiting_record_blocks_first_lun_without_native_authority",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_active_lun_arbitrary_updates_and_destroy_blocked",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_admission_both_orders_and_unmanaged_independence",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_admission_rolls_back_counter_and_insert",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_attach_result_finish_replay_and_late_compute_completion",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_begin_rejects_missing_or_wrong_project_and_owner",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_counter_does_not_change_observed_instance_timestamp",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_direct_hardware_metadata_writer_cannot_bypass_guard",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_dispatch_blocks_revocation_until_exact_confirmation",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_grant_type_substitution_is_rejected",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_hardware_aba_invalidates_but_observations_do_not",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_hardware_system_metadata_change_is_guarded",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_host_aba_preserves_unresolved_grant_without_new_authority",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_lifecycle_aba_cannot_restore_old_unmanaged_authority",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_lifecycle_stop_task_and_backstop",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_local_rollback_includes_bdm_receipt_and_revision",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_managed_exclusive_and_no_pretend_descriptor_success",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_missing_required_receipt_blocks_later_phase",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_no_native_grant_from_local_phase_or_wrong_hash",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_old_sealed_local_writer_cannot_run_after_revoke",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_owner_and_revision_types_are_exact",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_project_rebinding_is_not_an_observational_update",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_queued_claim_after_aba_cannot_reacquire_authority",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_replay_scoped_and_generation_not_reused",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_reserved_bdm_and_receipt_are_atomic_and_named",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_revoke_before_dispatch_and_queued_receiver",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_scope_and_admin_before_action_replay",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_sealed_resource_substitution_and_stale_owner_rejected",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_second_reservation_cannot_reuse_existing_device_name",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_sparse_unmanaged_does_not_block_lifecycle_but_loses_send",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_stop_receipt_finishes_only_its_task",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_unknown_retains_grant_results_and_exclusion",
+        "nova.tests.unit.db.main.test_device_mutation.DeviceMutationTest.test_waiting_record_blocks_first_lun_without_native_authority",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_cephfs_shared_ref_and_last_user_umount",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_late_remote_umount_cannot_race_new_user_after_timeout",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_mount_records_exact_identity_and_shared_ref",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_nfs4_kernel_type_is_pinned_in_result",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_owned_references_survive_host_generation",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_quarantine_survives_mount_state_generation",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_restore_pending_blocks_new_generation_before_use",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_startup_restores_current_confirmed_users_before_last_umount",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_timeout_blocks_new_reuse_and_keeps_reference",
+        "nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_wrong_export_is_not_reused",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_governor_optional",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_hash",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_online",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_all_dedicated_cpus_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_all_dedicated_cpus_no_dedicated_cpus_configured",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_all_dedicated_cpus_offline",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_all_dedicated_cpus_skipped",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_governor_cpu0_ignored",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_offline",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_skipped",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_down_skipped_if_standard_instance",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_up_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_up_online",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_up_skipped",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_power_up_skipped_if_standard_instance",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_set_governor_high",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_set_governor_low",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_set_offline",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_set_online",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_validate_all_dedicated_cpus_for_cpu_state",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_validate_all_dedicated_cpus_for_cpu_state_warning",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_validate_all_dedicated_cpus_for_cpu_state_with_off_cores",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_validate_all_dedicated_cpus_for_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_api.TestAPI.test_validate_all_dedicated_cpus_no_cpu",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCore.test_exists",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCore.test_gen_cpu_path",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCore.test_gen_cpu_path_raises",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCore.test_get_available_cores",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCore.test_get_available_cores_none",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCoreHelpers.test_get_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCoreHelpers.test_get_online",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCoreHelpers.test_get_online_not_exists",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCoreHelpers.test_set_governor",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCoreHelpers.test_set_offline",
+        "nova.tests.unit.virt.libvirt.cpu.test_core.TestCoreHelpers.test_set_online",
+        "nova.tests.unit.objects.test_device_mutation.DeviceMutationObjectTest.test_lossless_nested_protected_fields_and_old_version_refusal",
+        "nova.tests.unit.objects.test_device_mutation.RemoteDeviceMutationObjectTest.test_lossless_nested_protected_fields_and_old_version_refusal",
+        "nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version_in_init",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version_loaded_from_db",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version_set_on_init",
+        "nova.tests.unit.compute.test_compute.ComputeTestCase.test_power_off_with_share",
+        "nova.tests.unit.compute.test_compute.ComputeTestCase.test_power_off_with_no_share",
+        "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_first_time",
+        "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_with_retry",
+        "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_failure",
+        "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_clean_shutdown_no_wait",
+        "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_private_destroy_not_found",
+        "nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_destroy_timed_out"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-cpu-diagnostic.log",
+      "sha256": "0eac6fee90f5b48555efe6c61abe4827db3d942a4343c29d6452a231c9743f94",
+      "summary": [
+        "Ran 1 test in 0.711s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-final-state-controls.log",
+      "sha256": "d1a042e2bd3b02a6d822559f8d38f0778fdc104041183661c0dc77efee7d4b0e",
+      "summary": [
+        "Ran 2 tests in 1.078s",
+        "OK"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_transient_domain_refuses_before_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_crashed_domain_is_not_already_off"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-final-static.log",
+      "sha256": "9c52b8577eae60df0d71e9100922ea21d8197fd7bee401120a109cd27b7fdfc5",
+      "summary": [],
+      "expanded_case_argv": null,
+      "env": null
+    },
+    {
+      "log": "validation/task-5e1b-green-boundaries.log",
+      "sha256": "867c60d47a20f4c43737e2369d4ca2cf881c7895211f981ba9fe8c86a1eed9d8",
+      "summary": [
+        "Ran 21 tests in 7.789s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_attach_flags_off_does_not_disable_existing_stop",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cached_guest_id_cannot_hide_changed_live_id",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cast_and_duplicate_receipt_do_not_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_connection_replacement_is_unknown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_destroy_exception_retains_original_without_recursion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_decorated_manager_cannot_clear_untracked_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_driver_cannot_enter_legacy_body",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_fresh_no_acpi_no_agent_is_pre_send_destroy",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_missing_domain_never_supplies_already_off_proof",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_service_75_refuses_actual_stop_before_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_same_qemu_reset_preserves_original_io_lifetime",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_partial_failure_keeps_domain_result_and_blocks_cpu",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_release_uses_original_ports_only_after_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_shutdown_in_progress_is_unknown_without_hard_fallback",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_timeout_zero_is_explicit_one_destroy_before_shutdown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_transient_or_crashed_domain_refuses_before_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unjoined_native_worker_cannot_release_or_finish"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-children.log",
+      "sha256": "400168e7bc9719961b9e452c094ef3c763eb319468380f4a9c2b85b0a5c261d4",
+      "summary": [
+        "Ran 5 tests in 2.188s",
+        "FAILED (errors=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_ordinary_backend_after_send_blocks_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_malformed_timing_is_not_silently_defaulted",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_partial_reply_loss_retains_confirmed_domain"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-cpu-profile.log",
+      "sha256": "06a95b75d2795274d462cee88370f495b6f8b8dcd52c7bfd935a085f8d48de3d",
+      "summary": [
+        "Ran 6 tests in 2.231s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_legacy_numa_read_cannot_perform_unowned_migration_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_disabled_cpu_does_not_load_or_migrate_old_numa",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_partial_reply_loss_retains_confirmed_domain",
+        "nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-final-boundaries.log",
+      "sha256": "ac66a8fad9aaf142f7c551d0e02b77dc9c90474628461badea5507fc0f950498",
+      "summary": [
+        "Ran 7 tests in 2.843s",
+        "FAILED (errors=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_nonadmin_api_existing_stop_still_works_with_flags_off",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_bdm_before_receiver_has_no_effect",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_full_topology_before_receiver_has_no_effect",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_lost_owner_after_power_keeps_dispatched_and_stops_children",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_moved_host_after_power_cannot_finish_or_run_children"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-fixtures.log",
+      "sha256": "088c24e162a7520289c5edc36efdcf06cd89d4451a25c3c7dcf709d7499fda02",
+      "summary": [
+        "Ran 3 tests in 1.355s",
+        "OK"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_category_must_match_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_network_ordinary_sibling_retained_without_rebuild",
+        "nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-layout-legacy.log",
+      "sha256": "e069b48b6ddd3c51928bd257bcbb5af5ae37b9b376d064f6eacda04f86f3cb11",
+      "summary": [
+        "Ran 2 tests in 1.121s",
+        "OK"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_untracked_extra_frontend_refuses_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unmanaged_actual_stop_preserves_legacy_native_body"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-native-ordinary.log",
+      "sha256": "a334787c6e3ebab5fea32f1bbecad3e9b2d5ee16e6c05fcfbee1c83bd570c6ce",
+      "summary": [],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_omitted_lock_policy_records_stock_default_not_poweroff",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_late_shutdown_return_cannot_hide_elapsed_timeout",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unqualified_crash_restart_refuses_without_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_raw_shutoff_still_active_is_not_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_clean_shutdown_exception_never_uses_force_fallback",
+        "nova.tests.unit.compute.test_compute.ComputeTestCase.test_stop"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-native-owner.log",
+      "sha256": "461e6419d9c281ecc12032601c8dd6472bf6f6263a3243bbd2ee558c3786bd75",
+      "summary": [
+        "Ran 53 tests in 19.358s",
+        "OK"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_share_umount_and_parent_final_status",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_attach_flags_off_does_not_disable_existing_stop",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cached_guest_id_cannot_hide_changed_live_id",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cast_and_duplicate_receipt_do_not_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_bdm_before_receiver_has_no_effect",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_full_topology_before_receiver_has_no_effect",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_ordinary_backend_after_send_blocks_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_clean_shutdown_exception_never_uses_force_fallback",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_claim_reply_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_dispatch_reply_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_finish_reply_observes_terminal_no_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_no_sql_or_transaction_at_actual_power_and_finish",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_rpc_never_runs_inside_native_subcall",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_connection_replacement_is_unknown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_partial_reply_loss_retains_confirmed_domain",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_destroy_exception_retains_original_without_recursion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_decorated_manager_cannot_clear_untracked_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_driver_cannot_enter_legacy_body",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_disabled_cpu_does_not_load_or_migrate_old_numa",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_enabled_cpu_without_numa_is_explicit_noop",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_fresh_no_acpi_no_agent_is_pre_send_destroy",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_late_shutdown_return_cannot_hide_elapsed_timeout",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_legacy_numa_read_cannot_perform_unowned_migration_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_lost_owner_after_power_keeps_dispatched_and_stops_children",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_malformed_timing_is_not_silently_defaulted",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_missing_domain_never_supplies_already_off_proof",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_mixed_share_final_write_failure_rolls_back_every_status",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_moved_host_after_power_cannot_finish_or_run_children",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_network_ordinary_sibling_retained_without_rebuild",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_nonadmin_api_existing_stop_still_works_with_flags_off",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_service_75_refuses_actual_stop_before_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_omitted_lock_policy_records_stock_default_not_poweroff",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_category_must_match_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_target_must_exist_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_raw_shutoff_still_active_is_not_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_same_qemu_reset_preserves_original_io_lifetime",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_partial_failure_keeps_domain_result_and_blocks_cpu",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_release_uses_original_ports_only_after_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_share_other_reference_is_retained_without_umount",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_shutdown_in_progress_is_unknown_without_hard_fallback",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_timeout_zero_is_explicit_one_destroy_before_shutdown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_transient_or_crashed_domain_refuses_before_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_umount_reply_loss_remains_pending_across_host_generation",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unjoined_native_worker_cannot_release_or_finish",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unmanaged_actual_stop_preserves_legacy_native_body",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unqualified_crash_restart_refuses_without_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_untracked_extra_frontend_refuses_before_send"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-ordinary-bindings.log",
+      "sha256": "16a9d7147c8603dd67217563292fd51c1b8d7dcde8a918302b7c14e9e643dec2",
+      "summary": [
+        "Ran 3 tests in 1.459s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_target_must_exist_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_category_must_match_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_network_ordinary_sibling_retained_without_connector_or_rebuild"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-path-first.log",
+      "sha256": "9abfb31a176ae81259bbe1d85e3062a6e877789d8004886fbaf17d5ae07d16cb",
+      "summary": [
+        "Ran 4 tests in 1.587s",
+        "FAILED (errors=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-path-second.log",
+      "sha256": "52e12431e1c69cb195c960ea70b3809f270564643cae2d03ba740247cb26124f",
+      "summary": [
+        "Ran 4 tests in 1.809s",
+        "FAILED (errors=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-green-path-third.log",
+      "sha256": "cc378d146e1b63d306c6efcdf97c490881dd2f71cdb513d727d54fb9adc4e1ce",
+      "summary": [
+        "Ran 4 tests in 1.744s",
+        "OK"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-boundaries.log",
+      "sha256": "66316475df1790190b7c0e31b6e95855ef6a5bd00728bdc5689ae5dd439d8894",
+      "summary": [
+        "Ran 21 tests in 7.690s",
+        "FAILED (failures=1, errors=2)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_attach_flags_off_does_not_disable_existing_stop",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cached_guest_id_cannot_hide_changed_live_id",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cast_and_duplicate_receipt_do_not_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_connection_replacement_is_unknown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_destroy_exception_retains_original_without_recursion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_decorated_manager_cannot_clear_untracked_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_direct_driver_cannot_enter_legacy_body",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_fresh_no_acpi_no_agent_is_pre_send_destroy",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_missing_domain_never_supplies_already_off_proof",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_service_75_refuses_actual_stop_before_task",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_same_qemu_reset_preserves_original_io_lifetime",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_partial_failure_keeps_domain_result_and_blocks_cpu",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_serial_release_uses_original_ports_only_after_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_shutdown_in_progress_is_unknown_without_hard_fallback",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_timeout_zero_is_explicit_one_destroy_before_shutdown",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_transient_or_crashed_domain_refuses_before_power",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unjoined_native_worker_cannot_release_or_finish"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-children.log",
+      "sha256": "8fc9e9dc4b5b6b5f5d95fb82b0f04eea7b81900e07a046b414436c7c8c5cdfc4",
+      "summary": [
+        "Ran 8 tests in 3.175s",
+        "FAILED (failures=2, errors=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_changed_ordinary_backend_after_send_blocks_completion",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_malformed_timing_is_not_silently_defaulted",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_partial_reply_loss_retains_confirmed_domain",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_share_umount_and_parent_final_status",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_share_other_reference_is_retained_without_umount",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_umount_reply_loss_remains_pending_across_host_generation"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-cpu-profile.log",
+      "sha256": "af19a5257556effd36f1adcab6867f584dd5caad03fca38ba06f6ba66baf33a6",
+      "summary": [
+        "Ran 2 tests in 1.100s",
+        "FAILED (failures=1, errors=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_legacy_numa_read_cannot_perform_unowned_migration_write",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_disabled_cpu_does_not_load_or_migrate_old_numa"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-cpu-read.log",
+      "sha256": "4a4e957513a99c8ca5c6eb7840fc03444ec0a700646a36b33dfa613d477f7022",
+      "summary": [
+        "Ran 1 test in 0.751s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_legacy_numa_read_cannot_perform_unowned_migration_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-final-boundaries.log",
+      "sha256": "146d68f2325fa3bafbb5f1d731b785b7670aad058d1fde5cffa662f6b13d0489",
+      "summary": [
+        "Ran 9 tests in 3.755s",
+        "FAILED (errors=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_governor_nonapplied_is_typed_best_effort",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_partial_reply_loss_retains_confirmed_domain",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_nonadmin_api_existing_stop_still_works_with_flags_off",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_no_sql_or_transaction_at_actual_power_and_finish",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_dispatch_reply_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_claim_reply_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_lost_finish_reply_observes_terminal_no_replay",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_mixed_share_final_write_failure_rolls_back_every_status"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-layout-legacy.log",
+      "sha256": "b53fdbcd62c3109624908340d19b236f971e249e93dba76389a02fb995da3d96",
+      "summary": [
+        "Ran 2 tests in 1.061s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_untracked_extra_frontend_refuses_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_unmanaged_actual_stop_preserves_legacy_native_body"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-missing-id.log",
+      "sha256": "2c890379a1a62f8b64d8bcb87103657be9c49f8d737777ded9dd1482a4ac3458",
+      "summary": [
+        "Ran 1 test in 0.744s",
+        "OK"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_missing_live_id_before_send_refuses"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-native-owner.log",
+      "sha256": "ba7ef7fc67b985081b30c70d5eb2cac403ef430fcd8a6011008f090cc9b239e7",
+      "summary": [
+        "Ran 1 test in 0.923s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_conductor_rpc_never_runs_inside_native_subcall"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-native-policy.log",
+      "sha256": "d827c77701b1c2c1b1a706ec17b32f200166441b2008c0e7b57142d265fc81c5",
+      "summary": [
+        "Ran 2 tests in 1.103s",
+        "FAILED (failures=2)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_omitted_lock_policy_records_stock_default_not_poweroff",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_late_shutdown_return_cannot_hide_elapsed_timeout"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-ordinary-bindings.log",
+      "sha256": "1cb2a93768a9ca2843f908a858af548eaee8477048d8b969ae7990fbb67bb7c0",
+      "summary": [
+        "Ran 3 tests in 1.499s",
+        "FAILED (failures=2)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_target_must_exist_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_ordinary_volume_category_must_match_before_send",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_network_ordinary_sibling_retained_without_connector_or_rebuild"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-path-corrected.log",
+      "sha256": "78d23eb1607c1bec4767f607f53f2646daac7347b6dc91b62ad7a73ca6c74339",
+      "summary": [
+        "Ran 4 tests in 1.588s",
+        "FAILED (errors=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-path-ready.log",
+      "sha256": "c4b9d39ccbfb3624b08e6b4d72b780a3659d0a7598cc5042fc3dd316a3370409",
+      "summary": [
+        "Ran 4 tests in 1.613s",
+        "FAILED (failures=3)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-red-path.log",
+      "sha256": "62c9909362d2d42a49e1c7172489dc652d4405c4f8be0f186bec0634f144094b",
+      "summary": [
+        "Ran 4 tests in 1.557s",
+        "FAILED (errors=4)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_already_off_sends_nothing",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_clean_stop_once_retains_all_resources",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_actual_force_stop_once",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_old_rpc_refuses_before_action_or_task_write"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    },
+    {
+      "log": "validation/task-5e1b-style-first.log",
+      "sha256": "24ee59bb25a22c4837a9f2edd1aca89974224ae799dfeb207c9b9965574e1178",
+      "summary": [],
+      "expanded_case_argv": null,
+      "env": null
+    },
+    {
+      "log": "validation/task-5e1b-style-second.log",
+      "sha256": "b3869c500266cbc100e95fb09cae33c8ac7ca684265336425fba47b2cfe8eee4",
+      "summary": [],
+      "expanded_case_argv": null,
+      "env": null
+    },
+    {
+      "log": "validation/task-5e1b-style-third.log",
+      "sha256": "9c52b8577eae60df0d71e9100922ea21d8197fd7bee401120a109cd27b7fdfc5",
+      "summary": [],
+      "expanded_case_argv": null,
+      "env": null
+    },
+    {
+      "log": "validation/task-5e1b-versions-cpu.log",
+      "sha256": "b3fe058a752ee3e8a48175f7322a9a742c274928c65f2942faef473583f2f41b",
+      "summary": [
+        "Ran 36 tests in 2.922s",
+        "FAILED (failures=1)"
+      ],
+      "expanded_case_argv": [
+        ".venv/bin/python",
+        "validation/run-unit.py",
+        "nova.tests.unit.compute.test_lun_stop.StopTest.test_cpu_actual_privsep_busy_is_explicit_best_effort",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_actual_versions_refuse_old_object",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_admission_rejects_caller_version_or_snapshot_evidence",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_boot_policy_tracks_current_replacement_attachment",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_changed_boot_device_identity_refuses_before_admission",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_claim_host_generation_and_task_aba_refuse",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_claim_keeps_fixed_owner_and_stale_revoke_refuses",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_explicit_api_owner_host_is_preserved",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_first_lun_owner_prevents_local_power",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_forced_down_flag_is_not_native_authority_or_admission_version",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_generic_admission_keeps_cas_before_topology_lock",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_generic_completion_and_effects_explicitly_refuse",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_generic_reconcile_empty_new_kind_is_refused",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_hard_reboot_preserves_actual_paused_state_admission",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_new_kinds_reject_legacy_request_versions",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_old_compute_service_refuses_before_task_or_generation",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_policy_clear_is_distinct_from_absent_policy",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_replay_does_not_accept_owner_or_host_substitution",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_scheduling_disabled_service_still_allows_local_admission",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_shared_startup_accessors_preserve_existing_request_contract",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_soft_and_hard_have_distinct_immutable_requests",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_source_is_captured_before_barrier_generation_changes",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_start_no_effect_revoke_restores_only_its_task",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_start_requires_stopped_and_replay_is_readonly",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_stop_snapshots_state_and_retains_exclusion",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerAdmissionTest.test_unknown_or_dispatched_history_cannot_be_revoked",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerConductorTest.test_actual_conductor_roundtrip_has_no_compute_sql_or_reply_tx",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerConductorTest.test_lost_admission_reply_is_readonly_replay_not_new_owner",
+        "nova.tests.unit.compute.test_lun_local_power.LocalPowerConductorTest.test_old_conductor_refuses_admission_without_task_write",
+        "nova.tests.unit.compute.test_lun_local_power.ManagedLocalPowerConductorTest.test_capture_locks_instance_before_topology_and_counter_change",
+        "nova.tests.unit.compute.test_lun_local_power.ManagedLocalPowerConductorTest.test_completed_topology_flag_off_capture_has_no_native_effect",
+        "nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version_in_init",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version_loaded_from_db",
+        "nova.tests.unit.objects.test_service.TestServiceVersion.test_version_set_on_init"
+      ],
+      "env": {
+        "NOVA_UNIT_SYNC_TPOOL": "1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_ordinary_disk_finish_then_startup (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_ordinary_disk_finish_then_startup)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_ordinary_disk_finish_then_startup ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_managed_swap_preserves_descriptors_and_advances_revision (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_managed_swap_preserves_descriptors_and_advances_revision)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_managed_swap_preserves_descriptors_and_advances_revision ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+
+======================================================================
+ERROR: test_ordinary_disk_finish_then_startup (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_ordinary_disk_finish_then_startup)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_ordinary_disk_finish_then_startup
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 08:14:16,186 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 08:14:16,201 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 08:14:16,209 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 08:14:16,284 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 08:14:16,304 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:14:16,304 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:14:16,305 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 08:14:16,475 INFO [nova.compute.manager] Attaching volume 1906d569-e8ea-4b3e-8266-28c980e57715 to /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1885, in test_ordinary_disk_finish_then_startup
+    self._delayed_attach(public_wire=True, managed=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 2171, in _delayed_attach
+    assert_completed_descriptor_startup(self, self.context, instance, xml[0])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 615, in assert_completed_descriptor_startup
+    case.assertTrue(lun_startup.initialize(compute, context, instance))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 174, in initialize
+    validate_existing(compute.driver, owned, session)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 197, in validate_existing
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+======================================================================
+ERROR: test_managed_swap_preserves_descriptors_and_advances_revision (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_managed_swap_preserves_descriptors_and_advances_revision)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_managed_swap_preserves_descriptors_and_advances_revision
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 08:14:16,546 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:14:16,546 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 08:14:16,546 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 08:14:16,608 INFO [nova.compute.manager] Swapping volume 1906d569-e8ea-4b3e-8266-28c980e57715 for 33afce32-2fc0-4ffa-833b-c2ebb3d7f6e5
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 1010, in test_managed_swap_preserves_descriptors_and_advances_revision
+    self._swap_helper(managed=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_storage_swap.py", line 1388, in _swap_helper
+    assert_completed_descriptor_startup(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_startup.py", line 615, in assert_completed_descriptor_startup
+    case.assertTrue(lun_startup.initialize(compute, context, instance))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 174, in initialize
+    validate_existing(compute.driver, owned, session)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 197, in validate_existing
+    raise exception.LunHotplugConflict()
+nova.exception.LunHotplugConflict: LUN hotplug operation conflicts with durable state.
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.498s
+
+FAILED (errors=2)

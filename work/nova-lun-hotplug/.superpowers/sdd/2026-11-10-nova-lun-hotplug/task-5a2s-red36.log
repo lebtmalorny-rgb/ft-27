@@ -1,0 +1,79 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_same_bdm_second_unmanaged_detach_refuses_before_cinder (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_same_bdm_second_unmanaged_detach_refuses_before_cinder)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_same_bdm_second_unmanaged_detach_refuses_before_cinder ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+FAIL
+test_bdm_drift_after_dispatch_refuses_before_native_helper (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_bdm_drift_after_dispatch_refuses_before_native_helper)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_bdm_drift_after_dispatch_refuses_before_native_helper ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+FAIL: test_same_bdm_second_unmanaged_detach_refuses_before_cinder (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_same_bdm_second_unmanaged_detach_refuses_before_cinder)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_same_bdm_second_unmanaged_detach_refuses_before_cinder
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 17:22:14,403 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 17:22:14,419 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 17:22:14,427 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 17:22:14,500 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 17:22:14,520 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 17:22:14,520 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 17:22:14,521 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1140, in test_same_bdm_second_unmanaged_detach_refuses_before_cinder
+    self._detach_case(deny_overlap=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 965, in _detach_case
+    api._detach_volume(self.context, instance, dict(id=uuids.volume,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 248, in wrapped
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 5349, in _detach_volume
+    return storage_mutation.detach(self, context, instance, volume,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 318, in detach
+    api.volume_api.begin_detaching_once(context, volume['id'])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 924, in begin_detaching_once
+    self.assertRaises(exception.DeviceMutationConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function begin at 0x10d19b6a0> returned ({'id': '67efaf69-988e-448a-87c6-78be72c68a35', 'instance_uuid': 'e87bed36-cf4f-46c3-b73b-015950d6af5e', 'project_id': 'project', 'kind': 'volume_detach', 'flow_version': 1, 'request': {'attachment_mode': 'attachment', 'binding': {'attachment_id': '83420fbd-9240-4b2d-8413-3f1cdd16d5bf', 'boot_index': None, 'connection_info': {'data': {'device_path': '/dev/selected', 'target_iqn': 'iqn.2026-01.test:volume', 'target_lun': 1, 'target_portal': '192.0.2.10:3260'}, 'driver_volume_type': 'iscsi', 'serial': '6f25d0bb-d224-4c33-a605-6ff82f516831'}, 'delete_on_termination': False, 'destination_type': 'volume', 'device_name': '/dev/vdb', 'device_type': None, 'disk_bus': None, 'guest_format': None, 'instance_uuid': 'e87bed36-cf4f-46c3-b73b-015950d6af5e', 'snapshot_id': None, 'source_type': 'volume', 'tag': None, 'uuid': 'c2848333-19dd-4684-8a76-91d02b7c623f', 'volume_id': '6f25d0bb-d224-4c33-a605-6ff82f516831', 'volume_size': 4}, 'detach_attachment_id': '83420fbd-9240-4b2d-8413-3f1cdd16d5bf', 'version': 1, 'volume_id': '6f25d0bb-d224-4c33-a605-6ff82f516831'}, 'request_hash': '740ac6b0cd4a88e878d0f97e5b20b7357627db7fc724a603708eafab57b64078', 'admitted_host': 'compute1', 'admission_generation': 5, 'revision': 0, 'owner_generation': 0, 'owner_role': 'api', 'owner_id': '631339ae-0866-4c08-b234-d824b0e8ed28', 'owner_host': 'api1', 'status': 'open', 'handoff': None, 'phases': {}, 'phase_results': {}, 'action_receipts': {}, 'reason_code': None, 'closed_at': None, 'created_at': datetime.datetime(2026, 11, 12, 14, 22, 14, tzinfo=datetime.timezone.utc), 'updated_at': None}, False)
+
+
+======================================================================
+FAIL: test_bdm_drift_after_dispatch_refuses_before_native_helper (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_bdm_drift_after_dispatch_refuses_before_native_helper)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_bdm_drift_after_dispatch_refuses_before_native_helper
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 17:22:14,643 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 17:22:14,643 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 17:22:14,643 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 17:22:14,689 INFO [nova.compute.manager] Detaching volume 6f25d0bb-d224-4c33-a605-6ff82f516831
+2026-11-12 17:22:14,690 INFO [nova.virt.block_device] Attempting to driver detach volume 6f25d0bb-d224-4c33-a605-6ff82f516831 from mountpoint /dev/vdb
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_v2.py", line 1155, in test_bdm_drift_after_dispatch_refuses_before_native_helper
+    self.assertEqual(['begin'], self.detach_events)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: ['begin'] != ['begin', 'detach', 'delete']
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.342s
+
+FAILED (failures=2)

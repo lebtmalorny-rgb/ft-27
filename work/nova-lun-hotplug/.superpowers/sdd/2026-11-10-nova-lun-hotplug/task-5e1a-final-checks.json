@@ -1,0 +1,55 @@
+{
+  "compiled": [
+    "nova/compute/device_mutation_contract.py",
+    "nova/compute/local_power_contract.py",
+    "nova/compute/lun_startup.py",
+    "nova/compute/lun_target.py",
+    "nova/db/main/device_mutation.py",
+    "nova/db/main/local_power.py",
+    "nova/objects/device_mutation.py",
+    "nova/objects/service.py",
+    "nova/tests/unit/compute/test_lun_local_power.py",
+    "nova/tests/unit/compute/test_lun_target.py",
+    "nova/tests/unit/db/main/test_device_mutation.py",
+    "nova/tests/unit/objects/test_objects.py",
+    "nova/virt/libvirt/driver.py"
+  ],
+  "checks": [
+    {
+      "command": [
+        "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/bin/python",
+        "-m",
+        "flake8",
+        "--isolated",
+        "--select=E,F,W",
+        "--ignore=E121,E122,E123,E124,E125,E126,E127,E128,E129,E131,E251,W504,E731",
+        "nova/compute/device_mutation_contract.py",
+        "nova/compute/local_power_contract.py",
+        "nova/compute/lun_startup.py",
+        "nova/compute/lun_target.py",
+        "nova/db/main/device_mutation.py",
+        "nova/db/main/local_power.py",
+        "nova/objects/device_mutation.py",
+        "nova/objects/service.py",
+        "nova/tests/unit/compute/test_lun_local_power.py",
+        "nova/tests/unit/compute/test_lun_target.py",
+        "nova/tests/unit/db/main/test_device_mutation.py",
+        "nova/tests/unit/objects/test_objects.py",
+        "nova/virt/libvirt/driver.py"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

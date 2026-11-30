@@ -1,0 +1,40 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_absence_requires_complete_readable_inventory (nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_absence_requires_complete_readable_inventory)
+nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_absence_requires_complete_readable_inventory ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_multipath_requires_exact_complete_slaves_and_active_target (nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_multipath_requires_exact_complete_slaves_and_active_target)
+nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_multipath_requires_exact_complete_slaves_and_active_target ... ERROR
+test_named_mapping_absence_requires_readable_stable_inventory (nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_named_mapping_absence_requires_readable_stable_inventory)
+nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_named_mapping_absence_requires_readable_stable_inventory ... ok
+test_selected_identity_and_all_paths_are_required_before_removal (nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_selected_identity_and_all_paths_are_required_before_removal)
+nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_selected_identity_and_all_paths_are_required_before_removal ... ok
+
+======================================================================
+ERROR: test_multipath_requires_exact_complete_slaves_and_active_target (nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_multipath_requires_exact_complete_slaves_and_active_target)
+nova.tests.unit.privsep.test_storage_probe.ConnectionProbeTest.test_multipath_requires_exact_complete_slaves_and_active_target
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 17:00:31,163 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 17:00:31,163 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 17:00:31,164 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_storage_probe.py", line 189, in test_multipath_requires_exact_complete_slaves_and_active_target
+    proof = libvirt._connection_devices('/dev/selected',
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/libvirt.py", line 81, in _connection_devices
+    before = observe()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/libvirt.py", line 55, in observe
+    number = os.major(source.st_rdev), os.minor(source.st_rdev)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+OverflowError: can't convert negative int to unsigned
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.149s
+
+FAILED (errors=1)

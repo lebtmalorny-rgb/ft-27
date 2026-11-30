@@ -1,0 +1,134 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_disconnect_false_absence_retains_attachment', 'nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_disconnect', 'nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_owner_drift_after_real_helper_blocks_confirmation', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_public_wire_interface_detach_is_delayed_and_idempotent', 'nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_public_wire_share_allow_delays_native_and_finishes_once', 'nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_wire_snapshot_create', 'nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_wire_snapshot_delete']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 03:09:33.734 76164 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_disconnect_false_absence_retains_attachment (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_disconnect_false_absence_retains_attachment)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_disconnect_false_absence_retains_attachment ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_iscsi_multipath_disconnect (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_disconnect)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_disconnect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_owner_drift_after_real_helper_blocks_confirmation (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_owner_drift_after_real_helper_blocks_confirmation)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_owner_drift_after_real_helper_blocks_confirmation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_public_wire_interface_detach_is_delayed_and_idempotent (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_public_wire_interface_detach_is_delayed_and_idempotent)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_public_wire_interface_detach_is_delayed_and_idempotent ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_public_wire_share_allow_delays_native_and_finishes_once (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_public_wire_share_allow_delays_native_and_finishes_once)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_public_wire_share_allow_delays_native_and_finishes_once ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_public_wire_snapshot_create (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_wire_snapshot_create)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_wire_snapshot_create ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_public_wire_snapshot_delete (nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_wire_snapshot_delete)
+nova.tests.unit.compute.test_storage_snapshot.StorageSnapshotTest.test_public_wire_snapshot_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+FAIL: test_iscsi_multipath_disconnect (nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_disconnect)
+nova.tests.unit.compute.test_lun_owned_connection.LunOwnedConnectionTest.test_iscsi_multipath_disconnect
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: native_failure: {{{
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_hotplug.py", line 231, in execute
+    execution.detach()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_hotplug.py", line 977, in detach
+    self.run_phase(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_hotplug.py", line 389, in run_phase
+    result = scope.run_helper(lambda: send(saved))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_hotplug.py", line 187, in run_helper
+    return self._run_native_helper(helper)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_hotplug.py", line 389, in <lambda>
+    result = scope.run_helper(lambda: send(saved))
+                                      ^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_hotplug.py", line 971, in disconnect
+    self.adapter.execute_connection(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/lun_hotplug.py", line 841, in execute_connection
+    driver.disconnect_volume(connection_info, self.instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/volume/iscsi.py", line 75, in disconnect_volume
+    self.connector.disconnect_volume(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 501, in disconnect_volume
+    return self._mutation_scope.native_call(self._disconnect_owned,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 395, in _disconnect_owned
+    cls.disconnect_volume(self, props, info, force=False,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/utils.py", line 187, in trace_logging_wrapper
+    result = f(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/initiator/connectors/base.py", line 78, in inner
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/utils.py", line 415, in change_encrypted
+    res = func(**call_args)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/initiator/connectors/iscsi.py", line 940, in disconnect_volume
+    return self._cleanup_connection(connection_properties, force=force,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 475, in _cleanup_connection
+    result = self._mutation_scope.native_call(super()._cleanup_connection,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/initiator/connectors/iscsi.py", line 994, in _cleanup_connection
+    multipath_name = self._linuxscsi.remove_connection(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 45, in native_call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/initiator/linuxscsi.py", line 384, in remove_connection
+    multipath_name = multipath_dm and self.get_dm_name(multipath_dm)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/initiator/linuxscsi.py", line 308, in get_dm_name
+    with open('/sys/block/' + dm + '/dm/name') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 1958, in toxic_wrapper
+    raise Exception(
+Exception: This test invokes builtins.open on /sys/block/dm-1/dm/name. It is bad, you should mock it.
+}}}
+
+pythonlogging:'': {{{
+2026-11-13 03:09:34,741 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 03:09:34,742 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 03:09:34,742 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_owned_connection.py", line 243, in test_iscsi_multipath_disconnect
+    self.detach_case('iscsi', multipath=True)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_lun_owned_connection.py", line 221, in detach_case
+    self.assertEqual('succeeded', result['status'])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 'succeeded' != 'needs_reconciliation'
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.912s
+
+FAILED (failures=1)
+
+EXIT 1 ELAPSED 4.452

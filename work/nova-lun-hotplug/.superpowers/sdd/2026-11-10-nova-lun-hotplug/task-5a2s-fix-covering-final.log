@@ -1,0 +1,154 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_zero_regions_formats_once_then_creates_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_header_opens_without_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_identity_drift_blocks_format_and_secret', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_zero_regions_preserve_initial_format_success', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_header_success_never_formats', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_mapping_never_reads_decrypted_header', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_preserves_initial_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_preserves_initial_format', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_after_format_identity_drift_blocks_reopen_and_link', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_final_claimed_helper_finishes_once_after_caller_transport_timeout', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_mapping_io_failure_is_not_absence', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_existing_crypt_mapping_is_not_blank_raw_device', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_close_preserves_successful_detach', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_wrong_device_close_never_settles', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_native_luks_swap_refuses_before_combined_attribute_save', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_keeps_one_token_from_attributes_through_cast', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_old_receiver_is_bad_request_before_attributes', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_pivot_redefine_and_exact_finish', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_loss_cannot_redefine_or_disconnect', 'nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_readonly_swap_preserves_exact_native_mode', 'nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_uri', 'nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_dest_in_body', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_swap', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_device', 'nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_attachment_id', 'nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest', 'nova.tests.unit.privsep.test_storage_probe.MappingProbeTest', 'nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_existing_luks_mapping_drift_blocks_open_without_raw_probe']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_native_luks_mapping_to_first_header_drift_blocks_all_sends (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_mapping_to_first_header_drift_blocks_all_sends ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_native_luks_custom_multipath_first_header_drift_blocks_secret (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_first_header_drift_blocks_secret ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_external_luks_mapping_to_first_header_drift_blocks_all_sends (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_mapping_to_first_header_drift_blocks_all_sends ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_external_luks_custom_multipath_first_header_drift_blocks_open (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_first_header_drift_blocks_open ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_luks1_zero_regions_formats_once_then_creates_secret (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_zero_regions_formats_once_then_creates_secret)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_zero_regions_formats_once_then_creates_secret ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_luks1_header_opens_without_format (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_header_opens_without_format)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_header_opens_without_format ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_luks1_identity_drift_blocks_format_and_secret (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_identity_drift_blocks_format_and_secret)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_identity_drift_blocks_format_and_secret ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_installed_luks2_zero_regions_preserve_initial_format_success (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_zero_regions_preserve_initial_format_success)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_zero_regions_preserve_initial_format_success ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_installed_luks2_existing_header_success_never_formats (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_header_success_never_formats)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_header_success_never_formats ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_installed_luks2_existing_mapping_never_reads_decrypted_header (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_mapping_never_reads_decrypted_header)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_existing_mapping_never_reads_decrypted_header ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_luks_custom_multipath_preserves_initial_format (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_preserves_initial_format)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks_custom_multipath_preserves_initial_format ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_external_luks_custom_multipath_preserves_initial_format (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_preserves_initial_format)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_custom_multipath_preserves_initial_format ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_external_luks_after_format_identity_drift_blocks_reopen_and_link (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_after_format_identity_drift_blocks_reopen_and_link)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_external_luks_after_format_identity_drift_blocks_reopen_and_link ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_final_claimed_helper_finishes_once_after_caller_transport_timeout (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_final_claimed_helper_finishes_once_after_caller_transport_timeout)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_final_claimed_helper_finishes_once_after_caller_transport_timeout ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_installed_luks2_mapping_io_failure_is_not_absence (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_mapping_io_failure_is_not_absence)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_mapping_io_failure_is_not_absence ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_luks1_existing_crypt_mapping_is_not_blank_raw_device (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_existing_crypt_mapping_is_not_blank_raw_device)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_luks1_existing_crypt_mapping_is_not_blank_raw_device ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_installed_luks2_close_preserves_successful_detach (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_close_preserves_successful_detach)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_close_preserves_successful_detach ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_installed_luks2_wrong_device_close_never_settles (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_wrong_device_close_never_settles)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_installed_luks2_wrong_device_close_never_settles ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_combined_missing_old_encryption_is_http404_before_effects (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_old_encryption_is_http404_before_effects ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_combined_missing_candidate_encryption_is_http400_before_effects (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_missing_candidate_encryption_is_http400_before_effects ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_combined_attribute_validation_precedes_encryption_reads (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_attribute_validation_precedes_encryption_reads ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_combined_policy_denial_precedes_encryption_reads (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_policy_denial_precedes_encryption_reads ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_native_luks_swap_refuses_before_combined_attribute_save (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_native_luks_swap_refuses_before_combined_attribute_save)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_native_luks_swap_refuses_before_combined_attribute_save ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_combined_put_keeps_one_token_from_attributes_through_cast (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_keeps_one_token_from_attributes_through_cast)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_keeps_one_token_from_attributes_through_cast ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_combined_put_old_receiver_is_bad_request_before_attributes (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_old_receiver_is_bad_request_before_attributes)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_combined_put_old_receiver_is_bad_request_before_attributes ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_external_luks2_swap_opens_new_and_closes_old_after_pivot ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_real_swap_copy_pivot_redefine_and_exact_finish (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_pivot_redefine_and_exact_finish)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_pivot_redefine_and_exact_finish ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_real_swap_copy_loss_cannot_redefine_or_disconnect (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_loss_cannot_redefine_or_disconnect)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_real_swap_copy_loss_cannot_redefine_or_disconnect ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_readonly_swap_preserves_exact_native_mode (nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_readonly_swap_preserves_exact_native_mode)
+nova.tests.unit.compute.test_storage_swap.StorageSwapTest.test_readonly_swap_preserves_exact_native_mode ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_swap_volume_with_nonexistent_uri (nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_uri)
+nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_uri ... ok
+test_swap_volume_with_nonexistent_dest_in_body (nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_dest_in_body)
+nova.tests.unit.api.openstack.compute.test_volumes.VolumeAttachTestsV21.test_swap_volume_with_nonexistent_dest_in_body ... ok
+test_update_volume_swap (nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_swap)
+nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_swap ... ok
+test_update_volume_with_changed_device (nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_device)
+nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_device ... ok
+test_update_volume_with_changed_attachment_id (nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_attachment_id)
+nova.tests.unit.api.openstack.compute.test_volumes.UpdateVolumeAttachTests.test_update_volume_with_changed_attachment_id ... ok
+test_complete_zero_regions_are_limited_negative_header_evidence (nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest.test_complete_zero_regions_are_limited_negative_header_evidence)
+nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest.test_complete_zero_regions_are_limited_negative_header_evidence ... ok
+test_primary_and_each_backup_signature_block_format_classification (nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest.test_primary_and_each_backup_signature_block_format_classification)
+nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest.test_primary_and_each_backup_signature_block_format_classification ... ok
+test_unrecognized_short_io_and_identity_drift_are_not_negative (nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest.test_unrecognized_short_io_and_identity_drift_are_not_negative)
+nova.tests.unit.privsep.test_storage_probe.HeaderProbeTest.test_unrecognized_short_io_and_identity_drift_are_not_negative ... ok
+test_exact_inventory_and_binding_not_status_exit_classify_mapping (nova.tests.unit.privsep.test_storage_probe.MappingProbeTest.test_exact_inventory_and_binding_not_status_exit_classify_mapping)
+nova.tests.unit.privsep.test_storage_probe.MappingProbeTest.test_exact_inventory_and_binding_not_status_exit_classify_mapping ... ok
+test_unreadable_inventory_is_not_absence (nova.tests.unit.privsep.test_storage_probe.MappingProbeTest.test_unreadable_inventory_is_not_absence)
+nova.tests.unit.privsep.test_storage_probe.MappingProbeTest.test_unreadable_inventory_is_not_absence ... ok
+test_existing_luks_mapping_drift_blocks_open_without_raw_probe (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_existing_luks_mapping_drift_blocks_open_without_raw_probe)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_existing_luks_mapping_drift_blocks_open_without_raw_probe ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 2.886s
+
+OK

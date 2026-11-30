@@ -1,0 +1,104 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase', 'nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create_shelving', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create_shelved_offloaded', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_shelving', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_shelved_offloaded', 'nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_intermediary_commit', 'nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_create', 'nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_delete', 'nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_create_instance_not_running', 'nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_delete_instance_not_running', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_rebase_with_qemu_img']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_can_quiesce (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_can_quiesce)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_can_quiesce ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_can_quiesce_agent_not_enable (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_can_quiesce_agent_not_enable)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_can_quiesce_agent_not_enable ... ok
+test_can_quiesce_bad_hyp (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_can_quiesce_bad_hyp)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_can_quiesce_bad_hyp ... ok
+test_volume_refresh_connection_info (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_refresh_connection_info)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_refresh_connection_info ... ok
+test_volume_snapshot_create_can_quiesce_quiesce_required_fails (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_can_quiesce_quiesce_required_fails)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_can_quiesce_quiesce_required_fails ... ok
+test_volume_snapshot_create_cannot_quiesce (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_cannot_quiesce)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_cannot_quiesce ... ok
+test_volume_snapshot_create_cannot_quiesce_quiesce_required (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_cannot_quiesce_quiesce_required)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_cannot_quiesce_quiesce_required ... ok
+test_volume_snapshot_create_libgfapi (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_libgfapi)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_libgfapi ... ok
+test_volume_snapshot_create_noquiesce (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_noquiesce)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_noquiesce ... ok
+test_volume_snapshot_create_noquiesce_cannot_quiesce (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_noquiesce_cannot_quiesce)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_noquiesce_cannot_quiesce ... ok
+test_volume_snapshot_create_outer_failure (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_outer_failure)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_outer_failure ... ok
+test_volume_snapshot_create_outer_success (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_outer_success)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_create_outer_success ... ok
+test_volume_snapshot_delete_1 (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_1)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_1 ... ok
+test_volume_snapshot_delete_invalid_type (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_invalid_type)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_invalid_type ... ok
+test_volume_snapshot_delete_netdisk_1 (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_1)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_1 ... ok
+test_volume_snapshot_delete_netdisk_nonrelative_null_base (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_nonrelative_null_base)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_nonrelative_null_base ... ok
+test_volume_snapshot_delete_netdisk_relative_1 (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_relative_1)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_relative_1 ... ok
+test_volume_snapshot_delete_netdisk_relative_2 (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_relative_2)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_netdisk_relative_2 ... ok
+test_volume_snapshot_delete_nonrelative_null_base (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_nonrelative_null_base)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_nonrelative_null_base ... ok
+test_volume_snapshot_delete_outer_failure (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_outer_failure)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_outer_failure ... ok
+test_volume_snapshot_delete_outer_success (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_outer_success)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_outer_success ... ok
+test_volume_snapshot_delete_relative_1 (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_relative_1)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_relative_1 ... ok
+test_volume_snapshot_delete_relative_2 (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_relative_2)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_relative_2 ... ok
+test_volume_snapshot_delete_when_dom_not_running (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_when_dom_not_running)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_when_dom_not_running ... ok
+test_volume_snapshot_delete_when_dom_not_running_and_no_rebase_base (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_when_dom_not_running_and_no_rebase_base)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_when_dom_not_running_and_no_rebase_base ... ok
+test_volume_snapshot_delete_when_dom_with_nw_disk_not_running (nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_when_dom_with_nw_disk_not_running)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtVolumeSnapshotTestCase.test_volume_snapshot_delete_when_dom_with_nw_disk_not_running ... ok
+test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions ... ok
+test_volume_snapshot_create (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create ... ok
+test_volume_snapshot_create_shelving (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create_shelving)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create_shelving ... ok
+test_volume_snapshot_create_shelved_offloaded (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create_shelved_offloaded)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_create_shelved_offloaded ... ok
+test_volume_snapshot_delete (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete ... ok
+test_volume_snapshot_delete_shelving (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_shelving)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_shelving ... ok
+test_volume_snapshot_delete_shelved_offloaded (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_shelved_offloaded)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_shelved_offloaded ... ok
+test_volume_snapshot_delete_intermediary_commit (nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_intermediary_commit)
+nova.tests.unit.compute.test_api.ComputeAPIUnitTestCase.test_volume_snapshot_delete_intermediary_commit ... ok
+test_volume_snapshot_create (nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_create)
+nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_create ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_volume_snapshot_delete (nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_delete)
+nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_volume_snapshot_create_instance_not_running (nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_create_instance_not_running)
+nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_create_instance_not_running ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_volume_snapshot_delete_instance_not_running (nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_delete_instance_not_running)
+nova.tests.unit.compute.test_compute.ComputeVolumeTestCase.test_volume_snapshot_delete_instance_not_running ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_rebase_with_qemu_img (unittest.loader._FailedTest.test_rebase_with_qemu_img) ... ERROR
+
+======================================================================
+ERROR: test_rebase_with_qemu_img (unittest.loader._FailedTest.test_rebase_with_qemu_img)
+----------------------------------------------------------------------
+AttributeError: type object 'LibvirtConnTestCase' has no attribute 'test_rebase_with_qemu_img'
+
+----------------------------------------------------------------------
+Ran 39 tests in 1.122s
+
+FAILED (errors=1)

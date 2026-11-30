@@ -1,0 +1,75 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_adoption_rejects_os_boot_scope_drift (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_os_boot_scope_drift)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_os_boot_scope_drift ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+test_boot_order_changes_native_digest (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_boot_order_changes_native_digest)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_boot_order_changes_native_digest ... FAIL
+test_restore_refuses_unexplained_accepted_boot_drift (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_restore_refuses_unexplained_accepted_boot_drift)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_restore_refuses_unexplained_accepted_boot_drift ... FAIL
+
+======================================================================
+FAIL: test_adoption_rejects_os_boot_scope_drift (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_os_boot_scope_drift)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_adoption_rejects_os_boot_scope_drift
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 17:58:03,691 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 17:58:03,692 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 17:58:03,692 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 17:58:03,727 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_topology.py", line 661, in test_adoption_rejects_os_boot_scope_drift
+    self.assertRaises(exception.LunHotplugConflict, lun_topology.adopt,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function adopt at 0x10b7d20c0> returned {'instance_uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'controllers': [{'id': '8f8750e6-930d-525a-af5a-21184c42a2ea', 'type': 'scsi', 'index': 0, 'model': 'virtio-scsi', 'managed': False, 'pci_multifunction': 'off', 'identity_kind': 'adopted', 'alias': None, 'pci_address': {'domain': 0, 'bus': 0, 'slot': 5, 'function': 0}}], 'allocations': {'b6c3b875-fcc0-4ab9-829f-fb64b26cc477': {'volume_id': 'b6c3b875-fcc0-4ab9-829f-fb64b26cc477', 'bdm_uuid': '624e9427-2eba-4d1a-9798-b3449a263d0f', 'identity_kind': 'adopted', 'target_dev': 'sdb', 'alias': None, 'controller': 0, 'bus': 1, 'target': 2, 'unit': 3}, 'aabb712e-cbed-4be7-b80d-bcf5b9a2dcea': {'volume_id': 'aabb712e-cbed-4be7-b80d-bcf5b9a2dcea', 'bdm_uuid': 'c1affd3e-f3ce-48f0-9a8d-442869ec068d', 'identity_kind': 'adopted', 'target_dev': 'sdc', 'alias': None, 'controller': 0, 'bus': 1, 'target': 2, 'unit': 7}}, 'machine': {'uuid': 'e43a1eaf-9dba-4e44-90c4-b98aff321cf0', 'domain_type': 'kvm', 'arch': 'x86_64', 'type': 'pc-i440fx-8.2', 'pci_controllers': ['<controller type="pci" index="0" model="pci-root"/>'], 'usb_controllers': []}, 'preserved_devices': [{'identity': 'controller:scsi:0', 'address': {'type': 'pci', 'domain': '0x0000', 'bus': '0x00', 'slot': '0x05', 'function': '0x0'}, 'model': 'virtio-scsi', 'alias': None, 'shape': {'type': 'scsi', 'index': '0', 'model': 'virtio-scsi'}}, {'identity': 'disk:sda', 'address': {'type': 'drive', 'controller': '0', 'bus': '0', 'target': '0', 'unit': '0'}, 'model': None, 'alias': None, 'shape': {'device': 'disk', 'target': {'dev': 'sda', 'bus': 'scsi'}}}, {'identity': 'interface:52:54:00:00:00:01', 'address': {'type': 'pci', 'domain': '0x0000', 'bus': '0x00', 'slot': '0x03', 'function': '0x0'}, 'model': None, 'alias': None, 'shape': {'type': 'bridge'}}, {'identity': 'disk:sdb', 'address': {'type': 'drive', 'controller': '0', 'bus': '1', 'target': '2', 'unit': '3'}, 'model': None, 'alias': None, 'shape': {'device': 'lun', 'target': {'dev': 'sdb', 'bus': 'scsi'}}}, {'identity': 'disk:sdc', 'address': {'type': 'drive', 'controller': '0', 'bus': '1', 'target': '2', 'unit': '7'}, 'model': None, 'alias': None, 'shape': {'device': 'lun', 'target': {'dev': 'sdc', 'bus': 'scsi'}}}, {'identity': 'disk:sdd', 'address': {'type': 'drive', 'controller': '0', 'bus': '0', 'target': '0', 'unit': '9'}, 'model': None, 'alias': None, 'shape': {'device': 'cdrom', 'target': {'dev': 'sdd', 'bus': 'scsi'}}}], 'schema_version': 2}
+
+
+======================================================================
+FAIL: test_boot_order_changes_native_digest (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_boot_order_changes_native_digest)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_boot_order_changes_native_digest
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 17:58:03,735 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 17:58:03,735 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 17:58:03,735 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_topology.py", line 669, in test_boot_order_changes_native_digest
+    self.assertNotEqual(native._devices_digest(hd),
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 882, in assertNotEqual
+    raise self.failureException(msg)
+AssertionError: 'c0df22d960761e5f97a2dd164361f289ce3344be186c5c186873be7e76f53fb6' == 'c0df22d960761e5f97a2dd164361f289ce3344be186c5c186873be7e76f53fb6'
+
+
+======================================================================
+FAIL: test_restore_refuses_unexplained_accepted_boot_drift (nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_restore_refuses_unexplained_accepted_boot_drift)
+nova.tests.unit.virt.libvirt.test_lun_topology.LunAdoptionTopologyTest.test_restore_refuses_unexplained_accepted_boot_drift
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 17:58:03,743 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 17:58:03,743 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 17:58:03,743 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_topology.py", line 678, in test_restore_refuses_unexplained_accepted_boot_drift
+    self.assertRaises(exception.LunHotplugConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function restore_xml at 0x10b7d2200> returned '<domain type="kvm"><uuid>e43a1eaf-9dba-4e44-90c4-b98aff321cf0</uuid><os><type arch="x86_64" machine="pc-i440fx-8.2">hvm</type><boot dev="network"/></os><devices>\n <controller type="pci" index="0" model="pci-root"/><controller type="scsi" index="0" model="virtio-scsi">\n <address type="pci" domain="0x0000" bus="0x00" slot="0x05" function="0x0"/></controller><disk type="file" device="disk"><target dev="sda" bus="scsi"/>\n <address type="drive" controller="0" bus="0" target="0" unit="0"/></disk>\n <interface type="bridge"><mac address="52:54:00:00:00:01"/>\n <address type="pci" domain="0x0000" bus="0x00" slot="0x03" function="0x0"/></interface><disk type="block" device="lun"><driver type="raw"/><source dev="/dev/test3"/><target dev="sdb" bus="scsi"/><address type="drive" controller="0" bus="1" target="2" unit="3"/></disk><disk type="block" device="lun"><driver type="raw"/><source dev="/dev/test7"/><target dev="sdc" bus="scsi"/><address type="drive" controller="0" bus="1" target="2" unit="7"/></disk><disk device="cdrom"><target dev="sdd" bus="scsi"/><address type="drive" controller="0" bus="0" target="0" unit="9"/></disk></devices></domain>'
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.174s
+
+FAILED (failures=3)
