@@ -1,0 +1,153 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-16 12:54:41.712 36366 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_control_map_accepts_remapped_alias_but_rejects_foreign_names (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_control_map_accepts_remapped_alias_but_rejects_foreign_names)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_control_map_accepts_remapped_alias_but_rejects_foreign_names ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_exact_active_base_candidates_do_not_assume_public_volume_uuid (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_exact_active_base_candidates_do_not_assume_public_volume_uuid)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_exact_active_base_candidates_do_not_assume_public_volume_uuid ... ERROR
+test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_control_map_accepts_remapped_alias_but_rejects_foreign_names (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_control_map_accepts_remapped_alias_but_rejects_foreign_names)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_control_map_accepts_remapped_alias_but_rejects_foreign_names
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 12:54:41,901 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:54:41,902 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:54:41,902 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_graph.py", line 68, in test_control_map_accepts_remapped_alias_but_rejects_foreign_names
+    from nova.privsep import ordinary_nfs_graph
+ImportError: cannot import name 'ordinary_nfs_graph' from 'nova.privsep' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/__init__.py)
+
+
+======================================================================
+ERROR: test_exact_active_base_candidates_do_not_assume_public_volume_uuid (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_exact_active_base_candidates_do_not_assume_public_volume_uuid)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_exact_active_base_candidates_do_not_assume_public_volume_uuid
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 12:54:41,908 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:54:41,908 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:54:41,909 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_graph.py", line 62, in test_exact_active_base_candidates_do_not_assume_public_volume_uuid
+    from nova.privsep import ordinary_nfs_graph
+ImportError: cannot import name 'ordinary_nfs_graph' from 'nova.privsep' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/__init__.py)
+
+
+======================================================================
+ERROR: test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 12:54:41,914 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 12:54:41,929 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 12:54:41,938 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 12:54:42,051 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 12:54:42,072 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:54:42,072 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:54:42,072 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 12:54:42,294 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-16 12:54:42,596 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 12:54:42,604 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 228, in decorated_function\n    with excutils.save_and_reraise_exception():\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__\n    self.force_reraise()\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise\n    raise self.value\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 218, in decorated_function\n    return function(self, context, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3572, in start_instance\n    return lun_local_power.receive_start(self, context, instance,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 242, in receive_start\n    native.prepare(network, bdi, shares)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 345, in prepare\n    self.prepared = OrdinaryPreparedGuest(self.driver, self.instance,\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 152, in __init__\n    self.volume_plans = self.prepare_volumes()\n                        ^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 204, in prepare_volumes\n    crypto = ordinary_storage.prepare_crypto(self.driver, self.session,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_storage.py", line 513, in prepare_crypto\n    contract.header_evidence(resource_kind, intent, proof, fresh)\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/ordinary_power_contract.py", line 1319, in header_evidence\n    raise exception.DeviceMutationUnsupported()\n', 'nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.\n']
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 3590, in test_actual_encrypted_nfs_snapshot_chain_has_explicit_secret_nodes
+    self.producer.start(self.context, self.instance)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 258, in inner
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 248, in wrapped
+    return function(self, context, instance, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 184, in inner
+    return f(self, context, instance, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/api.py", line 2844, in start
+    return lun_local_power.produce_start(self, context, instance)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 196, in produce_start
+    return api.compute_rpcapi.start_instance(context, instance, **args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 1478, in start_instance
+    return self._local_start_cast(ctxt, instance, 'start_instance',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 1505, in _local_start_cast
+    return client.prepare(server=_compute_host(None, instance),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 1019, in deliver
+    return getattr(self.compute, method)(context, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 65, in wrapped
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 63, in wrapped
+    return f(self, context, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 165, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1483, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 228, in decorated_function
+    with excutils.save_and_reraise_exception():
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 218, in decorated_function
+    return function(self, context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3572, in start_instance
+    return lun_local_power.receive_start(self, context, instance,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_local_power.py", line 242, in receive_start
+    native.prepare(network, bdi, shares)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 345, in prepare
+    self.prepared = OrdinaryPreparedGuest(self.driver, self.instance,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 152, in __init__
+    self.volume_plans = self.prepare_volumes()
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_power.py", line 204, in prepare_volumes
+    crypto = ordinary_storage.prepare_crypto(self.driver, self.session,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_storage.py", line 513, in prepare_crypto
+    contract.header_evidence(resource_kind, intent, proof, fresh)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/ordinary_power_contract.py", line 1319, in header_evidence
+    raise exception.DeviceMutationUnsupported()
+nova.exception.DeviceMutationUnsupported: Unsupported internal device mutation contract.
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.789s
+
+FAILED (errors=3)

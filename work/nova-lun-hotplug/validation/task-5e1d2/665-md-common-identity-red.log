@@ -1,0 +1,55 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_header_rejects_kernel_invalid_short_data_extent (nova.tests.unit.virt.libvirt.test_ordinary_md.MetadataTest.test_header_rejects_kernel_invalid_short_data_extent)
+nova.tests.unit.virt.libvirt.test_ordinary_md.MetadataTest.test_header_rejects_kernel_invalid_short_data_extent ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+test_wire_validator_rejects_conflicting_member_array_identity (nova.tests.unit.virt.libvirt.test_ordinary_md.ContractTest.test_wire_validator_rejects_conflicting_member_array_identity)
+nova.tests.unit.virt.libvirt.test_ordinary_md.ContractTest.test_wire_validator_rejects_conflicting_member_array_identity ... FAIL
+
+======================================================================
+FAIL: test_header_rejects_kernel_invalid_short_data_extent (nova.tests.unit.virt.libvirt.test_ordinary_md.MetadataTest.test_header_rejects_kernel_invalid_short_data_extent)
+nova.tests.unit.virt.libvirt.test_ordinary_md.MetadataTest.test_header_rejects_kernel_invalid_short_data_extent
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 09:23:55,099 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 09:23:55,100 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 09:23:55,100 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 09:23:55,130 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_md.py", line 50, in test_header_rejects_kernel_invalid_short_data_extent
+    self.assertRaises(exception.DeviceMutationConflict, ordinary_md.header,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function header at 0x110e3da80> returned {'identity': {'version': '1.2', 'offset': 4096, 'header_bytes': 260, 'array_uuid': '61616161616161616161616161616161', 'name': 'array', 'created': 123, 'feature_map': 1, 'level': 1, 'layout': 0, 'component_sectors': 8, 'chunk_sectors': 0, 'raid_disks': 2, 'max_dev': 2, 'roles': [0, 1], 'device_number': 0, 'role': 0, 'device_uuid': '01010101010101010101010101010101', 'data_offset': 2048, 'data_sectors': 8, 'devflags': 2, 'bitmap_offset': 8, 'badblock_log': {'shift': 0, 'sectors': 0, 'offset': 0}}, 'state': {'updated': 456, 'events': 90, 'resync_offset': 18446744073709551615, 'corrected_reads': 0}}
+
+
+======================================================================
+FAIL: test_wire_validator_rejects_conflicting_member_array_identity (nova.tests.unit.virt.libvirt.test_ordinary_md.ContractTest.test_wire_validator_rejects_conflicting_member_array_identity)
+nova.tests.unit.virt.libvirt.test_ordinary_md.ContractTest.test_wire_validator_rejects_conflicting_member_array_identity
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 09:23:55,138 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 09:23:55,139 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 09:23:55,139 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_md.py", line 350, in test_wire_validator_rejects_conflicting_member_array_identity
+    self.assertRaises(exception.DeviceMutationConflict, ordinary_md.evidence, ci, value)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <function evidence at 0x110d749a0> returned None
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.147s
+
+FAILED (failures=2)

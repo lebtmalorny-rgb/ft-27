@@ -1,0 +1,98 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw (nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw)
+nova.tests.unit.virt.libvirt.test_ordinary_local_power.OrdinaryLocalRootTest.test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 11:38:04,181 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 11:38:04,197 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 11:38:04,205 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 11:38:04,320 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 11:38:04,340 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 11:38:04,341 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 11:38:04,341 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 11:38:04,568 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-16 11:38:04,773 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-16 11:38:05,296 INFO [nova.compute.manager] Detaching volume 30722577-17d7-453b-85e4-256ed49c86df
+2026-11-16 11:38:05,296 INFO [nova.virt.block_device] Attempting to driver detach volume 30722577-17d7-453b-85e4-256ed49c86df from mountpoint /dev/vdb
+2026-11-16 11:38:05,297 ERROR [os_brick.encryptors] Failed to retrieve encryption metadata for volume 30722577-17d7-453b-85e4-256ed49c86df: 'types.SimpleNamespace' object has no attribute 'get_volume_encryption_metadata'
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 3891, in test_actual_plain_detach_seals_before_guest_and_disconnects_decoded_raw
+    storage_mutation.detach(self.producer, self.context, current,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 368, in detach
+    transport.cast(context, instance, record['id'],
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 77, in cast
+    return self.rpc.execute_device_mutation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/rpcapi.py", line 617, in execute_device_mutation
+    return method(
+           ^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_local_power.py", line 1018, in deliver
+    return getattr(self.compute, method)(context, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8283, in execute_device_mutation
+    return device_mutation_wire.receive(self, context, instance, token_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_wire.py", line 173, in receive
+    return receiver(compute, context, instance, token_id, generation, step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 404, in receive
+    return _receive_detach(compute, context, instance, record,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 650, in _receive_detach
+    scope.run_helper(lambda: compute._detach_volume(context, bdm,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 118, in run_helper
+    return self._run_native_helper(helper)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/mutation_native.py", line 52, in _run_native_helper
+    result = helper()
+             ^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 650, in <lambda>
+    scope.run_helper(lambda: compute._detach_volume(context, bdm,
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 8475, in _detach_volume
+    driver_bdm.detach(context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 622, in detach
+    self._do_detach(context, instance, volume_api, virt_driver,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 532, in _do_detach
+    self.driver_detach(context, instance, volume_api, virt_driver)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/block_device.py", line 437, in driver_detach
+    encryption = encryptors.get_encryption_metadata(context,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/encryptors/__init__.py", line 120, in get_encryption_metadata
+    metadata = volume_api.get_volume_encryption_metadata(context,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/storage_adapters.py", line 712, in __getattr__
+    return getattr(self._api, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'get_volume_encryption_metadata'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.180s
+
+FAILED (errors=1)

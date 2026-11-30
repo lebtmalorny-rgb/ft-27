@@ -1,0 +1,77 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_candidate_queries_use_logical_modprobe_argv0_and_fixed_environment (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_candidate_queries_use_logical_modprobe_argv0_and_fixed_environment)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_candidate_queries_use_logical_modprobe_argv0_and_fixed_environment ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_context_and_loaded_modules_are_current_public_evidence (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_context_and_loaded_modules_are_current_public_evidence)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_context_and_loaded_modules_are_current_public_evidence ... ERROR
+test_fixed_positive_dependency_graph_has_only_public_paths (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_fixed_positive_dependency_graph_has_only_public_paths)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_fixed_positive_dependency_graph_has_only_public_paths ... ok
+test_loader_holds_binary_and_preserves_logical_alias_relation (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_holds_binary_and_preserves_logical_alias_relation)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_holds_binary_and_preserves_logical_alias_relation ... ERROR
+test_loader_replacement_or_unsafe_binary_refuses (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_replacement_or_unsafe_binary_refuses)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_replacement_or_unsafe_binary_refuses ... ERROR
+test_private_install_options_unknown_modules_never_escape (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_private_install_options_unknown_modules_never_escape)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_private_install_options_unknown_modules_never_escape ... ok
+test_version_and_context_change_refuse_without_public_private_output (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_version_and_context_change_refuse_without_public_private_output)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_version_and_context_change_refuse_without_public_private_output ... ok
+test_fixed_kernel_module_version_uses_same_private_environment (nova.tests.unit.privsep.test_ordinary_crypt_process.OrdinaryCryptProcessTest.test_fixed_kernel_module_version_uses_same_private_environment)
+nova.tests.unit.privsep.test_ordinary_crypt_process.OrdinaryCryptProcessTest.test_fixed_kernel_module_version_uses_same_private_environment ... ok
+
+======================================================================
+ERROR: test_context_and_loaded_modules_are_current_public_evidence (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_context_and_loaded_modules_are_current_public_evidence)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_context_and_loaded_modules_are_current_public_evidence
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 10:13:13,558 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:13:13,558 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:13:13,558 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_md_profile.py", line 104, in test_context_and_loaded_modules_are_current_public_evidence
+    setattr(profile.os, name, getattr(actual_os, name))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'os' has no attribute 'O_PATH'
+
+
+======================================================================
+ERROR: test_loader_holds_binary_and_preserves_logical_alias_relation (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_holds_binary_and_preserves_logical_alias_relation)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_holds_binary_and_preserves_logical_alias_relation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 10:13:13,574 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:13:13,574 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:13:13,574 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_md_profile.py", line 131, in test_loader_holds_binary_and_preserves_logical_alias_relation
+    setattr(fake, name, getattr(os, name))
+                        ^^^^^^^^^^^^^^^^^
+AttributeError: module 'os' has no attribute 'O_PATH'
+
+
+======================================================================
+ERROR: test_loader_replacement_or_unsafe_binary_refuses (nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_replacement_or_unsafe_binary_refuses)
+nova.tests.unit.privsep.test_ordinary_md_profile.LoaderProfileTest.test_loader_replacement_or_unsafe_binary_refuses
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 10:13:13,583 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:13:13,584 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:13:13,584 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_md_profile.py", line 164, in test_loader_replacement_or_unsafe_binary_refuses
+    setattr(fake, name, getattr(os, name))
+                        ^^^^^^^^^^^^^^^^^
+AttributeError: module 'os' has no attribute 'O_PATH'
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.204s
+
+FAILED (errors=3)

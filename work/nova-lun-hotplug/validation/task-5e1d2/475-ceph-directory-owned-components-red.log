@@ -1,0 +1,116 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_capture_existing_and_missing_exact_hash_target (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_capture_existing_and_missing_exact_hash_target)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_capture_existing_and_missing_exact_hash_target ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_missing_ancestors_are_separate_ordered_components (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_missing_ancestors_are_separate_ordered_components)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_missing_ancestors_are_separate_ordered_components ... ERROR
+test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result ... ERROR
+test_parent_substitution_or_existing_unknown_component_never_adopted (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_parent_substitution_or_existing_unknown_component_never_adopted)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_parent_substitution_or_existing_unknown_component_never_adopted ... ERROR
+test_symlink_ancestor_refuses_before_mkdir (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_symlink_ancestor_refuses_before_mkdir)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_symlink_ancestor_refuses_before_mkdir ... ERROR
+
+======================================================================
+ERROR: test_capture_existing_and_missing_exact_hash_target (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_capture_existing_and_missing_exact_hash_target)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_capture_existing_and_missing_exact_hash_target
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 17:20:14,388 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,389 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,389 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 17:20:14,419 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 67, in test_capture_existing_and_missing_exact_hash_target
+    native, peer = self._peer()
+                   ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 63, in _peer
+    from nova.virt.libvirt import ceph_directory as native
+ImportError: cannot import name 'ceph_directory' from 'nova.virt.libvirt' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/__init__.py)
+
+
+======================================================================
+ERROR: test_missing_ancestors_are_separate_ordered_components (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_missing_ancestors_are_separate_ordered_components)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_missing_ancestors_are_separate_ordered_components
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 17:20:14,426 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,426 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,426 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 95, in test_missing_ancestors_are_separate_ordered_components
+    native, peer = self._peer()
+                   ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 63, in _peer
+    from nova.virt.libvirt import ceph_directory as native
+ImportError: cannot import name 'ceph_directory' from 'nova.virt.libvirt' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/__init__.py)
+
+
+======================================================================
+ERROR: test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 17:20:14,432 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,432 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,432 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 80, in test_one_mkdir_uses_pinned_parent_and_records_actual_setgid_result
+    native, peer = self._peer()
+                   ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 63, in _peer
+    from nova.virt.libvirt import ceph_directory as native
+ImportError: cannot import name 'ceph_directory' from 'nova.virt.libvirt' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/__init__.py)
+
+
+======================================================================
+ERROR: test_parent_substitution_or_existing_unknown_component_never_adopted (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_parent_substitution_or_existing_unknown_component_never_adopted)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_parent_substitution_or_existing_unknown_component_never_adopted
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 17:20:14,437 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,437 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,438 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 108, in test_parent_substitution_or_existing_unknown_component_never_adopted
+    native, peer = self._peer()
+                   ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 63, in _peer
+    from nova.virt.libvirt import ceph_directory as native
+ImportError: cannot import name 'ceph_directory' from 'nova.virt.libvirt' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/__init__.py)
+
+
+======================================================================
+ERROR: test_symlink_ancestor_refuses_before_mkdir (nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_symlink_ancestor_refuses_before_mkdir)
+nova.tests.unit.virt.libvirt.test_ceph_directory.CephDirectoryTest.test_symlink_ancestor_refuses_before_mkdir
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 17:20:14,443 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,443 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:20:14,444 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 120, in test_symlink_ancestor_refuses_before_mkdir
+    native, peer = self._peer()
+                   ^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_directory.py", line 63, in _peer
+    from nova.virt.libvirt import ceph_directory as native
+ImportError: cannot import name 'ceph_directory' from 'nova.virt.libvirt' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.168s
+
+FAILED (errors=5)

@@ -1,0 +1,23 @@
+WARNING: The directory '/Users/dmitry/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing /private/tmp/lun-package-2193-rs6dumee/wheel-build/nova
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: nova
+  Building wheel for nova (pyproject.toml): started
+  Building wheel for nova (pyproject.toml): finished with status 'done'
+  Created wheel for nova: filename=nova-0.0.0+lun2193-py3-none-any.whl size=6727885 sha256=69c2c6cbd21a2b7f89b822943d03d8f7677213d2a0c77ad22611d1d6bb723396
+  Stored in directory: /private/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/pip-ephem-wheel-cache-29cful32/wheels/4f/24/06/51dfce289fae9423dee536cc4083433698985b8aa65c7ae2c8
+Successfully built nova
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/validation/package-2026-11-25/build-wheels.py", line 46, in <module>
+    assert archive.read(relative) == path.read_bytes(), relative
+           ~~~~~~~~~~~~^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.0_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/zipfile/__init__.py", line 1668, in read
+    with self.open(name, "r", pwd) as fp:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.0_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/zipfile/__init__.py", line 1705, in open
+    zinfo = self.getinfo(name)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.0_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/zipfile/__init__.py", line 1633, in getinfo
+    raise KeyError(
+        'There is no item named %r in the archive' % name)
+KeyError: "There is no item named 'nova/db/api/migrations/env.py' in the archive"

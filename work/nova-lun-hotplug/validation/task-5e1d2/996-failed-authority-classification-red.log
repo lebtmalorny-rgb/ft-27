@@ -1,0 +1,131 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 10:13:13.227 20997 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_pending_consumer_new_delete_keeps_typed_consequence_feature_off (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_pending_consumer_new_delete_keeps_typed_consequence_feature_off)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_pending_consumer_new_delete_keeps_typed_consequence_feature_off ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+2026-11-18 10:13:59.894 20997 CRITICAL nova [None req-0fb2f52e-7195-4d58-ba95-7583d22b2eac - - - - - -] Unhandled error: KeyboardInterrupt
+2026-11-18 10:13:59.894 20997 ERROR nova Traceback (most recent call last):
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/validation/run-unit.py", line 66, in <module>
+2026-11-18 10:13:59.894 20997 ERROR nova     unittest.main(module=None, verbosity=2)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/main.py", line 102, in __init__
+2026-11-18 10:13:59.894 20997 ERROR nova     self.runTests()
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/main.py", line 274, in runTests
+2026-11-18 10:13:59.894 20997 ERROR nova     self.result = testRunner.run(self.test)
+2026-11-18 10:13:59.894 20997 ERROR nova                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/runner.py", line 217, in run
+2026-11-18 10:13:59.894 20997 ERROR nova     test(result)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 84, in __call__
+2026-11-18 10:13:59.894 20997 ERROR nova     return self.run(*args, **kwds)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 122, in run
+2026-11-18 10:13:59.894 20997 ERROR nova     test(result)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 84, in __call__
+2026-11-18 10:13:59.894 20997 ERROR nova     return self.run(*args, **kwds)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 122, in run
+2026-11-18 10:13:59.894 20997 ERROR nova     test(result)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 678, in __call__
+2026-11-18 10:13:59.894 20997 ERROR nova     return self.run(*args, **kwds)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 692, in run
+2026-11-18 10:13:59.894 20997 ERROR nova     return run_test.run(result)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 80, in run
+2026-11-18 10:13:59.894 20997 ERROR nova     return self._run_one(actual_result)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 94, in _run_one
+2026-11-18 10:13:59.894 20997 ERROR nova     return self._run_prepared_result(ExtendedToOriginalDecorator(result))
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 118, in _run_prepared_result
+2026-11-18 10:13:59.894 20997 ERROR nova     raise e
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 197, in _run_user
+2026-11-18 10:13:59.894 20997 ERROR nova     return fn(*args, **kwargs)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 756, in _run_test_method
+2026-11-18 10:13:59.894 20997 ERROR nova     return self._get_test_method()()
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 167, in test_pending_consumer_new_delete_keeps_typed_consequence_feature_off
+2026-11-18 10:13:59.894 20997 ERROR nova     self.later_delete_boundary()
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 157, in later_delete_boundary
+2026-11-18 10:13:59.894 20997 ERROR nova     error = self.assertRaises(exception.OrdinaryNVMeConsumerIncomplete,
+2026-11-18 10:13:59.894 20997 ERROR nova             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+2026-11-18 10:13:59.894 20997 ERROR nova     self.assertThat(our_callable, matcher)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+2026-11-18 10:13:59.894 20997 ERROR nova     mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+2026-11-18 10:13:59.894 20997 ERROR nova                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+2026-11-18 10:13:59.894 20997 ERROR nova     mismatch = matcher.match(matchee)
+2026-11-18 10:13:59.894 20997 ERROR nova                ^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+2026-11-18 10:13:59.894 20997 ERROR nova     mismatch = self.exception_matcher.match(exc_info)
+2026-11-18 10:13:59.894 20997 ERROR nova                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+2026-11-18 10:13:59.894 20997 ERROR nova     mismatch = matcher.match(matchee)
+2026-11-18 10:13:59.894 20997 ERROR nova                ^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+2026-11-18 10:13:59.894 20997 ERROR nova     reraise(*matchee)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+2026-11-18 10:13:59.894 20997 ERROR nova     raise exc_obj.with_traceback(exc_tb)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+2026-11-18 10:13:59.894 20997 ERROR nova     result = matchee()
+2026-11-18 10:13:59.894 20997 ERROR nova              ^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+2026-11-18 10:13:59.894 20997 ERROR nova     return self._callable_object(*self._args, **self._kwargs)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 64, in wrapped
+2026-11-18 10:13:59.894 20997 ERROR nova     return f(self, context, *args, **kw)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 167, in decorated_function
+2026-11-18 10:13:59.894 20997 ERROR nova     return function(self, context, *args, **kwargs)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/utils.py", line 1488, in decorated_function
+2026-11-18 10:13:59.894 20997 ERROR nova     return function(self, context, *args, **kwargs)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 222, in decorated_function
+2026-11-18 10:13:59.894 20997 ERROR nova     return function(self, context, *args, **kwargs)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3489, in terminate_instance
+2026-11-18 10:13:59.894 20997 ERROR nova     do_terminate_instance(instance, bdms)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 415, in inner
+2026-11-18 10:13:59.894 20997 ERROR nova     return f(*args, **kwargs)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3475, in do_terminate_instance
+2026-11-18 10:13:59.894 20997 ERROR nova     self._delete_instance(context, instance, bdms)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 151, in <lambda>
+2026-11-18 10:13:59.894 20997 ERROR nova     compute._delete_instance = lambda ctxt, inst, bdms: native.destroy(ctxt, inst, [])
+2026-11-18 10:13:59.894 20997 ERROR nova                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 881, in guarded
+2026-11-18 10:13:59.894 20997 ERROR nova     if boundary(values['self'], context, instance, action):
+2026-11-18 10:13:59.894 20997 ERROR nova        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 807, in boundary
+2026-11-18 10:13:59.894 20997 ERROR nova     with lockutils.lock(
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+2026-11-18 10:13:59.894 20997 ERROR nova     return next(self.gen)
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 314, in lock
+2026-11-18 10:13:59.894 20997 ERROR nova     with int_lock:
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 479, in acquire
+2026-11-18 10:13:59.894 20997 ERROR nova     self._cond.wait(timeout)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 327, in wait
+2026-11-18 10:13:59.894 20997 ERROR nova     waiter.acquire()
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/semaphore.py", line 115, in acquire
+2026-11-18 10:13:59.894 20997 ERROR nova     hubs.get_hub().switch()
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/hub.py", line 310, in switch
+2026-11-18 10:13:59.894 20997 ERROR nova     return self.greenlet.switch()
+2026-11-18 10:13:59.894 20997 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/hub.py", line 362, in run
+2026-11-18 10:13:59.894 20997 ERROR nova     self.wait(sleep_time)
+2026-11-18 10:13:59.894 20997 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/kqueue.py", line 95, in wait
+2026-11-18 10:13:59.894 20997 ERROR nova     time.sleep(seconds)
+2026-11-18 10:13:59.894 20997 ERROR nova KeyboardInterrupt
+2026-11-18 10:13:59.894 20997 ERROR nova 

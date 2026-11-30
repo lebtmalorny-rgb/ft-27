@@ -1,0 +1,82 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_initial_build_private_context_is_passed_only_while_live (nova.tests.unit.compute.test_compute_mgr.ComputeManagerBuildInstanceTestCase.test_initial_build_private_context_is_passed_only_while_live)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerBuildInstanceTestCase.test_initial_build_private_context_is_passed_only_while_live ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_spawn_called_with_accel_info (nova.tests.unit.compute.test_compute_mgr.ComputeManagerBuildInstanceTestCase.test_spawn_called_with_accel_info)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerBuildInstanceTestCase.test_spawn_called_with_accel_info ... ok
+test_initial_build_publication_refuses_restoration_states_and_prior_launch (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_initial_build_publication_refuses_restoration_states_and_prior_launch)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_initial_build_publication_refuses_restoration_states_and_prior_launch ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+
+======================================================================
+ERROR: test_initial_build_private_context_is_passed_only_while_live (nova.tests.unit.compute.test_compute_mgr.ComputeManagerBuildInstanceTestCase.test_initial_build_private_context_is_passed_only_while_live)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerBuildInstanceTestCase.test_initial_build_private_context_is_passed_only_while_live
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 21:39:58,170 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 21:39:58,170 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 21:39:58,170 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 21:39:58,173 INFO [nova.virt.driver] Loading compute driver 'fake.SmallFakeDriver'
+2026-11-17 21:39:58,173 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+2026-11-17 21:39:58,175 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+2026-11-17 21:39:58,178 ERROR [nova.compute.manager] Failed to build and run instance
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 2707, in _build_and_run_instance
+    self.driver.spawn(context, instance, image_meta,
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1122, in __call__
+    self._mock_check_sig(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 33, in _autospeced
+    _lazy_autospec(*args, **kwargs)
+  File "<string>", line 2, in spawn
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 192, in checksig
+    sig.bind(*args, **kwargs)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/inspect.py", line 3195, in bind
+    return self._bind(args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/inspect.py", line 3184, in _bind
+    raise TypeError(
+TypeError: got an unexpected keyword argument 'nvme_initialization'
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 2707, in _build_and_run_instance
+    self.driver.spawn(context, instance, image_meta,
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1122, in __call__
+    self._mock_check_sig(*args, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 33, in _autospeced
+    _lazy_autospec(*args, **kwargs)
+  File "<string>", line 2, in spawn
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 192, in checksig
+    sig.bind(*args, **kwargs)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/inspect.py", line 3195, in bind
+    return self._bind(args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/inspect.py", line 3184, in _bind
+    raise TypeError(
+TypeError: got an unexpected keyword argument 'nvme_initialization'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_compute_mgr.py", line 8780, in test_initial_build_private_context_is_passed_only_while_live
+    self.compute._build_and_run_instance(self.context, self.instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 2814, in _build_and_run_instance
+    raise exception.RescheduledException(
+nova.exception.RescheduledException: Build of instance 4399def4-0639-4efc-9882-797bff836c21 was re-scheduled: got an unexpected keyword argument 'nvme_initialization'
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.320s
+
+FAILED (errors=1)

@@ -1,0 +1,35 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation (nova.tests.unit.virt.libvirt.test_ceph_share_contract.CephNeededResultTest.test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation)
+nova.tests.unit.virt.libvirt.test_ceph_share_contract.CephNeededResultTest.test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+
+======================================================================
+ERROR: test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation (nova.tests.unit.virt.libvirt.test_ceph_share_contract.CephNeededResultTest.test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation)
+nova.tests.unit.virt.libvirt.test_ceph_share_contract.CephNeededResultTest.test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 19:30:46,929 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 19:30:46,930 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 19:30:46,930 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 19:30:46,966 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_share_contract.py", line 433, in test_fresh_mount_preserves_exact_policy_and_allocates_source_propagation
+    output = share_mount.result(intent, 'mounted', share_mount.expected_mount(intent), mounted)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/share_mount.py", line 347, in result
+    validate_result(intent, value)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/share_mount.py", line 322, in validate_result
+    elif not ceph_mount_state.same(intent['ceph']['mount'], result['ceph_mount']):
+                                   ~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'mount'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.159s
+
+FAILED (errors=1)

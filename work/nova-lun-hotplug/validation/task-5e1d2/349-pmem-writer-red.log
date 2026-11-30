@@ -1,0 +1,88 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_guest_inputs_capture_current_pmem_ownership (nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_guest_inputs_capture_current_pmem_ownership)
+nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_guest_inputs_capture_current_pmem_ownership ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_actual_writer_anchors_precede_plain_journal_read_and_increment_once (nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_writer_anchors_precede_plain_journal_read_and_increment_once)
+nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_writer_anchors_precede_plain_journal_read_and_increment_once ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_existing_verified_transaction_context_is_refused (nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_existing_verified_transaction_context_is_refused)
+nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_existing_verified_transaction_context_is_refused ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+ERROR: test_actual_guest_inputs_capture_current_pmem_ownership (nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_guest_inputs_capture_current_pmem_ownership)
+nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_guest_inputs_capture_current_pmem_ownership
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 12:33:37,381 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 12:33:37,396 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 12:33:37,404 INFO [nova.db.migration] Applying migration(s)
+2026-11-16 12:33:37,479 INFO [nova.db.migration] Migration(s) applied
+2026-11-16 12:33:37,500 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:33:37,500 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:33:37,501 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 12:33:37,532 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_pmem.py", line 101, in test_actual_guest_inputs_capture_current_pmem_ownership
+    value = session.record['action_receipts']['ordinary_inputs']['pmem_ownership']
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'pmem_ownership'
+
+
+======================================================================
+FAIL: test_actual_writer_anchors_precede_plain_journal_read_and_increment_once (nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_writer_anchors_precede_plain_journal_read_and_increment_once)
+nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_actual_writer_anchors_precede_plain_journal_read_and_increment_once
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 12:33:37,672 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:33:37,673 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:33:37,673 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_pmem.py", line 123, in test_actual_writer_anchors_precede_plain_journal_read_and_increment_once
+    self.assertEqual(1, len(starts))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != 0
+
+
+======================================================================
+FAIL: test_existing_verified_transaction_context_is_refused (nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_existing_verified_transaction_context_is_refused)
+nova.tests.unit.db.main.test_ordinary_pmem.OrdinaryPmemWriterTest.test_existing_verified_transaction_context_is_refused
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 12:33:37,727 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:33:37,727 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 12:33:37,727 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_pmem.py", line 142, in test_existing_verified_transaction_context_is_refused
+    self.assertRaises(exception.DeviceMutationConflict, session.action, 'check')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method LocalPowerSession.action of <nova.compute.lun_local_power.LocalPowerSession object at 0x10f73ee10>> returned {'id': 'f49978b5-cff4-43b1-8db7-b4388a9506fa', 'instance_uuid': 'eafed6ae-6c96-4244-977f-624558c8c38e', 'project_id': 'project', 'kind': 'lifecycle_start', 'flow_version': 2, 'request': {'version': 2}, 'request_hash': '732322c128ed67841ef5aa42c7cd04ffcd74a61b2d17d710cd502b713d62930d', 'admitted_host': 'compute1', 'admission_generation': 1, 'revision': 3, 'owner_generation': 1, 'owner_role': 'compute', 'owner_id': 'ordinary-compute', 'owner_host': 'compute1', 'status': 'open', 'handoff': {'generation': 1, 'next_step': 'lifecycle_start', 'to_host': 'compute1', 'to_role': 'compute'}, 'phases': {}, 'phase_results': {}, 'action_receipts': {'guest_inputs': {'bdms': [], 'flavor': None, 'instance': {'architecture': None, 'config_drive': None, 'default_ephemeral_device': None, 'default_swap_device': None, 'ephemeral_gb': None, 'image_ref': None, 'kernel_id': None, 'os_type': None, 'ramdisk_id': None, 'root_device_name': None, 'root_gb': None, 'uuid': 'eafed6ae-6c96-4244-977f-624558c8c38e', 'vm_mode': None}, 'nics': [], 'numa': None, 'source': {'host': 'compute1', 'node': 'node1', 'power_state': 4, 'task_state': 'powering-on', 'vm_state': 'stopped'}, 'system_metadata': {}, 'vcpu_model': None, 'version': 1}, 'local_power': {'bindings': [], 'boot_inputs': {'anchor': None, 'anchor_records': None, 'bdms': [], 'instance': {'architecture': None, 'config_drive': None, 'default_ephemeral_device': None, 'default_swap_device': None, 'ephemeral_gb': None, 'image_ref': None, 'kernel_id': None, 'os_type': None, 'ramdisk_id': None, 'root_device_name': None, 'root_gb': None, 'uuid': 'eafed6ae-6c96-4244-977f-624558c8c38e', 'vm_mode': None}, 'nics': [], 'system_metadata': {}, 'version': 1}, 'initial_owner': {'generation': 0, 'host': 'api1', 'id': 'ordinary-api', 'role': 'api'}, 'policy': None, 'policy_rows': [], 'source': {'generation': 0, 'host': 'compute1', 'image_ref': None, 'node': 'node1', 'power_state': 4, 'task_state': None, 'vm_state': 'stopped'}, 'topology': None, 'version': 2}, 'local_power_cell': '29c65a82-f699-447d-9b0e-3ee506aa358c', 'ordinary_inputs': {'bdm_tags': [], 'extra': {'device_metadata': None, 'pci_requests': None, 'resources': '{"nova_object.name": "ResourceList", "nova_object.namespace": "nova", "nova_object.version": "1.0", "nova_object.data": {"objects": [{"nova_object.name": "Resource", "nova_object.namespace": "nova", "nova_object.version": "1.0", "nova_object.data": {"provider_uuid": "e7db7b9b-0db3-4e3a-83a3-69af744b1228", "resource_class": "CUSTOM_PMEM_NAMESPACE_LARGE", "identifier": "namespace0.0", "metadata": {"nova_object.name": "LibvirtVPMEMDevice", "nova_object.namespace": "nova", "nova_object.version": "1.0", "nova_object.data": {"label": "large", "name": "namespace0.0", "size": 1073741824, "devpath": "/dev/dax0.0", "align": 2097152}, "nova_object.changes": ["align", "devpath", "label", "name", "size"]}}, "nova_object.changes": ["identifier", "metadata", "provider_uuid", "resource_class"]}]}, "nova_object.changes": ["objects"]}', 'trusted_certs': None}, 'instance': {'display_name': None, 'ephemeral_key_uuid': None, 'hostname': None, 'key_name': None}, 'network_cache': None, 'network_cache_exists': True, 'nic_tags': [], 'pci_devices': [], 'shares': [], 'version': 1}}, 'reason_code': None, 'closed_at': None, 'created_at': datetime.datetime(2026, 11, 16, 9, 33, 37, 740475), 'updated_at': datetime.datetime(2026, 11, 16, 9, 33, 37, 750554)}
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.476s
+
+FAILED (failures=2, errors=1)

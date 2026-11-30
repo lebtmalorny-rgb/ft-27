@@ -1,0 +1,34 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_same_device_different_mount_refuses_before_member_read_open (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_same_device_different_mount_refuses_before_member_read_open)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_same_device_different_mount_refuses_before_member_read_open ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_missing_fdinfo_is_not_absent_control_file (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_missing_fdinfo_is_not_absent_control_file)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_missing_fdinfo_is_not_absent_control_file ... FAIL
+
+======================================================================
+FAIL: test_missing_fdinfo_is_not_absent_control_file (nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_missing_fdinfo_is_not_absent_control_file)
+nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_missing_fdinfo_is_not_absent_control_file
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 13:19:11,715 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 13:19:11,715 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 13:19:11,715 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ordinary_nfs_graph.py", line 290, in test_missing_fdinfo_is_not_absent_control_file
+    self.assertRaises(exception.DeviceMutationConflict, self.observe,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: <bound method OrdinaryNfsGraphTest.observe of <nova.tests.unit.privsep.test_ordinary_nfs_graph.OrdinaryNfsGraphTest.test_missing_fdinfo_is_not_absent_control_file id=0x10dc55bd0>> returned {'version': 1, 'source': '/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmptzle31i9/tmpevxuw66d/migrated-name-id', 'directory': {'path': '/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmptzle31i9/tmpevxuw66d', 'resolved': '/private/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmptzle31i9/tmpevxuw66d', 'file': {'dev': 16777234, 'ino': 103097262, 'mount_id': 77}}, 'mount': {'id': 77, 'parent': 1, 'device': [1, 18], 'root': '/', 'mountpoint': '/var/folders/42/58j27lc523g1bm85nfycfc480000gn/T/tmptzle31i9/tmpevxuw66d', 'fstype': 'nfs', 'export': '192.0.2.55:/test-export'}, 'encrypted': True, 'control': None, 'nodes': [{'name': 'migrated-name-id', 'format': 'qcow2', 'file': {'dev': 16777234, 'ino': 103097263, 'mount_id': 77}, 'physical_size': 2293760, 'container': {'version': 3, 'cluster_bits': 16, 'header_length': 104, 'virtual_size': 1073741824, 'crypto_offset': 65536, 'crypto_length': 2097152, 'backing_offset': 0, 'backing_size': 0, 'incompatible': 0, 'compatible': 0, 'autoclear': 0, 'compression': 0, 'refcount_order': 4}, 'header': {'version': 1, 'cipher': 'aes', 'mode': 'xts-plain64', 'hash': 'sha256', 'payload_sector': 4096, 'key_bytes': 64, 'master_iterations': 1, 'slots': [{'active': True, 'iterations': 1, 'start_sector': 8, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 512, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 1016, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 1520, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 2024, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 2528, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 3032, 'stripes': 4000}, {'active': False, 'iterations': 1, 'start_sector': 3536, 'stripes': 4000}]}, 'dirty': False, 'backing': None}]}
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.166s
+
+FAILED (failures=1)

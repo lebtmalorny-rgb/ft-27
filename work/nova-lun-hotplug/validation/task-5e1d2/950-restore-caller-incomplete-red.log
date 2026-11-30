@@ -1,0 +1,101 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-17 23:47:50.311 3131 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_unshelve_incomplete_preserves_allocation_and_connections (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_unshelve_incomplete_preserves_allocation_and_connections)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_unshelve_incomplete_preserves_allocation_and_connections ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+test_snapshot_destination_spawn_incomplete_does_not_rollback (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_snapshot_destination_spawn_incomplete_does_not_rollback)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_snapshot_destination_spawn_incomplete_does_not_rollback ... FAIL
+test_root_detach_incomplete_does_not_roll_cinder_state (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_root_detach_incomplete_does_not_roll_cinder_state)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_root_detach_incomplete_does_not_roll_cinder_state ... FAIL
+
+======================================================================
+FAIL: test_unshelve_incomplete_preserves_allocation_and_connections (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_unshelve_incomplete_preserves_allocation_and_connections)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_unshelve_incomplete_preserves_allocation_and_connections
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 23:47:50,401 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:47:50,401 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:47:50,402 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 23:47:50,405 INFO [nova.compute.manager] Unshelving
+2026-11-17 23:47:50,405 ERROR [nova.compute.manager] Instance failed to spawn
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 7978, in _unshelve_instance
+    self.driver.spawn(context, instance, image_meta,
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1183, in _execute_mock_call
+    raise effect
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 257, in test_unshelve_incomplete_preserves_allocation_and_connections
+    compute.reportclient.delete_allocation_for_instance.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'delete_allocation_for_instance' to not have been called. Called 1 times.
+Calls: [call(<nova.context.RequestContext object at 0x10ceb97d0>, '6512fef4-0035-4bb4-87e8-e2e15a5df8d4', force=True)].
+
+
+======================================================================
+FAIL: test_snapshot_destination_spawn_incomplete_does_not_rollback (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_snapshot_destination_spawn_incomplete_does_not_rollback)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_snapshot_destination_spawn_incomplete_does_not_rollback
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 23:47:50,412 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:47:50,412 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:47:50,412 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 275, in test_snapshot_destination_spawn_incomplete_does_not_rollback
+    compute.network_api.migrate_instance_start.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'migrate_instance_start' to not have been called. Called 1 times.
+Calls: [call(<nova.context.RequestContext object at 0x10ceca050>, Instance(access_ip_v4=<?>,access_ip_v6=<?>,architecture=<?>,auto_disk_config=<?>,availability_zone=<?>,cell_name=<?>,cleaned=<?>,compute_id=<?>,config_drive=<?>,created_at=<?>,default_ephemeral_device=<?>,default_swap_device=<?>,deleted=<?>,deleted_at=<?>,device_metadata=<?>,disable_terminate=<?>,display_description=<?>,display_name=<?>,ec2_ids=<?>,ephemeral_gb=<?>,ephemeral_key_uuid=<?>,fault=<?>,flavor=<?>,hidden=<?>,host='source',hostname=<?>,id=<?>,image_ref=<?>,info_cache=<?>,instance_type_id=<?>,kernel_id=<?>,key_data=<?>,key_name=<?>,keypairs=<?>,launch_index=<?>,launched_at=<?>,launched_on=<?>,locked=<?>,locked_by=<?>,memory_mb=<?>,metadata=<?>,migration_context=<?>,new_flavor=<?>,node='source-node',numa_topology=<?>,old_flavor=<?>,os_type=<?>,pci_devices=<?>,pci_requests=<?>,power_state=<?>,progress=<?>,project_id='f388184b-abc1-494e-976f-0518075e5fd9',ramdisk_id=<?>,reservation_id=<?>,resources=<?>,root_device_name=<?>,root_gb=<?>,security_groups=<?>,services=<?>,shutdown_terminate=<?>,system_metadata={old_vm_state='active'},tags=<?>,task_state='migrating',terminated_at=<?>,trusted_certs=<?>,updated_at=<?>,user_data=<?>,user_id='eed16880-9dea-43c1-857c-cdba407c9276',uuid=6512fef4-0035-4bb4-87e8-e2e15a5df8d4,vcpu_model=<?>,vcpus=<?>,vm_mode=<?>,vm_state='active'), Migration(created_at=<?>,cross_cell_move=<?>,deleted=<?>,deleted_at=<?>,dest_compute='dest',dest_compute_id=<?>,dest_host=<?>,dest_node=<?>,disk_processed=<?>,disk_remaining=<?>,disk_total=<?>,hidden=<?>,id=<?>,instance_uuid=<?>,memory_processed=<?>,memory_remaining=<?>,memory_total=<?>,migration_type=<?>,new_instance_type_id=<?>,old_instance_type_id=<?>,project_id=<?>,source_compute='source',source_node=<?>,status=<?>,updated_at=<?>,user_id=<?>,uuid=<?>))].
+
+
+======================================================================
+FAIL: test_root_detach_incomplete_does_not_roll_cinder_state (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_root_detach_incomplete_does_not_roll_cinder_state)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_root_detach_incomplete_does_not_roll_cinder_state
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 23:47:50,419 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:47:50,419 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:47:50,420 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 23:47:50,422 ERROR [nova.compute.manager] Failed to detach volume c2f29ad3-dd9a-4bfc-bc1f-760c7c4016ab from /dev/vdb
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 3736, in _detach_root_volume
+    self.driver.detach_volume(context, old_connection_info,
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1183, in _execute_mock_call
+    raise effect
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 284, in test_root_detach_incomplete_does_not_roll_cinder_state
+    compute.volume_api.roll_detaching.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'roll_detaching' to not have been called. Called 1 times.
+Calls: [call(<nova.context.RequestContext object at 0x10caf9750>, 'c2f29ad3-dd9a-4bfc-bc1f-760c7c4016ab')].
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.110s
+
+FAILED (failures=3)

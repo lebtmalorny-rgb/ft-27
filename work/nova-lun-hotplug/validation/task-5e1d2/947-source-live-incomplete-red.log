@@ -1,0 +1,46 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-17 23:44:09.950 2956 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_source_pre_live_does_not_rollback_remote_incomplete (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_source_pre_live_does_not_rollback_remote_incomplete)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_source_pre_live_does_not_rollback_remote_incomplete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+
+======================================================================
+FAIL: test_source_pre_live_does_not_rollback_remote_incomplete (nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_source_pre_live_does_not_rollback_remote_incomplete)
+nova.tests.unit.compute.test_ordinary_nvme_uncertainty.MigrationFlowTest.test_source_pre_live_does_not_rollback_remote_incomplete
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 23:44:10,031 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:44:10,032 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 23:44:10,032 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 23:44:10,035 ERROR [nova.compute.manager] Pre live migration failed at dest
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 9993, in _do_pre_live_migration_from_source
+    migrate_data = self.compute_rpcapi.pre_live_migration(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1183, in _execute_mock_call
+    raise effect
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_ordinary_nvme_uncertainty.py", line 212, in test_source_pre_live_does_not_rollback_remote_incomplete
+    compute._cleanup_pre_live_migration.assert_not_called()
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 900, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call(<nova.context.RequestContext object at 0x10ebbdb50>, 'dest', Instance(access_ip_v4=<?>,access_ip_v6=<?>,architecture=<?>,auto_disk_config=<?>,availability_zone=<?>,cell_name=<?>,cleaned=<?>,compute_id=<?>,config_drive=<?>,created_at=<?>,default_ephemeral_device=<?>,default_swap_device=<?>,deleted=<?>,deleted_at=<?>,device_metadata=<?>,disable_terminate=<?>,display_description=<?>,display_name=<?>,ec2_ids=<?>,ephemeral_gb=<?>,ephemeral_key_uuid=<?>,fault=<?>,flavor=<?>,hidden=<?>,host='source',hostname=<?>,id=<?>,image_ref=<?>,info_cache=<?>,instance_type_id=<?>,kernel_id=<?>,key_data=<?>,key_name=<?>,keypairs=<?>,launch_index=<?>,launched_at=<?>,launched_on=<?>,locked=<?>,locked_by=<?>,memory_mb=<?>,metadata=<?>,migration_context=<?>,new_flavor=<?>,node='source-node',numa_topology=<?>,old_flavor=<?>,os_type=<?>,pci_devices=<?>,pci_requests=<?>,power_state=<?>,progress=<?>,project_id='7ddb51cb-9750-4fdf-9b6f-936bfcb539b8',ramdisk_id=<?>,reservation_id=<?>,resources=<?>,root_device_name=<?>,root_gb=<?>,security_groups=<?>,services=<?>,shutdown_terminate=<?>,system_metadata=<?>,tags=<?>,task_state='migrating',terminated_at=<?>,trusted_certs=<?>,updated_at=<?>,user_data=<?>,user_id='fe4fabf1-9424-4f45-8fc1-1a62bbf630ee',uuid=742bcf9f-ec4f-49d2-9009-40aedc42e53e,vcpu_model=<?>,vcpus=<?>,vm_mode=<?>,vm_state='active'), Migration(created_at=<?>,cross_cell_move=<?>,deleted=<?>,deleted_at=<?>,dest_compute=<?>,dest_compute_id=<?>,dest_host=<?>,dest_node=<?>,disk_processed=<?>,disk_remaining=<?>,disk_total=<?>,hidden=<?>,id=<?>,instance_uuid=<?>,memory_processed=<?>,memory_remaining=<?>,memory_total=<?>,migration_type=<?>,new_instance_type_id=<?>,old_instance_type_id=<?>,project_id=<?>,source_compute=<?>,source_node=<?>,status=<?>,updated_at=<?>,user_id=<?>,uuid=<?>), LibvirtLiveMigrateData(bdms=<?>,block_migration=<?>,disk_available_mb=<?>,disk_over_commit=<?>,dst_cpu_shared_set_info=<?>,dst_numa_info=<?>,dst_supports_mdev_live_migration=<?>,dst_supports_numa_live_migration=<?>,dst_wants_file_backed_memory=<?>,file_backed_memory_discard=<?>,filename=<?>,graphics_listen_addr_spice=<?>,graphics_listen_addr_vnc=<?>,image_type=<?>,instance_relative_path=<?>,is_shared_block_storage=<?>,is_shared_instance_path=<?>,is_volume_backed=<?>,migration=<?>,old_vol_attachment_ids=<?>,pci_dev_map_src_dst=<?>,serial_listen_addr=<?>,serial_listen_ports=<?>,source_mdev_types=<?>,src_supports_native_luks=<?>,src_supports_numa_live_migration=<?>,supported_perf_events=<?>,target_connect_addr=<?>,target_mdevs=<?>,vifs=<?>,wait_for_vif_plugged=<?>), [])].
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.086s
+
+FAILED (failures=1)

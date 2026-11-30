@@ -1,0 +1,58 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_capture_uses_first_available_original_cluster_and_revalidates (nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_actual_capture_uses_first_available_original_cluster_and_revalidates)
+nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_actual_capture_uses_first_available_original_cluster_and_revalidates ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_unreadable_earlier_config_is_not_missing_or_fallback (nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_unreadable_earlier_config_is_not_missing_or_fallback)
+nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_unreadable_earlier_config_is_not_missing_or_fallback ... ERROR
+
+======================================================================
+ERROR: test_actual_capture_uses_first_available_original_cluster_and_revalidates (nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_actual_capture_uses_first_available_original_cluster_and_revalidates)
+nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_actual_capture_uses_first_available_original_cluster_and_revalidates
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 15:15:32,992 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:15:32,992 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:15:32,993 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 15:15:33,023 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ceph_config.py", line 83, in test_actual_capture_uses_first_available_original_cluster_and_revalidates
+    with mock.patch.object(config, '_config_fd', pin), \
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 181, in __enter__
+    return super(_patch, self).__enter__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1446, in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1419, in get_original
+    raise AttributeError(
+AttributeError: <module 'nova.privsep.ceph_config' from '/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/ceph_config.py'> does not have the attribute '_config_fd'
+
+
+======================================================================
+ERROR: test_unreadable_earlier_config_is_not_missing_or_fallback (nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_unreadable_earlier_config_is_not_missing_or_fallback)
+nova.tests.unit.privsep.test_ceph_config.CephConfigTest.test_unreadable_earlier_config_is_not_missing_or_fallback
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 15:15:33,030 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:15:33,031 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:15:33,031 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ceph_config.py", line 100, in test_unreadable_earlier_config_is_not_missing_or_fallback
+    with mock.patch.object(config, '_profile', return_value={}), \
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 165, in __enter__
+    original_attr = getattr(target, self.attribute)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.privsep.ceph_config' has no attribute '_profile'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.147s
+
+FAILED (errors=2)

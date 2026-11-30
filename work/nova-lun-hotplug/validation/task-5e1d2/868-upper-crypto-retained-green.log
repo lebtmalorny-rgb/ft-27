@@ -1,0 +1,22 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_ordinary_nvme_crypto (unittest.loader._FailedTest.test_ordinary_nvme_crypto) ... ERROR
+
+======================================================================
+ERROR: test_ordinary_nvme_crypto (unittest.loader._FailedTest.test_ordinary_nvme_crypto)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ordinary_nvme_crypto
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/loader.py", line 162, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_nvme_crypto.py", line 12, in <module>
+    from nova.tests.unit.virt.libvirt import fakelibvirt
+ImportError: cannot import name 'fakelibvirt' from 'nova.tests.unit.virt.libvirt' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

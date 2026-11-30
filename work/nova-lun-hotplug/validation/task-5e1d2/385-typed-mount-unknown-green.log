@@ -1,0 +1,21 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-16 13:32:26.929 39125 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_all_unknown_children_on_same_resource_keep_each_typed_reference (nova.tests.unit.virt.libvirt.volume.test_typed_mount.TypedMountTest.test_all_unknown_children_on_same_resource_keep_each_typed_reference)
+nova.tests.unit.virt.libvirt.volume.test_typed_mount.TypedMountTest.test_all_unknown_children_on_same_resource_keep_each_typed_reference ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_unknown_first_mount_keeps_typed_user_before_native_send (nova.tests.unit.virt.libvirt.volume.test_typed_mount.TypedMountTest.test_unknown_first_mount_keeps_typed_user_before_native_send)
+nova.tests.unit.virt.libvirt.volume.test_typed_mount.TypedMountTest.test_unknown_first_mount_keeps_typed_user_before_native_send ... ok
+test_unknown_nfs_mount_restores_exclusion_before_other_user (unittest.loader._FailedTest.test_unknown_nfs_mount_restores_exclusion_before_other_user) ... ERROR
+
+======================================================================
+ERROR: test_unknown_nfs_mount_restores_exclusion_before_other_user (unittest.loader._FailedTest.test_unknown_nfs_mount_restores_exclusion_before_other_user)
+----------------------------------------------------------------------
+AttributeError: type object 'OrdinaryLocalRootTest' has no attribute 'test_unknown_nfs_mount_restores_exclusion_before_other_user'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.074s
+
+FAILED (errors=1)

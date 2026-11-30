@@ -1,0 +1,83 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_complete_record_preserves_distinct_flags_source_and_propagation (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_complete_record_preserves_distinct_flags_source_and_propagation)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_complete_record_preserves_distinct_flags_source_and_propagation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_exact_absence_and_overlay_refusal (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_exact_absence_and_overlay_refusal)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_exact_absence_and_overlay_refusal ... ERROR
+test_malformed_record_unknown_propagation_and_option_duplicates_refuse (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_malformed_record_unknown_propagation_and_option_duplicates_refuse)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_malformed_record_unknown_propagation_and_option_duplicates_refuse ... ERROR
+test_source_and_option_escapes_are_not_globally_normalized (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_source_and_option_escapes_are_not_globally_normalized)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_source_and_option_escapes_are_not_globally_normalized ... ERROR
+
+======================================================================
+ERROR: test_complete_record_preserves_distinct_flags_source_and_propagation (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_complete_record_preserves_distinct_flags_source_and_propagation)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_complete_record_preserves_distinct_flags_source_and_propagation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 15:51:27,752 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,752 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,752 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 15:51:27,787 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_mount_state.py", line 16, in test_complete_record_preserves_distinct_flags_source_and_propagation
+    from nova.compute import ceph_mount_state as state
+ImportError: cannot import name 'ceph_mount_state' from 'nova.compute' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/__init__.py)
+
+
+======================================================================
+ERROR: test_exact_absence_and_overlay_refusal (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_exact_absence_and_overlay_refusal)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_exact_absence_and_overlay_refusal
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 15:51:27,794 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,794 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,795 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_mount_state.py", line 28, in test_exact_absence_and_overlay_refusal
+    from nova.compute import ceph_mount_state as state
+ImportError: cannot import name 'ceph_mount_state' from 'nova.compute' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/__init__.py)
+
+
+======================================================================
+ERROR: test_malformed_record_unknown_propagation_and_option_duplicates_refuse (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_malformed_record_unknown_propagation_and_option_duplicates_refuse)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_malformed_record_unknown_propagation_and_option_duplicates_refuse
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 15:51:27,802 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,802 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,803 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_mount_state.py", line 34, in test_malformed_record_unknown_propagation_and_option_duplicates_refuse
+    from nova.compute import ceph_mount_state as state
+ImportError: cannot import name 'ceph_mount_state' from 'nova.compute' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/__init__.py)
+
+
+======================================================================
+ERROR: test_source_and_option_escapes_are_not_globally_normalized (nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_source_and_option_escapes_are_not_globally_normalized)
+nova.tests.unit.virt.libvirt.test_ceph_mount_state.CephMountStateTest.test_source_and_option_escapes_are_not_globally_normalized
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 15:51:27,809 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,809 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 15:51:27,810 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ceph_mount_state.py", line 42, in test_source_and_option_escapes_are_not_globally_normalized
+    from nova.compute import ceph_mount_state as state
+ImportError: cannot import name 'ceph_mount_state' from 'nova.compute' (/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/__init__.py)
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.163s
+
+FAILED (errors=4)

@@ -1,0 +1,129 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-18 10:09:41.564 20742 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+
+======================================================================
+ERROR: test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 10:09:41,681 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 10:09:41,697 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 10:09:41,706 INFO [nova.db.migration] Applying migration(s)
+2026-11-18 10:09:41,783 INFO [nova.db.migration] Migration(s) applied
+2026-11-18 10:09:41,807 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:09:41,807 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:09:41,807 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 10:09:42,134 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-18 10:09:42,301 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+2026-11-18 10:09:42,301 ERROR [nova.virt.libvirt.driver] Unable to access the encrypted disk /dev/md/volume.
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3211, in _resize_attached_encrypted_volume
+    else images.privileged_qemu_img_info(path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/images.py", line 59, in privileged_qemu_img_info
+    raise exception.DiskNotFound(location=path)
+nova.exception.DiskNotFound: No disk at /dev/md/volume
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 276, in test_actual_lower_driver_upper_guest_and_owner_confirm_share_one_lifetime
+    self.assertEqual(['lower', 'metadata', 'qemu', 'confirm'], self.extend_chain())
+                                                               ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 264, in extend_chain
+    else: run()
+          ^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 261, in run
+    with call: native.extend_volume(self.context, ci, instance, size)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/ordinary_nvme_guard.py", line 263, in __exit__
+    raise exception.OrdinaryNVMeConsumerIncomplete() from None
+nova.exception.OrdinaryNVMeConsumerIncomplete: Ordinary NVMe consumer did not complete; resources are retained.
+
+
+======================================================================
+FAIL: test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 10:09:42,332 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:09:42,333 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:09:42,333 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 10:09:42,353 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+2026-11-18 10:09:42,353 ERROR [nova.virt.libvirt.driver] Unable to access the encrypted disk /dev/md/volume.
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3211, in _resize_attached_encrypted_volume
+    else images.privileged_qemu_img_info(path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/images.py", line 59, in privileged_qemu_img_info
+    raise exception.DiskNotFound(location=path)
+nova.exception.DiskNotFound: No disk at /dev/md/volume
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 279, in test_actual_upper_qemu_loss_keeps_durable_and_local_exclusion
+    self.assertEqual(['lower', 'metadata', 'qemu'], self.extend_chain('qemu'))
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 265, in extend_chain
+    self.assertEqual(1, domain.blockResize.call_count)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != 0
+
+
+======================================================================
+FAIL: test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu (nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu)
+nova.tests.unit.db.main.test_ordinary_nvme_legacy.LegacyDBTest.test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-18 10:09:42,381 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:09:42,381 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-18 10:09:42,382 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-18 10:09:42,401 WARNING [os_brick.initiator.connectors.base] Service needs to call os_brick.setup() before connecting volumes, if it doesn't it will break on the next release
+2026-11-18 10:09:42,401 ERROR [nova.virt.libvirt.driver] Unable to access the encrypted disk /dev/md/volume.
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3211, in _resize_attached_encrypted_volume
+    else images.privileged_qemu_img_info(path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/images.py", line 59, in privileged_qemu_img_info
+    raise exception.DiskNotFound(location=path)
+nova.exception.DiskNotFound: No disk at /dev/md/volume
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 282, in test_actual_upper_confirm_loss_cannot_reenter_after_completed_qemu
+    self.assertEqual(['lower', 'metadata', 'qemu', 'confirm'], self.extend_chain('confirm'))
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_ordinary_nvme_legacy.py", line 265, in extend_chain
+    self.assertEqual(1, domain.blockResize.call_count)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: 1 != 0
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.790s
+
+FAILED (failures=2, errors=1)

@@ -1,0 +1,52 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_constructor_failure_retires_only_unstarted_private_reservation (nova.tests.unit.privsep.test_ceph_mount_worker.CephMountWorkerTest.test_constructor_failure_retires_only_unstarted_private_reservation)
+nova.tests.unit.privsep.test_ceph_mount_worker.CephMountWorkerTest.test_constructor_failure_retires_only_unstarted_private_reservation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+
+======================================================================
+FAIL: test_constructor_failure_retires_only_unstarted_private_reservation (nova.tests.unit.privsep.test_ceph_mount_worker.CephMountWorkerTest.test_constructor_failure_retires_only_unstarted_private_reservation)
+nova.tests.unit.privsep.test_ceph_mount_worker.CephMountWorkerTest.test_constructor_failure_retires_only_unstarted_private_reservation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-16 17:33:01,443 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:33:01,444 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-16 17:33:01,444 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-16 17:33:01,475 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_ceph_mount_worker.py", line 253, in test_constructor_failure_retires_only_unstarted_private_reservation
+    self.assertEqual({}, self.worker._PENDING)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {}
+actual    = {'af9ebb64030549dbbbbfe15cebf68579': {'deadline': 11.0,
+                                      'description': 'nova-ceph-52b559ad-dafb-4c6e-8225-589d4864c10f-434b80ff-1a62-49a8-b367-63678a5eb2e8',
+                                      'done': False,
+                                      'event': <nova.tests.unit.privsep.test_ceph_mount_worker.CephMountWorkerTest.setUp.<locals>.Event object at 0x10fc102d0>,
+                                      'expired': True,
+                                      'incarnation': (51279,
+                                                      '502f538494a347e1ae8e17bc3f879d0c'),
+                                      'key': bytearray(b'\x01\x00\x00\x00'
+                                                       b'\x00\x00\x00\x00'
+                                                       b'\x00\x00\x10\x00xxxx'
+                                                       b'xxxxxxxxxxxx'),
+                                      'request': {'flags': 0,
+                                                  'mountpoint': '/share/mount',
+                                                  'options': ['fsid=02ff4139-b49d-47aa-8145-9c97816b127f'],
+                                                  'source': '192.0.2.4:/export'},
+                                      'state': 'RESERVED',
+                                      'success': False,
+                                      'target_fd': 317}}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.139s
+
+FAILED (failures=1)

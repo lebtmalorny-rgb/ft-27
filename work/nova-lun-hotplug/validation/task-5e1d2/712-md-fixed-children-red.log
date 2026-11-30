@@ -1,0 +1,72 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders (nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders)
+nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_metadata_and_member_children_have_exact_before_after_and_one_send (nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_metadata_and_member_children_have_exact_before_after_and_one_send)
+nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_metadata_and_member_children_have_exact_before_after_and_one_send ... ERROR
+test_unexpected_prefix_or_lost_send_never_retries_or_confirms (nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_unexpected_prefix_or_lost_send_never_retries_or_confirms)
+nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_unexpected_prefix_or_lost_send_never_retries_or_confirms ... ERROR
+
+======================================================================
+ERROR: test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders (nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders)
+nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 10:24:22,554 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:24:22,554 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:24:22,554 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 10:24:22,584 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_md.py", line 919, in test_bound_members_revalidate_named_metadata_clean_bits_and_exact_holders
+    native.restore_members(self.classified, self.name, held)
+    ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.privsep.ordinary_md' has no attribute 'restore_members'
+
+
+======================================================================
+ERROR: test_metadata_and_member_children_have_exact_before_after_and_one_send (nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_metadata_and_member_children_have_exact_before_after_and_one_send)
+nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_metadata_and_member_children_have_exact_before_after_and_one_send
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 10:24:22,596 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:24:22,596 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:24:22,596 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_md.py", line 857, in test_metadata_and_member_children_have_exact_before_after_and_one_send
+    with mock.patch.object(profile, 'capture', return_value=candidate), \
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 165, in __enter__
+    original_attr = getattr(target, self.attribute)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.privsep.ordinary_md' has no attribute 'restore_members'
+
+
+======================================================================
+ERROR: test_unexpected_prefix_or_lost_send_never_retries_or_confirms (nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_unexpected_prefix_or_lost_send_never_retries_or_confirms)
+nova.tests.unit.virt.libvirt.test_ordinary_md.RestoreNativeTest.test_unexpected_prefix_or_lost_send_never_retries_or_confirms
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 10:24:22,606 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:24:22,606 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 10:24:22,606 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_ordinary_md.py", line 882, in test_unexpected_prefix_or_lost_send_never_retries_or_confirms
+    with mock.patch.object(profile, 'capture', return_value=candidate), \
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslotest/mock_fixture.py", line 165, in __enter__
+    original_attr = getattr(target, self.attribute)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.privsep.ordinary_md' has no attribute 'restore_members'
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.160s
+
+FAILED (errors=3)

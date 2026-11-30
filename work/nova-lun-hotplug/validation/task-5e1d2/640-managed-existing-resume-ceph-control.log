@@ -1,0 +1,58 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_actual_existing_managed_resume_retains_ceph_without_prepared_guest (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_existing_managed_resume_retains_ceph_without_prepared_guest)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_existing_managed_resume_retains_ceph_without_prepared_guest ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_actual_existing_managed_resume_retains_ceph_without_prepared_guest (nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_existing_managed_resume_retains_ceph_without_prepared_guest)
+nova.tests.unit.virt.libvirt.test_lun_local_start.LocalStartTest.test_actual_existing_managed_resume_retains_ceph_without_prepared_guest
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-17 02:30:53,484 INFO [nova.db.migration] Applying migration(s)
+2026-11-17 02:30:53,499 INFO [nova.db.migration] Migration(s) applied
+2026-11-17 02:30:53,507 INFO [nova.db.migration] Applying migration(s)
+2026-11-17 02:30:53,581 INFO [nova.db.migration] Migration(s) applied
+2026-11-17 02:30:53,642 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 02:30:53,642 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-17 02:30:53,642 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-lun-adoptions:preview', 'os_compute_api:os-volume-lun-adoptions:accept', 'os_compute_api:os-volume-lun-adoptions:show', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-17 02:30:53,861 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+2026-11-17 02:30:53,874 INFO [nova.virt.libvirt.host] kernel doesn't support AMD SEV
+2026-11-17 02:30:53,922 INFO [nova.objects.share_mapping] Attaching share '5f6cdbb8-d3a0-4951-80ac-a7f36b459ddb' to instance '262d7894-c326-479f-848a-6fa90ebbc720'.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_lun_local_start.py", line 250, in test_actual_existing_managed_resume_retains_ceph_without_prepared_guest
+    self.assertTrue(lun_startup.resume(compute, self.context, current, []))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 252, in resume
+    _resume(compute, context, owned, network_info, session)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 207, in _resume
+    prepare_resume(compute.driver, instance, session, network_info,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/lun_startup.py", line 534, in prepare_resume
+    if existing.get_power_state(driver._host) not in (
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 534, in get_power_state
+    return self.get_info(host).state
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 531, in get_info
+    internal_id=self.id)
+                ^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/guest.py", line 125, in id
+    return self._domain.ID()
+           ^^^^^^^^^^^^^^^
+AttributeError: 'Domain' object has no attribute 'ID'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.353s
+
+FAILED (errors=1)
