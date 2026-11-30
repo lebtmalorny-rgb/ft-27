@@ -1,0 +1,24 @@
+test_cli_remove_preserves_explicit_404_replay (test_cli.CLITest.test_cli_remove_preserves_explicit_404_replay) ... ok
+test_help_works_without_credentials_or_requests (test_cli.CLITest.test_help_works_without_credentials_or_requests) ... ok
+test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) ... ok
+test_key_is_generated_and_flushed_before_first_http (test_cli.CLITest.test_key_is_generated_and_flushed_before_first_http) ... ok
+test_malformed_accepted_location_is_unknown_without_polling (test_cli.CLITest.test_malformed_accepted_location_is_unknown_without_polling) ... FAIL
+test_project_catalog_accepts_4a_projectless_location (test_cli.CLITest.test_project_catalog_accepts_4a_projectless_location) ... ok
+test_show_is_read_only_with_terminal_exit_codes (test_cli.CLITest.test_show_is_read_only_with_terminal_exit_codes) ... ok
+test_supplied_key_wait_prints_acceptance_then_operation (test_cli.CLITest.test_supplied_key_wait_prints_acceptance_then_operation) ... ok
+test_tls_connection_options_reach_real_transport (test_cli.CLITest.test_tls_connection_options_reach_real_transport) ... ok
+test_v3_auth_catalog_region_interface_use_real_loaders (test_cli.CLITest.test_v3_auth_catalog_region_interface_use_real_loaders) ... ok
+test_wait_failure_projects_operation_without_extra_secrets (test_cli.CLITest.test_wait_failure_projects_operation_without_extra_secrets) ... ok
+
+======================================================================
+FAIL: test_malformed_accepted_location_is_unknown_without_polling (test_cli.CLITest.test_malformed_accepted_location_is_unknown_without_polling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 111, in test_malformed_accepted_location_is_unknown_without_polling
+    self.assertEqual(6, code)
+AssertionError: 6 != 1
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.036s
+
+FAILED (failures=1)

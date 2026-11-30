@@ -1,0 +1,36 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_models_sync (nova.tests.unit.db.main.test_migrations.TestModelsSyncSQLite.test_models_sync)
+nova.tests.unit.db.main.test_migrations.TestModelsSyncSQLite.test_models_sync ... 2026-11-12 14:14:32.004 29628 INFO oslo_db.sqlalchemy.provision [None req-fac99b7d-82b8-4c61-9bdc-747770f4b7ee - - - - - -] CREATE BACKEND sqlite:// TOKEN kcihxulwft
+ok
+test_db_version_alembic (nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_db_version_alembic)
+nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_db_version_alembic ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_single_base_revision (nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_single_base_revision)
+nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_single_base_revision ... ok
+test_single_head_revision (nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_single_head_revision)
+nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_single_head_revision ... ok
+test_walk_versions (nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_walk_versions)
+nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_walk_versions ... ok
+test_archive_instances_preserves_device_admission_counter (nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_instances_preserves_device_admission_counter)
+nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_instances_preserves_device_admission_counter ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_archive_deleted_rows_2_tables (nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_deleted_rows_2_tables)
+nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_deleted_rows_2_tables ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_archive_deleted_rows_before (nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_deleted_rows_before)
+nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_deleted_rows_before ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.898s
+
+OK

@@ -1,0 +1,39 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_concurrent_unscoped_helper_keeps_installed_error_policy', 'nova.tests.unit.virt.libvirt.test_network_adapters.NetworkNativeAdapterTest.test_selected_legacy_midonet_success_preserves_tap_arguments']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_concurrent_unscoped_helper_keeps_installed_error_policy (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_concurrent_unscoped_helper_keeps_installed_error_policy)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_concurrent_unscoped_helper_keeps_installed_error_policy ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_selected_legacy_midonet_success_preserves_tap_arguments (nova.tests.unit.virt.libvirt.test_network_adapters.NetworkNativeAdapterTest.test_selected_legacy_midonet_success_preserves_tap_arguments)
+nova.tests.unit.virt.libvirt.test_network_adapters.NetworkNativeAdapterTest.test_selected_legacy_midonet_success_preserves_tap_arguments ... ERROR
+
+======================================================================
+ERROR: test_selected_legacy_midonet_success_preserves_tap_arguments (nova.tests.unit.virt.libvirt.test_network_adapters.NetworkNativeAdapterTest.test_selected_legacy_midonet_success_preserves_tap_arguments)
+nova.tests.unit.virt.libvirt.test_network_adapters.NetworkNativeAdapterTest.test_selected_legacy_midonet_success_preserves_tap_arguments
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:26:26,768 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:26:26,768 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:26:26,769 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_network_adapters.py", line 72, in test_selected_legacy_midonet_success_preserves_tap_arguments
+    driver.plug_midonet(SimpleNamespace(), dict(id='port'))
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/vif.py", line 673, in plug_midonet
+    nova.privsep.libvirt.plug_midonet_vif(port_id, dev)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 261, in _wrap
+    self.start()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_privsep/priv_context.py", line 275, in start
+    channel = daemon.RootwrapClientChannel(context=self)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 1389, in __init__
+    raise Exception('You have attempted to start a privsep helper. '
+Exception: You have attempted to start a privsep helper. This is not allowed in the gate, and indicates a failure to have mocked your tests.
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.167s
+
+FAILED (errors=1)

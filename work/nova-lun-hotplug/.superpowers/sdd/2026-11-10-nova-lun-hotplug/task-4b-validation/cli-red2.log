@@ -1,0 +1,169 @@
+test_cli_remove_preserves_explicit_404_replay (test_cli.CLITest.test_cli_remove_preserves_explicit_404_replay) ... FAIL
+test_help_works_without_credentials_or_requests (test_cli.CLITest.test_help_works_without_credentials_or_requests) ... FAIL
+test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) ... 
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['add', 'bad', '22222222-2222-4222-8222-222222222222']) ... FAIL
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '--device', 'DO-NOT-PRINT-private-journal']) ... FAIL
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '--idempotency-key', 'DO-NOT-PRINT-private-journal']) ... FAIL
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--wait-timeout', 'nan', 'add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']) ... FAIL
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--attempts', '0', 'add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']) ... FAIL
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--os-auth-type', 'DO-NOT-PRINT-private-journal', 'add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']) ... FAIL
+  test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--unknown', 'DO-NOT-PRINT-private-journal']) ... FAIL
+test_key_is_generated_and_flushed_before_first_http (test_cli.CLITest.test_key_is_generated_and_flushed_before_first_http) ... FAIL
+test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) ... 
+  test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='pending') ... FAIL
+  test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='succeeded') ... FAIL
+  test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='failed') ... FAIL
+  test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='needs_reconciliation') ... FAIL
+test_supplied_key_wait_prints_acceptance_then_operation (test_cli.CLITest.test_supplied_key_wait_prints_acceptance_then_operation) ... FAIL
+test_tls_connection_options_reach_real_transport (test_cli.CLITest.test_tls_connection_options_reach_real_transport) ... FAIL
+test_v3_password_catalog_region_interface_and_auth_use_real_loaders (test_cli.CLITest.test_v3_password_catalog_region_interface_and_auth_use_real_loaders) ... FAIL
+test_wait_failure_projects_operation_without_extra_secrets (test_cli.CLITest.test_wait_failure_projects_operation_without_extra_secrets) ... FAIL
+
+======================================================================
+FAIL: test_cli_remove_preserves_explicit_404_replay (test_cli.CLITest.test_cli_remove_preserves_explicit_404_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 100, in test_cli_remove_preserves_explicit_404_replay
+    self.assertEqual(0, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_help_works_without_credentials_or_requests (test_cli.CLITest.test_help_works_without_credentials_or_requests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 172, in test_help_works_without_credentials_or_requests
+    self.assertEqual(0, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['add', 'bad', '22222222-2222-4222-8222-222222222222'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '--device', 'DO-NOT-PRINT-private-journal'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '--idempotency-key', 'DO-NOT-PRINT-private-journal'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--wait-timeout', 'nan', 'add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--attempts', '0', 'add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--os-auth-type', 'DO-NOT-PRINT-private-journal', 'add', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_invalid_arguments_auth_and_values_never_leak (test_cli.CLITest.test_invalid_arguments_auth_and_values_never_leak) (args=['--unknown', 'DO-NOT-PRINT-private-journal'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 116, in test_invalid_arguments_auth_and_values_never_leak
+    self.assertEqual(2, code)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_key_is_generated_and_flushed_before_first_http (test_cli.CLITest.test_key_is_generated_and_flushed_before_first_http)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 54, in test_key_is_generated_and_flushed_before_first_http
+    self.assertEqual(0, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='pending')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 80, in test_show_is_read_only_and_terminal_exit_codes_are_explicit
+    self.assertEqual(expected, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='succeeded')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 80, in test_show_is_read_only_and_terminal_exit_codes_are_explicit
+    self.assertEqual(expected, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='failed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 80, in test_show_is_read_only_and_terminal_exit_codes_are_explicit
+    self.assertEqual(expected, code)
+AssertionError: 3 != 1
+
+======================================================================
+FAIL: test_show_is_read_only_and_terminal_exit_codes_are_explicit (test_cli.CLITest.test_show_is_read_only_and_terminal_exit_codes_are_explicit) (status='needs_reconciliation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 80, in test_show_is_read_only_and_terminal_exit_codes_are_explicit
+    self.assertEqual(expected, code)
+AssertionError: 4 != 1
+
+======================================================================
+FAIL: test_supplied_key_wait_prints_acceptance_then_operation (test_cli.CLITest.test_supplied_key_wait_prints_acceptance_then_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 65, in test_supplied_key_wait_prints_acceptance_then_operation
+    self.assertEqual(0, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_tls_connection_options_reach_real_transport (test_cli.CLITest.test_tls_connection_options_reach_real_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 126, in test_tls_connection_options_reach_real_transport
+    self.assertEqual(0, code)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_v3_password_catalog_region_interface_and_auth_use_real_loaders (test_cli.CLITest.test_v3_password_catalog_region_interface_and_auth_use_real_loaders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 158, in test_v3_password_catalog_region_interface_and_auth_use_real_loaders
+    self.assertEqual(0, code, err)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_wait_failure_projects_operation_without_extra_secrets (test_cli.CLITest.test_wait_failure_projects_operation_without_extra_secrets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_cli.py", line 91, in test_wait_failure_projects_operation_without_extra_secrets
+    self.assertEqual(3, code)
+AssertionError: 3 != 1
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+FAILED (failures=18)

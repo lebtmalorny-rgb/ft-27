@@ -1,0 +1,57 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions', 'nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1', 'nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port', 'nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation', 'nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance', 'nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_overlapping_pending_port_requests_have_one_effectful_winner', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_all_pci_network_checkpoints_replay_exactly_on_conductor']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-12 23:16:46.781 60038 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_allocate_for_instance_1 (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1 ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_allocate_for_instance_with_requested_networks_with_port (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_deallocate_port_for_instance_port_with_allocation (nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation)
+nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_add_fixed_ip_to_instance (nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_remove_fixed_ip_from_instance (nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_attach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance ... ok
+test_attach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance ... ok
+test_attach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance ... ok
+test_detach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance ... ok
+test_detach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance ... ok
+test_detach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance ... ok
+test_overlapping_pending_port_requests_have_one_effectful_winner (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_overlapping_pending_port_requests_have_one_effectful_winner)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_overlapping_pending_port_requests_have_one_effectful_winner ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_all_pci_network_checkpoints_replay_exactly_on_conductor (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_all_pci_network_checkpoints_replay_exactly_on_conductor)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_all_pci_network_checkpoints_replay_exactly_on_conductor ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.387s
+
+OK

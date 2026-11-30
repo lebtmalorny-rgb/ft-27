@@ -1,0 +1,97 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods', 'nova.tests.unit.network.test_neutron.TestAPIModuleMethods', 'nova.tests.unit.compute.test_device_mutation_contract', 'nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc', 'nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc_retry_succeed', 'nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc_failed_to_put_alloc_non_conflict', 'nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc', 'nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc_retry_succeed', 'nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc_not_enough_resource_to_remove', 'nova.tests.unit.pci.test_manager.PciDevTrackerTestCase.test_free_device', 'nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy', 'nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_storage_detach_seal_rejects_malformed_removal_proof']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_allocate_pci_devices_for_instance (nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_allocate_pci_devices_for_instance)
+nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_allocate_pci_devices_for_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_claim_pci_devices (nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_claim_pci_devices)
+nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_claim_pci_devices ... ok
+test_free_pci_device_allocations_for_instance (nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_free_pci_device_allocations_for_instance)
+nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_free_pci_device_allocations_for_instance ... ok
+test_free_pci_device_claims_for_instance (nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_free_pci_device_claims_for_instance)
+nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_free_pci_device_claims_for_instance ... ok
+test_unclaim_pci_devices (nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_unclaim_pci_devices)
+nova.tests.unit.compute.test_resource_tracker.TestPciTrackerDelegationMethods.test_unclaim_pci_devices ... ok
+test_ensure_requested_network_ordering_no_preference_hashes (nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_ensure_requested_network_ordering_no_preference_hashes)
+nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_ensure_requested_network_ordering_no_preference_hashes ... ok
+test_ensure_requested_network_ordering_no_preference_ids (nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_ensure_requested_network_ordering_no_preference_ids)
+nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_ensure_requested_network_ordering_no_preference_ids ... ok
+test_ensure_requested_network_ordering_with_preference (nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_ensure_requested_network_ordering_with_preference)
+nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_ensure_requested_network_ordering_with_preference ... ok
+test_gather_port_ids_and_networks_wrong_params (nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_gather_port_ids_and_networks_wrong_params)
+nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_gather_port_ids_and_networks_wrong_params ... ok
+test_update_instance_cache_with_nw_info_not_found (nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_update_instance_cache_with_nw_info_not_found)
+nova.tests.unit.network.test_neutron.TestAPIModuleMethods.test_update_instance_cache_with_nw_info_not_found ... ok
+test_native_stop_receipt_requires_boolean_not_numeric_success (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_native_stop_receipt_requires_boolean_not_numeric_success)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_native_stop_receipt_requires_boolean_not_numeric_success ... ERROR
+test_no_user_flow_callable_or_nonfinite_json (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_no_user_flow_callable_or_nonfinite_json)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_no_user_flow_callable_or_nonfinite_json ... ok
+test_only_fixed_phases_and_kind_are_accepted (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_only_fixed_phases_and_kind_are_accepted)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_only_fixed_phases_and_kind_are_accepted ... ok
+test_add_res_to_alloc (nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc)
+nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc ... ok
+test_add_res_to_alloc_retry_succeed (nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc_retry_succeed)
+nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc_retry_succeed ... ok
+test_add_res_to_alloc_failed_to_put_alloc_non_conflict (nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc_failed_to_put_alloc_non_conflict)
+nova.tests.unit.scheduler.client.test_report.TestAllocations.test_add_res_to_alloc_failed_to_put_alloc_non_conflict ... ok
+test_remove_res_from_alloc (nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc)
+nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc ... ok
+test_remove_res_from_alloc_retry_succeed (nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc_retry_succeed)
+nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc_retry_succeed ... ok
+test_remove_res_from_alloc_not_enough_resource_to_remove (nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc_not_enough_resource_to_remove)
+nova.tests.unit.scheduler.client.test_report.TestAllocations.test_remove_res_from_alloc_not_enough_resource_to_remove ... ok
+test_free_device (nova.tests.unit.pci.test_manager.PciDevTrackerTestCase.test_free_device)
+nova.tests.unit.pci.test_manager.PciDevTrackerTestCase.test_free_device ... ok
+test_attach_cannot_change_unrelated_source_or_interface_policy (nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy)
+nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_attach_cannot_change_unrelated_source_or_interface_policy ... ok
+test_storage_detach_seal_rejects_malformed_removal_proof (nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_storage_detach_seal_rejects_malformed_removal_proof)
+nova.tests.unit.virt.libvirt.test_device_mutation.OrdinaryDescriptorTest.test_storage_detach_seal_rejects_malformed_removal_proof ... ok
+
+======================================================================
+ERROR: test_native_stop_receipt_requires_boolean_not_numeric_success (nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_native_stop_receipt_requires_boolean_not_numeric_success)
+nova.tests.unit.compute.test_device_mutation_contract.DeviceMutationContractTest.test_native_stop_receipt_requires_boolean_not_numeric_success
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:28:33,848 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:28:33,848 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:28:33,849 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_device_mutation_contract.py", line 32, in test_native_stop_receipt_requires_boolean_not_numeric_success
+    self.assertRaises(exception.DeviceMutationConflict,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 495, in assertRaises
+    self.assertThat(our_callable, matcher)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 507, in assertThat
+    mismatch_error = self._matchHelper(matchee, matcher, message, verbose)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 560, in _matchHelper
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 108, in match
+    mismatch = self.exception_matcher.match(exc_info)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_higherorder.py", line 61, in match
+    mismatch = matcher.match(matchee)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 484, in match
+    reraise(*matchee)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/compat.py", line 27, in reraise
+    raise exc_obj.with_traceback(exc_tb)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation_contract.py", line 247, in validate_result
+    if record['kind'] in network_contract.KINDS:
+       ~~~~~~^^^^^^^^
+KeyError: 'kind'
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.331s
+
+FAILED (errors=1)

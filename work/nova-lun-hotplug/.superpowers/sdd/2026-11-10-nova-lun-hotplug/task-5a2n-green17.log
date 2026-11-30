@@ -1,0 +1,26 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_pci_finish_rechecks_selected_device_and_request', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_actual_sriov_claim_and_allocation_have_typed_receipts', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_actual_sriov_detach_frees_exact_device_and_request']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_pci_finish_rechecks_selected_device_and_request (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_pci_finish_rechecks_selected_device_and_request)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_pci_finish_rechecks_selected_device_and_request ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_actual_sriov_claim_and_allocation_have_typed_receipts (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_actual_sriov_claim_and_allocation_have_typed_receipts)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_actual_sriov_claim_and_allocation_have_typed_receipts ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_actual_sriov_detach_frees_exact_device_and_request (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_actual_sriov_detach_frees_exact_device_and_request)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_actual_sriov_detach_frees_exact_device_and_request ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.947s
+
+OK

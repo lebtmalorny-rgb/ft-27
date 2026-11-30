@@ -1,0 +1,70 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-13 01:17:33.151 67638 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_actual_manager_driver_mount_and_umount_chain (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_cephfs_shared_ref_and_last_user_umount (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_cephfs_shared_ref_and_last_user_umount)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_cephfs_shared_ref_and_last_user_umount ... ok
+test_mount_records_exact_identity_and_shared_ref (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_mount_records_exact_identity_and_shared_ref)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_mount_records_exact_identity_and_shared_ref ... ok
+test_quarantine_survives_mount_state_generation (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_quarantine_survives_mount_state_generation)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_quarantine_survives_mount_state_generation ... ok
+test_restore_pending_blocks_new_generation_before_use (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_restore_pending_blocks_new_generation_before_use)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_restore_pending_blocks_new_generation_before_use ... ERROR
+test_timeout_blocks_new_reuse_and_keeps_reference (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_timeout_blocks_new_reuse_and_keeps_reference)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_timeout_blocks_new_reuse_and_keeps_reference ... ok
+test_wrong_export_is_not_reused (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_wrong_export_is_not_reused)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_wrong_export_is_not_reused ... ok
+test_mount_status_writer_requires_exact_old_mapping_and_rolls_back (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_mount_status_writer_requires_exact_old_mapping_and_rolls_back)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_mount_status_writer_requires_exact_old_mapping_and_rolls_back ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_restore_pending_blocks_new_generation_before_use (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_restore_pending_blocks_new_generation_before_use)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_restore_pending_blocks_new_generation_before_use
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 01:17:33,259 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 01:17:33,260 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 01:17:33,260 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/volume/test_owned_share_mount.py", line 150, in test_restore_pending_blocks_new_generation_before_use
+    manager.restore_pending([Child('umount').intent], 'compute1')
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_HostMountStateManager' object has no attribute 'restore_pending'
+
+
+======================================================================
+ERROR: test_mount_status_writer_requires_exact_old_mapping_and_rolls_back (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_mount_status_writer_requires_exact_old_mapping_and_rolls_back)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_mount_status_writer_requires_exact_old_mapping_and_rolls_back
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 01:17:33,278 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 01:17:33,293 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 01:17:33,301 INFO [nova.db.migration] Applying migration(s)
+2026-11-13 01:17:33,376 INFO [nova.db.migration] Migration(s) applied
+2026-11-13 01:17:33,439 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 01:17:33,439 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 01:17:33,439 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_pvs_mutation.py", line 649, in test_mount_status_writer_requires_exact_old_mapping_and_rolls_back
+    db.share_mapping_create(self.context, intent['mapping_before'])
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova.db.main.api' has no attribute 'share_mapping_create'
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.295s
+
+FAILED (errors=2)

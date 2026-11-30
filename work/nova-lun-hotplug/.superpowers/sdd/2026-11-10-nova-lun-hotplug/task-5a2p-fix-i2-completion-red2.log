@@ -1,0 +1,119 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_extension_completes_before_ordinary_nic_receipt (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_extension_completes_before_ordinary_nic_receipt)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_extension_completes_before_ordinary_nic_receipt ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_ordinary_nic_completes_before_extension_receipt (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_ordinary_nic_completes_before_extension_receipt)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_ordinary_nic_completes_before_extension_receipt ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_extension_completes_before_deleted_nic_receipt (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_extension_completes_before_deleted_nic_receipt)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_extension_completes_before_deleted_nic_receipt ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+2026-11-13 02:25:36.413 72274 CRITICAL nova [None req-2a5d4585-752a-4e53-8b4c-056efa2cbbd2 - - - - - -] Unhandled error: eventlet.timeout.Timeout: 3 seconds
+2026-11-13 02:25:36.413 72274 ERROR nova Traceback (most recent call last):
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/validation/run-unit.py", line 66, in <module>
+2026-11-13 02:25:36.413 72274 ERROR nova     unittest.main(module=None, verbosity=2)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/main.py", line 102, in __init__
+2026-11-13 02:25:36.413 72274 ERROR nova     self.runTests()
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/main.py", line 274, in runTests
+2026-11-13 02:25:36.413 72274 ERROR nova     self.result = testRunner.run(self.test)
+2026-11-13 02:25:36.413 72274 ERROR nova                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/runner.py", line 217, in run
+2026-11-13 02:25:36.413 72274 ERROR nova     test(result)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 84, in __call__
+2026-11-13 02:25:36.413 72274 ERROR nova     return self.run(*args, **kwds)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 122, in run
+2026-11-13 02:25:36.413 72274 ERROR nova     test(result)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 84, in __call__
+2026-11-13 02:25:36.413 72274 ERROR nova     return self.run(*args, **kwds)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/suite.py", line 122, in run
+2026-11-13 02:25:36.413 72274 ERROR nova     test(result)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 678, in __call__
+2026-11-13 02:25:36.413 72274 ERROR nova     return self.run(*args, **kwds)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 692, in run
+2026-11-13 02:25:36.413 72274 ERROR nova     return run_test.run(result)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 80, in run
+2026-11-13 02:25:36.413 72274 ERROR nova     return self._run_one(actual_result)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 94, in _run_one
+2026-11-13 02:25:36.413 72274 ERROR nova     return self._run_prepared_result(ExtendedToOriginalDecorator(result))
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 118, in _run_prepared_result
+2026-11-13 02:25:36.413 72274 ERROR nova     raise e
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/runtest.py", line 197, in _run_user
+2026-11-13 02:25:36.413 72274 ERROR nova     return fn(*args, **kwargs)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 756, in _run_test_method
+2026-11-13 02:25:36.413 72274 ERROR nova     return self._get_test_method()()
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_network_mutation.py", line 2268, in test_extension_completes_before_deleted_nic_receipt
+2026-11-13 02:25:36.413 72274 ERROR nova     self.complete_independent_nic_and_extension(True, True)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_network_mutation.py", line 2244, in complete_independent_nic_and_extension
+2026-11-13 02:25:36.413 72274 ERROR nova     (detach if extension_first else extend)()
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_network_mutation.py", line 2217, in detach
+2026-11-13 02:25:36.413 72274 ERROR nova     result = pvs_events.receive(self.compute, self.context,
+2026-11-13 02:25:36.413 72274 ERROR nova              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/pvs_events.py", line 122, in receive
+2026-11-13 02:25:36.413 72274 ERROR nova     return network_mutation.execute_deleted_event(
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 715, in execute_deleted_event
+2026-11-13 02:25:36.413 72274 ERROR nova     scope.run_helper(lambda: owned._detach_interface(
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/device_mutation.py", line 151, in run_helper
+2026-11-13 02:25:36.413 72274 ERROR nova     result = helper()
+2026-11-13 02:25:36.413 72274 ERROR nova              ^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 715, in <lambda>
+2026-11-13 02:25:36.413 72274 ERROR nova     scope.run_helper(lambda: owned._detach_interface(
+2026-11-13 02:25:36.413 72274 ERROR nova                              ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/manager.py", line 9228, in _detach_interface
+2026-11-13 02:25:36.413 72274 ERROR nova     self.driver.detach_interface(context, instance, condemned)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3328, in detach_interface
+2026-11-13 02:25:36.413 72274 ERROR nova     running, observed = network_mutation.observations(self, instance)
+2026-11-13 02:25:36.413 72274 ERROR nova                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+2026-11-13 02:25:36.413 72274 ERROR nova     return self._mock_call(*args, **kwargs)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+2026-11-13 02:25:36.413 72274 ERROR nova     return self._execute_mock_call(*args, **kwargs)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1189, in _execute_mock_call
+2026-11-13 02:25:36.413 72274 ERROR nova     result = effect(*args, **kwargs)
+2026-11-13 02:25:36.413 72274 ERROR nova              ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_network_mutation.py", line 2236, in observe
+2026-11-13 02:25:36.413 72274 ERROR nova     (extend if extension_first else detach)()
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/compute/test_network_mutation.py", line 2210, in extend
+2026-11-13 02:25:36.413 72274 ERROR nova     result = pvs_events.receive(self.compute, self.context,
+2026-11-13 02:25:36.413 72274 ERROR nova              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/pvs_events.py", line 125, in receive
+2026-11-13 02:25:36.413 72274 ERROR nova     return pvs_resize.execute(compute, context, instance, record)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/pvs_resize.py", line 161, in execute
+2026-11-13 02:25:36.413 72274 ERROR nova     with lockutils.lock(instance.uuid, lock_file_prefix='nova-', external=True):
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+2026-11-13 02:25:36.413 72274 ERROR nova     return next(self.gen)
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py", line 314, in lock
+2026-11-13 02:25:36.413 72274 ERROR nova     with int_lock:
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 479, in acquire
+2026-11-13 02:25:36.413 72274 ERROR nova     self._cond.wait(timeout)
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 327, in wait
+2026-11-13 02:25:36.413 72274 ERROR nova     waiter.acquire()
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/semaphore.py", line 115, in acquire
+2026-11-13 02:25:36.413 72274 ERROR nova     hubs.get_hub().switch()
+2026-11-13 02:25:36.413 72274 ERROR nova   File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/hub.py", line 310, in switch
+2026-11-13 02:25:36.413 72274 ERROR nova     return self.greenlet.switch()
+2026-11-13 02:25:36.413 72274 ERROR nova            ^^^^^^^^^^^^^^^^^^^^^^
+2026-11-13 02:25:36.413 72274 ERROR nova eventlet.timeout.Timeout: 3 seconds
+2026-11-13 02:25:36.413 72274 ERROR nova 

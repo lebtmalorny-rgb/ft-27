@@ -1,0 +1,54 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_actual_manager_driver_mount_and_umount_chain (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ERROR
+test_mount_records_exact_identity_and_shared_ref (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_mount_records_exact_identity_and_shared_ref)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_mount_records_exact_identity_and_shared_ref ... ok
+test_quarantine_survives_mount_state_generation (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_quarantine_survives_mount_state_generation)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_quarantine_survives_mount_state_generation ... ok
+test_timeout_blocks_new_reuse_and_keeps_reference (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_timeout_blocks_new_reuse_and_keeps_reference)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_timeout_blocks_new_reuse_and_keeps_reference ... ok
+test_wrong_export_is_not_reused (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_wrong_export_is_not_reused)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_wrong_export_is_not_reused ... ok
+
+======================================================================
+ERROR: test_actual_manager_driver_mount_and_umount_chain (nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain)
+nova.tests.unit.virt.libvirt.volume.test_owned_share_mount.OwnedShareMountTest.test_actual_manager_driver_mount_and_umount_chain
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 00:57:47,929 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 00:57:47,929 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 00:57:47,929 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 00:57:47,960 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+2026-11-13 00:57:47,961 ERROR [root] Original exception being dropped: ['Traceback (most recent call last):\n', '  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 63, in wrapped\n    return f(self, context, *args, **kw)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n', "TypeError: ComputeManager._mount_share() got an unexpected keyword argument 'mutation_scope'\n"]
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 63, in wrapped
+    return f(self, context, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ComputeManager._mount_share() got an unexpected keyword argument 'mutation_scope'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/volume/test_owned_share_mount.py", line 124, in test_actual_manager_driver_mount_and_umount_chain
+    result = compute._mount_share(context.get_admin_context(),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 66, in wrapped
+    call_dict = _get_call_dict(f, self, context, *args, **kw)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception_wrapper.py", line 80, in _get_call_dict
+    call_dict = inspect.getcallargs(wrapped_func, self,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/inspect.py", line 1548, in getcallargs
+    raise TypeError("%s() got an unexpected keyword argument %r" %
+TypeError: _mount_share() got an unexpected keyword argument 'mutation_scope'
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.164s
+
+FAILED (errors=1)

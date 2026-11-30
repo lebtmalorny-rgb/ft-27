@@ -1,0 +1,35 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_boot_replacement_and_receipt_rollback_together (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_boot_replacement_and_receipt_rollback_together)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_boot_replacement_and_receipt_rollback_together ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_boot_local_commit_reply_loss_is_observable_without_replacement (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_boot_local_commit_reply_loss_is_observable_without_replacement)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_boot_local_commit_reply_loss_is_observable_without_replacement ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_completed_topology_boot_reset_changes_only_future_policy (nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_completed_topology_boot_reset_changes_only_future_policy)
+nova.tests.unit.compute.test_pvs_mutation.PvsMutationTest.test_completed_topology_boot_reset_changes_only_future_policy ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_duplicate_events_overlap_and_fresh_retry_coalesces (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_duplicate_events_overlap_and_fresh_retry_coalesces)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_duplicate_events_overlap_and_fresh_retry_coalesces ... ok
+test_loser_fresh_session_admits_second_unmanaged_token (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_loser_fresh_session_admits_second_unmanaged_token)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_loser_fresh_session_admits_second_unmanaged_token ... ok
+test_lun_wins_true_overlap_and_ordinary_leaves_no_token (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_lun_wins_true_overlap_and_ordinary_leaves_no_token)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_lun_wins_true_overlap_and_ordinary_leaves_no_token ... ok
+test_ordinary_wins_true_overlap_and_lun_leaves_no_topology (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_ordinary_wins_true_overlap_and_lun_leaves_no_topology)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_ordinary_wins_true_overlap_and_lun_leaves_no_topology ... ok
+test_waiting_cancellation_wins_overlapping_admission (nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_waiting_cancellation_wins_overlapping_admission)
+nova.tests.unit.db.main.test_device_mutation_concurrency.DeviceMutationConcurrencyTest.test_waiting_cancellation_wins_overlapping_admission ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.589s
+
+OK

@@ -1,0 +1,87 @@
+NOVA_UNIT_SYNC_TPOOL=1 .venv/bin/python validation/run-unit.py nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_grant_failure nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_not_found nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_access_grant_error nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_bad_request_exception nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_keystone_exception nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_protocol_not_supported nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_access_removal nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_use nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_error nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_access_not_found_in_manila nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_not_found_in_manila nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_access_removal_error nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_keystone_unauthorized nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_protocol_not_supported nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_use_by_another_instance nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_error_on_another_instance nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume_not_implemented_error nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume_volume_not_found nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_volume_driver_without_support nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_new_size_none nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_disk_not_found nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_instance_not_found nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_libvirt_error nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_no_device_path_attribute nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_no_disk_found_by_serial nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_unknown_path nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_DiskNotFound nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_block nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_rbd nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_os_brick_block nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+test_allow_share (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_allow_share_fails_share_grant_failure (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_grant_failure)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_grant_failure ... ok
+test_allow_share_fails_share_not_found (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_not_found)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_not_found ... ok
+test_allow_share_fails_share_access_grant_error (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_access_grant_error)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_share_access_grant_error ... ok
+test_allow_share_fails_bad_request_exception (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_bad_request_exception)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_bad_request_exception ... ok
+test_allow_share_fails_keystone_exception (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_keystone_exception)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_keystone_exception ... ok
+test_allow_share_fails_protocol_not_supported (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_protocol_not_supported)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_allow_share_fails_protocol_not_supported ... ok
+test_deny_share (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share ... ok
+test_deny_share_fails_access_removal (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_access_removal)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_access_removal ... ok
+test_deny_share_in_use (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_use)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_use ... ok
+test_deny_share_in_error (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_error)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_error ... ok
+test_deny_share_access_not_found_in_manila (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_access_not_found_in_manila)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_access_not_found_in_manila ... ok
+test_deny_share_not_found_in_manila (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_not_found_in_manila)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_not_found_in_manila ... ok
+test_deny_share_fails_access_removal_error (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_access_removal_error)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_access_removal_error ... ok
+test_deny_share_fails_keystone_unauthorized (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_keystone_unauthorized)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_keystone_unauthorized ... ok
+test_deny_share_fails_protocol_not_supported (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_protocol_not_supported)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_fails_protocol_not_supported ... ok
+test_deny_share_in_use_by_another_instance (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_use_by_another_instance)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_use_by_another_instance ... ok
+test_deny_share_in_error_on_another_instance (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_error_on_another_instance)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_deny_share_in_error_on_another_instance ... ok
+test_extend_volume (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume ... ok
+test_extend_volume_not_implemented_error (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume_not_implemented_error)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume_not_implemented_error ... ok
+test_extend_volume_volume_not_found (nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume_volume_not_found)
+nova.tests.unit.compute.test_compute_mgr.ComputeManagerUnitTestCase.test_extend_volume_volume_not_found ... ok
+test_extend_volume (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume ... ok
+test_extend_volume_with_volume_driver_without_support (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_volume_driver_without_support)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_volume_driver_without_support ... ok
+test_extend_volume_with_new_size_none (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_new_size_none)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_new_size_none ... ok
+test_extend_volume_disk_not_found (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_disk_not_found)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_disk_not_found ... ok
+test_extend_volume_with_instance_not_found (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_instance_not_found)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_instance_not_found ... ok
+test_extend_volume_with_libvirt_error (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_libvirt_error)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_libvirt_error ... ok
+test_extend_volume_with_no_device_path_attribute (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_no_device_path_attribute)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_with_no_device_path_attribute ... ok
+test_extend_volume_no_disk_found_by_serial (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_no_disk_found_by_serial)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_no_disk_found_by_serial ... ok
+test_extend_volume_luksv1_unknown_path (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_unknown_path)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_unknown_path ... ok
+test_extend_volume_luksv1_DiskNotFound (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_DiskNotFound)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_DiskNotFound ... ok
+test_extend_volume_luksv1_block (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_block)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_block ... ok
+test_extend_volume_luksv1_rbd (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_rbd)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_luksv1_rbd ... ok
+test_extend_volume_os_brick_block (nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_os_brick_block)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtConnTestCase.test_extend_volume_os_brick_block ... ok
+test_delete (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.004s
+
+OK

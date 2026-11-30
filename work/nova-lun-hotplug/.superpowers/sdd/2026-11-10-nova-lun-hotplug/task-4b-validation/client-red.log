@@ -1,0 +1,561 @@
+test_add_sends_lun_contract_and_reports_acceptance (test_client.ClientTest.test_add_sends_lun_contract_and_reports_acceptance) ... FAIL
+test_exhausted_transport_is_unknown_without_raw_error (test_client.ClientTest.test_exhausted_transport_is_unknown_without_raw_error) ... ERROR
+test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) ... 
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://evil.example/secret') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='//evil.example/secret') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='http://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/22222222-2222-4222-8222-222222222222') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/33333333-3333-4333-8333-333333333333/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444?secret=DO-NOT-PRINT-private-journal') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444#fragment') ... ERROR
+  test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://user:pass@compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444') ... ERROR
+test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) ... 
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=401) ... ERROR
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=403) ... ERROR
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=404) ... ERROR
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=409) ... ERROR
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=500) ... ERROR
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=503) ... ERROR
+  test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=406) ... ERROR
+test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) ... 
+  test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('bad', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', None)) ... ERROR
+  test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('11111111-1111-4111-8111-111111111111', 'bad', '33333333-3333-4333-8333-333333333333', None)) ... ERROR
+  test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'bad', None)) ... ERROR
+  test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '/dev/vdb')) ... ERROR
+test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) ... 
+  test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) (changes={}) ... ERROR
+  test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) (changes={'Idempotency-Key': '22222222-2222-4222-8222-222222222222'}) ... ERROR
+  test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) (changes={'OpenStack-Volume-Hotplug-Operation-ID': 'bad'}) ... ERROR
+test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) ... 
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={}) ... ERROR
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '33333333-3333-4333-8333-333333333333', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'pending', 'phase': None, 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}}) ... ERROR
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'strange', 'phase': None, 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}}) ... ERROR
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': 'bad', 'kind': 'attach', 'status': 'pending', 'phase': None, 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}}) ... ERROR
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'pending', 'phase': None, 'reason_code': None, 'revision': True, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}}) ... ERROR
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'pending', 'phase': 'DO-NOT-PRINT-private-journal', 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}}) ... ERROR
+  test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': []}) ... ERROR
+test_redirect_is_never_followed_even_with_token (test_client.ClientTest.test_redirect_is_never_followed_even_with_token) ... ERROR
+test_relative_location_is_resolved_and_bound (test_client.ClientTest.test_relative_location_is_resolved_and_bound) ... ERROR
+test_remove_404_replay_requires_explicit_key (test_client.ClientTest.test_remove_404_replay_requires_explicit_key) ... 
+  test_remove_404_replay_requires_explicit_key (test_client.ClientTest.test_remove_404_replay_requires_explicit_key) (supplied=False) ... ERROR
+  test_remove_404_replay_requires_explicit_key (test_client.ClientTest.test_remove_404_replay_requires_explicit_key) (supplied=True) ... ERROR
+test_remove_checks_lun_and_sends_empty_delete (test_client.ClientTest.test_remove_checks_lun_and_sends_empty_delete) ... ERROR
+test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) ... 
+  test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'device_type': 'disk'}) ... ERROR
+  test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'device_type': None}) ... ERROR
+  test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'serverId': '33333333-3333-4333-8333-333333333333'}) ... ERROR
+  test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'volumeId': '33333333-3333-4333-8333-333333333333'}) ... ERROR
+test_retry_reuses_exact_bytes_and_key_after_lost_response (test_client.ClientTest.test_retry_reuses_exact_bytes_and_key_after_lost_response) ... ERROR
+test_show_is_read_only_and_reprojects_safe_fields (test_client.ClientTest.test_show_is_read_only_and_reprojects_safe_fields) ... ERROR
+test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) ... 
+  test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) (maximum='2.107', minimum='2.1') ... ERROR
+  test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) (maximum='', minimum='') ... ERROR
+  test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) (maximum='2.110', minimum='2.109') ... ERROR
+test_wait_deadline_bounds_transport_calls_and_sleep (test_client.ClientTest.test_wait_deadline_bounds_transport_calls_and_sleep) ... ERROR
+test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) ... 
+  test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) (status='failed') ... ERROR
+  test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) (status='needs_reconciliation') ... ERROR
+test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) ... ERROR
+test_wait_polls_saved_operation_until_success (test_client.ClientTest.test_wait_polls_saved_operation_until_success) ... ERROR
+test_wait_rejects_nonfinite_or_zero_bounds_before_network (test_client.ClientTest.test_wait_rejects_nonfinite_or_zero_bounds_before_network) ... ERROR
+
+======================================================================
+ERROR: test_exhausted_transport_is_unknown_without_raw_error (test_client.ClientTest.test_exhausted_transport_is_unknown_without_raw_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 125, in test_exhausted_transport_is_unknown_without_raw_error
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://evil.example/secret')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='//evil.example/secret')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='http://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/22222222-2222-4222-8222-222222222222')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/33333333-3333-4333-8333-333333333333/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444?secret=DO-NOT-PRINT-private-journal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444#fragment')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) (url='https://user:pass@compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_hotplug_operations/44444444-4444-4444-8444-444444444444')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 191, in test_hostile_location_never_receives_authenticated_get
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=403)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=404)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=409)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=500)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=503)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) (status=406)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 145, in test_http_errors_are_not_retried_or_printed
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('bad', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', None))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 159, in test_invalid_local_input_sends_nothing
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('11111111-1111-4111-8111-111111111111', 'bad', '33333333-3333-4333-8333-333333333333', None))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 159, in test_invalid_local_input_sends_nothing
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'bad', None))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 159, in test_invalid_local_input_sends_nothing
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) (values=('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '/dev/vdb'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 159, in test_invalid_local_input_sends_nothing
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) (changes={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 174, in test_missing_or_wrong_response_identity_is_unknown
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) (changes={'Idempotency-Key': '22222222-2222-4222-8222-222222222222'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 174, in test_missing_or_wrong_response_identity_is_unknown
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) (changes={'OpenStack-Volume-Hotplug-Operation-ID': 'bad'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 174, in test_missing_or_wrong_response_identity_is_unknown
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '33333333-3333-4333-8333-333333333333', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'pending', 'phase': None, 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'strange', 'phase': None, 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': 'bad', 'kind': 'attach', 'status': 'pending', 'phase': None, 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'pending', 'phase': None, 'reason_code': None, 'revision': True, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': {'id': '44444444-4444-4444-8444-444444444444', 'volume_id': '22222222-2222-4222-8222-222222222222', 'kind': 'attach', 'status': 'pending', 'phase': 'DO-NOT-PRINT-private-journal', 'reason_code': None, 'revision': 1, 'created_at': '2026-11-12T00:00:00', 'updated_at': None}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) (body={'volumeHotplugOperation': []})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 265, in test_operation_validation_rejects_malformed_or_unbound_peers
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_redirect_is_never_followed_even_with_token (test_client.ClientTest.test_redirect_is_never_followed_even_with_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 206, in test_redirect_is_never_followed_even_with_token
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_relative_location_is_resolved_and_bound (test_client.ClientTest.test_relative_location_is_resolved_and_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 201, in test_relative_location_is_resolved_and_bound
+    self.assertEqual(LOCATION, api.add(SERVER, VOLUME, KEY)['location'])
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'location'
+
+======================================================================
+ERROR: test_remove_404_replay_requires_explicit_key (test_client.ClientTest.test_remove_404_replay_requires_explicit_key) (supplied=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 243, in test_remove_404_replay_requires_explicit_key
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_remove_404_replay_requires_explicit_key (test_client.ClientTest.test_remove_404_replay_requires_explicit_key) (supplied=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 239, in test_remove_404_replay_requires_explicit_key
+    self.assertEqual(OP, api.remove(
+                         ^^^^^^^^^^
+AttributeError: 'Client' object has no attribute 'remove'
+
+======================================================================
+ERROR: test_remove_checks_lun_and_sends_empty_delete (test_client.ClientTest.test_remove_checks_lun_and_sends_empty_delete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 214, in test_remove_checks_lun_and_sends_empty_delete
+    self.assertEqual('accepted', api.remove(SERVER, VOLUME, KEY)['status'])
+                                 ^^^^^^^^^^
+AttributeError: 'Client' object has no attribute 'remove'
+
+======================================================================
+ERROR: test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'device_type': 'disk'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 230, in test_remove_refuses_disk_missing_type_and_wrong_identity
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'device_type': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 230, in test_remove_refuses_disk_missing_type_and_wrong_identity
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'serverId': '33333333-3333-4333-8333-333333333333'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 230, in test_remove_refuses_disk_missing_type_and_wrong_identity
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) (changes={'volumeId': '33333333-3333-4333-8333-333333333333'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 230, in test_remove_refuses_disk_missing_type_and_wrong_identity
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_retry_reuses_exact_bytes_and_key_after_lost_response (test_client.ClientTest.test_retry_reuses_exact_bytes_and_key_after_lost_response)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/session.py", line 1169, in _send_request
+    resp = self.session.request(method, url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/requests/sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 60, in send
+    raise reply
+requests.exceptions.ReadTimeout: DO-NOT-PRINT-private-journal
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 115, in test_retry_reuses_exact_bytes_and_key_after_lost_response
+    result = api.add(SERVER, VOLUME, KEY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/nova_lun_hotplug/client.py", line 9, in add
+    self.adapter.post('/servers/%s/os-volume_attachments' % server,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/adapter.py", line 613, in post
+    return self.request(url, 'POST', **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/adapter.py", line 592, in request
+    return self._request(url, method, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/adapter.py", line 294, in _request
+    return self.session.request(url, method, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/session.py", line 1057, in request
+    resp = send(**kwargs)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/session.py", line 1175, in _send_request
+    raise exceptions.ConnectTimeout(msg)
+keystoneauth1.exceptions.connection.ConnectTimeout: Request to https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_attachments timed out
+
+======================================================================
+ERROR: test_show_is_read_only_and_reprojects_safe_fields (test_client.ClientTest.test_show_is_read_only_and_reprojects_safe_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 251, in test_show_is_read_only_and_reprojects_safe_fields
+    result = api.show(SERVER, OP)
+             ^^^^^^^^
+AttributeError: 'Client' object has no attribute 'show'
+
+======================================================================
+ERROR: test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) (maximum='2.107', minimum='2.1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 136, in test_unsupported_discovery_never_mutates_or_falls_back
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) (maximum='', minimum='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 136, in test_unsupported_discovery_never_mutates_or_falls_back
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) (maximum='2.110', minimum='2.109')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 136, in test_unsupported_discovery_never_mutates_or_falls_back
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_wait_deadline_bounds_transport_calls_and_sleep (test_client.ClientTest.test_wait_deadline_bounds_transport_calls_and_sleep)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 301, in test_wait_deadline_bounds_transport_calls_and_sleep
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) (status='failed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 283, in test_wait_failure_reconciliation_and_identity_are_non_success
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) (status='needs_reconciliation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 283, in test_wait_failure_reconciliation_and_identity_are_non_success
+    with self.assertRaises(client.ClientError) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 288, in test_wait_failure_reconciliation_and_identity_are_non_success
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+ERROR: test_wait_polls_saved_operation_until_success (test_client.ClientTest.test_wait_polls_saved_operation_until_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 273, in test_wait_polls_saved_operation_until_success
+    result = api.wait(SERVER, OP, timeout=10, interval=0.01,
+             ^^^^^^^^
+AttributeError: 'Client' object has no attribute 'wait'
+
+======================================================================
+ERROR: test_wait_rejects_nonfinite_or_zero_bounds_before_network (test_client.ClientTest.test_wait_rejects_nonfinite_or_zero_bounds_before_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 312, in test_wait_rejects_nonfinite_or_zero_bounds_before_network
+    with self.assertRaises(client.ClientError):
+                           ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nova_lun_hotplug.client' has no attribute 'ClientError'
+
+======================================================================
+FAIL: test_add_sends_lun_contract_and_reports_acceptance (test_client.ClientTest.test_add_sends_lun_contract_and_reports_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 103, in test_add_sends_lun_contract_and_reports_acceptance
+    self.assertEqual({'volumeAttachment': {
+AssertionError: {'vol[62 chars]2222', 'device_type': 'lun', 'disk_bus': 'scsi[53 chars]aa'}} != {'vol[62 chars]2222'}}
++ {'volumeAttachment': {'volumeId': '22222222-2222-4222-8222-222222222222'}}
+- {'volumeAttachment': {'delete_on_termination': False,
+-                       'device': '/dev/sdaa',
+-                       'device_type': 'lun',
+-                       'disk_bus': 'scsi',
+-                       'volumeId': '22222222-2222-4222-8222-222222222222'}}
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.004s
+
+FAILED (failures=1, errors=50)

@@ -1,0 +1,293 @@
+COMMAND: NOVA_UNIT_SYNC_TPOOL=1 .venv/bin/python validation/run-unit.py nova.tests.unit.virt.libvirt.volume.test_mount nova.tests.unit.virt.libvirt.volume.test_fs nova.tests.unit.virt.libvirt.volume.test_nfs nova.tests.unit.virt.libvirt.volume.test_cephfs nova.tests.unit.objects.test_instance_boot_device nova.tests.unit.objects.test_share_mapping nova.tests.unit.api.openstack.compute.test_server_shares nova.tests.unit.api.openstack.compute.test_server_boot_order
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+UNIT ONLY: tpool executes synchronously; no scheduling proof.
+2026-11-13 01:24:12.385 68198 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_init (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_init)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_init ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_mount_after_failed_umount (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_after_failed_umount)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_after_failed_umount ... ok
+test_mount_concurrent (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_concurrent)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_concurrent ... ok
+test_mount_concurrent_no_interfere (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_concurrent_no_interfere)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_concurrent_no_interfere ... ok
+test_mount_failure (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_failure)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_failure ... ok
+test_mount_umount (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_umount)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_umount ... ok
+test_mount_umount_multi_attach (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_umount_multi_attach)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_mount_umount_multi_attach ... ok
+test_umount_log_failure (nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_umount_log_failure)
+nova.tests.unit.virt.libvirt.volume.test_mount.HostMountStateTestCase.test_umount_log_failure ... ok
+test_host_up_down (nova.tests.unit.virt.libvirt.volume.test_mount.MountManagerTestCase.test_host_up_down)
+nova.tests.unit.virt.libvirt.volume.test_mount.MountManagerTestCase.test_host_up_down ... ok
+test_host_up_waits_for_completion (nova.tests.unit.virt.libvirt.volume.test_mount.MountManagerTestCase.test_host_up_waits_for_completion)
+nova.tests.unit.virt.libvirt.volume.test_mount.MountManagerTestCase.test_host_up_waits_for_completion ... ok
+test_get_device_path (nova.tests.unit.virt.libvirt.volume.test_fs.LibvirtBaseFileSystemVolumeDriverTestCase.test_get_device_path)
+nova.tests.unit.virt.libvirt.volume.test_fs.LibvirtBaseFileSystemVolumeDriverTestCase.test_get_device_path ... ok
+test_extend_volume (nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_extend_volume)
+nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_extend_volume ... ok
+test_libvirt_nfs_driver (nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_libvirt_nfs_driver)
+nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_libvirt_nfs_driver ... ok
+test_libvirt_nfs_driver_get_config (nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_libvirt_nfs_driver_get_config)
+nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_libvirt_nfs_driver_get_config ... ok
+test_libvirt_nfs_driver_with_opts (nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_libvirt_nfs_driver_with_opts)
+nova.tests.unit.virt.libvirt.volume.test_nfs.LibvirtNFSVolumeDriverTestCase.test_libvirt_nfs_driver_with_opts ... ok
+test_libvirt_ceph_driver (nova.tests.unit.virt.libvirt.volume.test_cephfs.LibvirtCEPHFSVolumeDriverTestCase.test_libvirt_ceph_driver)
+nova.tests.unit.virt.libvirt.volume.test_cephfs.LibvirtCEPHFSVolumeDriverTestCase.test_libvirt_ceph_driver ... ok
+test_libvirt_ceph_driver_with_default_options (nova.tests.unit.virt.libvirt.volume.test_cephfs.LibvirtCEPHFSVolumeDriverTestCase.test_libvirt_ceph_driver_with_default_options)
+nova.tests.unit.virt.libvirt.volume.test_cephfs.LibvirtCEPHFSVolumeDriverTestCase.test_libvirt_ceph_driver_with_default_options ... ok
+test_destroy (nova.tests.unit.objects.test_instance_boot_device.TestInstanceBootDeviceList.test_destroy)
+nova.tests.unit.objects.test_instance_boot_device.TestInstanceBootDeviceList.test_destroy ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_get_by_instance_uuid (nova.tests.unit.objects.test_instance_boot_device.TestInstanceBootDeviceList.test_get_by_instance_uuid)
+nova.tests.unit.objects.test_instance_boot_device.TestInstanceBootDeviceList.test_get_by_instance_uuid ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_replace (nova.tests.unit.objects.test_instance_boot_device.TestInstanceBootDeviceList.test_replace)
+nova.tests.unit.objects.test_instance_boot_device.TestInstanceBootDeviceList.test_replace ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_destroy (nova.tests.unit.objects.test_instance_boot_device.TestRemoteInstanceBootDeviceList.test_destroy)
+nova.tests.unit.objects.test_instance_boot_device.TestRemoteInstanceBootDeviceList.test_destroy ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid (nova.tests.unit.objects.test_instance_boot_device.TestRemoteInstanceBootDeviceList.test_get_by_instance_uuid)
+nova.tests.unit.objects.test_instance_boot_device.TestRemoteInstanceBootDeviceList.test_get_by_instance_uuid ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_replace (nova.tests.unit.objects.test_instance_boot_device.TestRemoteInstanceBootDeviceList.test_replace)
+nova.tests.unit.objects.test_instance_boot_device.TestRemoteInstanceBootDeviceList.test_replace ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_activate (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_activate)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_activate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_create)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_create ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_deactivate (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_deactivate)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_deactivate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_delete (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_delete)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid_and_share_id (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_by_instance_uuid_and_share_id)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_by_instance_uuid_and_share_id ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid_and_share_id_not_found (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_by_instance_uuid_and_share_id_not_found)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_by_instance_uuid_and_share_id_not_found ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_share_host_provider (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_share_host_provider)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_share_host_provider ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_share_host_provider_not_defined (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_share_host_provider_not_defined)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_get_share_host_provider_not_defined ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_obj_make_compatible_attaching_status (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_obj_make_compatible_attaching_status)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_obj_make_compatible_attaching_status ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_save (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_save)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMapping.test_save ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMappingList.test_get_by_instance_uuid)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMappingList.test_get_by_instance_uuid ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_share_id (nova.tests.unit.objects.test_share_mapping.TestRemoteShareMappingList.test_get_by_share_id)
+nova.tests.unit.objects.test_share_mapping.TestRemoteShareMappingList.test_get_by_share_id ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_activate (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_activate)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_activate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_create)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_create ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_deactivate (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_deactivate)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_deactivate ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_delete (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_delete)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid_and_share_id (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_by_instance_uuid_and_share_id)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_by_instance_uuid_and_share_id ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid_and_share_id_not_found (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_by_instance_uuid_and_share_id_not_found)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_by_instance_uuid_and_share_id_not_found ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_share_host_provider (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_share_host_provider)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_share_host_provider ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_share_host_provider_not_defined (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_share_host_provider_not_defined)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_get_share_host_provider_not_defined ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_obj_make_compatible_attaching_status (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_obj_make_compatible_attaching_status)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_obj_make_compatible_attaching_status ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_save (nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_save)
+nova.tests.unit.objects.test_share_mapping.TestShareMapping.test_save ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_instance_uuid (nova.tests.unit.objects.test_share_mapping.TestShareMappingList.test_get_by_instance_uuid)
+nova.tests.unit.objects.test_share_mapping.TestShareMappingList.test_get_by_instance_uuid ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_get_by_share_id (nova.tests.unit.objects.test_share_mapping.TestShareMappingList.test_get_by_share_id)
+nova.tests.unit.objects.test_share_mapping.TestShareMappingList.test_get_by_share_id ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create_passing_a_share_with_an_error (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create_passing_a_share_with_an_error)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create_passing_a_share_with_an_error ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create_passing_unknown_protocol (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create_passing_unknown_protocol)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create_passing_unknown_protocol ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_create_share_with_new_tag (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create_share_with_new_tag)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_create_share_with_new_tag ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_delete (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_index (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_index)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_index ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_index (nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_index)
+nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_index ... ok
+test_rejects_unsupported_microversion (nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_rejects_unsupported_microversion)
+nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_rejects_unsupported_microversion ... ok
+test_update_active_instance (nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_active_instance)
+nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_active_instance ... ok
+test_update_maps_compute_errors (nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_maps_compute_errors)
+nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_maps_compute_errors ... ok
+test_update_rejects_invalid_body (nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_rejects_invalid_body)
+nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_rejects_invalid_body ... ok
+test_update_stopped_instance (nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_stopped_instance)
+nova.tests.unit.api.openstack.compute.test_server_boot_order.ServerBootOrderControllerTest.test_update_stopped_instance ... ok
+
+======================================================================
+ERROR: test_delete (nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete)
+nova.tests.unit.api.openstack.compute.test_server_shares.ServerSharesTest.test_delete
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-13 01:24:14,354 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 01:24:14,354 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-13 01:24:14,355 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-13 01:24:14,356 INFO [nova.virt.driver] Loading compute driver 'fake.SmallFakeDriver'
+2026-11-13 01:24:14,357 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+2026-11-13 01:24:14,357 INFO [nova.compute.provider_config] No provider configs found in /etc/nova/provider_config/. If files are present, ensure the Nova process has access.
+2026-11-13 01:24:14,358 WARNING [nova.compute.manager] Found orphan compute node 2 hypervisor host is fake_phyp1, nodes are {'fakenode1', 'fakenode2'}. We are not deleting this as the driver says this node has not been deleted.
+2026-11-13 01:24:14,359 WARNING [nova.compute.resource_tracker] No compute node record for fake-mini:b03812f1-dd0e-4517-b8ca-ebc5402b0627
+2026-11-13 01:24:14,359 INFO [nova.compute.resource_tracker] Compute node record created for fake-mini:fakenode1 with uuid: b03812f1-dd0e-4517-b8ca-ebc5402b0627
+2026-11-13 01:24:14,365 WARNING [nova.compute.resource_tracker] No compute node record for fake-mini:a8f6bff5-1db3-4a6d-bf59-6e4f9488cf82
+2026-11-13 01:24:14,365 INFO [nova.compute.resource_tracker] Compute node record created for fake-mini:fakenode2 with uuid: a8f6bff5-1db3-4a6d-bf59-6e4f9488cf82
+2026-11-13 01:24:14,372 ERROR [nova.api.openstack.wsgi] Unexpected exception in API method
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/api/openstack/wsgi.py", line 731, in wrapped
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/api/openstack/compute/server_shares.py", line 265, in delete
+    share_mapping.save()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 226, in wrapper
+    return fn(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/share_mapping.py", line 85, in save
+    db_share_mapping = db.share_mapping_update(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/utils.py", line 35, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 207, in wrapper
+    return f(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 5098, in share_mapping_update
+    pvs_mutation.guard_legacy(context, instance_uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/pvs_mutation.py", line 14, in guard_legacy
+    journal.instance_barrier(context, instance_uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/device_mutation.py", line 66, in instance_barrier
+    raise exception.InstanceNotFound(instance_id=instance_uuid)
+nova.exception.InstanceNotFound: Instance aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa could not be found.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/api/openstack/wsgi.py", line 731, in wrapped
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/api/openstack/compute/server_shares.py", line 265, in delete
+    share_mapping.save()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 226, in wrapper
+    return fn(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/share_mapping.py", line 85, in save
+    db_share_mapping = db.share_mapping_update(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/utils.py", line 35, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 207, in wrapper
+    return f(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 5098, in share_mapping_update
+    pvs_mutation.guard_legacy(context, instance_uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/pvs_mutation.py", line 14, in guard_legacy
+    journal.instance_barrier(context, instance_uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/device_mutation.py", line 66, in instance_barrier
+    raise exception.InstanceNotFound(instance_id=instance_uuid)
+nova.exception.InstanceNotFound: Instance aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa could not be found.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/api/openstack/compute/test_server_shares.py", line 400, in test_delete
+    self.controller.delete(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/api/openstack/wsgi.py", line 866, in version_select
+    return func.func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/api/openstack/wsgi.py", line 778, in wrapped
+    raise webob.exc.HTTPInternalServerError(explanation=msg)
+webob.exc.HTTPInternalServerError: Unexpected API Error. Please report this at http://bugs.launchpad.net/nova/ and attach the Nova API log if possible.
+<class 'nova.exception.InstanceNotFound'>
+
+
+----------------------------------------------------------------------
+Ran 59 tests in 2.074s
+
+FAILED (errors=1)

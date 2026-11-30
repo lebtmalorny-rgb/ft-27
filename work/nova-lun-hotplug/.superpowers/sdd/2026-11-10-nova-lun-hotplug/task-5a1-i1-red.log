@@ -1,0 +1,141 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_walk_versions (nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_walk_versions)
+nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_walk_versions ... 2026-11-12 14:14:00.552 29570 INFO oslo_db.sqlalchemy.provision [None req-0b5c7601-e155-4c18-9c11-494511f7d6b0 - - - - - -] CREATE BACKEND sqlite:// TOKEN onypfwavll
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+FAIL
+test_archive_instances_preserves_device_admission_counter (nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_instances_preserves_device_admission_counter)
+nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_instances_preserves_device_admission_counter ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+
+======================================================================
+ERROR: test_archive_instances_preserves_device_admission_counter (nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_instances_preserves_device_admission_counter)
+nova.tests.unit.db.main.test_api.ArchiveTestCase.test_archive_instances_preserves_device_admission_counter
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 14:14:00,915 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 14:14:00,928 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 14:14:00,937 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 14:14:01,048 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 14:14:01,068 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 14:14:01,068 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 14:14:01,068 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_api.py", line 6135, in test_archive_instances_preserves_device_admission_counter
+    counts, archived_uuids, unused = db.archive_deleted_rows(
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 4643, in archive_deleted_rows
+    _archive_deleted_rows_for_table(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 4569, in _archive_deleted_rows_for_table
+    result = conn.execute(statement)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+    return meth(
+           ^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1635, in _execute_clauseelement
+    compiled_sql, extracted_params, cache_hit = elem._compile_w_cache(
+                                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 715, in _compile_w_cache
+    compiled_sql = self._compiler(
+                   ^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 323, in _compiler
+    return dialect.statement_compiler(dialect, self, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/compiler.py", line 1462, in __init__
+    Compiled.__init__(self, dialect, statement, **kwargs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/compiler.py", line 902, in __init__
+    self.string = self.process(self.statement, **compile_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/compiler.py", line 948, in process
+    return obj._compiler_dispatch(self, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/visitors.py", line 138, in _compiler_dispatch
+    return meth(self, **kw)  # type: ignore  # noqa: E501
+           ^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/compiler.py", line 5948, in visit_insert
+    crud_params_struct = crud._get_crud_params(
+                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/crud.py", line 299, in _get_crud_params
+    _scan_insert_from_select_cols(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/crud.py", line 587, in _scan_insert_from_select_cols
+    cols = [stmt.table.c[_column_as_key(name)] for name in stmt._select_names]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/crud.py", line 587, in <listcomp>
+    cols = [stmt.table.c[_column_as_key(name)] for name in stmt._select_names]
+            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/sql/base.py", line 1715, in __getitem__
+    return self._index[key][1]
+           ~~~~~~~~~~~^^^^^
+KeyError: 'device_admission_generation'
+
+
+======================================================================
+FAIL: test_walk_versions (nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_walk_versions)
+nova.tests.unit.db.main.test_migrations.TestMigrationsWalkSQLite.test_walk_versions
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 14:14:00,671 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 14:14:00,671 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 14:14:00,671 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 14:14:00,703 INFO [oslo_service.periodic_task] Skipping periodic task _heal_instance_info_cache because its interval is negative
+2026-11-12 14:14:00,710 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 8f2f1571d55b
+2026-11-12 14:14:00,770 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 16f1fbcab42b
+2026-11-12 14:14:00,780 INFO [nova.tests.unit.db.main.test_migrations] Testing revision ccb0fa1a2252
+2026-11-12 14:14:00,804 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 960aac0e09ea
+2026-11-12 14:14:00,810 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 1b91788ec3a6
+2026-11-12 14:14:00,815 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 1acf2c98e646
+2026-11-12 14:14:00,828 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 13863f4e1612
+2026-11-12 14:14:00,850 INFO [nova.tests.unit.db.main.test_migrations] Testing revision d60bddf7a903
+2026-11-12 14:14:00,856 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 2903cd72dc14
+2026-11-12 14:14:00,862 INFO [nova.tests.unit.db.main.test_migrations] Testing revision 485227e1f6a1
+2026-11-12 14:14:00,886 INFO [nova.tests.unit.db.main.test_migrations] Testing revision b6d4e2a9017c
+2026-11-12 14:14:00,896 INFO [nova.tests.unit.db.main.test_migrations] Testing revision c7e5f3b0128d
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_migrations.py", line 418, in test_walk_versions
+    self._migrate_up(connection, revision)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_migrations.py", line 261, in _migrate_up
+    post_upgrade(connection)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_migrations.py", line 495, in _check_c7e5f3b0128d
+    self.assertColumnExists(connection, table_name,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/db/main/test_migrations.py", line 202, in assertColumnExists
+    self.assertTrue(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/case.py", line 715, in assertTrue
+    raise self.failureException(msg)
+AssertionError: False is not true : Column device_admission_generation on table shadow_instances should exist
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.747s
+
+FAILED (failures=1, errors=1)
+Exception ignored in: <function _ConnectionRecord.checkout.<locals>.<lambda> at 0x10ee6cc20>
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 729, in <lambda>
+    _finalize_fairy(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 1035, in _finalize_fairy
+    connection_record.checkin()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/pool/base.py", line 770, in checkin
+    pool.dispatch.checkin(connection, self)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/sqlalchemy/event/attr.py", line 516, in __call__
+    fn(*args, **kw)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/engines.py", line 52, in _thread_yield
+    time.sleep(0)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_brick/utils.py", line 49, in _sleep
+    _time_sleep(secs)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/greenthread.py", line 33, in sleep
+    current = getcurrent()
+              ^^^^^^^^^^^^
+RuntimeError: greenlet is being finalized

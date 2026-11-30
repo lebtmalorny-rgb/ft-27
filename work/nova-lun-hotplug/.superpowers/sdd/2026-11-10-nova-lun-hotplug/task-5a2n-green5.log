@@ -1,0 +1,16 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.virt.libvirt.test_network_mutation']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_detach_requires_exact_seen_target_then_no_target_in_every_scope (nova.tests.unit.virt.libvirt.test_network_mutation.NetworkDescriptorTest.test_detach_requires_exact_seen_target_then_no_target_in_every_scope)
+nova.tests.unit.virt.libvirt.test_network_mutation.NetworkDescriptorTest.test_detach_requires_exact_seen_target_then_no_target_in_every_scope ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_managed_no_change_rejects_source_drift (nova.tests.unit.virt.libvirt.test_network_mutation.NetworkDescriptorTest.test_managed_no_change_rejects_source_drift)
+nova.tests.unit.virt.libvirt.test_network_mutation.NetworkDescriptorTest.test_managed_no_change_rejects_source_drift ... ok
+test_unmanaged_exact_interface_while_independent_disk_appears (nova.tests.unit.virt.libvirt.test_network_mutation.NetworkDescriptorTest.test_unmanaged_exact_interface_while_independent_disk_appears)
+nova.tests.unit.virt.libvirt.test_network_mutation.NetworkDescriptorTest.test_unmanaged_exact_interface_while_independent_disk_appears ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.160s
+
+OK

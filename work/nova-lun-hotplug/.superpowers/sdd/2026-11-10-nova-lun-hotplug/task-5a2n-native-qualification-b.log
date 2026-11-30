@@ -1,0 +1,99 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.privsep.test_network_mutation', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_native_ovs_worker_ack_and_callbacks_finish_actual_attach', 'nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_privsep_timeout_keeps_unknown_after_remote_helper_finishes']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-12 23:09:10.613 59519 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_filter_helper_uses_owned_single_restore_and_preserves_shared_rules (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_filter_helper_uses_owned_single_restore_and_preserves_shared_rules)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_filter_helper_uses_owned_single_restore_and_preserves_shared_rules ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error ... ERROR
+test_installed_pyroute_body_rejects_suppressed_error_and_false_absence (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_installed_pyroute_body_rejects_suppressed_error_and_false_absence)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_installed_pyroute_body_rejects_suppressed_error_and_false_absence ... ok
+test_owned_route_helper_forces_one_strict_attempt (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_owned_route_helper_forces_one_strict_attempt)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_owned_route_helper_forces_one_strict_attempt ... ok
+test_privileged_boundary_rejects_unknown_version_and_wrapper_before_io (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_privileged_boundary_rejects_unknown_version_and_wrapper_before_io)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_privileged_boundary_rejects_unknown_version_and_wrapper_before_io ... ok
+test_native_ovs_worker_ack_and_callbacks_finish_actual_attach (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_native_ovs_worker_ack_and_callbacks_finish_actual_attach)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_native_ovs_worker_ack_and_callbacks_finish_actual_attach ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_privsep_timeout_keeps_unknown_after_remote_helper_finishes (nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_privsep_timeout_keeps_unknown_after_remote_helper_finishes)
+nova.tests.unit.compute.test_network_mutation.NetworkMutationTest.test_privsep_timeout_keeps_unknown_after_remote_helper_finishes ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+
+======================================================================
+ERROR: test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error (nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error)
+nova.tests.unit.privsep.test_network_mutation.StrictNetworkHelperTest.test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:09:10,858 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:09:10,858 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:09:10,858 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/privsep/test_network_mutation.py", line 75, in test_fixed_veth_nested_helpers_preserve_success_and_stop_on_error
+    self.assertIsNone(ovs_linux_net.delete_net_dev.args[0]('left'))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/vif_plug_ovs/linux_net.py", line 64, in delete_net_dev
+    ip_lib.delete(dev, check_exit_code=[0, 2, 254])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_vif/internal/ip/linux/impl_pyroute2.py", line 114, in delete
+    return self._ip_link(ip, 'del', check_exit_code, **{'index': idx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_vif/internal/ip/linux/impl_pyroute2.py", line 34, in _ip_link
+    with excutils.save_and_reraise_exception() as ctx:
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 227, in __exit__
+    self.force_reraise()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_utils/excutils.py", line 200, in force_reraise
+    raise self.value
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_vif/internal/ip/linux/impl_pyroute2.py", line 32, in _ip_link
+    return ip.link(command, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1183, in _execute_mock_call
+    raise effect
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/matchers/_exception.py", line 101, in match
+    result = matchee()
+             ^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 1110, in __call__
+    return self._callable_object(*self._args, **self._kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/network_mutation.py", line 202, in network_helper
+    return getattr(helper_module(family, privileged=True), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/vif_plug_ovs/linux_net.py", line 77, in create_veth_pair
+    delete_net_dev(dev)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/vif_plug_ovs/linux_net.py", line 64, in delete_net_dev
+    ip_lib.delete(dev, check_exit_code=[0, 2, 254])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/os_vif/internal/ip/linux/impl_pyroute2.py", line 114, in delete
+    return self._ip_link(ip, 'del', check_exit_code, **{'index': idx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/privsep/network_mutation.py", line 77, in _ip_link
+    return ip.link(command, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1124, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1128, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1183, in _execute_mock_call
+    raise effect
+pyroute2.netlink.exceptions.NetlinkError: (13, 'Permission denied')
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.610s
+
+FAILED (errors=1)

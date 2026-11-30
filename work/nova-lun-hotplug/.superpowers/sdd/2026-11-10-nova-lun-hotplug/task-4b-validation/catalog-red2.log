@@ -1,0 +1,73 @@
+test_add_sends_lun_contract_and_reports_acceptance (test_client.ClientTest.test_add_sends_lun_contract_and_reports_acceptance) ... ok
+test_discovery_cannot_switch_credential_origin (test_client.ClientTest.test_discovery_cannot_switch_credential_origin) ... FAIL
+test_exhausted_transport_is_unknown_without_raw_error (test_client.ClientTest.test_exhausted_transport_is_unknown_without_raw_error) ... ok
+test_hostile_location_never_receives_authenticated_get (test_client.ClientTest.test_hostile_location_never_receives_authenticated_get) ... ok
+test_http_errors_are_not_retried_or_printed (test_client.ClientTest.test_http_errors_are_not_retried_or_printed) ... ok
+test_invalid_local_input_sends_nothing (test_client.ClientTest.test_invalid_local_input_sends_nothing) ... ok
+test_missing_or_wrong_response_identity_is_unknown (test_client.ClientTest.test_missing_or_wrong_response_identity_is_unknown) ... ok
+test_operation_validation_rejects_malformed_or_unbound_peers (test_client.ClientTest.test_operation_validation_rejects_malformed_or_unbound_peers) ... ok
+test_redirect_is_never_followed_even_with_token (test_client.ClientTest.test_redirect_is_never_followed_even_with_token) ... ok
+test_relative_location_is_resolved_and_bound (test_client.ClientTest.test_relative_location_is_resolved_and_bound) ... ok
+test_remove_404_replay_requires_explicit_key (test_client.ClientTest.test_remove_404_replay_requires_explicit_key) ... ok
+test_remove_checks_lun_and_sends_empty_delete (test_client.ClientTest.test_remove_checks_lun_and_sends_empty_delete) ... ok
+test_remove_refuses_disk_missing_type_and_wrong_identity (test_client.ClientTest.test_remove_refuses_disk_missing_type_and_wrong_identity) ... ok
+test_retry_reuses_exact_bytes_and_key_after_lost_response (test_client.ClientTest.test_retry_reuses_exact_bytes_and_key_after_lost_response) ... ok
+test_show_is_read_only_and_reprojects_safe_fields (test_client.ClientTest.test_show_is_read_only_and_reprojects_safe_fields) ... ok
+test_unsupported_discovery_never_mutates_or_falls_back (test_client.ClientTest.test_unsupported_discovery_never_mutates_or_falls_back) ... ok
+test_unversioned_catalog_uses_discovered_compute_base (test_client.ClientTest.test_unversioned_catalog_uses_discovered_compute_base) ... FAIL
+test_wait_deadline_bounds_transport_calls_and_sleep (test_client.ClientTest.test_wait_deadline_bounds_transport_calls_and_sleep) ... ok
+test_wait_failure_reconciliation_and_identity_are_non_success (test_client.ClientTest.test_wait_failure_reconciliation_and_identity_are_non_success) ... ok
+test_wait_polls_saved_operation_until_success (test_client.ClientTest.test_wait_polls_saved_operation_until_success) ... ok
+test_wait_rejects_nonfinite_or_zero_bounds_before_network (test_client.ClientTest.test_wait_rejects_nonfinite_or_zero_bounds_before_network) ... ok
+test_wait_transport_at_deadline_is_timeout_not_failed_operation (test_client.ClientTest.test_wait_transport_at_deadline_is_timeout_not_failed_operation) ... ok
+
+======================================================================
+FAIL: test_discovery_cannot_switch_credential_origin (test_client.ClientTest.test_discovery_cannot_switch_credential_origin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 130, in test_discovery_cannot_switch_credential_origin
+    api.add(SERVER, VOLUME, KEY)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/nova_lun_hotplug/client.py", line 205, in add
+    response = self._request('POST', self._attachment_url(server), key=key,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/nova_lun_hotplug/client.py", line 121, in _request
+    return self.adapter.request(url, method, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/adapter.py", line 592, in request
+    return self._request(url, method, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/adapter.py", line 294, in _request
+    return self.session.request(url, method, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/session.py", line 1057, in request
+    resp = send(**kwargs)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/keystoneauth1/session.py", line 1169, in _send_request
+    resp = self.session.request(method, url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/requests/sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 59, in send
+    raise AssertionError('Unexpected HTTP request: ' + request.url)
+AssertionError: Unexpected HTTP request: https://compute.example/servers/11111111-1111-4111-8111-111111111111/os-volume_attachments
+
+======================================================================
+FAIL: test_unversioned_catalog_uses_discovered_compute_base (test_client.ClientTest.test_unversioned_catalog_uses_discovered_compute_base)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/tools/lun-hotplug-client/tests/test_client.py", line 123, in test_unversioned_catalog_uses_discovered_compute_base
+    self.assertEqual(ATTACH, http.resources[0][0].url)
+AssertionError: 'http[15 chars]mple/v2.1/servers/11111111-1111-4111-8111-1111[26 chars]ents' != 'http[15 chars]mple/servers/11111111-1111-4111-8111-111111111[21 chars]ents'
+- https://compute.example/v2.1/servers/11111111-1111-4111-8111-111111111111/os-volume_attachments
+?                        -----
++ https://compute.example/servers/11111111-1111-4111-8111-111111111111/os-volume_attachments
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.011s
+
+FAILED (failures=2)

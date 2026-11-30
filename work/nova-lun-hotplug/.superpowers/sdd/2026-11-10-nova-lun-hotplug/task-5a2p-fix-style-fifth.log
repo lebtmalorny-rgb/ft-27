@@ -1,0 +1,38 @@
+COMMAND /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/bin/python -m flake8 --isolated --select=E,F,W --ignore=E121,E122,E123,E124,E125,E126,E127,E128,E129,E131,E251,W504,E731 nova/api/openstack/compute/server_shares.py nova/compute/api.py nova/compute/device_mutation_contract.py nova/compute/device_mutation_repository.py nova/compute/manager.py nova/compute/network_contract.py nova/compute/network_mutation.py nova/compute/pvs_contract.py nova/compute/pvs_events.py nova/compute/pvs_mutation.py nova/compute/pvs_resize.py nova/conf/manila.py nova/db/main/api.py nova/db/main/device_mutation.py nova/db/main/network_mutation.py nova/db/main/pvs_events.py nova/db/main/pvs_mutation.py nova/objects/device_mutation.py nova/privsep/fs.py nova/share/mutation.py nova/tests/unit/api/openstack/compute/test_server_shares.py nova/tests/unit/compute/test_network_mutation.py nova/tests/unit/compute/test_pvs_mutation.py nova/tests/unit/db/main/test_device_mutation_concurrency.py nova/tests/unit/objects/test_objects.py nova/tests/unit/virt/libvirt/test_lun_topology.py nova/tests/unit/virt/libvirt/volume/test_mount.py nova/tests/unit/virt/libvirt/volume/test_owned_share_mount.py nova/virt/libvirt/driver.py nova/virt/libvirt/lun_topology.py nova/virt/libvirt/pvs_resize.py nova/virt/libvirt/share_mount.py nova/virt/libvirt/storage_adapters.py nova/virt/libvirt/volume/fs.py nova/virt/libvirt/volume/mount.py
+nova/compute/pvs_events.py:8:1: E402 module level import not at top of file
+nova/compute/pvs_events.py:10:1: E402 module level import not at top of file
+nova/compute/pvs_events.py:12:1: E402 module level import not at top of file
+nova/compute/pvs_events.py:13:1: E402 module level import not at top of file
+nova/compute/pvs_events.py:14:1: E402 module level import not at top of file
+nova/compute/pvs_events.py:15:1: E402 module level import not at top of file
+nova/compute/pvs_events.py:161:80: E501 line too long (97 > 79 characters)
+nova/compute/pvs_events.py:168:80: E501 line too long (91 > 79 characters)
+nova/compute/pvs_resize.py:139:80: E501 line too long (81 > 79 characters)
+nova/privsep/fs.py:271:5: F824 `global _MKFS_COMMAND` is unused: name is never assigned in scope
+nova/privsep/fs.py:280:5: F824 `global _MKFS_COMMAND` is unused: name is never assigned in scope
+nova/privsep/fs.py:299:5: F824 `global _MKFS_COMMAND` is unused: name is never assigned in scope
+nova/privsep/fs.py:300:5: F824 `global _DEFAULT_MKFS_COMMAND` is unused: name is never assigned in scope
+nova/privsep/fs.py:362:5: F824 `global _MKFS_COMMAND` is unused: name is never assigned in scope
+nova/privsep/fs.py:363:5: F824 `global _DEFAULT_MKFS_COMMAND` is unused: name is never assigned in scope
+nova/tests/unit/compute/test_network_mutation.py:2212:80: E501 line too long (81 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2228:80: E501 line too long (93 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2287:80: E501 line too long (87 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2309:80: E501 line too long (98 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2310:80: E501 line too long (93 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2328:80: E501 line too long (91 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2330:80: E501 line too long (93 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2355:80: E501 line too long (84 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2367:80: E501 line too long (94 > 79 characters)
+nova/tests/unit/compute/test_network_mutation.py:2370:80: E501 line too long (96 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1493:80: E501 line too long (101 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1771:80: E501 line too long (88 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1774:80: E501 line too long (93 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1857:80: E501 line too long (98 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1858:80: E501 line too long (103 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1874:80: E501 line too long (98 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1881:80: E501 line too long (92 > 79 characters)
+nova/tests/unit/compute/test_pvs_mutation.py:1883:80: E501 line too long (92 > 79 characters)
+nova/tests/unit/db/main/test_device_mutation_concurrency.py:199:80: E501 line too long (100 > 79 characters)
+nova/tests/unit/db/main/test_device_mutation_concurrency.py:212:80: E501 line too long (100 > 79 characters)
+nova/virt/libvirt/driver.py:3131:80: E501 line too long (94 > 79 characters)
+EXIT 1

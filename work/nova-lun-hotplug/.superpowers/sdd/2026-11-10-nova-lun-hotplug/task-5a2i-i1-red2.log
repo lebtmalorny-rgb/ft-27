@@ -1,0 +1,35 @@
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+test_native_worker_contends_with_owner_state_and_settles (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_worker_contends_with_owner_state_and_settles)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_native_worker_contends_with_owner_state_and_settles ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/hub.py", line 471, in fire_timers
+    timer()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/timer.py", line 59, in __call__
+    cb(*args, **kw)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/semaphore.py", line 147, in _do_acquire
+    waiter.switch()
+greenlet.error: Cannot switch to a different thread
+	Current:  <greenlet.greenlet object at 0x103c931c0 (otid=0x102c937c0) suspended active started main>
+	Expected: <greenlet.greenlet object at 0x10f555ac0 (otid=0xb8ce20cc0) suspended active started main>
+FAIL
+test_yielding_checkpoint_serializes_green_saves_and_native_poison (nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_yielding_checkpoint_serializes_green_saves_and_native_poison)
+nova.tests.unit.compute.test_device_mutation_v2.DeviceMutationV2ConductorTest.test_yielding_checkpoint_serializes_green_saves_and_native_poison ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/hub.py", line 471, in fire_timers
+    timer()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/hubs/timer.py", line 59, in __call__
+    cb(*args, **kw)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/eventlet/semaphore.py", line 147, in _do_acquire
+    waiter.switch()
+greenlet.error: Cannot switch to a different thread
+	Current:  <greenlet.greenlet object at 0x103c931c0 (otid=0x102c937c0) suspended active started main>
+	Expected: <greenlet.greenlet object at 0x10f932b00 (otid=0xb8ce69a10) suspended active started main>

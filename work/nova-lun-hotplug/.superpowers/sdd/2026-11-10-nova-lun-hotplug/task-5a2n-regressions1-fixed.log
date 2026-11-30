@@ -1,0 +1,394 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions', 'nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1', 'nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port', 'nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation', 'nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance', 'nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-12 23:15:34.907 59897 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_allocate_for_instance_1 (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1 ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ERROR
+test_allocate_for_instance_with_requested_networks_with_port (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_deallocate_port_for_instance_port_with_allocation (nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation)
+nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_add_fixed_ip_to_instance (nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_remove_fixed_ip_from_instance (nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_attach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance ... ERROR
+test_attach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance ... ERROR
+test_attach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance ... ERROR
+test_detach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance ... ERROR
+test_detach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance ... ERROR
+test_detach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance ... ERROR
+
+======================================================================
+ERROR: test_allocate_for_instance_1 (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,003 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 23:15:35,018 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 23:15:35,027 INFO [nova.db.migration] Applying migration(s)
+2026-11-12 23:15:35,156 INFO [nova.db.migration] Migration(s) applied
+2026-11-12 23:15:35,180 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,180 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,180 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,181 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,182 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 276, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_allocate_for_instance_with_requested_networks_with_port (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,207 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,207 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,208 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,209 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,209 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 276, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_deallocate_port_for_instance_port_with_allocation (nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation)
+nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,233 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,234 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,234 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,235 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,235 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 276, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_add_fixed_ip_to_instance (nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,260 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,261 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,261 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,262 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,262 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 276, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_remove_fixed_ip_from_instance (nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,287 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,287 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,288 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,289 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,289 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 276, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_attach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,295 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,295 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,296 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,296 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,296 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 23992, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_attach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,304 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,305 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,305 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,306 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,306 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 23992, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_attach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,311 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,312 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,312 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,313 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,313 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 23992, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_detach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,318 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,318 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,318 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,319 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,319 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 23992, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_detach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,324 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,324 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,324 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,325 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,325 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 23992, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+======================================================================
+ERROR: test_detach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:15:35,331 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,331 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:15:35,331 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:15:35,332 ERROR [nova.exception] Exception in string format operation
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+2026-11-12 23:15:35,332 ERROR [nova.exception] code: 404
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 23992, in setUp
+    mock.Mock(side_effect=exception.LunHotplugNotFound()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 88, in __init__
+    self._log_exception()
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/test.py", line 143, in _wrap_log_exception
+    raise exc_info[1]
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/exception.py", line 82, in __init__
+    message = self.msg_fmt % kwargs
+              ~~~~~~~~~~~~~^~~~~~~~
+KeyError: 'resource_id'
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.403s
+
+FAILED (errors=11)

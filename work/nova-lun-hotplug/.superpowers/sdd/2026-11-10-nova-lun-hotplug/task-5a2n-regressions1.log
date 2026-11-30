@@ -1,0 +1,661 @@
+COMMAND ['.venv/bin/python', 'validation/run-unit.py', 'nova.tests.unit.api.openstack.compute.test_attach_interfaces', 'nova.tests.unit.api.openstack.compute.test_multinic', 'nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions', 'nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_interface', 'nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_interface', 'nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_add_fixed_ip_to_instance', 'nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_fixed_ip_from_instance', 'nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface', 'nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface_with_qos', 'nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_detach_interface', 'nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface_failed', 'nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_detach_interface_failed', 'nova.tests.unit.compute.test_compute.ComputeTestCase.test_add_fixed_ip_usage_notification', 'nova.tests.unit.compute.test_compute.ComputeTestCase.test_remove_fixed_ip_usage_notification', 'nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1', 'nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port', 'nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_1', 'nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation', 'nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance', 'nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance', 'nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance']
+UNIT ONLY: macOS capabilities shim; native syscalls fail closed.
+UNIT ONLY: storage_client unavailable; VSBD calls cannot run.
+2026-11-12 23:14:30.724 59814 INFO oslo_service.periodic_task [-] Skipping periodic task _heal_instance_info_cache because its interval is negative
+test_attach_interface_failed_no_network (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_failed_no_network)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_failed_no_network ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/pbr/packaging.py:32: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  from distutils import log
+ok
+test_attach_interface_failed_securitygroup_cannot_be_applied (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_failed_securitygroup_cannot_be_applied)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_failed_securitygroup_cannot_be_applied ... ok
+test_attach_interface_fixed_ip_already_in_use (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_fixed_ip_already_in_use)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_fixed_ip_already_in_use ... ok
+test_attach_interface_instance_locked (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_locked)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_locked ... ok
+test_attach_interface_instance_not_found (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_not_found)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_not_found ... ok
+test_attach_interface_instance_with_non_array_fixed_ips (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_with_non_array_fixed_ips)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_with_non_array_fixed_ips ... ok
+test_attach_interface_instance_with_non_uuid_net_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_with_non_uuid_net_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_with_non_uuid_net_id ... ok
+test_attach_interface_instance_with_non_uuid_port_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_with_non_uuid_port_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_instance_with_non_uuid_port_id ... ok
+test_attach_interface_invalid_fixed_ip (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_invalid_fixed_ip)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_invalid_fixed_ip ... ok
+test_attach_interface_no_more_fixed_ips (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_no_more_fixed_ips)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_no_more_fixed_ips ... ok
+test_attach_interface_port_in_use (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_port_in_use)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_port_in_use ... ok
+test_attach_interface_port_limit_exceeded (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_port_limit_exceeded)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_port_limit_exceeded ... ok
+test_attach_interface_port_not_usable (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_port_not_usable)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_port_not_usable ... ok
+test_attach_interface_with_invalid_state (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_invalid_state)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_invalid_state ... ok
+test_attach_interface_with_network_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_network_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_network_id ... ok
+test_attach_interface_with_not_found_network_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_not_found_network_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_not_found_network_id ... ok
+test_attach_interface_with_not_found_port_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_not_found_port_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_not_found_port_id ... ok
+test_attach_interface_with_port_and_network_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_port_and_network_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_with_port_and_network_id ... ok
+test_attach_interface_without_network_id (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_without_network_id)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_attach_interface_without_network_id ... ok
+test_delete (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_delete)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_delete ... ok
+test_delete_interface_not_found (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_delete_interface_not_found)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_delete_interface_not_found ... ok
+test_detach_interface_instance_locked (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_instance_locked)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_instance_locked ... ok
+test_detach_interface_instance_not_found (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_instance_not_found)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_instance_not_found ... ok
+test_detach_interface_vdpa_interface_not_supported (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_vdpa_interface_not_supported)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_vdpa_interface_not_supported ... ok
+test_detach_interface_with_invalid_state (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_with_invalid_state)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_with_invalid_state ... ok
+test_detach_interface_with_not_implemented (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_with_not_implemented)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_detach_interface_with_not_implemented ... ok
+test_index_instance_not_found (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_index_instance_not_found)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_index_instance_not_found ... ok
+test_interface_tagged_attach_not_supported (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_interface_tagged_attach_not_supported)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_interface_tagged_attach_not_supported ... ok
+test_interface_vdpa_interface_not_supported (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_interface_vdpa_interface_not_supported)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_interface_vdpa_interface_not_supported ... ok
+test_show (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show ... ok
+test_show_forbidden (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show_forbidden)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show_forbidden ... ok
+test_show_instance_not_found (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show_instance_not_found)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show_instance_not_found ... ok
+test_show_with_port_not_found (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show_with_port_not_found)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV21.test_show_with_port_not_found ... ok
+test_tagged_interface_attach_invalid_tag_comma (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_invalid_tag_comma)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_invalid_tag_comma ... ok
+test_tagged_interface_attach_invalid_tag_slash (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_invalid_tag_slash)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_invalid_tag_slash ... ok
+test_tagged_interface_attach_invalid_tag_too_long (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_invalid_tag_too_long)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_invalid_tag_too_long ... ok
+test_tagged_interface_attach_valid_tag (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_valid_tag)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV249.test_tagged_interface_attach_valid_tag ... ok
+test_list_interfaces_no_vifs (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV270.test_list_interfaces_no_vifs)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV270.test_list_interfaces_no_vifs ... ok
+test_show_interface_no_vif (nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV270.test_show_interface_no_vif)
+nova.tests.unit.api.openstack.compute.test_attach_interfaces.InterfaceAttachTestsV270.test_show_interface_no_vif ... ok
+test_add_fixed_ip (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip ... ok
+test_add_fixed_ip_empty_network_id (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_empty_network_id)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_empty_network_id ... ok
+test_add_fixed_ip_network_id_bigger_than_36 (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_network_id_bigger_than_36)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_network_id_bigger_than_36 ... ok
+test_add_fixed_ip_no_more_ips_available (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_no_more_ips_available)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_no_more_ips_available ... ok
+test_add_fixed_ip_no_network (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_no_network)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_add_fixed_ip_no_network ... ok
+test_remove_fixed_ip (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip ... ok
+test_remove_fixed_ip_invalid_address (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip_invalid_address)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip_invalid_address ... ok
+test_remove_fixed_ip_no_address (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip_no_address)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip_no_address ... ok
+test_remove_fixed_ip_not_found (nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip_not_found)
+nova.tests.unit.api.openstack.compute.test_multinic.FixedIpTestV21.test_remove_fixed_ip_not_found ... ok
+test_add_fixed_ip_not_found (nova.tests.unit.api.openstack.compute.test_multinic.MultinicAPIDeprecationTest.test_add_fixed_ip_not_found)
+nova.tests.unit.api.openstack.compute.test_multinic.MultinicAPIDeprecationTest.test_add_fixed_ip_not_found ... ok
+test_remove_fixed_ip__not_found (nova.tests.unit.api.openstack.compute.test_multinic.MultinicAPIDeprecationTest.test_remove_fixed_ip__not_found)
+nova.tests.unit.api.openstack.compute.test_multinic.MultinicAPIDeprecationTest.test_remove_fixed_ip__not_found ... ok
+test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions ... FAIL
+test_attach_interface (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_interface)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_attach_interface ... ok
+test_detach_interface (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_interface)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_detach_interface ... ok
+test_add_fixed_ip_to_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_add_fixed_ip_to_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_add_fixed_ip_to_instance ... ok
+test_remove_fixed_ip_from_instance (nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_fixed_ip_from_instance)
+nova.tests.unit.compute.test_rpcapi.ComputeRpcAPITestCase.test_remove_fixed_ip_from_instance ... ok
+test_attach_interface (nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface)
+nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/api/migrations/versions/cdeec0c85668_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/migrations/versions/1b91788ec3a6_drop_legacy_migrate_version_table.py:32: SADeprecationWarning: The from_engine() method on Inspector is deprecated and will be removed in a future release.  Please use the sqlalchemy.inspect() function on an Engine or Connection in order to acquire an Inspector. (deprecated since: 1.4)
+  inspector = reflection.Inspector.from_engine(conn)
+ok
+test_attach_interface_with_qos (nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface_with_qos)
+nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface_with_qos ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_detach_interface (nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_detach_interface)
+nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_detach_interface ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_attach_interface_failed (nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface_failed)
+nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_attach_interface_failed ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_detach_interface_failed (nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_detach_interface_failed)
+nova.tests.unit.compute.test_compute.ComputeAPITestCase.test_detach_interface_failed ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_add_fixed_ip_usage_notification (nova.tests.unit.compute.test_compute.ComputeTestCase.test_add_fixed_ip_usage_notification)
+nova.tests.unit.compute.test_compute.ComputeTestCase.test_add_fixed_ip_usage_notification ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_remove_fixed_ip_usage_notification (nova.tests.unit.compute.test_compute.ComputeTestCase.test_remove_fixed_ip_usage_notification)
+nova.tests.unit.compute.test_compute.ComputeTestCase.test_remove_fixed_ip_usage_notification ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_allocate_for_instance_1 (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1 ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_allocate_for_instance_with_requested_networks_with_port (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_deallocate_port_for_instance_1 (nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_1)
+nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_1 ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ok
+test_deallocate_port_for_instance_port_with_allocation (nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation)
+nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+ERROR
+test_add_fixed_ip_to_instance (nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_remove_fixed_ip_from_instance (nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance ... /Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_concurrency/lockutils.py:102: DeprecationWarning: Eventlet support is deprecated and will be removed.
+  debtcollector.deprecate(
+FAIL
+test_attach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance ... ERROR
+test_attach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance ... ERROR
+test_attach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance ... ERROR
+test_detach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance ... ERROR
+test_detach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance ... ERROR
+test_detach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance ... ERROR
+
+======================================================================
+ERROR: test_deallocate_port_for_instance_port_with_allocation (nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation)
+nova.tests.unit.network.test_neutron.TestAPI.test_deallocate_port_for_instance_port_with_allocation
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:32,694 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,694 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,695 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 5814, in test_deallocate_port_for_instance_port_with_allocation
+    _, port_allocation = self.api.deallocate_port_for_instance(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/network/neutron.py", line 1994, in deallocate_port_for_instance
+    network_mutation.check_instance(self, context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 224, in wrapper
+    return f(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/lun_hotplug.py", line 280, in get_topology
+    context.session.query(models.InstanceLunTopology)
+    ^^^^^^^^^^^^^^^
+AttributeError: '_SentinelObject' object has no attribute 'session'
+
+
+======================================================================
+ERROR: test_attach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_running_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:32,886 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,887 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,887 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+2026-11-12 23:14:33,052 INFO [os_vif] Loaded VIF plugins: linux_bridge, noop, ovs
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25821, in test_attach_interface_with_running_instance
+    self._test_attach_interface(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25804, in _test_attach_interface
+    self.drvr.attach_interface(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3223, in attach_interface
+    network_mutation.check_instance(self, context, instance, 'interface_attach')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 223, in wrapper
+    with ctxt_mgr.reader.using(context):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 1199, in _transaction_scope
+    with current._produce_block(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 841, in _session
+    self.session = self.factory._create_session(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/fixtures/_fixtures/monkeypatch.py", line 86, in avoid_get
+    return captured_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 248, in _poison_configure
+    raise Exception('This test uses methods that set internal oslo_db '
+Exception: This test uses methods that set internal oslo_db state, but it does not claim to use the database. This will conflict with the setup of tests that do use the database and cause failures later.
+
+
+======================================================================
+ERROR: test_attach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_pause_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:33,065 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,065 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,065 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25834, in test_attach_interface_with_pause_instance
+    self._test_attach_interface(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25804, in _test_attach_interface
+    self.drvr.attach_interface(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3223, in attach_interface
+    network_mutation.check_instance(self, context, instance, 'interface_attach')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 223, in wrapper
+    with ctxt_mgr.reader.using(context):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 1199, in _transaction_scope
+    with current._produce_block(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 841, in _session
+    self.session = self.factory._create_session(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/fixtures/_fixtures/monkeypatch.py", line 86, in avoid_get
+    return captured_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 248, in _poison_configure
+    raise Exception('This test uses methods that set internal oslo_db '
+Exception: This test uses methods that set internal oslo_db state, but it does not claim to use the database. This will conflict with the setup of tests that do use the database and cause failures later.
+
+
+======================================================================
+ERROR: test_attach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_attach_interface_with_shutdown_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:33,077 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,078 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,078 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25840, in test_attach_interface_with_shutdown_instance
+    self._test_attach_interface(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25804, in _test_attach_interface
+    self.drvr.attach_interface(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3223, in attach_interface
+    network_mutation.check_instance(self, context, instance, 'interface_attach')
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 223, in wrapper
+    with ctxt_mgr.reader.using(context):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 1199, in _transaction_scope
+    with current._produce_block(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 841, in _session
+    self.session = self.factory._create_session(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/fixtures/_fixtures/monkeypatch.py", line 86, in avoid_get
+    return captured_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 248, in _poison_configure
+    raise Exception('This test uses methods that set internal oslo_db '
+Exception: This test uses methods that set internal oslo_db state, but it does not claim to use the database. This will conflict with the setup of tests that do use the database and cause failures later.
+
+
+======================================================================
+ERROR: test_detach_interface_with_running_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_running_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:33,090 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,090 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,090 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25960, in test_detach_interface_with_running_instance
+    self._test_detach_interface(power_state.RUNNING)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25912, in _test_detach_interface
+    self.drvr.detach_interface(self.context, instance, network_info[0])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3298, in detach_interface
+    network_mutation.check_instance(self, context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 223, in wrapper
+    with ctxt_mgr.reader.using(context):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 1199, in _transaction_scope
+    with current._produce_block(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 841, in _session
+    self.session = self.factory._create_session(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/fixtures/_fixtures/monkeypatch.py", line 86, in avoid_get
+    return captured_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 248, in _poison_configure
+    raise Exception('This test uses methods that set internal oslo_db '
+Exception: This test uses methods that set internal oslo_db state, but it does not claim to use the database. This will conflict with the setup of tests that do use the database and cause failures later.
+
+
+======================================================================
+ERROR: test_detach_interface_with_pause_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_pause_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:33,101 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,102 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,102 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25968, in test_detach_interface_with_pause_instance
+    self._test_detach_interface(power_state.PAUSED)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25912, in _test_detach_interface
+    self.drvr.detach_interface(self.context, instance, network_info[0])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3298, in detach_interface
+    network_mutation.check_instance(self, context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 223, in wrapper
+    with ctxt_mgr.reader.using(context):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 1199, in _transaction_scope
+    with current._produce_block(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 841, in _session
+    self.session = self.factory._create_session(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/fixtures/_fixtures/monkeypatch.py", line 86, in avoid_get
+    return captured_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 248, in _poison_configure
+    raise Exception('This test uses methods that set internal oslo_db '
+Exception: This test uses methods that set internal oslo_db state, but it does not claim to use the database. This will conflict with the setup of tests that do use the database and cause failures later.
+
+
+======================================================================
+ERROR: test_detach_interface_with_shutdown_instance (nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance)
+nova.tests.unit.virt.libvirt.test_driver.LibvirtDriverTestCase.test_detach_interface_with_shutdown_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:33,112 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,113 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:33,113 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25971, in test_detach_interface_with_shutdown_instance
+    self._test_detach_interface(power_state.SHUTDOWN)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/virt/libvirt/test_driver.py", line 25912, in _test_detach_interface
+    self.drvr.detach_interface(self.context, instance, network_info[0])
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/virt/libvirt/driver.py", line 3298, in detach_interface
+    network_mutation.check_instance(self, context, instance,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/network_mutation.py", line 32, in check_instance
+    storage_mutation.reject_untracked(context, instance.uuid)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/compute/storage_mutation.py", line 45, in reject_untracked
+    objects.InstanceLunTopology.get_by_instance_uuid(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_versionedobjects/base.py", line 184, in wrapper
+    result = fn(cls, context, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/objects/lun_hotplug.py", line 86, in get_by_instance_uuid
+    context, cls(context), db.get_topology(context, instance_uuid)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/db/main/api.py", line 223, in wrapper
+    with ctxt_mgr.reader.using(context):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 1199, in _transaction_scope
+    with current._produce_block(
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/oslo_db/sqlalchemy/enginefacade.py", line 841, in _session
+    self.session = self.factory._create_session(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/fixtures/_fixtures/monkeypatch.py", line 86, in avoid_get
+    return captured_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/fixtures/nova.py", line 248, in _poison_configure
+    raise Exception('This test uses methods that set internal oslo_db '
+Exception: This test uses methods that set internal oslo_db state, but it does not claim to use the database. This will conflict with the setup of tests that do use the database and cause failures later.
+
+
+======================================================================
+FAIL: test_versions (nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions)
+nova.tests.unit.objects.test_objects.TestObjectVersions.test_versions
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:31,267 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:31,267 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:31,267 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/objects/test_objects.py", line 1237, in test_versions
+    self.assertEqual(expected, actual,
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 419, in assertEqual
+    self.assertThat(observed, matcher, message)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/.venv/lib/python3.11/site-packages/testtools/testcase.py", line 509, in assertThat
+    raise mismatch_error
+testtools.matchers._impl.MismatchError: !=:
+reference = {'InstanceDeviceMutation': '1.5-dae190eba185e57920ab0093991da7c7'}
+actual    = {'InstanceDeviceMutation': '1.5-b4fd7a6c6be0f99874abfc11d7fa70b4'}
+: Some objects have changed; please make sure the versions have been bumped, and then update their hashes here.
+
+
+======================================================================
+FAIL: test_allocate_for_instance_1 (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_1
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:32,327 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,327 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,328 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 1201, in test_allocate_for_instance_1
+    self._test_allocate_for_instance_with_virtual_interface(1)
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 507, in _test_allocate_for_instance_with_virtual_interface
+    return self._test_allocate_for_instance(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 669, in _test_allocate_for_instance
+    mock_get_client.assert_has_calls([
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 992, in assert_has_calls
+    raise AssertionError(
+AssertionError: 'get_client' does not contain all of (call(<nova.context.RequestContext object at 0x10f2140d0>),) in its call list, found [call(<nova.context.RequestContext object at 0x10f2140d0>, admin=False), call().list_networks(tenant_id='9d049e4b60b64716978ab415e6fbd5c0', shared=False), call().list_networks(shared=True), call().create_port({'port': {'device_id': '6afe6943-96d8-4574-9498-b815959a9f98', 'network_id': '3e377a5c-db87-4778-9dad-86244066df6a', 'admin_state_up': True, 'tenant_id': '9d049e4b60b64716978ab415e6fbd5c0'}}), call().list_extensions(), call().list_extensions().__getitem__('extensions'), call().list_extensions().__getitem__().__iter__(), call().update_port('6afe6943-96d8-4574-9498-b815959a9f98', {'port': {'device_id': '6afe6943-96d8-4574-9498-b815959a9f98', 'device_owner': 'compute:nova'}})] instead
+
+
+======================================================================
+FAIL: test_allocate_for_instance_with_requested_networks_with_port (nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port)
+nova.tests.unit.network.test_neutron.TestAPI.test_allocate_for_instance_with_requested_networks_with_port
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:32,427 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,428 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,428 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 1289, in test_allocate_for_instance_with_requested_networks_with_port
+    self._test_allocate_for_instance_with_virtual_interface(
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 507, in _test_allocate_for_instance_with_virtual_interface
+    return self._test_allocate_for_instance(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 669, in _test_allocate_for_instance
+    mock_get_client.assert_has_calls([
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 992, in assert_has_calls
+    raise AssertionError(
+AssertionError: 'get_client' does not contain all of (call(<nova.context.RequestContext object at 0x10fe91350>),) in its call list, found [call(<nova.context.RequestContext object at 0x10fe91350>, admin=False), call().show_port('4046d3e3-c829-4464-ac63-f59db1431001'), call().list_networks(id=['3e377a5c-db87-4778-9dad-86244066df6a']), call().list_extensions(), call().list_extensions().__getitem__('extensions'), call().list_extensions().__getitem__().__iter__(), call().update_port('4046d3e3-c829-4464-ac63-f59db1431001', {'port': {'device_id': '6afe6943-96d8-4574-9498-b815959a9f98', 'device_owner': 'compute:nova'}})] instead
+
+
+======================================================================
+FAIL: test_add_fixed_ip_to_instance (nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_add_fixed_ip_to_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:32,717 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,718 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,718 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 2865, in test_add_fixed_ip_to_instance
+    mock_get_client.assert_called_once_with(self.context)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 951, in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 939, in assert_called_with
+    raise AssertionError(_error_message()) from cause
+AssertionError: expected call not found.
+Expected: get_client(<nova.context.RequestContext object at 0x10ff04910>)
+  Actual: get_client(<nova.context.RequestContext object at 0x10ff04910>, admin=False)
+
+
+======================================================================
+FAIL: test_remove_fixed_ip_from_instance (nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance)
+nova.tests.unit.network.test_neutron.TestAPI.test_remove_fixed_ip_from_instance
+----------------------------------------------------------------------
+testtools.testresult.real._StringException: pythonlogging:'': {{{
+2026-11-12 23:14:32,809 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,809 WARNING [oslo_policy.policy] JSON formatted policy_file support is deprecated since Victoria release. You need to use YAML format which will be default in future. You can use ``oslopolicy-convert-json-to-yaml`` tool to convert existing JSON-formatted policy file to YAML-formatted in backward compatible way: https://docs.openstack.org/oslo.policy/latest/cli/oslopolicy-convert-json-to-yaml.html.
+2026-11-12 23:14:32,810 WARNING [oslo_policy.policy] Policy Rules ['os_compute_api:extensions', 'os_compute_api:os-floating-ip-pools', 'os_compute_api:os-quota-sets:defaults', 'os_compute_api:os-availability-zone:list', 'os_compute_api:limits', 'project_member_api', 'project_reader_api', 'project_member_or_admin', 'project_reader_or_admin', 'os_compute_api:limits:other_project', 'os_compute_api:os-lock-server:unlock:unlock_override', 'os_compute_api:os-server-boot-order:show', 'os_compute_api:os-server-boot-order:update', 'os_compute_api:servers:create:zero_disk_flavor', 'compute:servers:resize:cross_cell', 'os_compute_api:os-shelve:unshelve_to_host', 'os_compute_api:os-volume-hotplug:show', 'os_compute_api:os-volume-hotplug:show_deleted', 'os_compute_api:os-server-keypairs:create'] specified in policy files are the same as the defaults provided by the service. You can remove these rules from policy files which will make maintenance easier. You can detect these redundant rules by ``oslopolicy-list-redundant`` tool also.
+}}}
+
+Traceback (most recent call last):
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 1378, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/Desktop/cinder/work/nova-lun-hotplug/nova/tests/unit/network/test_neutron.py", line 2902, in test_remove_fixed_ip_from_instance
+    mock_get_client.assert_called_once_with(self.context)
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 951, in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dmitry/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/unittest/mock.py", line 939, in assert_called_with
+    raise AssertionError(_error_message()) from cause
+AssertionError: expected call not found.
+Expected: get_client(<nova.context.RequestContext object at 0x10fd5bf10>)
+  Actual: get_client(<nova.context.RequestContext object at 0x10fd5bf10>, admin=False)
+
+
+----------------------------------------------------------------------
+Ran 74 tests in 2.265s
+
+FAILED (failures=5, errors=7)
